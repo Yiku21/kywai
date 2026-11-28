@@ -580,3 +580,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .upd-more { margin:28px 0 0; }
 .upd-page [hidden] { display:none !important; }
 @media(max-width:700px) { .upd-stats { grid-template-columns:1fr; }.upd-search { max-width:none; }.upd-day summary { padding:14px 16px; }.upd-day ul { padding:2px 14px 16px; }.upd-milestones { padding-left:22px; }.upd-milestones li::before { left:-29px; } }
+.pricing-trial{border-color:var(--green);box-shadow:inset 0 3px var(--green)}
+.plan-trial{display:flex;flex-direction:column;gap:8px;margin-top:16px;padding:12px 14px;border:1px solid var(--green);border-radius:12px;background:color-mix(in srgb,var(--green) 10%,transparent);font-size:14px;line-height:1.5;color:var(--fg)}
+.trial-badge{align-self:flex-start;padding:3px 10px;border-radius:999px;border:1px solid var(--green);color:var(--green);font-size:13px;font-weight:700;letter-spacing:.03em}
