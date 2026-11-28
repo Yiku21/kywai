@@ -7110,6 +7110,13 @@ plan que aprobar, sin informes ni archivos sueltos.
   la duración, «solo instrumental» y 8 géneros con su imagen (pop, rock, electrónica, lo-fi, épica de cine, acústica, hip
   hop y jazz; «Que elija kywai»), con su logo cada una; al enviar, la pantalla se cierra y el chat hace el encargo como si
   hubieras escrito la orden (el borrador que hubiera en el cuadro se queda como estaba). `src/renderer/src/ui/studio/`.
+  El cajón de **Ajustes** llena el alto de la ventana (prop `fill` de `VideoPicker`): la lista de cada paso (la de voces, por
+  ejemplo) se desplaza por dentro y la barra de abajo («Atrás» / «Siguiente») queda siempre a la vista, también en ventanas
+  pequeñas (arreglo 1.87.2; antes el pie se salía de la pantalla y no se podía bajar).
+  En **Cine IA**, «Ver el guion gráfico» ya no cierra la pantalla (1.87.2): manda la orden al chat y se queda con el cartel
+  «Preparando tu guion gráfico» (`storyboardWait` del store; `sendCommand(text, { waitStoryboard: true })`); en cuanto llega un
+  mensaje nuevo con `cineReview`, `StudioHost` abre solo el guion gráfico con las imágenes y el coste exacto. «Seguir en el chat»
+  cierra la pantalla y lo deja en la tarjeta del chat como antes.
 - **Con el asistente por diapositivas** (escritorio y web; desde la 1.67.0; antes eran desplegables, 1.43.0): al escribir
   `/video` se abre encima del cuadro un asistente que enseña **una diapositiva cada vez**, con «Paso 2 de 8» y una barra
   de pasos arriba. En este orden: **Dónde quieres hacerlo** (**Tu ordenador**, con lo que cumple el equipo, o
