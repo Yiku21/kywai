@@ -11516,6 +11516,14 @@ Lo que hace kywai para ir fluido sin que tengas que tocar nada:
 - **Menos descarga por la red.** El servidor entrega la interfaz comprimida (gzip) al navegador y a los clientes de
   escritorio: unos 0,6 MB en vez de 4,6 MB la primera vez. Después se queda guardada hasta la siguiente
   actualización (`src/main/staticGzip.ts`).
+- **La web ya no pide en bucle (1.92.1).** En la versión web (kywai Cloud en el navegador) cada método de la API
+  del motor sale de `lib/apiProxy.ts` (`methodProxy`) como una función **fija**: `api.metodo === api.metodo`.
+  Antes el proxy fabricaba una función nueva en cada lectura, y «Mi YouTube» (`ui/space/MyYoutubeBox.tsx`, que
+  vive siempre en la página) la usaba como dependencia de un `useCallback`/`useEffect`: pedir el estado,
+  redibujar, pedir otra vez… unas 16 peticiones por segundo sin parar (medido el 28 nov en un espacio real), con
+  tirones en el navegador y carga inútil en el servidor. La app de escritorio no lo sufría porque su `api` es un
+  objeto fijo. Regla: un método de `api` puede ir en las dependencias de un efecto (hay una prueba que falla si la
+  función cambia).
 
 ### Apoyar kywai (donaciones)
 
