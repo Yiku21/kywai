@@ -3742,6 +3742,28 @@ y otra al terminar. Las guarda en un repositorio git propio (`workspace/instanta
 25 MB. Hace falta tener git instalado (en el Mac viene con las herramientas de Xcode); sin git todo sigue como antes,
 sin deshacer.
 
+**Mensajes directos sin herramientas** (28 nov 2026, 1.91.2): un mensaje directo a un modelo abierto (Agente kywai,
+Agente sin censura, LM Studio, Colibri…) es una charla sin herramientas: no puede tocar archivos. Por eso **no lleva
+instantáneas** ni recorrido de la carpeta para buscar entregables (antes, un «hola» tardaba unos 10 s en cerrarse
+aunque el modelo contestara en 0,2 s). Está en `chatWithoutFiles` (`src/main/orchestrator.ts`, prueba en
+`mensajeDirectoSinFotos.test.ts`). El **registro de cada tarea** anota «Preparar la tarea… tardó N s» y «Cerrar la
+tarea… tardó N s» cuando la app pasa más de 1,5 s antes de llamar al agente o después de que acabe: «Terminó en N s»
+solo cuenta lo que tarda el agente.
+
+**Mensajes directos cortos a Codex y Claude** (28 nov 2026, 1.91.4): un mensaje directo de hasta 80 caracteres y sin
+adjuntos (`isShortChat`, `src/shared/modelCatalog.ts`) va con **esfuerzo bajo** (`effortFor(…, { shortChat })`) y **sin
+las apps conectadas** (Composio) salvo que el texto las nombre (`mentionsConnectedApp`, `src/main/cloudApps.ts`). Antes
+un «hola» a Codex iba con esfuerzo alto y ~16 000 tokens de herramientas y tardaba unos 5 s. Lo largo, con adjuntos o
+encargado a otro agente no cambia.
+
+**Coordinador rápido en mensajes cortos** (28 nov 2026, 1.91.5): con Hermes y Opus de coordinador, planificar tardaba 18 a 35 s
+de mediana (CSV de consumo; Codex y Claude Haiku, 5 a 6 s con la misma prueba), y en 21 de 57 peticiones había dos
+llamadas seguidas (triaje y plan). `quickCoordinatorMessage` (`src/main/orchestrator.ts`): un mensaje de hasta 80
+caracteres, sin adjuntos, sin «/» ni «@», sin trabajo en marcha y sin «Pensar a fondo» lo coordina el primero de la lista
+que no es lento (`pickFastCoordinator`, `isSlowCoordinator` en `src/shared/modelCatalog.ts`; hoy solo Hermes es lento) y
+no se avisa de «no coordina esta vez». Un coordinador lento no hace el triaje previo (el plan ya puede contestar solo con
+texto). Para que coordine siempre otro agente: «Hacer coordinador» en ⚙. Pruebas en `modelCatalog.coordinador.test.ts`.
+
 Las instantáneas aíslan la configuración global de Git. En Windows usan el dispositivo `NUL` que entiende Git,
 para que una ruta de dispositivo de Node.js no impida guardar los cambios ni deshacerlos.
 
@@ -5108,6 +5130,24 @@ ventana estrecha o móvil, pasa a la pestaña **Espacio**. Si ocultas el panel c
   preguntar, el portal da la llamada por caída. Máximo 10 llamadas nuevas por minuto. Código: `lib/friendCall.ts` (motor
   y tienda `useCall`), `ui/sidebar/CallBar.tsx` (tarjeta) y el icono en `FriendsPanel.tsx`. **Hace falta kywai Cloud con
   la versión de la nube que trae `llamadas.py`**: sin ella, llamar da un aviso y no pasa nada más.
+- **Ruido de fondo en las llamadas** (desde la 1.91.0): antes de enviar tu voz, kywai **limpia tu micrófono** en tu propio
+  equipo: quita el ruido de fondo y también el que cambia de golpe, como **teclas, clics y golpes**, que el supresor
+  del navegador dejaba pasar. Cada persona limpia **su** micrófono, así que a tu amigo ya no le llegan tus teclas aunque él
+  no toque nada. Se elige en **Ajustes → Sonido y voz → Ruido de fondo en las llamadas** (en este dispositivo, vale desde
+  la próxima llamada): **Normal** (de serie), **Fuerte** y **Apagada**. «Fuerte» corta más lo que no es voz entre frases
+  y apaga también el control automático de volumen (que sube el ruido flojo entre palabras); si hablas muy bajito puede
+  comerse el principio de las palabras. «Apagada» es como antes: solo el supresor del navegador. **No usa servidor ni
+  créditos y la voz no sale del equipo**: el modelo es **GTCRN** (MIT, unos 200 KB de WebAssembly,
+  `@sapphi-red/gtcrn-wasm`) más una puerta de ruido; consume un 4 % de un núcleo y añade unos 80 ms de retraso a tu voz
+  (bloques de 43 ms + el tramo del modelo de 16 ms). Si el limpiador no arranca (sin WebAssembly o sin audio), la
+  llamada sigue con el supresor del navegador: nunca se queda sin voz por esto. Medido (voz limpia con ruido de sala
+  y teclas simuladas a -14/-22 dBFS, en Chromium con micrófono falso): una tecla en una pausa baja entre 15 y 20 dB más que con
+  el supresor del navegador; una tecla justo mientras hablas sigue colándose en parte. **Sin probar con teclados reales
+  ni dos personas por internet.** Código: `lib/micClean.ts` (micrófono, modelo y ajuste guardado en
+  `aicowork.llamada.limpieza-de-ruido`), `lib/micDsp.ts` (puerta y relevo de tramos, con pruebas) y el uso en
+  `lib/friendCall.ts`. Usa `ScriptProcessor` y no AudioWorklet (en el archivo local de la app de escritorio un worklet no
+  carga) y la página permite WebAssembly con `'wasm-unsafe-eval'` en `index.html`; los tres Vite (`electron.vite.config.ts`,
+  `vite.web.config.ts`, `vitest.config.ts`) llevan `assetsInclude: ['**/*.wasm']` para meter el modelo en el paquete.
 - **Chats grupales** (desde la 1.55.0): en la pestaña **Chats**, el botón **«Nuevo grupo»** pide un nombre (hasta 40
   caracteres) y los amigos que entran (hasta **20 personas contigo**, solo **amigos tuyos**). Quien lo crea es el
   **administrador**: desde el «⋯» de la conversación → «Miembros y ajustes» cambia el nombre, **añade amigos suyos** y
@@ -7139,8 +7179,11 @@ plan que aprobar, sin informes ni archivos sueltos.
 - **Con «Video kywai», la pantalla completa** (escritorio y web; desde la 1.75.0): al escribir `/video ` (o con la entrada
   **Video** de la barra lateral, bajo «Te necesita», para quien no usa las órdenes «/») se abre una pantalla que cubre
   toda la app, como una aplicación dentro de kywai, con su propio logo y su nombre arriba («Video kywai»), el fondo de
-  puntos difuminado con una ola de luz lenta y los colores de la marca (azul, verde y naranja de las tres gotas del logo;
-  respeta «reducir movimiento»). A la izquierda: **Tu idea**, el **tipo** (Cine IA, Dibujos con presentador, Charla y
+  puntos con un **oleaje continuo** y los colores de la marca (azul, verde y naranja de las tres gotas del logo): franjas
+  de luz cruzan la pantalla y los puntos de la cresta crecen y brillan un poco; al pasar la ola vuelven a su tamaño. Es un
+  lienzo común a las tres pantallas (`StudioBackground` + `studioWave.ts`: dos olas que avanzan en direcciones distintas,
+  30 cuadros por segundo, se para con la pestaña oculta; con «reducir movimiento» queda una imagen fija). Arreglo 1.91.3:
+  antes eran puntos casi quietos (una máscara CSS que apenas se notaba). A la izquierda: **Tu idea**, el **tipo** (Cine IA, Dibujos con presentador, Charla y
   tutorial y Sketch de humor con su dibujo; «Más tipos» enseña el rápido, el mixto y el Escenario 3D) y el **personaje**; a
   la derecha, el **estilo visual** con una vista previa grande (en Cine IA, los 15 aspectos con su imagen y «Que elija
   kywai»; en los demás tipos, la galería de siempre). Abajo, **Sorpréndeme** y el botón que lo envía («Ver el guion
@@ -9090,7 +9133,7 @@ nueva cuando la hay (**Actualizar kywai…** o **Actualizar este equipo…**, en
 (también **Ctrl+,**; ⌘, en el Mac) y, al final, **Reportar un problema…** y **Apoyar kywai**.
 
 **Reportar un problema** (también en Ajustes → Acerca de) abre un mensaje para contar qué falla. Llega al panel de
-administración de kywai Cloud (Mi cuenta → Administración → **Problemas**), donde se marca Nuevo, Visto o Resuelto.
+administración de kywai Cloud (Mi cuenta → Administración → **Soporte**, con el número de tickets por atender al lado), donde se marca Nuevo, Visto o Resuelto. Al enviar sale «¡Enviado! Gracias por avisar.» (desde 1.92.0 sin el número de aviso).
 Si dejas marcada la casilla, va con los datos que ayudan a encontrar el fallo, que se ven antes de enviar: versión de
 kywai, sistema (procesador y memoria), si es self host o kywai Cloud, idioma, el equipo desde el que escribes y los
 agentes encendidos (nombre, programa y modelo). **Nunca** van claves ni contraseñas. El texto de los chats **no** va, salvo
@@ -9098,7 +9141,7 @@ que marques la casilla **Adjuntar esta conversación** (1.74.0; apagada por defe
 con mensajes): entonces viaja además una copia de **esa** conversación (los últimos 60 mensajes, hasta 4000 letras
 cada uno y 120 000 en total, sin claves, y de los archivos adjuntos solo cuántos hay) y **Ver lo que se enviará** enseña
 exactamente esa copia antes de enviar. En el portal se guarda aparte del aviso, solo los administradores la abren
-(Administración → Problemas → **Ver conversación**, solo lectura, sin descarga), cada apertura queda registrada (quién
+(Administración → Soporte → **Ver conversación**, solo lectura, sin descarga), cada apertura queda registrada (quién
 y cuándo, y se ve en el aviso) y se borra sola a los 14 días o antes con **Borrar la copia**. El panel también busca por
 session id. Desde
 kywai Cloud va con tu cuenta (para poder responderte); desde la self host va sin cuenta, con tu correo si lo dejas, y
@@ -9107,6 +9150,20 @@ conversación abierta desde la que escribes, o «sin sesión» si no hay ninguna
 en los datos; también en el informe de «Probar paso a paso». Sin la casilla de arriba, solo el ID, nunca el título ni los
 mensajes de esa conversación. Código: `src/main/problemReport.ts`, `src/main/chatTranscript.ts` (la copia),
 `ui/settings/ProblemReportDialog.tsx` y, en kywai-cloud, `portal/problemas.py`.
+
+**Soporte y «Soporte kywai»** (1.92.0). Los administradores de kywai Cloud tienen una entrada propia **Soporte** (no está
+dentro de «Administrar cuentas»): en Mi cuenta, en el menú de Administración, y en la app (web y escritorio) en la barra
+lateral, con un número rojo con los tickets por atender (los **Nuevos**; si la persona contesta por el chat, su ticket vuelve a Nuevo);
+se actualiza sola (cada 20 s en la app) y suena como un mensaje de amigo. En la app abre una ventana propia con la lista
+(Por atender / Resueltos), el aviso, sus datos y el chat. Responder: botón **Responder por el chat** en el ticket
+(`/cuenta/admin/problemas/<n>/chat`) o la ventana de la app; el mensaje le llega a la persona a **Amigos** como un
+contacto fijo **«Soporte kywai»** (ID reservado `KYWA-SUPT`) aunque no lo haya añadido: no se puede quitar, llamar,
+añadir a un grupo ni compartirle proyectos, solo admite texto, y nadie puede ponerse un nombre que lo imite («Soporte
+kywai», «kywai support»…). Ella ve solo ese nombre (nunca el del administrador ni su correo); el portal apunta quién
+escribió cada mensaje (`problemas_respuestas`) y el aviso pasa a «Visto». Si la persona contesta, el ticket sale con la
+marca **Respondió** hasta que se abre. Solo se puede escribir a quien avisó con cuenta de kywai Cloud (self host: solo por
+correo). Código: `portal/amigos.py` (`soporte_enviar`, `soporte_hilo`), `portal/problemas.py` (`/api/soporte…` para la
+app), `src/main/support.ts`, `src/renderer/src/ui/sidebar/SupportDialog.tsx`, `src/renderer/src/lib/supportAlert.ts`.
 
 **Citar un session id en el chat (1.74.0).** Si le escribes a Hermes (o a cualquier agente) «revisa la conversación
 <session id>», y ese id es de una conversación de **este mismo equipo** (de cualquier proyecto, no solo el actual), kywai
@@ -11069,6 +11126,32 @@ suscripciones no gasta créditos. Se ven y se recargan en Mi cuenta → **Crédi
   `modelo.glb`), y se sirven por `cowork://look/…` en la app y `/api/agent-look/…` en la web. El código está en
   `src/shared/agentLook.ts` (piezas y encargos), `src/main/agentLook.ts` (Meshy) y
   `src/renderer/src/ui/space/AgentLookDialog.tsx` (el editor). Órbita todavía enseña el robot de siempre.
+
+### Servidores: cómo están CONTABO, KYWAI-A y KYWAI-B (solo administración, 28 nov 2026)
+
+Sección propia de Mi cuenta en el bloque ADMINISTRACIÓN del menú, debajo de Soporte (`/cuenta/admin/servidores`; a quien no
+es administrador ni le sale el enlace y la ruta da 403). Enseña una tarjeta por máquina, siempre con su nombre (CONTABO,
+KYWAI-A, KYWAI-B; nunca direcciones): procesador (con gráfico de 2 o 24 horas), RAM, disco libre, temperatura, el túnel
+WireGuard (activo y hace cuánto saludó), el estado («En línea», «Atención», «Crítico», «Sin señal», «Sin conectar») y lo
+propio de cada una: espacios encendidos y lo que ocupan en CONTABO y KYWAI-A (más los contenedores Docker en la A); en
+KYWAI-B, la memoria y el uso de la gráfica, el Agente kywai y el Agente sin censura (servicio activo y plazas en uso) y las
+respuestas de hoy. Debajo, «Uso por espacios» (disco, CPU y RAM de cada espacio) y el botón **Salud**, que antes estaba en
+Administrar cuentas junto a las tarjetas de disco, procesador/RAM y «Ocupado por los espacios» (ahora Administrar cuentas
+solo lleva una tarjeta «Servidores» que enlaza aquí). La página se actualiza sola cada 30 s. Naranja desde 75 °C o 80 % de
+disco/RAM y rojo desde 85 °C o 90 %. En CONTABO la temperatura dice «No la da el VPS».
+
+- **De dónde salen los datos:** CONTABO se mide sola, con el trabajador del portal, cada minuto (`/proc`, disco, espacios,
+  `wg show` y `systemctl`). KYWAI-B y KYWAI-A los **manda el vigilante** (`scripts/vigilante-b.py`, el mismo que corre cada
+  minuto en la B; en la A se lanza con `VIGILANTE_MAQUINA=a` y `--medir`): `POST /api/servidores/parte` por HTTPS con una
+  clave distinta por máquina (`KYWAI_SERVIDORES_CLAVE` en el `~/.vigilante.env` de la máquina y `KYWAI_SERVIDOR_CLAVE_B` /
+  `KYWAI_SERVIDOR_CLAVE_A` en el entorno del portal; sin la del portal, la ruta responde 404). La máquina se sabe por la
+  clave, nunca por el cuerpo. No se abre ningún puerto en las máquinas de casa. El portal solo acepta números y nombres
+  cortos de una lista cerrada, 8 KB como mucho y un envío cada 10 s, y guarda 48 horas minuto a minuto (tabla
+  `servidores_muestras`). `vigilante-b.py --muestra` enseña lo que mediría sin mandarlo.
+- **Avisos** (por el mismo correo y Telegram de Salud, como mucho uno al día por causa): una máquina sin dar señales 5
+  minutos (a los 3 la tarjeta ya dice «Sin señal»), 5 minutos seguidos a 85 °C o más, o el disco al 90 % o más.
+- Código: `portal/servidores.py`, `portal/templates/admin-servidores*.html` y pruebas en `portal/tests/test_servidores.py`;
+  la puesta en marcha paso a paso está en `portal/DEPLOY.md` de Kywai-Cloud.
 
 ### Prueba gratis de 7 días del plan kywai Cloud (apagada por defecto)
 
