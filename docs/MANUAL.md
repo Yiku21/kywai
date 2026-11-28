@@ -631,6 +631,11 @@ Idea de OpenClaw, Hermes y Manus, que se usan desde la mensajería: le escribes 
 4. Lo que escribas al bot entra en el proyecto elegido (desplegable en Ajustes, o `/proyectos` y `/proyecto N` en
    Telegram) como un mensaje tuyo y pasa por el coordinador como siempre. La respuesta del equipo a esa petición, y
    hasta 3 archivos entregados (de menos de 45 MB), vuelven al chat de Telegram. El trabajo a medias no se manda.
+5. Para mandar algo a OTRO proyecto sin cambiar el elegido (1.89.0): `/proyecto 2 sube el precio`, `/proyecto Tienda:
+   sube el precio` o, en una frase, «en el proyecto Tienda: sube el precio» (también «para el proyecto 2 …»). El nombre
+   vale sin tildes ni mayúsculas y basta el principio si no hay dudas; si encajan varios, el bot pide el número. El bot
+   contesta «Enviado al proyecto …» y la respuesta del equipo vuelve al mismo chat. Si dices «en el proyecto algo: …» y no
+   hay proyecto con ese nombre, se toma como parte de lo que escribes y va al proyecto elegido; con `/proyecto` sí avisa.
 
 kywai pregunta a Telegram por los mensajes nuevos con espera larga (`getUpdates`), así que no hace falta abrir puertos
 ni tener dirección pública: vale en el Mac mini, en el PC y en kywai Cloud. El token se guarda cifrado con las claves
@@ -5491,6 +5496,30 @@ créditos, 429 tope por minuto, 502 a 504 fuera de línea). La plantilla del age
 (`src/main/config.ts`) cuando el espacio es de kywai Cloud y no está en `removedAgents`; `joinPlanners` decide el orden
 de coordinación al añadir otro agente.
 
+### Agente sin censura: el modelo de kywai sin filtros, solo para administradores (1.90.0)
+
+El **Agente sin censura** es el mismo modelo propio de kywai (Ornith) en una versión sin filtros de contenido. Solo lo
+pueden usar las **cuentas de administración** de kywai Cloud (`PILOT_ADMIN_UIDS` en el portal); a cualquier otra cuenta
+el portal le dice que no está activado y el agente **no sale** en «Añadir un agente».
+
+- **Dónde está**: ⚙ → «Añadir un agente» → «Agente sin censura» (etiqueta «Créditos kywai»). Es el agente `kywai-sc`
+  (`KYWAI_SC_AGENT` en `src/shared/defaults.ts`), del proveedor `kywai` pero con el modelo `sincensura`. No viene con el
+  espacio ni se añade solo: lo añade quien lo quiere.
+- **Cómo trabaja**: solo cuando **lo nombras** («@Agente sin censura …») o lo eliges tú. **Nunca coordina** (no entra en
+  el orden de coordinadores), el reparto automático no le da tareas, ni las respuestas rápidas ⚡, ni los títulos o
+  resúmenes de chats, ni de respaldo de otro agente. A quien coordina se le dice que no le dé nada por su cuenta.
+- **Cuánto cuesta**: lo mismo que el Agente kywai, 1 crédito kywai cada 20 respuestas, con su propio contador y su
+  propio tope de 30 por minuto (no se mezcla con los del Agente kywai). Las cuentas de administración no pagan, pero
+  queda apuntado en «Uso y coste» («… sin censura»).
+- **Memoria**: una conversación de 65.536 tokens a la vez (una sola; las demás hacen cola). La app recorta lo que no
+  quepa, igual que con el Agente kywai.
+- **Por dentro**: otro `llama-server` en la MS-S1 B (puerto 8082, modelo Huihui-Ornith abliterated, clave propia) por el
+  mismo túnel y la misma pasarela, pero en otra ruta (`/api/modelo-sc/v1/*` del portal, `portal/modelo_local.py` de
+  kywai-cloud). La app lo lee con `kywaiAgentInfo(…, 'sc')` y llama a `/api/modelo-sc/estado`
+  (`src/main/agents/kywai.ts`, variante `sc`).
+- **Si no responde**: sale como «No disponible» (portal sin activar, B apagada o sin créditos) y el equipo sigue
+  como siempre con el resto de agentes.
+
 ### El Agente kywai primero: respuestas rápidas, lo corto de texto y chats largos (1.69.0)
 
 En **kywai Cloud**, el Agente kywai ya no es solo «uno más para tareas cortas»: es el más rápido del equipo y no gasta
@@ -6253,14 +6282,28 @@ charla…); Cine IA y los vídeos hechos en el equipo conectado no la usan.
 
 **«/imagen [vertical|horizontal] [alta calidad] [aspecto:<estilo>] qué quieres»** dibuja una imagen sin pasar por ningún agente: «/imagen
 un perro en la playa al atardecer», «/imagen vertical alta calidad retrato de una bruja». También valen `/imagenes`,
-`/image`, `/foto` y `/dibujo`. Sin forma sale cuadrada. `aspecto:<id>` (los mismos 15 estilos de Cine IA, p. ej. `aspecto:anime-cine`; los pone
-**Imagen kywai** al elegir un estilo, desde la 1.79.0) añade el estilo al encargo; un id que no existe se ignora. Usa el motor de imágenes del usuario (`imageMaker.ts`, la misma
+`/image`, `/foto` y `/dibujo`. Sin forma sale cuadrada. `aspecto:<id>` (los 15 estilos de Cine IA, p. ej. `aspecto:anime-cine`, y desde la 1.88.0 otros 36 propios de la imagen,
+p. ej. `aspecto:oleo` o `aspecto:pegatina`; los pone **Imagen kywai** al elegir un estilo) añade el estilo al encargo;
+un id que no existe se ignora. `modo:referencia` o `modo:rehacer` (con una imagen adjunta) usa tu imagen de inspiración
+o la vuelve a dibujar en otro estilo conservando lo que sale en ella (desde la 1.88.0). Usa el motor de imágenes del usuario (`imageMaker.ts`, la misma
 cadena que las imágenes pedidas hablando, con «Rehacer con…» y la pregunta de con qué motor la primera vez); en kywai
-Cloud, Imágenes kywai: la normal con Qwen-Image (5 créditos) y, si el texto dice «alta calidad», «hd», «2k» o «4k»
-(`kywaiQualityOf`), Nano Banana Pro (27 créditos). Se ve en el chat con Abrir y Descargar y se guarda en `imagenes/` del
+Cloud, Imágenes kywai, con tres calidades (`kywaiQualityOf`): la **Normal** con Qwen-Image (5 créditos); la **Alta**, si el texto
+dice «alta calidad», «hd» o «2k», con Nano Banana Pro a 2K (27 créditos); y la **Máxima**, con «4k», «8k» o «ultra hd», con Nano
+Banana Pro a 4K (48 créditos, desde la 1.88.0). Se ve en el chat con Abrir y Descargar y se guarda en `imagenes/` del
 proyecto. Código: `parseImageRequest` en `src/main/imageRequest.ts`, `sendImage` en el orquestador (reusa
 `drawPlannedImages`); Órbita tiene la misma orden en `ChatCommands.kt` (desde la 1.71.0; la 1.70.0 y anteriores no la tenían,
 y por eso al escribir «/imagen» no salía en la lista).
+
+**La pantalla «Imagen kywai»** (`ImagenPanel.tsx`, desde la 1.88.0): la idea; **Tu imagen** (añadir una imagen, o arrastrarla, de
+referencia o para rehacerla en otro estilo: `modo:referencia` / `modo:rehacer`; solo dibujan Gemini con la clave del usuario o
+Imágenes kywai, con Nano Banana Pro, así que con una imagen la Normal cuesta lo mismo que la Alta y no se vuelve a preguntar
+con qué motor); la forma; **tres calidades con su precio** (Normal 5, Alta 27, Máxima 4K 48 créditos, `IMAGEN_QUALITIES` en
+`src/shared/imagenStyles.ts`); y **51 estilos** por familias (Fotografía, Pintura y dibujo, Artesanía, 3D, Diseño gráfico,
+Ilustración y animación, Retro y urbano, Fantasía y ciencia ficción) con buscador y una muestra real en cada tarjeta
+(`assets/imagen/estilos/estilo-<id>.webp`, la misma escena en todos, hecha con Nano Banana Pro; los 15 de Cine IA usan las
+suyas de `assets/aspecto/`). Un estilo nuevo es una entrada más en `EXTRA` de `imagenStyles.ts` y su `.webp` de 640×360. La
+imagen del usuario se reduce a un JPEG de hasta 1600 px antes de enviarse (`imageRefs.ts`). «Rehacer con…» bajo la imagen
+no conserva la imagen adjunta (pide de nuevo solo con el texto).
 
 ### Efectos de sonido (`/sonido`)
 
@@ -7116,7 +7159,8 @@ plan que aprobar, sin informes ni archivos sueltos.
   En **Cine IA**, «Ver el guion gráfico» ya no cierra la pantalla (1.87.2): manda la orden al chat y se queda con el cartel
   «Preparando tu guion gráfico» (`storyboardWait` del store; `sendCommand(text, { waitStoryboard: true })`); en cuanto llega un
   mensaje nuevo con `cineReview`, `StudioHost` abre solo el guion gráfico con las imágenes y el coste exacto. «Seguir en el chat»
-  cierra la pantalla y lo deja en la tarjeta del chat como antes.
+  cierra la pantalla y lo deja en la tarjeta del chat como antes. Si tras pedirlo llega al chat un mensaje de error, el cartel lo cuenta («No se pudo preparar el guion
+  gráfico») con «Volver a intentarlo» (1.87.3).
 - **Con el asistente por diapositivas** (escritorio y web; desde la 1.67.0; antes eran desplegables, 1.43.0): al escribir
   `/video` se abre encima del cuadro un asistente que enseña **una diapositiva cada vez**, con «Paso 2 de 8» y una barra
   de pasos arriba. En este orden: **Dónde quieres hacerlo** (**Tu ordenador**, con lo que cumple el equipo, o
