@@ -592,3 +592,23 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* Nota «Qué incluyen los planes»: solo texto bajo los planes, sin caja ni fondo. */
 .pricing-page .pricing-note{background:none;border:0;box-shadow:none;padding:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Momentos de interfaz: ideas de la galería abierta UI Moments (licencia MIT), escritas de nuevo para kywai.
+   Los desplegables se abren con suavidad, «Copiar» dibuja su ✓ y las tarjetas entran al hacer scroll. Todo se apaga con
+   «reducir movimiento»; si el navegador no sabe animar <details>, se abren de golpe como antes. */
+@media(prefers-reduced-motion:no-preference){
+  :root{interpolate-size:allow-keywords}
+  details:not(.lang,.mobile-menu)::details-content{height:0;opacity:0;overflow:clip;transition:height .42s cubic-bezier(.2,.8,.2,1),opacity .25s ease,content-visibility .42s allow-discrete}
+  details[open]:not(.lang,.mobile-menu)::details-content{height:auto;opacity:1}
+}
+.cmd-row button{transition:color .2s ease,background-color .2s ease,border-color .2s ease,transform .15s ease}
+.cmd-row button:active{transform:scale(.96)}
+.cmd-row button[data-done]{color:var(--green);border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
+.guide .cmd-row button[data-done]{background:var(--green);border-color:var(--green);color:#fff}
+.cmd-row button .ck{width:16px;height:16px;margin:0 6px -3px 0;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.cmd-row button .ck path{stroke-dasharray:24;animation:kw-ck .36s cubic-bezier(.2,0,0,1) .05s both}
+@keyframes kw-ck{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+[data-rv=wait]{opacity:0;transform:translateY(14px)}
+[data-rv=in]{opacity:1;transform:none;transition:opacity .5s ease var(--rv-d,0ms),transform .6s cubic-bezier(.2,.8,.2,1) var(--rv-d,0ms)}
+@media(prefers-reduced-motion:reduce){.cmd-row button .ck path{animation:none}.cmd-row button:active{transform:none}[data-rv]{opacity:1;transform:none;transition:none}}
+@media print{[data-rv]{opacity:1;transform:none;transition:none}}
