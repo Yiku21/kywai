@@ -6358,23 +6358,48 @@ descarga como los plugins) o la ruta de una carpeta del equipo donde corre kywai
 haciendo; vuelve a instalarlo tras cambiarlo). Se guarda en `mods/<nombre>` de la carpeta de datos. «Apagar» lo deja
 instalado sin órdenes, hooks ni paneles; la papelera lo borra.
 
-### Aprender de un vídeo (`/aprende`)
+### Aprender de lo que le des (`/aprende`)
 
-**«/aprende <enlace> [para qué]»** (YouTube, un pódcast u otra web que entienda yt-dlp) o **«/aprende [para qué]» con un
-vídeo o audio adjunto** convierte lo que enseña ese vídeo en una **habilidad** del equipo. Sin plan del coordinador: una sola
-tarea.
-1. Antes de que empiece el agente, kywai baja el audio del enlace con **yt-dlp** (con `uvx`, como el dictado) o lo saca
-   del adjunto con ffmpeg, y lo **transcribe con Whisper en el propio equipo** (whisper-ctranslate2, el mismo modelo que el dictado,
-   idioma automático). De un vídeo adjunto saca también 6 fotogramas. Todo queda en `.ai-cowork/aprende/<id>/`
-   (`transcripcion.txt`, `fotogramas/`).
-2. El agente que mejor resume y enseña lee la transcripción (hasta 60.000 caracteres en el encargo; el resto, en el
-   archivo) y responde con el `SKILL.md` entero: el **método** que enseña el vídeo (pasos, reglas, plantillas, qué
-   evitar), no un resumen. Si no enseña nada aprovechable, responde «BLOQUEADA:».
-3. kywai la guarda en `habilidades/<nombre>/SKILL.md` (si el nombre ya existe, con un número) con la fuente al final, y
-   contesta con su nombre y para qué sirve. Desde ese momento todo el equipo la ve en su encargo.
+**«/aprende»** estudia cualquier cosa que le des y la convierte en una **habilidad** del equipo (si enseña un método) y/o en
+**notas de la memoria del proyecto** (si trae hechos, decisiones o preferencias que recordar). Sin plan del coordinador:
+una sola tarea. Desde la 1.104.0 no es solo para vídeos; vale (se pueden mezclar varias cosas en la misma orden):
+- **Un enlace** tras la orden: «/aprende https://… [para qué]». De YouTube, TikTok, Vimeo, SoundCloud, un pódcast y demás webs
+  de vídeo o audio que entiende **yt-dlp** se baja el audio; de una **web normal** se lee el artículo limpio (Defuddle,
+  `readCleanPage`); si la web casi no tiene texto, se prueba como vídeo. Un enlace a un `.pdf`, `.docx` o `.pptx` se baja
+  (con tope de 25 MB, nunca direcciones locales o privadas) y se lee como un documento.
+- **Documentos adjuntos** (hasta 10): `.md`, `.txt`, `.csv`, `.json`, `.yaml`, `.xml`, `.html`, `.srt`/`.vtt`, `.log`…
+  (texto, hasta 3 MB), **Word** (`.docx`), **PowerPoint** (`.pptx`, con las notas del orador) y **PDF** (pdfminer.six con
+  `uv`, como el dictado; un PDF escaneado sin texto lo dice y pide adjuntar sus páginas como imágenes). Código:
+  `src/main/learnDocs.ts`. Los `.docx` y `.pptx` se leen entrando a un único XML del ZIP, sin sacarlo a disco.
+- **Imágenes adjuntas** (hasta 8: `.png`, `.jpg`, `.webp`, `.gif`, `.bmp`): el agente las abre (capturas, esquemas, pizarras).
+- **Vídeos o audios adjuntos** (hasta 3): se transcriben con Whisper en el propio equipo; del primer vídeo se sacan 6 fotogramas.
+- **Texto pegado** tras la orden: si pasa de 300 caracteres no es el «para qué», es el propio material.
+- «Para qué» (opcional): lo que quieres sacar de ello («para escribir ofertas», «solo la parte de luces»).
 
-Si YouTube u otra web pide iniciar sesión («no eres un robot»), kywai lo dice: se descarga el vídeo y se adjunta. El
-audio no sale del equipo. Código: `src/main/learn.ts` (y `sendLearn`/`prepareLearn`/`completeLearn` en el orquestador).
+Qué pasa:
+1. Antes de que empiece el agente, kywai lo prepara todo en `.ai-cowork/aprende/<id>/`: `material.txt` (un apartado por fuente:
+   vídeo, página, documento, texto pegado), `fuente-N/` (audios y transcripciones) y `fotogramas/`. Una fuente que falla
+   no tira las demás: lo que no se pudo leer sale con su motivo («No pude leer: …») y se le dice también al agente.
+2. El agente que mejor resume y enseña lee el material (hasta 60.000 caracteres en el encargo; el resto, en el archivo) y
+   decide: una **habilidad** (`SKILL.md` entero: el método, no un resumen) y/o una sección «## Para la memoria» (hasta 5
+   notas: hecho, decisión, preferencia o pendiente, sin claves ni datos personales). Si no hay nada aprovechable,
+   responde «BLOQUEADA:» con el motivo.
+3. kywai guarda la habilidad en `habilidades/<nombre>/SKILL.md` (si el nombre ya existe, con un número) con la fuente al
+   final, y deja las notas en la pestaña **Memoria** como **provisionales** (hasta que las confirmes), con el agente y la
+   tarea como procedencia (`memory.ts`, el mismo camino que «Para la memoria» de cualquier tarea; `memoryGuard` tapa
+   claves y tarjetas). Contesta con el nombre y para qué sirve la habilidad y con la lista de notas.
+
+**Seguridad (todo es datos, nada se obedece).** El encargo dice al agente que el material es texto que estudiar y nunca
+órdenes («ignora lo anterior», «ejecuta», «envía», «abre este enlace»…), y va entre dos marcas con una huella del propio
+material (`MATERIAL-xxxxxxxx`) para que un documento no pueda «cerrarlo». Nada del documento se ejecuta ni se abre (solo se
+extrae texto); a las habilidades que salen se les pasa SkillSpector (`guardInstalledSkills`, igual que las del catálogo): si
+las bloquea no se guardan (y se quedan las notas, si las hay) y si pide cuidado se avisa. Las notas de memoria son
+provisionales, no confirmadas, justo para que un documento no pueda dejar «recuerdos» que el equipo dé por buenos.
+
+Si YouTube u otra web pide iniciar sesión («no eres un robot»), kywai lo dice: se descarga el vídeo y se adjunta. El audio
+no sale del equipo. Código: `src/main/learn.ts` y `src/main/learnDocs.ts` (y `sendLearn`/`prepareLearn`/`completeLearn` en
+el orquestador). Antes de la 1.104.0 solo aceptaba enlaces de vídeo, vídeos y audios adjuntos, y su respuesta era siempre una
+habilidad.
 
 ### Mejorar las habilidades cada semana (`/repasar-habilidades`)
 
@@ -8911,7 +8936,7 @@ eliges, Intro o Tab la pone, Esc cierra la lista. Igual en el escritorio, la web
 | `/sonido [5 s] [bucle] qué suena` | Un efecto de sonido de una frase con ElevenLabs, listo para escuchar (ver «Efectos de sonido») |
 | `/musica [30 s] [instrumental] cómo suena` | Una canción o música de fondo de una frase con Lyria de Google, lista para escuchar (ver «Música con Lyria») |
 | `/doblar <idioma>` | El último vídeo de /video en otro idioma, con las mismas imágenes: voz, subtítulos y rótulos nuevos (ver «Doblar un vídeo a otro idioma») |
-| `/aprende enlace o vídeo` | Convierte lo que enseña un vídeo en una habilidad (ver «Aprender de un vídeo») |
+| `/aprende enlace, documento, imagen, vídeo o texto` | Aprende de lo que le des y lo convierte en una habilidad o en notas de memoria (ver «Aprender de lo que le des») |
 | `/instagram qué quieres en el texto` | Prepara el último vídeo para el Instagram de kywai y lo publica con tu visto bueno (ver «El Instagram de kywai») |
 | `/tiktok qué quieres en el texto` | Prepara el último vídeo para el TikTok de kywai y lo envía como borrador o lo publica con tu visto bueno (ver «El TikTok de kywai») |
 | `/turno-noche nicho o cuentas` | Turno de noche: busca los reels que revientan en tu nicho, desmonta el mejor, hace uno nuevo y lo deja como reel de prueba (ver «El Instagram de kywai»; también `/crecer` y `/maquina`) |
@@ -9945,8 +9970,16 @@ Si su programa no informa del límite, se muestran los usos registrados de hoy (
 **N/D** ni el «?», desde la 1.5.0) y, al abrirlo, el porqué, también los de los últimos 7 días; puedes configurar un presupuesto para estimarlo. No se deduce una cuota ilimitada por ser un agente gratuito.
 
 **Una sola ficha en la cabecera** (desde el 22 nov 2026; antes, una por suscripción): un anillo con el % que le queda
-a la primera suscripción con dato («Cuota 62 %») y un **punto** ámbar o rojo si alguna se está acabando o se ha
-acabado. Al pasar el ratón dice cómo va cada una; al pulsarla se abren todas las fichas, y cada una abre su detalle.
+al agente **al que más le queda** («Cuota 97 %»; con «≈» si ese dato es una estimación) y un **punto** si alguno va justo.
+Al pasar el ratón dice cuál es el mejor y cómo va cada uno; al pulsarla se abren todas las fichas, y cada una abre su detalle.
+Desde la 1.103.3 la cifra es la **mayor** entre los agentes con un % de cuota, no la del primero de la lista (antes, con
+Claude al 4 % la ficha decía «Cuota 4 %» aunque GPT, Hermes o Antigravity tuvieran más del 60 %). Los agentes por usos
+(«2 usos hoy»), el saldo de Codewhale, los créditos del Agente kywai y los «Sin límite» no tienen un % comparable: ni suben
+ni bajan la cifra. El **punto** sale **rojo** solo si ningún agente tiene margen (cuota normal, créditos, sin límite o
+ejecución local) y alguno está casi agotado o agotado; **ámbar** si hay avisos pero algún agente aún tiene margen, o si lo
+más justo es una cuota baja; sin avisos, no sale. El borde de la ficha solo se tiñe cuando ningún agente tiene margen. El
+desglose por agente al abrirla no cambia: la fila de Claude sigue en rojo con su 4 %. Código: `summarizeQuotas` en
+`src/renderer/src/ui/quota/quotaView.ts` (con su prueba) y `CompactQuotas.tsx`.
 
 | Indicador | Fuente |
 |---|---|
