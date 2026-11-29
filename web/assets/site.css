@@ -580,9 +580,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .upd-more { margin:28px 0 0; }
 .upd-page [hidden] { display:none !important; }
 @media(max-width:700px) { .upd-stats { grid-template-columns:1fr; }.upd-search { max-width:none; }.upd-day summary { padding:14px 16px; }.upd-day ul { padding:2px 14px 16px; }.upd-milestones { padding-left:22px; }.upd-milestones li::before { left:-29px; } }
-.pricing-trial{border-color:var(--green);box-shadow:inset 0 3px var(--green)}
-.plan-trial{display:flex;flex-direction:column;gap:8px;margin-top:16px;padding:12px 14px;border:1px solid var(--green);border-radius:12px;background:color-mix(in srgb,var(--green) 10%,transparent);font-size:14px;line-height:1.5;color:var(--fg)}
-.trial-badge{align-self:flex-start;padding:3px 10px;border-radius:999px;border:1px solid var(--green);color:var(--green);font-size:13px;font-weight:700;letter-spacing:.03em}
+/* Prueba gratis (29 nov): el distintivo «7 días gratis» es una banda verde pegada al borde superior de la tarjeta Cloud, por encima del título. */
+.pricing-grid-4{--cinta:44px;padding-top:var(--cinta)}
+.pricing-card.pricing-trial{position:relative;border-color:var(--green);border-top-left-radius:0;border-top-right-radius:0;box-shadow:0 0 0 1px var(--green),0 18px 50px -18px color-mix(in srgb,var(--green) 70%,transparent)}
+.trial-ribbon{position:absolute;left:-1px;right:-1px;bottom:100%;height:var(--cinta);display:flex;align-items:center;justify-content:center;gap:10px;border-radius:20px 20px 0 0;background:linear-gradient(100deg,var(--green) 0%,color-mix(in srgb,var(--green) 55%,#9af5cf) 50%,var(--green) 100%);background-size:220% 100%;color:var(--btn-fg);font:800 19px/1 var(--display);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;box-shadow:0 0 0 1px var(--green),0 -6px 28px -6px color-mix(in srgb,var(--green) 80%,transparent);animation:cinta-brillo 3.6s ease-in-out infinite}
+.trial-ribbon svg{flex:none}
+@keyframes cinta-brillo{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){.trial-ribbon{animation:none}}
+.plan-trial{margin-top:16px;padding:0 0 0 12px;border-left:3px solid var(--green);font-size:13.5px;line-height:1.5;color:var(--muted)}
+@media(max-width:760px){.pricing-trial{margin-top:var(--cinta)}.pricing-grid-4{padding-top:0}.pricing-trial+.pricing-card{margin-top:0}}
 
 /* Nota «Qué incluyen los planes»: solo texto bajo los planes, sin caja ni fondo. */
 .pricing-page .pricing-note{background:none;border:0;box-shadow:none;padding:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
