@@ -14,6 +14,8 @@
 #      mismos nombres de archivo y los latest*.yml de siempre: las apps instaladas se actualizan solas igual que antes.
 #      El instalador de Windows se firma con Azure Artifact Signing cuando están los secretos AZURE_* (ver
 #      «Firma del instalador de Windows» en docs/MANUAL.md); sin ellos sale sin firmar, como antes.
+#      La app de macOS se firma con Developer ID y se notariza con Apple cuando están los cinco secretos APPLE_* (ver
+#      «Firma y notarización de la app de Mac» en docs/MANUAL.md); sin ellos sale firmada «ad hoc», como antes.
 #
 # Al ser un repositorio público, los minutos de GitHub Actions no cuestan nada. El código se baja con una llave de
 # despliegue de SOLO LECTURA (secreto KYWAI_CODIGO_LLAVE). No hay disparador pull_request: nadie de fuera puede
@@ -191,11 +193,11 @@ jobs:
           - os: macos-latest
             nombre: macos-arm64
             parte: arm64
-            args: --mac dmg zip --arm64 -c.mac.identity=- -c.mac.hardenedRuntime=false
+            args: --mac dmg zip --arm64
           - os: macos-latest
             nombre: macos-x64
             parte: x64
-            args: --mac dmg zip --x64 -c.mac.identity=- -c.mac.hardenedRuntime=false
+            args: --mac dmg zip --x64
           - os: ubuntu-latest
             nombre: linux
             args: --linux AppImage --x64 --arm64
@@ -225,7 +227,16 @@ jobs:
       - name: Compilar
         working-directory: codigo
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # En macOS con la firma de Apple configurada se busca la identidad del certificado importado (CSC_LINK);
+          # en el resto, nada de buscar certificados sueltos.
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ runner.os == 'macOS' && secrets.APPLE_CERT_P12_BASE64 != '' && 'true' || 'false' }}
+          # Firma y notarización de la app de macOS (Developer ID + notarytool). El certificado .p12 va en base64 y la
+          # clave de la API de App Store Connect (.p8) como texto; los cinco o ninguno (ver el paso de abajo).
+          CSC_LINK: ${{ runner.os == 'macOS' && secrets.APPLE_CERT_P12_BASE64 || '' }}
+          CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_CERT_PASSWORD || '' }}
+          APPLE_API_KEY_P8: ${{ runner.os == 'macOS' && secrets.APPLE_API_KEY_P8 || '' }}
+          APPLE_API_KEY_ID: ${{ runner.os == 'macOS' && secrets.APPLE_API_KEY_ID || '' }}
+          APPLE_API_ISSUER: ${{ runner.os == 'macOS' && secrets.APPLE_API_ISSUER || '' }}
           # Firma del instalador de Windows con Azure Artifact Signing (antes «Trusted Signing»). Si faltan los
           # secretos, se compila sin firmar como siempre. electron-builder firma la app, el desinstalador y el
           # instalador, y calcula los latest.yml después de firmar, así que las actualizaciones siguen cuadrando.
@@ -250,6 +261,24 @@ jobs:
           elif [ "$RUNNER_OS" = "Windows" ]; then
             echo "::warning::Faltan los secretos AZURE_* de la firma: el instalador de Windows sale sin firmar."
           fi
+          # macOS: con los cinco secretos de Apple, firma con Developer ID (hardened runtime) y notariza; el paso de
+          # electron-builder notariza solo cuando ve APPLE_API_KEY, APPLE_API_KEY_ID y APPLE_API_ISSUER. Si falta
+          # alguno, vuelve a la firma «ad hoc» de siempre: firmar sin notarizar sería peor (Gatekeeper la bloquearía).
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            if [ -n "$CSC_LINK" ] && [ -n "$CSC_KEY_PASSWORD" ] && [ -n "$APPLE_API_KEY_P8" ] \
+                && [ -n "$APPLE_API_KEY_ID" ] && [ -n "$APPLE_API_ISSUER" ]; then
+              echo "macOS: se firma con Developer ID y se notariza con Apple."
+              printf '%s\n' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+              chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+              export APPLE_API_KEY="$RUNNER_TEMP/AuthKey.p8"
+              echo "MAC_FIRMADO=1" >> "$GITHUB_ENV"
+            else
+              echo "::warning::Faltan secretos APPLE_*: la app de macOS sale con firma ad hoc, sin notarizar."
+              unset CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_P8 APPLE_API_KEY_ID APPLE_API_ISSUER
+              export CSC_IDENTITY_AUTO_DISCOVERY=false
+              firma+=(-c.mac.identity=- -c.mac.hardenedRuntime=false)
+            fi
+          fi
           npx electron-vite build
           npx electron-builder ${{ matrix.args }} --publish never "${firma[@]}" \
             -c.extraMetadata.version=${{ needs.revisar.outputs.version }} \
@@ -272,6 +301,20 @@ jobs:
           }
           # Si la firma está configurada y el .exe no sale firmado, no se publica: mejor ninguna versión que una a medias.
           if ($fallos -gt 0) { Write-Output '::error::El instalador no salió firmado.'; exit 1 }
+      - name: Comprobar la firma y la notarización de macOS
+        if: runner.os == 'macOS' && env.MAC_FIRMADO == '1'
+        run: |
+          # Si la firma de Apple está configurada y la app no sale firmada por Developer ID, notarizada y con el sello
+          # puesto, no se publica: mejor ninguna versión que una que Gatekeeper bloquee.
+          fallos=0
+          for app in $(find codigo/release -maxdepth 2 -name '*.app' -type d); do
+            echo "== $app"
+            codesign --verify --deep --strict --verbose=2 "$app" || fallos=$((fallos + 1))
+            codesign -dv --verbose=2 "$app" 2>&1 | grep -E '^(Authority=Developer ID Application|TeamIdentifier|flags=)' || fallos=$((fallos + 1))
+            spctl --assess --type execute --verbose=4 "$app" || fallos=$((fallos + 1))
+            xcrun stapler validate "$app" || fallos=$((fallos + 1))
+          done
+          [ "$fallos" -eq 0 ] || { echo "::error::La app de macOS no salió firmada y notarizada."; exit 1; }
       - name: Guardar aparte el latest-mac.yml de esta mitad
         if: matrix.parte != ''
         run: mv codigo/release/latest-mac.yml "codigo/release/parte-latest-mac-${{ matrix.parte }}.yml"
@@ -337,15 +380,19 @@ jobs:
           V: ${{ needs.revisar.outputs.version }}
           TARGET: ${{ needs.revisar.outputs.escaparate }}
           FIRMADO: ${{ secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_FIRMA_PERFIL != '' }}
+          FIRMADO_MAC: ${{ secrets.APPLE_CERT_P12_BASE64 != '' && secrets.APPLE_CERT_PASSWORD != '' && secrets.APPLE_API_KEY_P8 != '' && secrets.APPLE_API_KEY_ID != '' && secrets.APPLE_API_ISSUER != '' }}
         run: |
           ls -la dist
-          # Si se compiló con firma (el paso «Comprobar la firma de Windows» para el flujo si no salió), las notas lo dicen.
+          # Si se compiló con firma (los pasos «Comprobar la firma…» paran el flujo si no salió), las notas lo dicen.
           if [ "$FIRMADO" = "true" ]; then
-            AVISO_FIRMA='The Windows installer is code-signed. For the first weeks Windows may still say it does not recognise the app: click "More info" → "Run anyway". The macOS and Linux apps are not code-signed yet:'
-            AVISO_WIN=''
+            AVISO_WIN='- **Windows:** the installer is code-signed. For the first weeks Windows may still say it does not recognise the app: click "More info" → "Run anyway".'
           else
-            AVISO_FIRMA='The apps are not code-signed yet:'
             AVISO_WIN='- **Windows:** if SmartScreen warns you, click "More info" → "Run anyway".'
+          fi
+          if [ "$FIRMADO_MAC" = "true" ]; then
+            AVISO_MAC='- **macOS:** the app is signed and notarized by Apple: drag it to Applications and open it.'
+          else
+            AVISO_MAC='- **macOS:** not signed by Apple yet. Drag the app to Applications, then right-click it → Open (only the first time). If macOS says it is damaged, run `xattr -cr "/Applications/kywai.app"` in Terminal.'
           fi
           cat > notas.md <<EOF
           Once installed, kywai checks for a newer version every time it opens.
@@ -359,10 +406,10 @@ jobs:
           | Linux ARM | \`kywai-${V}-arm64.AppImage\` |
           | Android (Órbita, the phone app) | \`kywai-orbita.apk\` |
 
-          ${AVISO_FIRMA}
+          Code signing:
           ${AVISO_WIN}
-          - **macOS:** drag the app to Applications, then right-click it → Open (only the first time). If macOS says it is damaged, run \`xattr -cr "/Applications/kywai.app"\` in Terminal.
-          - **Linux:** \`chmod +x kywai-*.AppImage\` and open it.
+          ${AVISO_MAC}
+          - **Linux:** not code-signed. \`chmod +x kywai-*.AppImage\` and open it.
           - **Android:** open \`kywai-orbita.apk\` on the phone and allow installing apps from that source.
 
           You still need at least one AI agent (Claude Code, Codex CLI, Gemini CLI, a local model…). The setup assistant installs and signs in to them on first launch.
