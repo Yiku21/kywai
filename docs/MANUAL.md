@@ -306,9 +306,21 @@ con barra de progreso:
    español). Mientras no se termine el asistente, el motor lo vuelve a mirar en cada arranque y lo guarda en
    `config.language`; la ventana lo sigue (si en ese equipo se eligió otro a mano, manda ese). Si se
    cambia aquí, la ventana se recarga y vuelve al paso 2.
-2. **¿Con qué agente empiezas?**: nada viene marcado ni sale como «Recomendado» (desde el 25 nov 2026 Hermes con
-   OmniRoute es una opción más): Claude, Codex, Gemini y Hermes, y «Ver todos los agentes» abre el catálogo completo. «Siguiente» lo añade al equipo
-   (`addAgent`). Si es el único, Hermes también trabaja (`plannerOnly: false`), como en kywai cloud.
+2. **El Agente kywai ya viene puesto** (1.97.1; en la 1.97.0 se ofrecía como opción y Yil pidió que no se eligiera,
+   sino que ya estuviera): para quien no sabe de ordenadores, elegir y configurar agentes es lo más difícil, así que
+   si el portal dice que se puede usar (`getKywaiAgent`: disponible, o falta enlazar la cuenta) **no hay pantalla de
+   elegir**. El asistente pasa a **3 pasos**: bienvenida (con su robot, el idioma y lo que cuesta: 1 crédito cada 20
+   respuestas, con créditos de regalo) → «Empezar» lo añade al equipo (`addAgent`, sin instalar ningún programa) y
+   pasa a enlazar la cuenta kywai (botón + código, sin claves; crearla es gratis), que **se prueba sola** en cuanto el
+   portal la acepta (`KywaiIncluded onReady`, `ConfigureAgent firstRun`) → listo. Si el modelo está ocupado lo dice
+   («puedes seguir y responderá en cuanto vuelva»). El botón pequeño «Prefiero empezar con otro agente» abre la lista de
+   siempre: **¿Con qué agente empiezas?** sin nada marcado ni «Recomendado» (desde el 25 nov 2026 Hermes con OmniRoute
+   es una opción más): Claude, Codex, Gemini y Hermes, y «Ver todos los agentes» abre el catálogo completo; «Siguiente»
+   lo añade (`addAgent`). Si el portal no lo ofrece (modelo apagado y sin cuenta que enlazar) o aún no ha contestado,
+   se usa esa misma lista de 5 pasos. Cuando después añade Claude, Codex u otro, ese pasa a coordinar y el Agente
+   kywai **se queda** en el equipo para lo corto (`joinPlanners`); quien ya tenía equipo no ve este asistente y no
+   cambia nada. Si hay otro agente de por medio, Hermes, si es el único, también trabaja (`plannerOnly: false`),
+   como en kywai cloud.
 3. **Instalamos lo que falta**: su programa (y Node.js o Python si hacen falta) con un clic, o «Descargar» y
    «Comprobar» si no se puede instalar desde la app. Con Hermes avisa de que OmniRoute se instala en el paso 4.
 4. **Conéctalo y pruébalo**: la misma pantalla de «Configura {agente}» (`ConfigureAgent` con `firstRun`): cada agente
@@ -1345,7 +1357,7 @@ necesitan conexión; Álvaro y Jorge, de Edge, sí la necesitan siempre. Cuando 
 «Sonó con Piper · Claudia»); si no ves ese aviso, esa app aún no tiene esta versión. Si una voz no se puede preparar en ese equipo, la muestra ▶ lo
 dice (por ejemplo, «No se pudo instalar Piper») en vez de sonar con otra; al leer las respuestas, kywai lee con la voz
 de reserva para no quedarse callado y lo avisa al pasar el ratón por el altavoz. En kywai cloud la imagen trae Piper y
-sus seis voces ya bajadas. Sin elegir, en español lee **Lucía de KittenTTS** (desde la 1.30.0: en la comparación
+sus seis voces ya bajadas, y además **la muestra ▶ de cada voz gratis (KittenTTS, Piper, Kokoro y Edge) viene ya grabada** en la imagen (`<estudio compartido>/muestras/<motor>-<voz>.mp3`, la frase de muestra en el idioma de cada voz; `src/shared/voiceSamples.ts` define el plan y `docker/crear-muestras-voz.mjs` de kywai-cloud las graba al construir la imagen): al pulsar ▶ solo se reproduce ese audio, sin generar nada ni cargar el modelo en la cuenta; una voz sin muestra grabada se genera, una vez, como antes. Sin elegir, en español lee **Lucía de KittenTTS** (desde la 1.30.0: en la comparación
 del 24 nov sonó mejor que Kokoro y no necesita internet; si no se puede preparar, lee la de reserva y lo avisa); en
 inglés, la primera de los vídeos (Bella, de Kokoro).
 
@@ -1864,6 +1876,18 @@ kywai no es solo para los agentes de fábrica: es una plataforma donde conectas 
   En la ventana de «Iniciar sesión» entra con la **otra** cuenta: si el navegador entra solo con la de siempre, cierra
   sesión en claude.ai o chatgpt.com (o copia el enlace en una ventana privada). En Gemini, lo más fácil es pegar otra
   clave de Google AI Studio en su fila.
+  - **En kywai Cloud** (la ventana está en el navegador, la app de escritorio conectada al espacio u Órbita), la otra
+    cuenta de **Claude** tiene su propio botón **«Iniciar sesión con otra cuenta de Claude»** en el paso «Conéctalo»: el
+    mismo `claude setup-token` de siempre, y el token queda guardado solo para ese agente (`cloud:<id>`). Al lanzarlo,
+    `accountLaunch` no le quita ese token (sí el de cualquier otra cuenta) y usa su carpeta de sesión; el Claude de
+    siempre no se toca, y «Quitar cuenta» de la otra tampoco cierra la sesión de la de siempre. Codex y Gemini en el
+    espacio, de momento, solo se prueban (la ventana lo dice). Antes la ventana solo enseñaba «Usa la sesión que ya
+    tengas» y Claude B contestaba «Not logged in».
+  - **«Probar» en el idioma de la ventana**: el motor guarda un solo idioma para toda la cuenta (el último que se
+    eligió en cualquier dispositivo), así que los pasos («Su programa», «Cuenta o clave»…) y el error salían en inglés
+    aunque la ventana estuviera en español. `checkAgent(id, lang)` pasa el idioma de la ventana y el motor escribe esa
+    respuesta en él (`inLang`, main/i18nMain.ts). Una otra cuenta sin sesión dice «La sesión de esta cuenta no está
+    iniciada o caducó» en vez del «Not logged in» de Claude Code.
   - Cada cuenta guarda su sesión en su carpeta (`cuentas/<id>` en los datos de kywai) y kywai lanza siempre su programa
     con ella (`CLAUDE_CONFIG_DIR`, `CODEX_HOME` o `GEMINI_CLI_HOME`); en Mac, Claude Code separa también su entrada
     del llavero. Tu agente de siempre no se toca.
@@ -3612,7 +3636,7 @@ o no, cuánto tardó y el motivo que dio el programa.
 | Tareas de los agentes | Cada intento que acaba: hecho o fallido, con qué agente y el motivo del fallo |
 | Imágenes | Cada imagen pedida: con qué motor salió (se ve si casi todo acaba en el borrador gratis) o por qué ninguno la dio |
 | Vídeos | Cada montaje de `/video`, `/serie` y `/doblar` (en el equipo o en la nube) y cada película con estilo: hecho o fallido, cuánto tardó y el motivo |
-| Voz | Cada frase: la voz elegida que falla cuenta aunque la de reserva lo salve |
+| Voz | Cada frase leída: la voz elegida que falla cuenta aunque la de reserva lo salve. No cuentan las muestras ▶ del selector (son pruebas de quien elige voz) ni una voz que no existe en ese equipo (Carmen, de Siri, solo está en macOS y fuera de él ni se ofrece). En kywai cloud las voces se generan de una en una, para que probar varias a la vez no agote los 2 GB de la cuenta |
 | Edición de vídeo | Cada vídeo de `/editar` y cada clip de `/recortes` |
 | Demos de webs | Cada vídeo de `/demo` (de una web, de un repositorio o con presentador) |
 | Portadas | Cada tanda de `/miniatura` y cada portada de un reel |
@@ -3762,7 +3786,7 @@ y otra al terminar. Las guarda en un repositorio git propio (`workspace/instanta
 sin deshacer.
 
 **Mensajes directos sin herramientas** (28 nov 2026, 1.91.2): un mensaje directo a un modelo abierto (Agente kywai,
-Agente sin censura, LM Studio, Colibri…) es una charla sin herramientas: no puede tocar archivos. Por eso **no lleva
+LM Studio, Colibri…) es una charla sin herramientas: no puede tocar archivos. Por eso **no lleva
 instantáneas** ni recorrido de la carpeta para buscar entregables (antes, un «hola» tardaba unos 10 s en cerrarse
 aunque el modelo contestara en 0,2 s). Está en `chatWithoutFiles` (`src/main/orchestrator.ts`, prueba en
 `mensajeDirectoSinFotos.test.ts`). El **registro de cada tarea** anota «Preparar la tarea… tardó N s» y «Cerrar la
@@ -4349,20 +4373,17 @@ proyecto. El coordinador y cada agente la leen en cada encargo, así que sobrevi
 reinicios:
 
 - **Instrucciones para los agentes**: normas tuyas que todos siguen siempre (cómo probar, estilo, qué no tocar…).
-- **Código escueto (Ponytail)**: interruptor debajo de las instrucciones, por proyecto y **encendido de fábrica**
-  (desde la 1.93.0; antes venía apagado). Vale para todos los chats y proyectos, también los que ya existían y
-  nunca lo habían tocado. Si lo apagas en un proyecto, queda **apagado** ahí: tu elección se guarda en el
-  `project.json` y no se vuelve a imponer al actualizar. (Quien lo apagó antes de la 1.93.0 no dejó huella, porque
-  el apagado no se guardaba: esos proyectos pasan a encendido y hay que volver a apagarlos si se quiere.)
-  Encendido, el encargo de cada tarea con archivos lleva las reglas de [Ponytail](https://github.com/DietrichGebert/ponytail)
+- **Código escueto (Ponytail)**: interruptor debajo de las instrucciones, por proyecto y **apagado de fábrica**: es
+  una opción que cada quien enciende o apaga, no algo impuesto. (De la 1.93.0 a la 1.98.2 vino encendido en todos
+  los proyectos; desde la 1.98.3 vuelve a venir apagado y solo está encendido en los proyectos donde lo enciendes
+  tú. Un proyecto donde lo habías apagado sigue apagado.) Al encenderlo se descargan las reglas (hace falta
+  conexión; sin ella no se enciende y dice por qué). Encendido, el encargo de cada tarea con archivos lleva las reglas de [Ponytail](https://github.com/DietrichGebert/ponytail)
   (licencia MIT): el código mínimo que resuelve la tarea entera, reutilizando lo que ya hay en el proyecto, la
   librería estándar o una dependencia instalada antes de escribir nada, y sin opciones ni abstracciones que nadie
   pidió. Nunca recorta la tarea, las pruebas, la validación ni la seguridad. El verificador añade, después de su
   veredicto, una nota «Código de más:» con hasta 3 casos; es solo informativa y no cuenta como fallo. Las reglas
-  no van dentro de kywai: se descargan solas de GitHub a `extensiones/ponytail` de la carpeta de trabajo (fuera de
-  «habilidades», para que no las vean los demás proyectos) al arrancar y al preparar un encargo, una vez cada
-  10 minutos como mucho y sin avisar si no hay red; hasta que están, los encargos salen sin ellas. Al volver a
-  encender el interruptor a mano, sin conexión no se enciende y dice por qué. Las órdenes `/ponytail …` del propio Ponytail no se usan aquí.
+  no van dentro de kywai: se descargan de GitHub a `extensiones/ponytail` de la carpeta de trabajo (fuera de
+  «habilidades», para que no las vean los demás proyectos) la primera vez que enciendes el interruptor. Las órdenes `/ponytail …` del propio Ponytail no se usan aquí.
   Instalarla desde Extensiones → Habilidades, en cambio, la deja a la vista de todos los proyectos.
 - **Memoria**: decisiones, preferencias, hechos y pendientes, cada uno con quién lo aportó (tú o qué agente, en
   qué tarea), cuándo y su estado:
@@ -4548,11 +4569,29 @@ corregir con un final claro; solo publica un bucle en Loop Library si el usuario
 habilidades) y Social Media Skills (estrategia, calendario y textos para redes). El 24 nov 2026 (v1.27.3) se sumaron I Have ADHD (respuestas con el siguiente paso primero y pasos numerados; se activa con /i-have-adhd y se apaga con «stop adhd mode») y Career Ops (buscar trabajo: evaluar ofertas, CV, cartas, entrevistas; para sus modos necesita el programa career-ops y lo pregunta antes de instalarlo). El mismo día (v1.29.11) llegaron las Reglas de Karpathy (no suponer, lo más sencillo, cambios quirúrgicos y una meta comprobable). El 25 nov 2026 (v1.34.0) llegó vgpu (`vercel-labs/vgpu`, MIT), la librería WebGPU de Vercel pensada para agentes: efectos 3D, luz y shaders (lava, cristal, partículas) en webs que se compilan con npm, con su galería y sus órdenes `npx vgpu docs`, `examples` y `check`. El 26 nov 2026 (v1.46.1, vigía ronda 7) llegó Hyper Elements (`hyper-elements/hyper-elements`, MIT, del equipo de Unlayer), con dos habilidades: `hyper-elements` (correos que salen bien en Outlook y Gmail, páginas, documentos y PDF, e imágenes PNG o SVG, todo con componentes de React de `@hyper-elements/react`; el agente instala el paquete en el proyecto si falta y comprueba el diseño con `validate()`/`outline()`) y `email-testing` (ver un correo en Outlook, Gmail, Apple Mail y otros clientes, gratis y en el equipo, con `@hyper-elements/email-clients`). Ninguna lanza órdenes al cargarse. El 26 nov 2026 (v1.50.0, reel de duncanrogoff) llegó Cybersecurity Skills (`mukul975/Anthropic-Cybersecurity-Skills`, Apache-2.0): de sus 818 habilidades solo entran las de defender y revisar lo que se programa, las de los temas `web-application-security`, `api-security`, `cloud-security`, `container-security`, `devsecops`, `supply-chain-security`, `ai-security`, `cryptography` y `vulnerability-management` (unas 250; se filtran por el campo `subdomain:` de su SKILL.md con `subdomains` en `PACK_SOURCES`, sin mayúsculas ni guiones). Las de ataque, malware, forense, control industrial y pruebas de intrusión se quedan fuera a propósito. Con la fuente nueva se añadió `max` (tope de habilidades por fuente, 150 por defecto): Scientific Skills, que ya tiene más de 160, sube a 250 y no pierde las últimas. Get Shit Done se quedó fuera: no trae SKILL.md, su instalador genera las habilidades con hooks propios y se solapa con Superpowers y Planning with Files. De estas solo se copian los SKILL.md y sus archivos: los hooks y los instaladores que
 traen algunas (Planning with Files, Taste Skill) no se ejecutan. Una habilidad en la raíz de su repositorio lleva sus
 carpetas (como `references/`), menos las de pruebas y las ocultas; con `only`, si la misma sale copiada en varias
-carpetas, vale la primera. Fuera a propósito: ECC y gstack (marcos con hooks que se solapan con Superpowers), Caveman
+carpetas, vale la primera. Fuera a propósito: gstack (marco con hooks que se solapa con Superpowers), Caveman
 (cambia el estilo de todas las respuestas y su programa manda estadísticas), Ponytail (va con su interruptor por proyecto, apagado porque la calidad va
 primero), Remotion Skills y remocn (Remotion pide licencia a las empresas) y lo que kywai ya instala solo cuando hace
 falta (estudio de vídeo, PPT Master, Instagram). claude-mem y billion-context no son habilidades sino programas (y
 billion-context pide citarlo en todo producto que lo use), así que no van.
+
+**ECC y Watch en el paquete (v1.98.0, 29 nov 2026, a petición del dueño: «que lo tenga ya de por sí en la app»).**
+- **ECC (Everything Claude Code, `affaan-m/ECC`, MIT):** 300 de sus 328 habilidades (TDD, revisión de código,
+  seguridad, pruebas E2E, bases de datos, despliegue, patrones por lenguaje y framework, investigación, marketing…) y
+  18 de sus 72 subagentes como habilidades `agente-<nombre>` (planificador, arquitecto, revisor de código y de
+  seguridad, guía de TDD, reparador de compilaciones, limpiador, documentador, rendimiento, SEO…). Se baja el repositorio
+  una sola vez (~36 MB) y de él salen las dos cosas: `PackSource.agents` (`planAgents` en `skillPack.ts` rehace la
+  cabecera con solo `name` y `description` y avisa de que es un perfil: «sigue estas instrucciones como si fueras ese
+  especialista»). Quedan fuera (`PackSource.exclude`, 28) las que dependen de los ganchos y del instalador de ECC (no
+  existen en kywai: `gateguard`, `hookify-rules`, `configure-ecc`, `ecc-guide`, `ecc-recipes`…), las que kywai ya hace
+  por su cuenta (`continuous-learning`, `unified-memory`, `security-scan` → «/seguridad») y las de ataque
+  (`security-bounty-hunter`, `osint-investigation`), igual que en Cybersecurity Skills. No se traen sus ganchos (son de
+  Claude Code y chocarían con los de kywai), ni su escáner AgentShield (kywai tiene «/seguridad» y SkillSpector), ni su
+  aprendizaje continuo (kywai tiene «Aprende de ti»).
+- **Watch (`bradautomates/claude-video`, MIT):** la habilidad `watch` con sus scripts de Python. Es el motor
+  **Gemini**: con una clave gratis de Google AI Studio, Gemini ve el vídeo entero (imagen y sonido) y contesta con
+  minutos; sin clave, fotogramas y subtítulos con ffmpeg y yt-dlp. kywai ya trae su propia herramienta `ver_video`
+  (apartado «Ver un vídeo»), que no necesita claves; `watch` es para quien quiera que lo mire Gemini.
 
 **Para que no gaste de más**, el paquete no se lista habilidad por habilidad en cada encargo (serían cientos de
 líneas). El agente ve una línea por tema («- Superpowers (14): planificar, TDD, depurar…»), y kywai le pega enteras,
@@ -4774,6 +4813,33 @@ usa por dentro) hace `require("@mixmark-io/domino")` en tiempo de ejecución. Po
 `dependencies`: la app instalada y la imagen de la nube (`npm ci --omit=dev`) solo llevan esas, y sin él la app se cae
 al arrancar (22 nov: seis despliegues de la nube se pararon solos por esto). Cualquier dependencia nueva del proceso
 principal que no se meta entera en el paquete tiene que ir en `dependencies`.
+
+### Ver un vídeo: la herramienta `ver_video` (v1.98.0, 29 nov 2026)
+
+Idea de **Watch** (`bradautomates/claude-video`, MIT), hecha nativa a petición del dueño: el agente mira un vídeo sin
+instalar nada ni pedir claves. La herramienta de kywai **`ver_video`** (en las tareas con carpeta, junto a
+`generar_imagen`; el coordinador no la lleva) recibe `fuente` (un enlace http(s) público o un archivo de la carpeta de
+la tarea), `pregunta` (opcional: qué busca), `desde` y `hasta` (para ver solo un tramo; acepta `90`, `1:30` o `1:02:03`),
+`detalle` (`solo texto`, `rapido` 8 fotogramas, `normal` 16, `a fondo` 32) y `transcribir` (por defecto sí).
+- **Qué devuelve:** un informe con título, duración, el texto de lo que se dice con minutos, y la lista de fotogramas
+  con su minuto y su ruta relativa (`.ai-cowork/video-visto/<id>/fotograma-01.jpg`), más **una hoja de contacto** (todos
+  los fotogramas en una sola imagen) que el modelo ve directamente. Quien no puede recibir imágenes (los modelos
+  locales, herramienta `watch_video`) recibe solo el texto.
+- **De dónde sale el texto:** primero los subtítulos del enlace (yt-dlp), y si no hay, Whisper local (`footage.ts`,
+  `transcribeWords`, el mismo de «Edita tu vídeo»). Pasados 40 minutos pide un tramo (`desde`/`hasta`) en vez de
+  tardar una hora; la transcripción de la respuesta se corta en 24.000 caracteres (el resto queda en
+  `transcripcion.txt` de esa carpeta).
+- **Lo que se baja:** un vídeo de un enlace se baja con la misma función que `/aprende` (`downloadVideo`, ahora con
+  `maxHeight`/`maxMB`: 480 p y 500 MB como mucho) y se borra al terminar; los fotogramas y el texto se quedan. Las
+  carpetas de más de 7 días se limpian solas (`cleanOldWatches`).
+- **Seguridad:** solo enlaces públicos (`isPublicWebUrl`: nada de `file://`, `localhost` ni la red de casa); el informe
+  no enseña rutas absolutas ni secretos (`redactSecrets`); la carpeta `.ai-cowork/video-visto` no sale en el chat como
+  «avances» (`progressFiles.ts`).
+- **Límites:** no oye el tono ni la música (solo palabras) y los fotogramas son una muestra, no el vídeo entero; para
+  que lo mire un modelo de vídeo, la habilidad `watch` del paquete (motor Gemini, clave gratis de Google AI Studio).
+- **Hermes** lo sabe (`coordinatorGuide.ts`, tema «ver vídeos»): sabe cuándo pedirlo y que un enlace de YouTube o de un
+  reel va por aquí, y `/aprende` es para guardar lo que se aprende de él.
+Código: `videoWatch.ts` (+ test), `coworkMcp.ts` (`videoTool`) y `agents/localTools.ts` (`watch_video`).
 
 ### Navegador de kywai: tus cuentas para los agentes
 
@@ -5524,6 +5590,13 @@ como **Agente kywai**, con el modelo Ornith.
   de antes en cuanto se actualizan. Si lo quitas, no vuelve a aparecer solo; puedes volver a ponerlo desde «Añadir un
   agente» (el catálogo lo enseña solo si el portal tiene el modelo encendido). Desde la 1.73.0 también se puede usar
   en la **app instalada en tu equipo**, con tu cuenta kywai (apartado «En la app de tu equipo», más abajo).
+- **Primer agente de una persona nueva** (1.97.1): ya viene puesto, no se ofrece para elegir. En kywai Cloud, la
+  bienvenida de Mi cuenta **salta sola el paso «Agente»** en cuanto el espacio está listo (si el modelo de kywai está
+  encendido en el portal): pasa directo a elegir tema y dice «Tu primer agente es el Agente kywai: ya está listo»; si
+  el espacio aún se prepara, cuenta que empezará con él. Otro agente se conecta luego en «Mis agentes» (o, antes de
+  que el espacio esté listo, en «Prefiero conectar otro agente»). En la app de escritorio, «Tu primer agente» lo trae
+  puesto (ver «Primera vez: Tu primer agente»). Si el modelo está ocupado, la persona ve el aviso y puede seguir; si
+  está apagado, la bienvenida de siempre. No cambia el cobro (1 crédito cada 20 respuestas) ni a quien ya tenía equipo.
 - **Quién coordina**: en un espacio recién creado coordina él, porque no hay nadie más. En cuanto conectas tu primer
   agente (Claude, Codex, Hermes…), ese pasa a coordinar y el Agente kywai queda para las tareas cortas. Si ya tenías
   equipo, tu coordinador no cambia. Al elegir agente en la bienvenida de Mi cuenta, el Agente kywai sigue activo.
@@ -5560,36 +5633,12 @@ créditos, 429 tope por minuto, 502 a 504 fuera de línea). La plantilla del age
 (`src/main/config.ts`) cuando el espacio es de kywai Cloud y no está en `removedAgents`; `joinPlanners` decide el orden
 de coordinación al añadir otro agente.
 
-### Agente sin censura: el modelo de kywai sin filtros, solo para administradores (1.90.0)
-
-El **Agente sin censura** es el mismo modelo propio de kywai (Ornith) en una versión sin filtros de contenido. Solo lo
-pueden usar las **cuentas de administración** de kywai Cloud (`PILOT_ADMIN_UIDS` en el portal); a cualquier otra cuenta
-el portal le dice que no está activado y el agente **no sale** en «Añadir un agente».
-
-- **Dónde está**: ⚙ → «Añadir un agente» → «Agente sin censura» (etiqueta «Créditos kywai»). Es el agente `kywai-sc`
-  (`KYWAI_SC_AGENT` en `src/shared/defaults.ts`), del proveedor `kywai` pero con el modelo `sincensura`. No viene con el
-  espacio ni se añade solo: lo añade quien lo quiere.
-- **Cómo trabaja**: solo cuando **lo nombras** («@Agente sin censura …») o lo eliges tú. **Nunca coordina** (no entra en
-  el orden de coordinadores), el reparto automático no le da tareas, ni las respuestas rápidas ⚡, ni los títulos o
-  resúmenes de chats, ni de respaldo de otro agente. A quien coordina se le dice que no le dé nada por su cuenta.
-- **Cuánto cuesta**: lo mismo que el Agente kywai, 1 crédito kywai cada 20 respuestas, con su propio contador y su
-  propio tope de 30 por minuto (no se mezcla con los del Agente kywai). Las cuentas de administración no pagan, pero
-  queda apuntado en «Uso y coste» («… sin censura»).
-- **Memoria**: una conversación de 65.536 tokens a la vez (una sola; las demás hacen cola). La app recorta lo que no
-  quepa, igual que con el Agente kywai.
-- **Por dentro**: otro `llama-server` en la MS-S1 B (puerto 8082, modelo Huihui-Ornith abliterated, clave propia) por el
-  mismo túnel y la misma pasarela, pero en otra ruta (`/api/modelo-sc/v1/*` del portal, `portal/modelo_local.py` de
-  kywai-cloud). La app lo lee con `kywaiAgentInfo(…, 'sc')` y llama a `/api/modelo-sc/estado`
-  (`src/main/agents/kywai.ts`, variante `sc`).
-- **Duerme cuando nadie le escribe (1.93.0)**: el `llama-server` de la B lleva `--sleep-idle-seconds 900`: a los 15 min
-  sin mensajes descarga el modelo de la memoria (unos 21 GiB de los 60,6 de la gráfica; el Agente kywai público no se
-  toca) y el siguiente mensaje lo vuelve a cargar solo (5-10 s con el archivo en caché, hasta ~1 min en frío). Dormido sigue
-  «en línea» (`/health` contesta 200), así que no se rechaza nada: el portal añade `sleeping` y `sleepAfter` a
-  `/api/modelo-sc/estado` (variable `KYWAI_MODELO_SC_DORMIR`; 0 = siempre cargado, que es lo de fábrica) deduciéndolo de la
-  hora del último mensaje, y la app avisa «Despertando el agente sin censura…» en el primer mensaje y, en ⚙ → «Configura
-  Agente sin censura», con una nota. Cómo encenderlo: «Que el modelo sin censura duerma cuando nadie le escribe» en `portal/DEPLOY.md` de kywai-cloud.
-- **Si no responde**: sale como «No disponible» (portal sin activar, B apagada o sin créditos) y el equipo sigue
-  como siempre con el resto de agentes.
+**Agente sin censura: retirado (29 nov 2026, 1.98.1).** Del 28 al 29 de noviembre de 2026 existió un segundo agente de este
+mismo proveedor, solo para cuentas de administración (otro modelo en la MS-S1 B, ruta `/api/modelo-sc` del portal). Se quitó
+del todo: lo usaban dos personas y costaba más de lo que daba. Quien lo tenía en su equipo lo pierde solo al actualizar:
+`mergeConfig` descarta cualquier agente de `RETIRED_AGENT_IDS` (`kywai-sc`) o con proveedor `kywai` y modelo `sincensura`, y su
+estación (`RETIRED_STATION_IDS`), sin tocar al resto del equipo (`src/shared/defaults.ts`, `src/main/config.ts`). Lleva su nota
+de parche («Se retira el Agente sin censura»).
 
 ### El Agente kywai primero: respuestas rápidas, lo corto de texto y chats largos (1.69.0)
 
@@ -11196,7 +11245,7 @@ es administrador ni le sale el enlace y la ruta da 403). Enseña una tarjeta por
 KYWAI-A, KYWAI-B; nunca direcciones): procesador (con gráfico de 2 o 24 horas), RAM, disco libre, temperatura, el túnel
 WireGuard (activo y hace cuánto saludó), el estado («En línea», «Atención», «Crítico», «Sin señal», «Sin conectar») y lo
 propio de cada una: espacios encendidos y lo que ocupan en CONTABO y KYWAI-A (más los contenedores Docker en la A); en
-KYWAI-B, la memoria y el uso de la gráfica, el Agente kywai y el Agente sin censura (servicio activo y plazas en uso) y las
+KYWAI-B, la memoria y el uso de la gráfica, el Agente kywai (servicio activo y plazas en uso) y las
 respuestas de hoy. Debajo, «Uso por espacios» (disco, CPU y RAM de cada espacio) y el botón **Salud**, que antes estaba en
 Administrar cuentas junto a las tarjetas de disco, procesador/RAM y «Ocupado por los espacios» (ahora Administrar cuentas
 solo lleva una tarjeta «Servidores» que enlaza aquí). La página se actualiza sola cada 30 s. Naranja desde 75 °C o 80 % de
