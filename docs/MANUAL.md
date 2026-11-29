@@ -6354,7 +6354,7 @@ charla…); Cine IA y los vídeos hechos en el equipo conectado no la usan.
 **«/imagen [vertical|horizontal] [alta calidad] [aspecto:<estilo>] qué quieres»** dibuja una imagen sin pasar por ningún agente: «/imagen
 un perro en la playa al atardecer», «/imagen vertical alta calidad retrato de una bruja». También valen `/imagenes`,
 `/image`, `/foto` y `/dibujo`. Sin forma sale cuadrada. `aspecto:<id>` (los 15 estilos de Cine IA, p. ej. `aspecto:anime-cine`, y desde la 1.88.0 otros 36 propios de la imagen,
-p. ej. `aspecto:oleo` o `aspecto:pegatina`; los pone **Imagen kywai** al elegir un estilo) añade el estilo al encargo;
+p. ej. `aspecto:oleo` o `aspecto:pegatina`; los pone **kywai Imagen** al elegir un estilo) añade el estilo al encargo;
 un id que no existe se ignora. `modo:referencia` o `modo:rehacer` (con una imagen adjunta) usa tu imagen de inspiración
 o la vuelve a dibujar en otro estilo conservando lo que sale en ella (desde la 1.88.0). Usa el motor de imágenes del usuario (`imageMaker.ts`, la misma
 cadena que las imágenes pedidas hablando, con «Rehacer con…» y la pregunta de con qué motor la primera vez); en kywai
@@ -6365,7 +6365,7 @@ proyecto. Código: `parseImageRequest` en `src/main/imageRequest.ts`, `sendImage
 `drawPlannedImages`); Órbita tiene la misma orden en `ChatCommands.kt` (desde la 1.71.0; la 1.70.0 y anteriores no la tenían,
 y por eso al escribir «/imagen» no salía en la lista).
 
-**La pantalla «Imagen kywai»** (`ImagenPanel.tsx`, desde la 1.88.0): la idea; **Tu imagen** (añadir una imagen, o arrastrarla, de
+**La pantalla «kywai Imagen»** (`ImagenPanel.tsx`, desde la 1.88.0): la idea; **Tu imagen** (añadir una imagen, o arrastrarla, de
 referencia o para rehacerla en otro estilo: `modo:referencia` / `modo:rehacer`; solo dibujan Gemini con la clave del usuario o
 Imágenes kywai, con Nano Banana Pro, así que con una imagen la Normal cuesta lo mismo que la Alta y no se vuelve a preguntar
 con qué motor); la forma; **tres calidades con su precio** (Normal 5, Alta 27, Máxima 4K 48 créditos, `IMAGEN_QUALITIES` en
@@ -7207,9 +7207,9 @@ plan que aprobar, sin informes ni archivos sueltos.
 
 **Cómo se pide** (en el escritorio, la web, Órbita y las rutinas):
 
-- **Con «Video kywai», la pantalla completa** (escritorio y web; desde la 1.75.0): al escribir `/video ` (o con la entrada
+- **Con «kywai Video», la pantalla completa** (escritorio y web; desde la 1.75.0): al escribir `/video ` (o con la entrada
   **Video** de la barra lateral, bajo «Te necesita», para quien no usa las órdenes «/») se abre una pantalla que cubre
-  toda la app, como una aplicación dentro de kywai, con su propio logo y su nombre arriba («Video kywai»), el fondo de
+  toda la app, como una aplicación dentro de kywai, con su propio logo y su nombre arriba («kywai Video»; desde la 1.94.3 las tres pantallas se llaman con «kywai» primero y la función después: «kywai Video», «kywai Imagen» y «kywai Música», con «kywai» en los colores de la marca), el fondo de
   puntos con un **oleaje continuo** y los colores de la marca (azul, verde y naranja de las tres gotas del logo): franjas
   de luz cruzan la pantalla y los puntos de la cresta crecen y brillan un poco; al pasar la ola vuelven a su tamaño. Es un
   lienzo común a las tres pantallas (`StudioBackground` + `studioWave.ts`: dos olas que avanzan en direcciones distintas,
@@ -7229,7 +7229,7 @@ plan que aprobar, sin informes ni archivos sueltos.
   en una esquina); los avisos de lo que falta (instalar, versión ligera, hacerlo en tu equipo) salen sobre la barra de
   abajo. Escribe las mismas marcas en el texto (`tipo:`, `aspecto:`, `personaje:`…), así que vale igual que el asistente
   por diapositivas, que sigue saliendo sobre el cuadro si cierras la pantalla con Escape o la X. Arriba, un selector
-  lleva a **Imagen kywai** y **Música kywai** (con la misma presentación, desde la 1.79.0): en **Imagen**, la idea, la
+  lleva a **kywai Imagen** y **kywai Música** (con la misma presentación, desde la 1.79.0): en **Imagen**, la idea, la
   forma, alta calidad y una galería con los 15 estilos con su imagen (más «Sin estilo (libre)»); en **Música**, la idea,
   la duración, «solo instrumental» y 8 géneros con su imagen (pop, rock, electrónica, lo-fi, épica de cine, acústica, hip
   hop y jazz; «Que elija kywai»), con su logo cada una; al enviar, la pantalla se cierra y el chat hace el encargo como si
@@ -7672,7 +7672,7 @@ ni créditos suficientes, sale el vídeo rápido de siempre y, si la razón la p
   `storyByDefault`); el nivel que sale marcado es «Calidad» (`CINE_DEFAULT_LEVEL`). Elegir otro tipo, o «Rápido», lo cambia.
 - Antes de gastar en vídeo, el flujo es el de siempre: guion gráfico con el coste en créditos y «Seguir» o «Parar» (las imágenes del
   guion, unos 170 créditos en un corto, ya están cobradas cuando se enseña). **Desde la 1.80.0 el guion gráfico se repasa y se
-  edita dentro de «Video kywai»**: la tarjeta del chat («Repasar y animar», `cineReview` del mensaje) abre una pantalla con
+  edita dentro de «kywai Video»**: la tarjeta del chat («Repasar y animar», `cineReview` del mensaje) abre una pantalla con
   una imagen por plano, lo que dice cada uno (editable: se guarda al salir del cuadro y es lo que se anima), **«Repetir este
   plano»** (dibuja otra imagen de ese plano; se cobra otra vez la imagen, 27 créditos, y si no sale queda la de antes), el
   desglose del coste (imágenes ya cobradas, animar los planos, voces y sonido incluidos, total y lo que te quedaría) y
@@ -8348,10 +8348,17 @@ Python del estudio). Cada una deja `.kywai-ok` cuando está lista.
 La biblioteca pide ffmpeg 7 o más nuevo. Para subir de versión, cambia `LEMO_OPUSCAR_COMMIT`, `ANIMATION_BASE_COMMIT`,
 `ART_MOTION_COMMIT` o `DRAWING_COMMIT` en `src/main/filmLibrary.ts` después de probarla.
 
-**Muestras y licencias.** Las miniaturas del selector (`src/renderer/src/assets/estilos/`, 320×180) son fotogramas de
-las películas de ejemplo de Lemo-Opuscar (CC BY 4.0, © lemomo-ai, se nombra la fuente en el pie del selector); la de
-los robots es de una prueba de kywai; la del collage de revista, un fotograma de muestra que dibujó kywai; las de la historia del arte, fotogramas que kywai renderizó con el código de
-huashu-art-motion (MIT); las que se pintan ante tus ojos, los cuadros de ejemplo de claude-drawing (MIT). Las películas que hace cada usuario son suyas: sin firma ni marca de agua de la
+**Muestras y licencias.** Desde la 1.95.0 (pedido por Yil, 28 nov 2026) las miniaturas del selector
+(`src/renderer/src/assets/estilos/<carpeta>.webp`, 640×360) son **todas la misma escena**, la niña de pelo rizado rojo con
+impermeable amarillo y botas rojas y el zorrito en una colina, dibujada en el medio de cada estilo (tiza, vidriera, píxeles,
+cianotipia, cubismo, pantalla de noticias…), para que quien elige compare de un vistazo cómo quedaría. Se hicieron una vez con
+Qwen-Image 2512 (ComfyUI en un pod A40 de RunPod, ~2 ¢ por imagen, ~2,35 USD en total las 135) y se guardan como imágenes
+propias de kywai: ya no son fotogramas de las películas de ejemplo de Lemo-Opuscar ni de huashu-art-motion o claude-drawing
+(esas bibliotecas siguen siendo las que hacen la película; su licencia y crédito siguen en el pie del selector). Las 4 tarjetas
+de «Imágenes con IA» que no tenían imagen (Clips de archivo, Pergamino, Objeto que habla, Explicador 3D) llevan ahora la suya en
+`assets/aspecto/look-<id>.webp`. `src/shared/videoMuestrasEstilos.test.ts` vigila que cada estilo y cada aspecto tenga su muestra
+y que, al elegirlo, se guarde y se lea bien en el comando `/video`. Para cambiar una muestra: misma escena, 640×360, nombre
+igual que la carpeta del estilo. Las películas que hace cada usuario son suyas: sin firma ni marca de agua de la
 biblioteca.
 
 **Estilo desde tus imágenes.** Si adjuntas imágenes a «/video …» (hasta 8; por ejemplo capturas de un estilo que te
