@@ -206,7 +206,9 @@ sube a una Release nueva, `v0.1.<número de commits>`, en https://github.com/Yik
   de `latest-mac.yml`, lo descomprime con `ditto` en una carpeta oculta junto a la app (`.kywai-actualizacion`) y un
   script aparte, cuando kywai se cierra, cambia la `.app` vieja por la nueva (si algo falla, deja la vieja), le quita la
   cuarentena y la reabre. Si la app trae `firmar-mac.sh` (va dentro desde esta versión), la nueva se firma con el
-  certificado propio de ese Mac, para que macOS no vuelva a pedir los permisos en cada versión. Solo si la app está
+  certificado propio de ese Mac, para que macOS no vuelva a pedir los permisos en cada versión; si la nueva ya viene
+  firmada y notarizada por Apple (Developer ID), el script la deja tal cual (comprueba la firma con `codesign` antes de
+  tocar nada) y `firmar-mac.sh` también se niega a volver a firmarla. Solo si la app está
   donde no se puede escribir (abierta desde el `.dmg`, «translocada» por macOS o en una carpeta sin permiso) avisa con
   «Descargar» y abre la página de la Release como antes. Las apps del Mac anteriores a este cambio aún abren la página:
   hay que descargar la nueva una última vez a mano.
@@ -269,9 +271,40 @@ sube a una Release nueva, `v0.1.<número de commits>`, en https://github.com/Yik
   exige firma a las versiones nuevas. Firmar no quita el aviso de SmartScreen al momento: Windows lo va quitando
   a medida que la gente descarga e instala versiones firmadas con la misma identidad (días o semanas). El secreto
   de la aplicación de Entra caduca (se elige al crearlo): renovarlo antes y cambiar `AZURE_CLIENT_SECRET`.
-- **Mac sin firma de Apple:** Windows sin los secretos de arriba avisa con SmartScreen («Más información» →
-  «Ejecutar de todas formas»). En el Mac va firmada «ad hoc»: la primera vez, clic derecho → Abrir; si dice que
-  está dañada, `xattr -cr "/Applications/kywai.app"`.
+- **Firma y notarización de la app de Mac (Developer ID):** el flujo del escaparate firma y notariza la app de macOS
+  (los dos trabajos, arm64 e Intel) cuando el repositorio `Yiku21/kywai` tiene estos **cinco** secretos (Settings →
+  Secrets and variables → Actions): `APPLE_CERT_P12_BASE64` (el certificado «Developer ID Application» con su clave
+  privada, exportado como `.p12` y pasado a base64), `APPLE_CERT_PASSWORD` (la contraseña de ese `.p12`),
+  `APPLE_API_KEY_P8` (el contenido del archivo `.p8` de la clave de la API de App Store Connect, tal cual, con sus
+  líneas `-----BEGIN PRIVATE KEY-----`), `APPLE_API_KEY_ID` (el Key ID de esa clave) y `APPLE_API_ISSUER` (el Issuer ID
+  de la cuenta). electron-builder importa el certificado (`CSC_LINK`), firma con «hardened runtime» y los permisos de
+  `build/entitlements.mac.plist` (JIT, memoria ejecutable y librerías no validadas que Electron necesita, micrófono y
+  Apple Events, que ya llevan su texto en el Info.plist), manda la app a notarizar con `notarytool` y le pega el sello
+  (`stapler`) antes de crear el `.dmg` y el `.zip`. El paso «Comprobar la firma y la notarización de macOS» verifica
+  `codesign`, `spctl` y `stapler` en cada `.app`: si algo falla, no se publica. Si falta cualquiera de los cinco
+  secretos, el Mac sale como antes, firmado «ad hoc» y sin notarizar (firmar sin notarizar sería peor: Gatekeeper lo
+  bloquearía), y las notas de la Release siguen avisando de clic derecho → Abrir. No hace falta registrar ningún App ID en
+  el portal de Apple: para distribuir fuera de la App Store el certificado vale para cualquier identificador. **No hay
+  versión en la Mac App Store** (decisión del 29 nov 2026): exige sandbox (kywai lanza CLIs de agentes, abre cualquier
+  carpeta de proyectos y maneja otras apps), prohíbe actualizarse por su cuenta y pasaría cada versión por revisión.
+  Qué cambia para quien ya tiene kywai en el Mac: **macOS pide una vez más los permisos** (Documentos, Escritorio,
+  Automatización…) al pasar de la firma propia a la de Apple; después ya no los pierde en cada versión, porque la
+  identidad de Apple es fija. Por eso la app instalada debe llevar antes este cambio (versión 1.103.1 o posterior): las
+  versiones anteriores vuelven a firmar con su certificado propio lo que bajan, así que a esos Macs la firma de Apple
+  les llega una versión después. El Mac mini del servidor no cambia: se compila desde su clon y sigue con su firma
+  propia. Para el Mac de quien instala el `.dmg`, si un día falla la notarización de Apple, los secretos se pueden borrar
+  y el flujo vuelve a la firma ad hoc.
+- **«Abrir al iniciar sesión» en el Mac y el cambio de identificador:** macOS guarda esa entrada con el
+  identificador de la app. `src/main/macLoginItem.ts` apunta en `login-item-mac.json` (carpeta de datos) con qué
+  identificador estaba kywai y si la entrada estaba activa; si al abrirse ve otro identificador (migración a
+  `app.kywai`) y estaba activa, la vuelve a activar, una sola vez por cambio. Así un Mac que arranca kywai solo (el
+  servidor) no deja de hacerlo tras migrar. Los permisos de privacidad no se pueden conservar: macOS los vuelve a pedir.
+- **Mac sin firma de Apple (mientras falten los secretos):** Windows sin los secretos de arriba avisa con SmartScreen
+  («Más información» → «Ejecutar de todas formas»). En el Mac va firmada «ad hoc»: la primera vez, clic derecho →
+  Abrir; si dice que está dañada, `xattr -cr "/Applications/kywai.app"`.
+- **Windows: identificador fijo del instalador.** `package.json` fija `nsis.guid` al valor que electron-builder
+  deriva de `com.aicowork.app` (`7a1dfc0f-2549-59d0-961d-f2b70ffc1fc6`): así el instalador reconoce la instalación
+  anterior (misma clave de desinstalación, sin duplicados) aunque un día se cambie el `appId`.
 - Las compiladas en el propio equipo (`instalar-mac.sh`, `instalar-linux.sh`, `npm run dist:*`) no traen
   `app-update.yml` y siguen actualizándose desde su clon de git. Es lo que usa el servidor (Mac mini).
   Si ese clon ya no está (no hay `source-dir.txt` o su carpeta no tiene `.git`) o apunta al antiguo repositorio
@@ -450,7 +483,9 @@ Mac, «AI Cowork (este Mac)», que crea la primera vez en un llavero aparte
 ventanas. Lo usan la instalación y cada actualización. Así macOS reconoce la app como la misma entre versiones y no
 olvida sus permisos de Privacidad (Acceso total al disco, Automatización…).
 Si algo falla, firma «ad hoc» como antes y avisa. Al pasar de la firma ad hoc a esta, macOS pide los permisos una
-última vez.
+última vez. Esto es para lo que se compila en el propio equipo (el servidor); la app descargada de las Releases puede
+venir ya firmada y notarizada por Apple (ver «Firma y notarización de la app de Mac»), y en ese caso `firmar-mac.sh`
+no la toca.
 
 **Claves guardadas en Mac (sin aviso del llavero).** El llavero de macOS solo recuerda «Permitir siempre» de verdad
 para apps firmadas con una cuenta de desarrollador de Apple. Con la firma propia lo ata a la huella exacta de cada
@@ -5444,7 +5479,8 @@ ventana estrecha o móvil, pasa a la pestaña **Espacio**. Si ocultas el panel c
 - **Archivos**: el clip junto al mensaje adjunta archivos de hasta 100 MB cada uno (también se pueden pegar). Desde la 1.65.0
   puedes elegir varios a la vez (hasta 10): salen en una lista junto al mensaje, quitas los que no quieras y se mandan
   seguidos con un solo envío. Puedes escribir un texto (va con el primero) o mandarlos solos, y verás el porcentaje
-  mientras sube cada uno. Las imágenes se ven en la conversación y todo se
+  mientras sube cada uno. (1.103.1: el clip no adjuntaba nada porque la lista de archivos del selector se vaciaba al
+  limpiarlo, antes de leerla; ahora se copia primero. Código: `pick` en `FriendsPanel.tsx`, con su prueba.) Las imágenes se ven en la conversación y todo se
   descarga con un clic. Se guardan 30 días; después el mensaje dice «Ya no está». Cada cuenta puede tener 500 MB de
   archivos enviados a la vez y mandar 50 al día.
 - **Quitar amigo** (menú «⋯» de la conversación) deja de ser amigos y borra la conversación para los dos. No se le avisa. También borra los archivos.
