@@ -183,10 +183,21 @@ jobs:
       matrix:
         include:
           - os: windows-latest
+            nombre: windows
             args: --win nsis --x64
+          # macOS se reparte en DOS trabajos a la vez (Apple silicon e Intel) para que el más lento de la tanda
+          # termine antes. Cada uno saca su propio latest-mac.yml; el paso «Juntar latest-mac.yml» de «publicar»
+          # los une en uno solo igual que el de siempre.
           - os: macos-latest
-            args: --mac dmg zip --arm64 --x64 -c.mac.identity=- -c.mac.hardenedRuntime=false
+            nombre: macos-arm64
+            parte: arm64
+            args: --mac dmg zip --arm64 -c.mac.identity=- -c.mac.hardenedRuntime=false
+          - os: macos-latest
+            nombre: macos-x64
+            parte: x64
+            args: --mac dmg zip --x64 -c.mac.identity=- -c.mac.hardenedRuntime=false
           - os: ubuntu-latest
+            nombre: linux
             args: --linux AppImage --x64 --arm64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -261,9 +272,12 @@ jobs:
           }
           # Si la firma está configurada y el .exe no sale firmado, no se publica: mejor ninguna versión que una a medias.
           if ($fallos -gt 0) { Write-Output '::error::El instalador no salió firmado.'; exit 1 }
+      - name: Guardar aparte el latest-mac.yml de esta mitad
+        if: matrix.parte != ''
+        run: mv codigo/release/latest-mac.yml "codigo/release/parte-latest-mac-${{ matrix.parte }}.yml"
       - uses: actions/upload-artifact@v4
         with:
-          name: escritorio-${{ matrix.os }}
+          name: escritorio-${{ matrix.nombre }}
           if-no-files-found: error
           path: |
             codigo/release/*.exe
@@ -272,6 +286,7 @@ jobs:
             codigo/release/*.AppImage
             codigo/release/*.blockmap
             codigo/release/latest*.yml
+            codigo/release/parte-latest-mac-*.yml
 
   publicar:
     needs: [revisar, compilar]
@@ -284,6 +299,34 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Juntar latest-mac.yml
+        # Las dos mitades de macOS (arm64 y x64) dejan cada una su latest-mac.yml con solo sus archivos. Aquí se
+        # unen en el único latest-mac.yml que lee electron-updater: la misma lista de archivos de antes, con
+        # path/sha512 del x64 (como salía cuando se compilaba todo junto). Si falta una mitad se para: mejor
+        # ninguna versión que una que rompa la actualización de los Mac.
+        run: |
+          python3 - <<'PY'
+          import glob, re, sys
+          partes = {}
+          for f in glob.glob('dist/parte-latest-mac-*.yml'):
+              partes[re.search(r'parte-latest-mac-(.+)\.yml$', f).group(1)] = open(f, encoding='utf-8').read()
+          if set(partes) != {'arm64', 'x64'}:
+              sys.exit('::error::Faltan mitades de latest-mac.yml: ' + ', '.join(sorted(partes)))
+          def trocear(t):
+              cab, resto = t.split('\nfiles:\n', 1)
+              archivos, cola = re.split(r'\n(?=path:)', resto, maxsplit=1)
+              return cab, archivos.rstrip('\n'), cola
+          cab_x, arch_x, cola_x = trocear(partes['x64'])
+          _, arch_a, _ = trocear(partes['arm64'])
+          # Orden de antes: zip x64, zip arm64, dmg x64, dmg arm64.
+          def por_tipo(a):
+              return [b for b in re.split(r'\n(?=  - url:)', a)]
+          x, a = por_tipo(arch_x), por_tipo(arch_a)
+          unidos = sorted(x + a, key=lambda b: (0 if '.zip' in b.split('\n')[0] else 1, 0 if 'x64' in b.split('\n')[0] else 1))
+          open('dist/latest-mac.yml', 'w', encoding='utf-8').write(cab_x + '\nfiles:\n' + '\n'.join(unidos) + '\n' + cola_x.rstrip('\n') + '\n')
+          PY
+          rm -f dist/parte-latest-mac-*.yml
+          cat dist/latest-mac.yml
       - name: Añadir la APK de Órbita
         run: |
           if [ -s android/release/orbita.apk ]; then cp android/release/orbita.apk dist/kywai-orbita.apk
