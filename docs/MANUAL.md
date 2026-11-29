@@ -10392,11 +10392,14 @@ modo cliente); el navegador, el móvil, los chats sueltos y la ventanita del ví
 
 - **Código:** `src/main/windowFrame.ts` (opciones de la ventana, color de los botones, aviso de pantalla completa),
   `src/preload/index.ts` y `src/preload/client.ts` (mismo bloque «Cabecera = barra de título», no pueden compartir
-  módulos), `src/renderer/src/lib/windowFrame.ts` (color según el tema) y el final de `Header.module.css`.
-- **Windows y Linux:** `titleBarStyle: 'hidden'` + `titleBarOverlay`: los botones nativos quedan arriba a la derecha sobre
-  la cabecera (48 px de alto, `FRAME_BAR_HEIGHT`). Su fondo y sus símbolos toman el color de la cabecera y se ajustan
-  solos al cambiar de tema (`keepFrameColors`, aviso `frame:colors`). La cabecera deja de hueco a la derecha lo que
-  ocupan (`env(titlebar-area-*)`, con 150 px de reserva).
+  módulos), `src/renderer/src/lib/windowFrame.ts` (color de los símbolos) y el final de `Header.module.css`.
+- **Windows y Linux:** `titleBarStyle: 'hidden'` + `titleBarOverlay`: los botones nativos quedan arriba a la derecha,
+  pequeños (32 px de alto, `FRAME_BAR_HEIGHT`) y con el **fondo transparente** (desde la 1.103.2: antes tenían un fondo
+  propio de otro color y tapaban las pestañas de Video/Imagen/Música). Solo cambia el color de los símbolos, claros u
+  oscuros según el fondo que haya detrás (`keepFrameSymbols`, aviso `frame:symbols`); las pantallas siempre oscuras de
+  Video/Imagen/Música los fijan claros con `forceFrameSymbols`. La cabecera y la barra de arriba de esas pantallas
+  (`Studio.module.css`, `.top`) dejan de hueco a la derecha lo que ocupan los botones (`env(titlebar-area-*)`, con 150 px
+  de reserva) y también arrastran la ventana.
 - **Mac:** los tres botones de color arriba a la izquierda (`trafficLightPosition`) y la cabecera deja 92 px de hueco.
 - **Zonas de arrastre:** el preload pone `data-frame` (`win`, `linux` o `mac`) en `<html>`; con él, toda la cabecera
   mueve la ventana (`-webkit-app-region: drag`, y doble clic la maximiza) y botones, campos, menús y ventanitas de la
