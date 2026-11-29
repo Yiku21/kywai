@@ -68,6 +68,8 @@ for(const idioma of IDIOMAS) {
   const label=id=>s.labels[PAGINAS.findIndex(p=>p.id===id)]
   // Mi cuenta vive en otro dominio: le pasamos el idioma para que se abra igual que la web.
   const cuenta='https://cuenta.kywai.app/?lang='+idioma.code
+  // Los planes de pago llevan directo a crear la cuenta (sin aprobación: entra y prepara su espacio).
+  const registro=cuenta+'&modo=signup'
   for(const pagina of PAGINAS) {
     const dir=dirDe(idioma,pagina),base='../'.repeat(dir.split('/').filter(Boolean).length)
     const url=(id,hash='')=>enlace(dir,dirDe(idioma,PAGINAS.find(p=>p.id===id)),hash)
@@ -101,15 +103,15 @@ for(const idioma of IDIOMAS) {
     } else if(pagina.id==='precios') {
       // Cada plan: sus líneas (las que empiezan por «*» salen como «Próximamente») y, en los de pago, «Todo lo del anterior, y además».
       const item=v=>v.startsWith('*')?`<li class="plan-soon"><span aria-hidden="true">○</span><span>${esc(v.slice(1))} <em>${esc(pricing.soon)}</em></span></li>`:`<li><span aria-hidden="true">✓</span>${esc(v)}</li>`
-      const plan=(id,name,type,amount,period,body,features,href,cta,plus)=>`<article class="pricing-card${id==='pro'?' pricing-cloud':''}" data-plan="${id}"><p class="eyebrow">${esc(type)}${id==='pro'?` <span class="plan-badge">${esc(pricing.popular)}</span>`:''}</p><h2>${esc(name)}</h2><p class="plan-price"><strong>$${amount}</strong><span>${esc(period)}</span></p><p class="plan-description">${esc(body)}</p>${plus?`<p class="plan-plus">${esc(plus)}</p>`:''}<ul>${features.map(item).join('')}</ul><a class="btn ${id==='pro'?'btn-primary':'btn-ghost'}" href="${href}">${esc(cta)} →</a></article>`
+      const plan=(id,name,type,amount,period,body,features,href,cta,plus,trial)=>`<article class="pricing-card${id==='pro'?' pricing-cloud':''}${trial?' pricing-trial':''}" data-plan="${id}"><p class="eyebrow">${esc(type)}${id==='pro'?` <span class="plan-badge">${esc(pricing.popular)}</span>`:''}</p><h2>${esc(name)}</h2><p class="plan-price"><strong>$${amount}</strong><span>${esc(period)}</span></p><p class="plan-description">${esc(body)}</p>${trial?`<p class="plan-trial"><span class="trial-badge">${esc(pricing.trialBadge)}</span><span>${esc(pricing.trialNote)}</span></p>`:''}${plus?`<p class="plan-plus">${esc(plus)}</p>`:''}<ul>${features.map(item).join('')}</ul><a class="btn ${id==='pro'||trial?'btn-primary':'btn-ghost'}" href="${href}">${esc(trial?pricing.trialCta:cta)} →</a></article>`
       content=intro(pricing.title,pricing.intro)+`<section class="pricing-page"><div class="wrap"><div class="pricing-grid pricing-grid-4">`
         +plan('free',pricing.free,pricing.self,'0',pricing.freePeriod,pricing.selfBody,pricing.selfFeatures,url('descargas'),pricing.freeCta)
-        +plan('cloud','Cloud','kywai Cloud','10',pricing.cloudPeriod,pricing.cloudBody,pricing.cloudFeatures,cuenta,pricing.cloudCta,pricing.cloudPlus)
-        +plan('pro','Pro','kywai Pro','25',pricing.cloudPeriod,pricing.proBody,pricing.proFeatures,cuenta,pricing.cloudCta,pricing.proPlus)
-        +plan('max','Pro Max','kywai Pro Max','50',pricing.cloudPeriod,pricing.maxBody,pricing.maxFeatures,cuenta,pricing.cloudCta,pricing.maxPlus)
-        +`</div><div class="pricing-note"><h2>${esc(pricing.noteTitle)}</h2><p>${esc(pricing.note)}</p><p class="pilot-note">${esc(pricing.availability)}</p><a href="${url('cloud')}">${esc(label('cloud'))} →</a></div>${filaPeluches(base,idioma.code,esc)}</div></section>`
+        +plan('cloud','Cloud','kywai Cloud','10',pricing.cloudPeriod,pricing.cloudBody,pricing.cloudFeatures,registro,pricing.cloudCta,pricing.cloudPlus,true)
+        +plan('pro','Pro','kywai Pro','25',pricing.cloudPeriod,pricing.proBody,pricing.proFeatures,registro,pricing.cloudCta,pricing.proPlus)
+        +plan('max','Pro Max','kywai Pro Max','50',pricing.cloudPeriod,pricing.maxBody,pricing.maxFeatures,registro,pricing.cloudCta,pricing.maxPlus)
+        +`</div><div class="pricing-note"><h2>${esc(pricing.noteTitle)}</h2><p>${esc(pricing.note)}</p><p class="avail-note">${esc(pricing.availability)}</p><a href="${url('cloud')}">${esc(label('cloud'))} →</a></div>${filaPeluches(base,idioma.code,esc)}</div></section>`
     } else if(pagina.id==='cloud') {
-      content=intro(s.cloudTitle,s.cloudIntro,`<span class="status-label">${esc(s.pilot)}</span>`)+`<section class="cloud-page"><div class="wrap"><div class="cloud-symbol"><img src="${base}assets/kywai-simbolo.svg" alt="kywai" width="160" height="160"></div><div class="cloud-grid">${s.cloudCards.map((v,i)=>`<article><span class="eyebrow">0${i+1}</span><h2>${esc(v)}</h2><p>${esc(s.cloudBodies[i])}</p></article>`).join('')}</div><div class="cloud-invite"><h2>${esc(s.pilot)}</h2><p>${esc(s.pilotBody)}</p><div class="ctas"><a class="btn btn-primary" href="${cuenta}">${esc(s.cloudCta)}</a><a class="btn btn-ghost" href="mailto:Yilsander@kywai.app">${esc(s.cloudAccess)}</a></div><p class="platform-tip">${esc(s.cloudPricing)}</p></div></div></section>`
+      content=intro(s.cloudTitle,s.cloudIntro,`<span class="status-label">${esc(s.pilot)}</span>`)+`<section class="cloud-page"><div class="wrap"><div class="cloud-symbol"><img src="${base}assets/kywai-simbolo.svg" alt="kywai" width="160" height="160"></div><div class="cloud-grid">${s.cloudCards.map((v,i)=>`<article><span class="eyebrow">0${i+1}</span><h2>${esc(v)}</h2><p>${esc(s.cloudBodies[i])}</p></article>`).join('')}</div><div class="cloud-invite"><h2>${esc(s.pilot)}</h2><p>${esc(s.pilotBody)}</p><div class="ctas"><a class="btn btn-primary" href="${cuenta}">${esc(s.cloudCta)}</a><a class="btn btn-ghost" href="${url('precios')}">${esc(s.cloudAccess)}</a></div><p class="platform-tip">${esc(s.cloudPricing)}</p></div></div></section>`
     } else if(pagina.id==='actualizaciones') {
       content=intro(ACTUALIZACIONES[idioma.code].title,ACTUALIZACIONES[idioma.code].lede)+renderActualizaciones({a:ACTUALIZACIONES[idioma.code],lang:idioma.code,esc,releases:RELEASES,base})
     } else if(pagina.id==='ayuda') {
