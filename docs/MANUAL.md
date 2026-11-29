@@ -1653,14 +1653,14 @@ kywai no es solo para los agentes de fábrica: es una plataforma donde conectas 
     petición de Hermes a tu equipo, con la respuesta a trozos. Tus suscripciones y claves no salen de tu equipo. Si tu
     equipo no está conectado, Hermes avisa de que no llega y qué encender («Prestar los modelos de este equipo»).
     También se puede poner a mano una dirección pública de OmniRoute (protegida con contraseña).
-    **En la bienvenida de Mi cuenta** («Elige y prueba tu primer agente» con Hermes), OmniRoute sale entre las «Otras
-    opciones» (desde el 25 nov 2026 ya no es lo recomendado: primero va tu Claude o tu ChatGPT directo). El portal pregunta al espacio `cloudOmniRouteStatus` (qué equipo conectado presta OmniRoute y si
-    está encendido). Si lo presta, «Probar Hermes con OmniRoute» llama a `cloudTestAgent('hermes', '', null,
-    {provider: 'omniroute'})`: el espacio lista los modelos por el relevo, escribe el proveedor `omniroute` en
-    `config.yaml`, elige los modelos por dificultad (`pickHermesTiers`), borra una clave de OpenRouter guardada antes y
-    lo prueba con un mensaje real. Si no lo presta, enseña los tres pasos (instalar kywai con Hermes + OmniRoute,
-    «Usar kywai cloud», encender «Prestar los modelos de este equipo») y «Comprobar de nuevo». Debajo sigue «O con
-    OpenRouter (clave gratis)».
+    **En la bienvenida de Mi cuenta** (29 nov 2026), Hermes se conecta en su propia pantalla («Conecta Hermes»), con dos
+    pasos: 1) «Iniciar sesión con Claude» o «con ChatGPT» (tu suscripción directa) y, plegado, «Otra opción: el OmniRoute
+    de tu espacio» (conectar ahí tu Claude o tu ChatGPT); 2) «Probar Hermes» (y, plegada, la clave gratis de OpenRouter).
+    **OmniRoute se instala y se enciende solo en tu espacio de la nube, nunca en tu ordenador**: la bienvenida ya no
+    habla de instalar kywai en el PC, de «Usar kywai cloud» ni de «Prestar los modelos de este equipo», y el portal ya
+    no pregunta `cloudOmniRouteStatus`. La prueba con OmniRoute del espacio llama a `cloudTestAgent('hermes', '', null,
+    {provider: 'omniroute', where: 'space'})` (el relevo con el equipo de la persona sigue existiendo en la app de
+    escritorio, pero Mi cuenta ya no lo ofrece).
   - **Reserva de OpenRouter** (`runHermes` en `agents/hermes.ts`, `hermesReserveKeyId` en `hermesEndpoint.ts`). Cuando
     conectas Hermes con OpenRouter, su clave se guarda también como «de reserva» (`openrouter-reserva:<agente>`, con
     `cloud:` en la nube), y se conserva al pasar a OmniRoute. Si OmniRoute no está, no deja entrar o se queda sin cupo
@@ -1938,12 +1938,23 @@ kywai no es solo para los agentes de fábrica: es una plataforma donde conectas 
 - **Instalar e iniciar sesión**: los pasos «Programas» y «Sesiones» del asistente instalan cada agente con su
   instalador oficial y abren su inicio de sesión, igual que con los de fábrica.
 
+**Catálogo corto (1.100.1).** «Añadir un agente» enseña primero lo de siempre y lo gratis fácil (Agente kywai si no lo tienes,
+Claude, Codex, Gemini, Modelo local, Hermes, Muse, NVIDIA y Kilo; la lista es `FEATURED` en `AddAgent.tsx`); el resto sale
+tras el botón **«Más agentes (N)»** (plegado). Con una búsqueda o con «Solo gratis» sale todo sin plegar. Cada agente lleva un solo
+sello: **«Probado»** (verde: lo pasó la prueba de anoche o su forma de lanzarlo está comprobada, `verified` en el catálogo) o
+**«En pruebas»** (azul, sin triángulo amarillo); los «en pruebas» nunca salen en la primera pantalla y van al final de «Más agentes».
+Los textos técnicos van en el campo `details` de la entrada y se ven plegados en **«Más detalles»**; el campo `note` es solo una frase
+corta (70 letras como mucho) a la vista, para lo que de verdad hay que saber antes de añadirlo (por ejemplo, que Aider deja
+archivos `.aider*` en el proyecto o que Antigravity tiene condiciones de Google). Ninguno de los dos se traduce a mano: pasan por `t()`.
+
 Cómo trabaja un agente de catálogo: kywai lo lanza en la carpeta del proyecto, con la sesión que ya tengas
 iniciada en su programa (tu suscripción), le entrega el encargo por stdin o por un archivo (el texto nunca va en la
 línea de órdenes) y recoge lo que responde. **DeepSeek** se puede conectar de dos formas, las dos con su clave de API (pago por uso; no tiene suscripción).
-En el catálogo sale **una sola tarjeta «DeepSeek»** con un selector «Programa» dentro: **Claude Code** (el recomendado,
-sale elegido), **Aider** o **DeepSeek Harness**. Son los mismos modelos de DeepSeek con distinto programa; quien ya tenga
-alguno añadido no nota nada (cada uno sigue siendo su propio agente), y si ya tienes uno, la tarjeta solo ofrece los otros.
+En el catálogo sale **una sola tarjeta «DeepSeek»** con un selector «Programa» dentro: **Claude Code**, **Aider** (el
+recomendado, sale elegido: es el que está probado) o **DeepSeek Harness**. Son los mismos modelos de DeepSeek con distinto programa; quien ya tenga
+alguno añadido no nota nada (cada uno sigue siendo su propio agente), y si ya tienes uno, la tarjeta solo ofrece los otros
+(y sigue llamándose «DeepSeek», con el selector, aunque quede un solo programa). **Kimi** (Claude Code + Kimi y Kimi Code) y **Grok**
+(Grok Build y Grok por Aider) funcionan igual. El recomendado de una tarjeta con selector es el primero que esté probado.
 «DeepSeek» (Aider) va a través de Aider con el modelo de DeepSeek fijado, y **«DeepSeek Harness»** es el agente propio de DeepSeek
 (orden `dsh`, se instala con `npm install -g @deepseek-ai/dsh@latest`: solo publica versiones de prueba, y sin «@latest» npm no encuentra ninguna y necesita Node.js 22.19 o más nuevo). kywai lo lanza con
 `dsh --profile headless --approval-policy never -` y le pasa el encargo por la entrada estándar; al planificar añade
@@ -5590,13 +5601,21 @@ como **Agente kywai**, con el modelo Ornith.
   de antes en cuanto se actualizan. Si lo quitas, no vuelve a aparecer solo; puedes volver a ponerlo desde «Añadir un
   agente» (el catálogo lo enseña solo si el portal tiene el modelo encendido). Desde la 1.73.0 también se puede usar
   en la **app instalada en tu equipo**, con tu cuenta kywai (apartado «En la app de tu equipo», más abajo).
-- **Primer agente de una persona nueva** (1.97.1): ya viene puesto, no se ofrece para elegir. En kywai Cloud, la
-  bienvenida de Mi cuenta **salta sola el paso «Agente»** en cuanto el espacio está listo (si el modelo de kywai está
-  encendido en el portal): pasa directo a elegir tema y dice «Tu primer agente es el Agente kywai: ya está listo»; si
-  el espacio aún se prepara, cuenta que empezará con él. Otro agente se conecta luego en «Mis agentes» (o, antes de
-  que el espacio esté listo, en «Prefiero conectar otro agente»). En la app de escritorio, «Tu primer agente» lo trae
-  puesto (ver «Primera vez: Tu primer agente»). Si el modelo está ocupado, la persona ve el aviso y puede seguir; si
-  está apagado, la bienvenida de siempre. No cambia el cobro (1 crédito cada 20 respuestas) ni a quien ya tenía equipo.
+- **Primer agente de una persona nueva** (1.97.1; bienvenida rehecha el 29 nov 2026): ya viene puesto, no se ofrece
+  para elegir. La bienvenida de Mi cuenta («Prepara tu kywai») tiene **4 pasos con una pantalla cada uno**: Espacio,
+  Agente, Personaliza y Listo. Si el modelo de kywai está encendido en el portal, el Agente kywai queda elegido solo
+  (también mientras el espacio se prepara, que enseña «Estamos preparando tu espacio» y se actualiza sola) y se pasa
+  directo a **Personaliza** (tema y nombre en la misma pantalla, todo opcional). Quien prefiere otro agente pulsa
+  «Añadir otro agente» (o «Elegir otro agente» en la espera): sale la lista con el Agente kywai arriba («Ya
+  conectado», «Continuar con el Agente kywai») y los demás debajo; al elegir uno y pulsar **«Siguiente paso»** se pasa
+  a **otra pantalla** para conectarlo (no se abre debajo), con el botón **«← Elegir otro agente»** abajo a la
+  izquierda que vuelve a la lista. Cada agente pide una sola cosa: Claude y Codex, iniciar sesión con la cuenta y
+  probar; Gemini, Aider, Grok y DeepSeek, la clave de su proveedor; Hermes, ver arriba. El camino normal (Agente kywai
+  + «Abrir mi kywai») son tres clics. Si el modelo está ocupado, la persona ve el aviso y puede seguir; si está
+  apagado, la lista de siempre. Vive en kywai-cloud (`portal/templates/bienvenida.html`, `static/bienvenida.css`, con
+  su modo claro y oscuro a mano; pantallas en `welcome_screen` de `portal/app.py`; los pasos antiguos `tema` y `perfil`
+  siguen funcionando para quien los tenía a medias). En la app de escritorio, «Tu primer agente» lo trae puesto (ver
+  «Primera vez: Tu primer agente»). No cambia el cobro (1 crédito cada 20 respuestas) ni a quien ya tenía equipo.
 - **Quién coordina**: en un espacio recién creado coordina él, porque no hay nadie más. En cuanto conectas tu primer
   agente (Claude, Codex, Hermes…), ese pasa a coordinar y el Agente kywai queda para las tareas cortas. Si ya tenías
   equipo, tu coordinador no cambia. Al elegir agente en la bienvenida de Mi cuenta, el Agente kywai sigue activo.
@@ -6397,6 +6416,37 @@ fallan (sin clave, sin facturación, límite…) el vídeo no se pierde: lleva l
 Código: `src/main/videoMusic.ts` (`aiBackgroundMusic`), llamado desde `renderVideoNow` en `videoStudio.ts`; la preferencia
 es `aiMusic` en `generar-con.json` (`shared/mediaEngines.ts`). Solo vale en el estudio de vídeo (Reel, explicativo,
 charla…); Cine IA y los vídeos hechos en el equipo conectado no la usan.
+
+### kywai Avatar (galería, voz clonada y `/avatar`; 1.101.0, apagado)
+
+**«Avatar»** (barra lateral, y la pestaña «Avatar» del selector de Video/Imagen/Música) hace un vídeo de un personaje de tu
+imagen **diciendo** el texto que escribas, con una voz de kywai o la tuya clonada. Solo existe en **kywai Cloud** y se paga con
+créditos kywai. **Sale APAGADO** (1.101.0): sin `KYWAI_AVATAR_ENDPOINT` en el portal, o con él pero sin `KYWAI_AVATAR=1`, el
+botón no sale (solo lo ve una cuenta de administración, para medir) y `/avatar` contesta que aún no está disponible.
+
+- **Galería.** Subir una imagen cuesta **5 créditos UNA vez** y se queda en tu galería (hasta 30, 12 MB cada una, PNG, JPG o WebP,
+  borrables); usarla en más avatares **no vuelve a costar**. Al subirla marcas que es tuya o tienes permiso y que no es una
+  persona famosa, otra persona sin su permiso ni un menor; el portal apunta la hora del permiso con la imagen y la revisa
+  **antes de cobrar** (lo que no pasa no cuesta nada).
+- **Voces.** Las de kywai (Kokoro, Apache-2.0) salen por idioma (español, inglés, portugués, francés, chino, hindi; en español
+  Dora, Álex y Santa). **«Clonar mi voz · 20 cr»**: el portal da una frase al azar (vale 10 min), tú la lees en voz alta (hasta 14 s,
+  con el micrófono de la app: no se acepta un audio cualquiera), le **pones nombre** y marcas que es tu voz; se guarda en tu cuenta
+  y la usas en todos tus avatares sin volver a pagar. Se puede borrar. La primera vez que se usa, el trabajador comprueba con Whisper
+  que la grabación dice la frase; si no, rechaza la voz y devuelve el avatar y el guardado.
+- **Precio y límites.** **5 créditos por segundo** de avatar (480p), con la cuenta del texto a 2,5 palabras por segundo (en
+  chino, japonés y coreano, 4 signos), máximo **15 s** por avatar, **90 s al día** y 2 a la vez por cuenta. Si el avatar no sale,
+  los créditos se devuelven. El vídeo lleva siempre el rótulo «Hecho con kywai Avatar · IA».
+- **Orden.** `«/avatar imagen=<id> voz=<id> idioma=es texto»` (la pantalla la arma sola; `src/shared/avatar.ts`). Lo hace kywai, sin
+  agentes (`sendAvatar` en el orquestador y `src/main/kywaiAvatar.ts`): lanza el trabajo, pregunta cada 6 s hasta que está,
+  guarda el MP4 en `avatar/` del proyecto y quien coordina lo deja en el chat con lo que costó.
+- **En el portal** (`portal/avatar.py` en kywai-cloud): tablas `avatar_galeria`, `avatar_voces`, `avatar_trabajos`; la imagen y la
+  muestra de voz llegan a RunPod por enlaces secretos de un solo uso; el modelo es **LongCat-Video-Avatar 1.6 (MIT)** en un
+  endpoint serverless propio de RunPod (`avatar-worker/`, **borrador sin probar**). Coste medido en una prueba: unos 49 s de GPU por
+  segundo de vídeo (~0,9 USD por minuto en una L40S).
+- **Lo que falta antes de abrirlo:** tope de gasto de RunPod para construir la imagen y medir (720p, español y otros idiomas, el
+  robot como personaje, arranque en frío), una comprobación de «esta cara es mía» (insightface/ArcFace solo vale para
+  investigación), confirmar la licencia del separador de voz que trae LongCat, `KYWAI_REVISOR_VISION=1` para que el revisor mire
+  las imágenes, y la revisión de los Términos por un abogado. Al abrirlo hay que añadir su nota de novedades.
 
 ### Imágenes con una orden (`/imagen`)
 
@@ -8106,15 +8156,24 @@ en las rutinas; lo de por defecto no lleva marca (`src/shared/videoChoice.ts`). 
 2. **Personaje.** *Ninguno (genérico)*: sin personaje fijo. *Robots de kywai*: Hermes, Claude y Codex con el aspecto de «Formas animadas» (desde la 1.8.4: la cotorra verde para Hermes, la gota naranja para Claude (la forma «Gota» se rehízo: cuerpo redondo con la punta ladeada, antes parecía una bala) y el cuadrado redondeado verde para Codex, los mismos que en la app, con el acabado inflado y brillante de las formas (relieve, brillo y ojos que sobresalen); referencias en assets/robots/forma-*.png y su descripción en ROBOTS_LOOK de src/main/videoCharacters.ts). El plató 3D de «Charla y tutorial» sigue con sus muñecos propios. Los que hayas
    creado. Y **«Agregar personaje»**: nombre y una descripción, imágenes (hasta 6) o las dos cosas; la interfaz reduce
    las imágenes (1024 px, WebP) y hace una miniatura. **El botón es «Generar personaje» (desde la 1.80.0):** kywai dibuja
-   una **hoja de personaje** (de frente, tres cuartos, de lado, de espaldas y tres gestos de la cara, fondo gris liso, sin
-   texto) a partir de las fotos (hasta 3, para que la cara sea la misma) y la descripción, la enseña para aprobarla
+   una **hoja de personaje** (desde la 1.99.0, según un vídeo-guía de Yil del 29 nov 2026: una imagen **16:9 en tres
+   paneles iguales**: la cara en primer plano, el cuerpo entero de frente **sin cara** y el cuerpo entero de espaldas;
+   **fondo gris liso**, nunca blanco, que cambia la iluminación; sin texto; antes eran cuatro vistas y tres gestos en una
+   sola imagen, con caras pequeñas) a partir de las fotos (hasta 3, para que la cara sea la misma) y la descripción, la enseña para aprobarla
    («Usar este personaje» o «Generar otra versión», que parte otra vez de las fotos y no de la hoja anterior) y la guarda
    como `imagen-0-hoja.jpg`, **siempre la primera referencia**: Cine IA manda las 3 primeras imágenes del personaje a cada
    imagen de plano (`completeCine`), así que cada plano de cada vídeo parte de la misma hoja. Es el método de fijar la
    identidad con una hoja de referencia que enseñan los tutoriales de personajes consistentes, sin entrenar nada. La imagen
    se cobra donde se dibuje: en kywai Cloud, **27 créditos** (Nano Banana Pro con referencias, calidad alta; los cobra el portal,
    `kywaiImage`); con tu propia clave, una imagen de Gemini. Sin créditos ni clave, el personaje se guarda con sus fotos y
-   se explica por qué no salió la hoja. Código: `src/main/characterSheet.ts` (`generateVideoCharacter`). Un LoRA entrenado
+   se explica por qué no salió la hoja. Código: `src/main/characterSheet.ts` (`generateVideoCharacter`) y los encargos en `src/shared/characterSheetPrompt.ts`
+   (los comparte con las hojas automáticas de Cine IA, que antes eran una sola vista cuadrada y ahora usan la misma hoja de
+   tres paneles, con el estilo del corto y sin coste extra: 5 créditos por personaje). **Objeto importante (1.99.0,
+   opcional):** una vez hecha la hoja, un campo «Objeto importante» (un arma, un instrumento, un bolso…) dibuja la hoja
+   solo de ese objeto (tres vistas del objeto, gris liso, sin personas; otra imagen cobrada, 27 créditos); se guarda como
+   `imagen-0-objeto.jpg`, la segunda referencia después de la hoja (`generateVideoCharacter` con `id` y `object`).
+   Repetir la hoja del personaje no la toca. Sin probar con una generación real al subirlo: que Nano Banana Pro deje el
+   cuerpo de frente sin cara depende del modelo. Un LoRA entrenado
    por personaje en RunPod (más fiel; unas 3 h y unos 6 USD por personaje según los tutoriales, sin medir por nosotros) queda
    como siguiente paso, pendiente del visto bueno de Yil al gasto de RunPod. Se guardan en kywai **para todos los proyectos**, en
    `<workspace>/personajes/<id>/` (`personaje.json`, `imagen-N.*`, `miniatura.jpg`; `src/main/videoCharacters.ts`), y
@@ -8669,7 +8728,10 @@ mensaje lo resuelve el motor (`sendMessage` en `src/main/orchestrator.ts`).
 
 ### Plantillas de tareas: lo que repites, con un toque
 
-Encima del cuadro del chat hay una fila de botones con las peticiones que repites a menudo. Un toque la envía al
+Encima del cuadro del chat puede haber una fila de botones con las peticiones que repites a menudo. **Desde la 1.100.2
+(29 nov 2026) viene oculta de fábrica** para dar más sitio al chat: se activa en Ajustes → Apariencia → **«Atajos sobre
+el chat»** (se recuerda en ese dispositivo; la preferencia está en `lib/templateBarPref.ts`). Con la fila oculta no se
+ve el botón «+» ni «Hazlo con kywai», pero las plantillas siguen disponibles con «/» en el cuadro. Un toque en un botón la envía al
 equipo como si la escribieras. Está en el escritorio, en el navegador (también el del móvil) y en Órbita, y todos ven
 las mismas porque las guarda el servidor (`templates.json` en la carpeta de datos de kywai).
 
@@ -9168,9 +9230,15 @@ estado de leído.
 
 El **logo de kywai** (arriba a la izquierda, en la cabecera) **abre y pliega** la barra a una columna de iconos (con los números de los avisos); se recuerda en
 cada dispositivo. Si nunca la has tocado, en ventanas de menos de 1300 px empieza plegada. En ventanas estrechas
-(navegador del móvil, tableta en vertical o menos de 950 px) la barra **siempre queda plegada en su columna de iconos**
-a lo largo de la izquierda, bajo el logo de la cabecera, y se usa sin abrirla; el logo abre la barra entera por encima
-del chat (la ✕ o un clic fuera la cierra).
+(navegador del móvil, tableta en vertical o menos de 950 px, 1.99.0) la barra pasa de columna a **barra horizontal justo
+bajo la cabecera** (52 px de alto, a todo el ancho), para que el chat gane el sitio que ocupaba la columna: los mismos
+iconos (nuevo chat, buscar, historial, amigos, soporte, avisos, vídeo, imagen, música), detrás de una raya tus
+proyectos con su inicial y su punto de estado, y los **Ajustes fijos a la derecha** (su menú se abre hacia abajo). Si no
+caben, se **desliza de lado** (rueda del ratón, o con el dedo) y se difumina el borde por el que aún hay más. Se usa sin
+abrirla; el logo, que ahí **se queda en la cabecera** (no se une a la barra), abre la barra entera por encima del chat
+(la ✕ o un clic fuera la cierra). El corte es el mismo que el de las pestañas Chat / Espacio (`TABS_QUERY`); al ensanchar la
+ventana vuelve la columna de siempre. Código: `narrow` en `Sidebar.tsx` (clase `.topbar`, `useStripScroll`) y
+`.main[data-narrow]` en `App.module.css`.
 
 **El logo queda dentro de la barra.** Al plegarla, el logo se coloca sobre la columna, cae de él una gota, sube otra
 de la barra y, al tocarse, el líquido crece hasta ser la misma barra: **sube recta hasta arriba**, con el mismo fondo
@@ -9214,6 +9282,10 @@ navegador.
 40 caracteres) e Intro; Esc cancela y dejarlo vacío vuelve al nombre de la red. Se guarda en el servidor
 (`config.serverName`, `setServerName`; `getHostInfo` lo devuelve como `name`), así que se ve igual en el escritorio,
 la web, los clientes y Órbita (`settings.serverName` en la instantánea móvil y `POST /settings/server-name`).
+Ese nombre también es el que enseñan la primera fila del menú ⚙ («Cliente de escritorio → nombre») y Ajustes →
+Conexión: `useWhere` (`ui/header/useWhere.ts`) lo lee del almacén (`config.serverName`) y manda sobre el nombre
+técnico de `getHostInfo` (en la nube, el id del contenedor), así que cambia al momento al renombrar. Sin nombre
+propio, sale el técnico.
 
 Dónde se guarda: la conversación abierta va en el `project.json` del proyecto, como siempre; las demás en
 `conversaciones/<id>.json` (con sus tareas y las sesiones de los agentes) y su lista en `project.json`
@@ -10089,6 +10161,33 @@ dentro del espacio (Amigos `z-index: 30`, el reproductor de música `7`, el avis
 encima, al abrir un archivo con **Amigos** abierto el visor y la lista se veían mezclados. El panel lleva `z-index: 40`
 (`FilePreview.module.css`, `.panel`) y la prueba `ui/preview/capas.test.ts` falla si algo del espacio sube por encima.
 Cualquier cosa nueva que flote dentro del espacio debe quedar por debajo de 40.
+
+<!-- Comodidades -->
+### Cabecera como barra de título (ventana de escritorio sin franja del sistema)
+
+Desde la 1.100.0 (29 nov 2026, pedido por el dueño: «como en Teams, que no haya una barra aparte arriba») la app de
+escritorio ya no muestra la franja del sistema (el título «kywai» con minimizar, maximizar y cerrar encima de la app): la
+propia cabecera de kywai hace de barra de título. Solo afecta a la ventana principal de escritorio (en modo servidor y en
+modo cliente); el navegador, el móvil, los chats sueltos y la ventanita del vídeo flotante no cambian.
+
+- **Código:** `src/main/windowFrame.ts` (opciones de la ventana, color de los botones, aviso de pantalla completa),
+  `src/preload/index.ts` y `src/preload/client.ts` (mismo bloque «Cabecera = barra de título», no pueden compartir
+  módulos), `src/renderer/src/lib/windowFrame.ts` (color según el tema) y el final de `Header.module.css`.
+- **Windows y Linux:** `titleBarStyle: 'hidden'` + `titleBarOverlay`: los botones nativos quedan arriba a la derecha sobre
+  la cabecera (48 px de alto, `FRAME_BAR_HEIGHT`). Su fondo y sus símbolos toman el color de la cabecera y se ajustan
+  solos al cambiar de tema (`keepFrameColors`, aviso `frame:colors`). La cabecera deja de hueco a la derecha lo que
+  ocupan (`env(titlebar-area-*)`, con 150 px de reserva).
+- **Mac:** los tres botones de color arriba a la izquierda (`trafficLightPosition`) y la cabecera deja 92 px de hueco.
+- **Zonas de arrastre:** el preload pone `data-frame` (`win`, `linux` o `mac`) en `<html>`; con él, toda la cabecera
+  mueve la ventana (`-webkit-app-region: drag`, y doble clic la maximiza) y botones, campos, menús y ventanitas de la
+  cabecera siguen siendo pulsables (`no-drag`). Con una ventana modal abierta (`aria-modal`) la cabecera no arrastra, para
+  que el fondo de la ventana no mueva la app por debajo. En pantalla completa (`data-frame-full`) el hueco se quita.
+- **Interfaz de un servidor anterior (modo cliente):** la app carga la interfaz del servidor o de la nube, que puede ser
+  de una versión sin esto. Si la página no trae `<meta name="kywai-frame">`, el preload le baja el contenido 48 px y
+  le pone una franja arrastrable, para que nunca se quede sin sitio donde mover la ventana. Las pantallas propias del
+  cliente (elegir modo, conectar, sin conexión) llevan la meta y su propia franja.
+- **Pendiente de probar en equipos reales:** Windows 10/11 y Linux (Wayland) con las ventanas ajustadas a los lados de la
+  pantalla y con varios monitores.
 
 ### Ventanas encima de otras ventanas (se adaptan a la ventana)
 
@@ -11261,14 +11360,21 @@ disco/RAM y rojo desde 85 °C o 90 %. En CONTABO la temperatura dice «No la da 
   `servidores_muestras`). `vigilante-b.py --muestra` enseña lo que mediría sin mandarlo.
 - **Avisos** (por el mismo correo y Telegram de Salud, como mucho uno al día por causa): una máquina sin dar señales 5
   minutos (a los 3 la tarjeta ya dice «Sin señal»), 5 minutos seguidos a 85 °C o más, o el disco al 90 % o más.
+- **Nombre de cada espacio** (29 nov 2026): en la ficha de cada cuenta (Administrar cuentas → la cuenta → «Nombre del espacio»)
+  la administración puede ponerle un nombre al espacio (hasta 40 letras; vacío lo quita). Ese nombre sustituye al identificador
+  corto (#1e9046ab) como título en Administrar cuentas, la ficha, «Uso por espacios» de esta página, Salud y el registro de
+  peticiones; el correo queda debajo y, sin nombre, todo se ve como antes. Solo lo ve la administración y no toca el espacio ni su
+  contenedor. Cada cambio queda en el registro de administración. Se precargaron yilsander, elizabeth y ernes (una sola vez; un
+  cambio posterior se respeta). Código: `portal/nombres_espacios.py` (tabla `space_names`) en Kywai-Cloud.
 - Código: `portal/servidores.py`, `portal/templates/admin-servidores*.html` y pruebas en `portal/tests/test_servidores.py`;
   la puesta en marcha paso a paso está en `portal/DEPLOY.md` de Kywai-Cloud.
 
 ### Prueba gratis de 7 días del plan kywai Cloud (apagada por defecto)
 
-Desde la 1.86.0 el plan de 10 $ puede tener **7 días gratis**. Está **apagada**: no cambia nada para nadie hasta que el
-dueño la enciende, con su sí escrito, en **Mi cuenta → Administrar cuentas → «Prueba gratis de 7 días»** (botón
-«Encender la prueba gratis»; también se apaga ahí, y las pruebas ya empezadas siguen su curso).
+Desde la 1.86.0 el plan de 10 $ puede tener **7 días gratis**. Se enciende (con el sí escrito del dueño) en
+**Mi cuenta → Administrar cuentas → «Prueba gratis de 7 días»** (botón «Encender la prueba gratis»; también se apaga ahí,
+y las pruebas ya empezadas siguen su curso). **Encendida el 29 nov 2026** por Yil; desde la 1.101.0 sale su nota en
+«Novedades».
 
 Con ella encendida, quien elige **kywai Cloud** (solo ese plan; Pro y Pro Max no la tienen):
 - Ve la etiqueta **«7 días gratis»** y, al pulsar «Empezar mi prueba gratis», las condiciones claras: **hoy no paga nada**,
@@ -11743,6 +11849,25 @@ primera vez; el portal usa el `python3.12` de Homebrew. Nunca se usa en el repos
 instaladores y las Releases siguen en el escaparate público, donde los minutos son gratis.
 Su flujo «Publicar escritorio» saca **una versión al día** (desde la 1.31.0, a las 9:00 UTC) con todo lo fusionado en
 kywai-codigo desde la anterior; para publicar antes se lanza a mano («Run workflow»). Antes miraba cada 10 minutos.
+
+**Una segunda Mac mini de pruebas (29 nov 2026).** Con varios hilos fusionando, la cola de PR seguía siendo el cuello de
+botella, así que hay una **segunda Mac mini** (Apple M4, 10 núcleos, 16 GB, en la misma red Tailscale, con Sesión remota
+activada) que ejecuta las mismas pruebas con la misma etiqueta `kywai-mac`: GitHub reparte cada trabajo al primer
+ejecutor libre de cualquiera de las dos Macs, sin tocar los flujos. En ella, 3 + 3 como en la primera:
+`~/kywai-codigo-pruebas`, `-2` y `-3` (nombres `kywai-codigo-mac-mini-m2`, `-m2-2` y `-m2-3`) y `~/kywai-pruebas-cloud`,
+`-2` y `-3` (`kywai-mac-mini-cloud-m2`, `-m2-2` y `-m2-3`); el sufijo `-m2` los distingue
+de los de la primera Mac en Settings → Actions → Runners. Se instalan con `bash ~/instalar-ejecutores.sh codigo 3` y
+`bash ~/instalar-ejecutores.sh cloud 3` (`scripts/instalar-ejecutores-segunda-mac.sh`; hasta 3 por repositorio; pide el
+token de GitHub sin eco y no lo escribe en ningún sitio, uno por repositorio (un token de otro repositorio da «404 Not
+Found»; entonces el script quita la carpeta a medias) y válido una hora; se ejecuta en Terminal en
+esa Mac, con su sesión abierta, porque los servicios son LaunchAgents). El script fija el `PATH` con `/opt/homebrew/bin`
+para que el servicio vea `python3.12` (Homebrew, `brew install python@3.12`) y Node. Cuántos caben: cada ejecutor de
+kywai-codigo ocupa ~3 GB con su `node_modules` y la caché de npm crece aparte; los de kywai-cloud, menos de 1 GB. La
+segunda Mac tenía el disco al 100 % (675 MB libres) cuando se montó: se vació (cachés, modelos y datos de otros usos,
+~110 GB; el dueño lo pidió) y quedan ~65 GB libres. Antes de instalar más, mirar `df -h` (el volumen es
+`/System/Volumes/Data`) y dejar al menos ~25 GB. Se dejaron AnyDesk, NoMachine y Tailscale (acceso remoto) y Homebrew
+(`python@3.12`, Node y ffmpeg), que usan los ejecutores. Como la primera, **arranca los ejecutores al iniciar
+sesión** (no hay inicio de sesión automático): tras un reinicio hay que entrar una vez en esa Mac.
 
 **Un solo repositorio de código (26 nov 2026).** `Yiku21/kywai-codigo` es el único repositorio de código y es donde corren las pruebas, la noche y Órbita (Mac mini). `Yiku21/kywai-original` queda archivado
 y no se toca más. El espejo (`espejo-codigo.yml`, que nunca llegó a encenderse) y la web vieja (`web/`, que ya vive solo
