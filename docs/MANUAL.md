@@ -541,8 +541,27 @@ hay que actualizar los cuatro. La imagen de vista previa de GitHub se sube a man
   tenías. Al cerrar, el motor escribe lo pendiente y pide a Chromium que guarde también su `localStorage`.
   «Reducir efectos ambientales» antes no se guardaba en ningún sitio: ahora se recuerda (`aicowork.reducedEffects`;
   si nunca lo tocaste, sigue lo que pida el sistema). El «Modo demo» sigue sin recordarse a propósito: kywai abre
-  siempre con los agentes de verdad. En el navegador cada navegador guarda lo suyo, y el cliente de escritorio usa el
-  `localStorage` de la dirección del servidor (no cambia al actualizar).
+  siempre con los agentes de verdad.
+- **Los ajustes también sobreviven en kywai Cloud y en el cliente de escritorio (1.94.2).** Antes la copia en disco
+  solo la hacía la app con su propio motor: el cliente de escritorio conectado a un espacio no la activaba
+  (`src/preload/client.ts` no arrancaba el espejo) y el navegador no tenía ninguna, así que si el `localStorage` de
+  la dirección del espacio se vaciaba al actualizar se perdían idioma, tema, color, sonido y cristal (visto en un PC
+  de Windows: sin `ajustes-interfaz.json` y con solo unas pocas claves en el almacén). Ahora hay dos redes: (1) el
+  cliente de escritorio arranca el mismo espejo en disco que la app con motor (desde 1.94.2 el espejo es un preload propio,
+  `src/preload/mirror.ts`, que el motor registra para todas las ventanas con `session.setPreloads`: con las ventanas en
+  modo aislado un preload tiene que ser un solo archivo, y compartirlo entre `index.ts` y `client.ts` lo partía en trozos
+  que no se cargaban y la app arrancaba sin su puente); (2) **cada espacio guarda una copia de
+  los ajustes de la interfaz** en su `ajustes-interfaz.json` (el motor del espacio la sirve con `getUiSettings` y
+  recibe cada cambio con `saveUiSettings`, escrito al momento). La interfaz web (navegador o cliente) la pide **antes
+  de cargar nada** (`src/renderer/src/lib/uiSettingsBackup.ts`, llamado desde `main.tsx`) y rellena lo que le falte al
+  almacén; lo que el dispositivo ya tiene no se pisa. Después mira el almacén cada segundo y manda cada cambio al
+  espacio (si el espacio está actualizándose, reintenta). No se copian los borradores sin enviar, la marca de
+  «actualizar también este equipo», el proyecto abierto ni la última vista del resumen del día (son de un dispositivo o
+  de un momento: `isBackupKey` en `src/shared/uiSettings.ts`). Si el espacio no responde al abrir, la página abre
+  igual con lo que tenga (espera como mucho 4 s). Dos dispositivos de la misma cuenta comparten la copia: el último
+  cambio gana, pero un dispositivo nunca pierde ajustes que ya tenía. Lo que se perdió antes no se puede recuperar.
+  En el navegador cada navegador guarda lo suyo, y el cliente de escritorio usa el `localStorage` de la dirección del
+  servidor.
 - **⚙ → «Buscar actualizaciones…»** compara con GitHub y, si hay cambios, los descarga, instala lo que haga
   falta, compila y reinicia. Si el código de ese equipo tiene cambios hechos allí (por ejemplo, por tus agentes),
   aparece **«Apartar cambios y actualizar»**: se guardan con `git stash` (no se borran; `git stash list` en la
@@ -4330,15 +4349,20 @@ proyecto. El coordinador y cada agente la leen en cada encargo, así que sobrevi
 reinicios:
 
 - **Instrucciones para los agentes**: normas tuyas que todos siguen siempre (cómo probar, estilo, qué no tocar…).
-- **Código escueto (Ponytail)**: interruptor debajo de las instrucciones, **apagado de fábrica** y por proyecto.
+- **Código escueto (Ponytail)**: interruptor debajo de las instrucciones, por proyecto y **encendido de fábrica**
+  (desde la 1.93.0; antes venía apagado). Vale para todos los chats y proyectos, también los que ya existían y
+  nunca lo habían tocado. Si lo apagas en un proyecto, queda **apagado** ahí: tu elección se guarda en el
+  `project.json` y no se vuelve a imponer al actualizar. (Quien lo apagó antes de la 1.93.0 no dejó huella, porque
+  el apagado no se guardaba: esos proyectos pasan a encendido y hay que volver a apagarlos si se quiere.)
   Encendido, el encargo de cada tarea con archivos lleva las reglas de [Ponytail](https://github.com/DietrichGebert/ponytail)
   (licencia MIT): el código mínimo que resuelve la tarea entera, reutilizando lo que ya hay en el proyecto, la
   librería estándar o una dependencia instalada antes de escribir nada, y sin opciones ni abstracciones que nadie
   pidió. Nunca recorta la tarea, las pruebas, la validación ni la seguridad. El verificador añade, después de su
   veredicto, una nota «Código de más:» con hasta 3 casos; es solo informativa y no cuenta como fallo. Las reglas
-  no van dentro de kywai: al encenderlo por primera vez se descargan de GitHub a `extensiones/ponytail` de la
-  carpeta de trabajo (fuera de «habilidades», para que no las vean los demás proyectos); sin conexión, el
-  interruptor no se enciende y dice por qué. Las órdenes `/ponytail …` del propio Ponytail no se usan aquí.
+  no van dentro de kywai: se descargan solas de GitHub a `extensiones/ponytail` de la carpeta de trabajo (fuera de
+  «habilidades», para que no las vean los demás proyectos) al arrancar y al preparar un encargo, una vez cada
+  10 minutos como mucho y sin avisar si no hay red; hasta que están, los encargos salen sin ellas. Al volver a
+  encender el interruptor a mano, sin conexión no se enciende y dice por qué. Las órdenes `/ponytail …` del propio Ponytail no se usan aquí.
   Instalarla desde Extensiones → Habilidades, en cambio, la deja a la vista de todos los proyectos.
 - **Memoria**: decisiones, preferencias, hechos y pendientes, cada uno con quién lo aportó (tú o qué agente, en
   qué tarea), cuándo y su estado:
@@ -5557,6 +5581,13 @@ el portal le dice que no está activado y el agente **no sale** en «Añadir un 
   mismo túnel y la misma pasarela, pero en otra ruta (`/api/modelo-sc/v1/*` del portal, `portal/modelo_local.py` de
   kywai-cloud). La app lo lee con `kywaiAgentInfo(…, 'sc')` y llama a `/api/modelo-sc/estado`
   (`src/main/agents/kywai.ts`, variante `sc`).
+- **Duerme cuando nadie le escribe (1.93.0)**: el `llama-server` de la B lleva `--sleep-idle-seconds 900`: a los 15 min
+  sin mensajes descarga el modelo de la memoria (unos 21 GiB de los 60,6 de la gráfica; el Agente kywai público no se
+  toca) y el siguiente mensaje lo vuelve a cargar solo (5-10 s con el archivo en caché, hasta ~1 min en frío). Dormido sigue
+  «en línea» (`/health` contesta 200), así que no se rechaza nada: el portal añade `sleeping` y `sleepAfter` a
+  `/api/modelo-sc/estado` (variable `KYWAI_MODELO_SC_DORMIR`; 0 = siempre cargado, que es lo de fábrica) deduciéndolo de la
+  hora del último mensaje, y la app avisa «Despertando el agente sin censura…» en el primer mensaje y, en ⚙ → «Configura
+  Agente sin censura», con una nota. Cómo encenderlo: «Que el modelo sin censura duerma cuando nadie le escribe» en `portal/DEPLOY.md` de kywai-cloud.
 - **Si no responde**: sale como «No disponible» (portal sin activar, B apagada o sin créditos) y el equipo sigue
   como siempre con el resto de agentes.
 
@@ -7183,12 +7214,19 @@ plan que aprobar, sin informes ni archivos sueltos.
   de luz cruzan la pantalla y los puntos de la cresta crecen y brillan un poco; al pasar la ola vuelven a su tamaño. Es un
   lienzo común a las tres pantallas (`StudioBackground` + `studioWave.ts`: dos olas que avanzan en direcciones distintas,
   30 cuadros por segundo, se para con la pestaña oculta; con «reducir movimiento» queda una imagen fija). Arreglo 1.91.3:
-  antes eran puntos casi quietos (una máscara CSS que apenas se notaba). A la izquierda: **Tu idea**, el **tipo** (Cine IA, Dibujos con presentador, Charla y
+  antes eran puntos casi quietos (una máscara CSS que apenas se notaba). **Sin cortes bruscos** (1.94.1): las líneas que
+  separaban la cabecera, el cuerpo y la barra de abajo eran bordes duros; ahora la cabecera y la barra llevan un velo
+  degradado en vez de borde y una línea fina que se apaga en los extremos, y las dos columnas que se desplazan se
+  desvanecen con una máscara de degradado arriba y abajo (en móvil lo hace el cuerpo entero), así lo que se desplaza no
+  se corta contra la barra: pasa de una parte de la pantalla a la otra sin escalón (`Studio.module.css`, igual en
+  Video, Imagen y Música). A la izquierda: **Tu idea**, el **tipo** (Cine IA, Dibujos con presentador, Charla y
   tutorial y Sketch de humor con su dibujo; «Más tipos» enseña el rápido, el mixto y el Escenario 3D) y el **personaje**; a
   la derecha, el **estilo visual** con una vista previa grande (en Cine IA, los 15 aspectos con su imagen y «Que elija
   kywai»; en los demás tipos, la galería de siempre). Abajo, **Sorpréndeme** y el botón que lo envía («Ver el guion
-  gráfico» en Cine IA). **Ajustes** abre, como cajón, el asistente de siempre con duración y formato, voz, idioma, calidad
-  y dónde se hace; los avisos de lo que falta (instalar, versión ligera, hacerlo en tu equipo) salen sobre la barra de
+  gráfico» en Cine IA). **Ajustes** y los chips de debajo de los tipos («Vertical», «Voz de kywai», el idioma, «En tu equipo»…)
+  abren su paso del asistente (duración y formato, voz, idioma, calidad y dónde se hace) en la zona grande de la derecha, con la
+  misma cabecera de imagen y el mismo cristal que el resto de la pantalla (desde la 1.94.0; antes salían como un cajón plano
+  en una esquina); los avisos de lo que falta (instalar, versión ligera, hacerlo en tu equipo) salen sobre la barra de
   abajo. Escribe las mismas marcas en el texto (`tipo:`, `aspecto:`, `personaje:`…), así que vale igual que el asistente
   por diapositivas, que sigue saliendo sobre el cuadro si cierras la pantalla con Escape o la X. Arriba, un selector
   lleva a **Imagen kywai** y **Música kywai** (con la misma presentación, desde la 1.79.0): en **Imagen**, la idea, la
@@ -7196,7 +7234,18 @@ plan que aprobar, sin informes ni archivos sueltos.
   la duración, «solo instrumental» y 8 géneros con su imagen (pop, rock, electrónica, lo-fi, épica de cine, acústica, hip
   hop y jazz; «Que elija kywai»), con su logo cada una; al enviar, la pantalla se cierra y el chat hace el encargo como si
   hubieras escrito la orden (el borrador que hubiera en el cuadro se queda como estaba). `src/renderer/src/ui/studio/`.
-  El cajón de **Ajustes** llena el alto de la ventana (prop `fill` de `VideoPicker`): la lista de cada paso (la de voces, por
+  **Los pasos en la zona de la derecha (1.94.0).** `VideoPanel` guarda qué paso ocupa esa zona (`view`: duración, voz, idioma,
+  calidad, dónde, personaje o estilo; sin elegir, la vista de siempre: la galería de estilos o, en Escenario 3D, sus opciones a la
+  vista) y `VideoPicker` se pinta ahí con `stage`: pestañas con el nombre de cada paso (Formato y duración · Voz · Idioma · Calidad ·
+  Dónde quieres hacerlo), tarjetas de cristal con los azules y verdes de kywai, y la cabecera de imagen la pone la pantalla (un
+  robot de kywai con su micrófono, sus globos de idioma, su mini PC…; imágenes `src/renderer/src/assets/aspecto/hero-*.webp`). La
+  cabecera cambia con el paso (`sec`/`onSec` del selector) y «Volver» devuelve la vista de siempre. «Personaje → Nuevo» y «Probar
+  con mi escena» también abren su paso aquí, ya no en un cajón. En una ventana estrecha, al elegir un chip la pantalla baja hasta
+  ese paso. Las tarjetas de formato (vertical/horizontal), duración (Reel/Vídeo/Largo) y dónde (tu ordenador/kywai Cloud) llevan
+  una imagen de verdad, no un recuadro con un icono (`formato-*.webp`, `duracion-*.webp`, `donde-*.webp`, hechas con Nano Banana
+  Pro en la paleta de kywai); la imagen de **Escenario 3D** muestra al robot de kywai, no la cotorra. Ojo: el vídeo que Blender
+  pinta de verdad (`cotorra.glb`) sigue siendo la cotorra mientras no se cambie ese modelo.
+  El asistente llena el alto de la zona (prop `fill` de `VideoPicker`): la lista de cada paso (la de voces, por
   ejemplo) se desplaza por dentro y la barra de abajo («Atrás» / «Siguiente») queda siempre a la vista, también en ventanas
   pequeñas (arreglo 1.87.2; antes el pie se salía de la pantalla y no se podía bajar).
   En **Cine IA**, «Ver el guion gráfico» ya no cierra la pantalla (1.87.2): manda la orden al chat y se queda con el cartel
