@@ -1,0 +1,40 @@
+{
+  "name": "tema-medianoche",
+  "title": "Medianoche y Papel",
+  "description": "Mod de ejemplo: dos temas de colores para la interfaz, uno oscuro azulado y otro claro cálido.",
+  "version": "1.0.0",
+  "themes": [
+    {
+      "id": "medianoche",
+      "title": "Medianoche",
+      "dark": true,
+      "colors": {
+        "bg-app": "#070b17",
+        "bg-panel": "#0c1226",
+        "bg-surface": "#121a33",
+        "bg-elevated": "#18224a",
+        "bg-input": "#0f1630",
+        "text-1": "#eaf0ff",
+        "text-2": "#a9b6dc",
+        "text-3": "#6f7ca6",
+        "cyan": "#5ab0ff"
+      }
+    },
+    {
+      "id": "papel",
+      "title": "Papel",
+      "dark": false,
+      "colors": {
+        "bg-app": "#f3efe6",
+        "bg-panel": "#faf7f0",
+        "bg-surface": "#ffffff",
+        "bg-elevated": "#ffffff",
+        "bg-input": "#f0ebe0",
+        "text-1": "#1d2433",
+        "text-2": "#4a566b",
+        "text-3": "#7b8599",
+        "cyan": "#207efe"
+      }
+    }
+  ]
+}

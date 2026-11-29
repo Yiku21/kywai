@@ -674,6 +674,16 @@ de los agentes (`telegram-bot`); el chat enlazado y el proyecto, en `telegram.js
 «Desenlazar» pide un código nuevo; «Quitar el bot» borra el token. Por ahora solo entiende texto (las notas de voz
 vendrán después). Código: `src/main/telegram.ts`, pruebas en `telegram.test.ts`.
 
+**Te llama si algo te espera (29 nov 2026, 1.102.0; idea de OnAir «agents can call», sin su servicio).** Con
+Telegram conectado, si un aviso de «Te necesita» que pide algo tuyo (una pregunta, un plan, un permiso, un bloqueo, un
+conflicto, el presupuesto, una petición compartida, un guion o una comprobación fallida) lleva más de 30 min abierto,
+kywai te manda una **nota de voz** («Hola, soy kywai. Hay algo esperándote…») con la voz del equipo (la de los vídeos;
+si no hay, la del sistema) y debajo el texto con los títulos. Los avisos que solo informan («terminado», «trabajo de
+fondo») y los que descartaste no suenan. Como mucho una nota por hora y una vez por aviso (lo recuerda en
+`avisos-voz/avisos-voz.json`, también tras reiniciar). Sin ffmpeg o sin voces va solo el texto. En Telegram,
+`/avisos no` las quita y `/avisos sí` las vuelve a poner. La voz se hace en tu equipo y no gasta créditos. Código:
+`src/main/waitingCall.ts` (pruebas en `waitingCall.test.ts`) y `notifyByVoice` en `telegram.ts`.
+
 **Sin respuestas perdidas (24 nov 2026, v1.21.4; idea de AnyModelBot).** Todo lo que kywai manda a Telegram (textos y
 archivos) pasa por una cola guardada en `telegram-outbox.json` de la carpeta de datos. Si Telegram no contesta, la red
 falla o pide esperar (429 con `retry_after`), se reintenta en orden con esperas de 5 s, 10 s, 20 s… hasta 10 minutos,
@@ -3112,6 +3122,151 @@ X hasta la próxima vez que vuelvas. La última visita se apunta solo en este di
 ventana y al cerrarla). Por dentro: `dayBrief.ts` junta los proyectos (como mucho 8, y solo abre los que cambiaron
 desde tu visita o tienen rutinas) y `getDayBrief(since)` lo da a la tarjeta (`DayBrief.tsx`).
 
+### Modos de trabajo: «/plan», «/meta» y «/permisos» (1.103.0)
+
+Idea tomada de los modos Agente / Plan / Goal de PI-Desktop (solo la idea: no se copió código), hecha con lo que kywai
+ya tenía. Sin ninguna orden, todo funciona como siempre («Agente»: el equipo hace el encargo).
+
+- **`/plan <encargo>`** (también `/planea`, `/planificar`): el coordinador prepara el plan y te lo enseña **aunque
+  «Pedir mi visto bueno a cada plan» esté apagado**. No empieza nada hasta que lo apruebes (ver «Tu visto bueno a cada
+  plan»). Sirve para refactors y cambios arriesgados sin cambiar el ajuste de siempre. Sin encargo detrás, avisa.
+- **`/meta <objetivo>`** (también `/objetivo` y `/goal`): fija un objetivo. El coordinador lo escribe en una frase y
+  saca **de 3 a 6 criterios de aceptación** que se puedan comprobar con una orden, una prueba o mirando un archivo;
+  cada tarea lleva los que le tocan en su «acceptance» y se trabaja **con revisión** (cada tarea que cambia archivos la
+  comprueba un agente de otra familia). La respuesta final repasa **criterio por criterio** si se cumple y cómo se
+  comprobó; si alguno no se cumple, lo dice y explica qué falta, en vez de darlo por hecho. El reparto lo elige él. No
+  añade rondas automáticas nuevas: usa la verificación y la corrección que ya hacía kywai.
+- **`/permisos [completo|preguntar|proyecto|general]`** (también `/permiso`, `/permissions`): cambia los permisos de los
+  agentes **solo en este proyecto**. «completo», «preguntar» (= «Preguntarme antes») y «proyecto» (= «Solo el
+  proyecto») son los de ⚙ → Agentes; «general» quita el cambio y el proyecto vuelve al ajuste general. Sola, dice cómo
+  está. Se contesta al momento, sin gastar una llamada a Hermes, y vale para las **tareas nuevas** (las que ya trabajan
+  siguen como empezaron). El permiso se guarda en el propio proyecto (`agentAccess` en su ficha) y lo usan los agentes
+  de ese proyecto, la regla de permisos de cada tarea, las fichas del equipo para el coordinador y el «¿se puede aquí?».
+  Lo de fuera de un proyecto (voz en directo, la autoprueba del estudio, las películas con estilo) sigue el ajuste
+  general. Aún no hay un selector en pantalla: solo la orden.
+- Los nombres están reservados: un mod no puede tapar `/plan`, `/meta` ni `/permisos`. Aparecen en la lista que sale al
+  escribir «/» y el coordinador los conoce (`coordinatorGuide.ts`) para proponerlos cuando vienen a cuento, pero no los
+  lanza él. No están aún en Órbita (su lista de órdenes es aparte).
+- Para desarrolladores: `src/shared/workModes.ts` (las órdenes y el texto de `/meta`), `accessOf` y
+  `accessCommandReply` en `src/main/orchestrator.ts`, `setProjectAccess` en `src/main/projects.ts`; pruebas en
+  `workModes.test.ts` y `workModesFlow.test.ts`.
+
+### Calendario de rutinas (1.103.0)
+
+En la pestaña **Rutinas**, encima de la lista, hay dos botones: **En lista** (como siempre) y **En calendario**. Idea
+del calendario de rutinas de Mausbot (solo la idea, sin copiar código). El calendario enseña **un mes entero** (seis
+semanas, de lunes a domingo, con los días de los meses vecinos atenuados), con **‹ ›** para cambiar de mes y **Hoy**
+para volver. Hoy tiene el borde azul.
+
+- **Lo que viene** (azul): cada hora programada de las rutinas **diaria, de días de la semana, cada N horas y de una
+  sola vez**, con su hora y su nombre. Una rutina **apagada** sale atenuada y con borde discontinuo (lo que pasaría si
+  la enciendes); una **cada N horas apagada** no sale, porque su hora depende de cuándo se lanzó por última vez.
+- **Lo que ya pasó** (verde si salió bien, rojo si falló o se interrumpió, gris si se saltó): las ejecuciones de su
+  historial, que guarda las últimas 20 de cada rutina.
+- Cada día enseña hasta tres rutinas y «+N más» (pasa el ratón por encima para verlas); pasar el ratón por una rutina
+  dice el día, la hora y cómo acabó. Las de **webhook, carpeta o app** no tienen hora: salen debajo, en «Sin hora fija».
+- Solo se mira: para crear, cambiar o apagar una rutina se vuelve a «En lista». Se ve igual en el escritorio, el
+  navegador y los clientes (no está aún en Órbita). La elección «lista o calendario» no se recuerda al cerrar.
+- Para desarrolladores: `routineSlots` y `monthGrid` en `src/shared/routines.ts`, el componente en
+  `RoutinesCalendar.tsx`; pruebas en `routines.test.ts` y `RoutinesCalendar.test.tsx`.
+
+### Ruta rápida: un mensaje suelto va directo al agente que le toca (1.103.0)
+
+Idea del enrutador de Mausbot (un modelo pequeño elige qué bot contesta y, si duda, lo deja al líder de la sala; solo
+la idea, sin copiar código). Se enciende en **⚙ → Agentes → «Ruta rápida»** y **viene apagada**.
+
+kywai ya tenía el **triaje** (los saludos y las preguntas cortas los contesta el coordinador al momento y lo que solo
+hay que mirar lo mira un agente sin plan). La ruta rápida añade lo que faltaba: un **mensaje corto de trabajo** (como
+«cambia el nombre de la variable `x` por `total` en utils.ts») que cualquier agente haría entero. Antes pasaba por el
+plan completo del coordinador (de 7 a 35 s según el modelo); ahora, con la ruta rápida encendida:
+
+1. Se mira el texto sin gastar nada. **Nunca entra** un mensaje de más de 280 caracteres o de más de 2 líneas, con
+   adjuntos o un enlace, que empiece por `/`, `@` o `#`, que retome o rehaga algo («hazlo», «otra versión»), que pida
+   «a fondo» o «con revisión» o que hable de vídeos, imágenes, música, presentaciones, rutinas, memoria, conectar
+   cosas, «primero… luego…» o varios agentes. Tampoco con trabajo en marcha en el proyecto, con «Pensar a fondo»/«Equipo
+   a fondo», con `/plan`, ni si hay un solo agente disponible o el coordinador es lento.
+2. Una **llamada corta** del coordinador (su modelo rápido, con un tope de 15 s) recibe las fichas de los agentes
+   («se le da mejor», «evitar», libre u ocupado) y contesta con JSON: el agente, la **confianza** de 0 a 1 y si crea
+   archivos o solo responde.
+3. Con **confianza de 0,75 o más** y un agente del equipo, la tarea nace en el acto para ese agente, con su
+   **verificación y revisión de siempre** (no es un mensaje directo `@Agente`). En el chat sale «Fulano se encarga
+   (ruta rápida, 92 % seguro)». Si contesta «PLAN», duda, nombra un agente que no existe, falla o tarda más del tope,
+   **sigue el plan de siempre**: equivocarse hacia el plan solo cuesta unos segundos.
+
+Lo que pierdes frente al plan completo es el reparto en varias tareas y lo que solo planifica el coordinador
+(memoria, preguntas con opciones, imágenes, órdenes), por eso solo entra lo pequeño. Cuesta una llamada corta extra
+cuando duda. No es lo mismo que `@Agente`, que va tal cual a un agente sin verificación. Está probada con agentes
+simulados; conviene probarla unos días con trabajo real antes de dejarla encendida.
+Para desarrolladores: `src/main/fastRoute.ts` (filtro, encargo y lectura), `fastRouteOutcome` en `orchestrator.ts`
+(dentro de `triage`), `fastRouter` en la configuración; prueba en `fastRoute.test.ts`.
+
+### Paquetes de equipo en Markdown: «/paquete» (1.103.0)
+
+Idea de Mausbot, que instala equipos desde un solo archivo `.md` con cabecera YAML, y de los subagentes en Markdown de
+PI-Desktop (solo la idea, sin copiar código). Un **paquete** es un archivo de texto que describe roles y rutinas; kywai
+lo convierte en lo que ya tenía: **plantillas de tareas** y **rutinas**. No da permisos nuevos a nadie.
+
+```markdown
+---
+nombre: Equipo de contenido
+descripcion: Redacta y revisa
+---
+## Rol: Redactor de blogs
+orden: redactor
+agente: claude
+plan: sí
+Escribe un artículo sobre {tema} con tono cercano.
+
+## Rutina: Resumen del lunes
+cuando: lunes a las 9:00
+Resume lo que se hizo la semana pasada.
+```
+
+- **`/paquete <archivo.md o enlace>`** lee el archivo y **enseña lo que crearía sin crear nada**. **`/paquete confirmar`**
+  lo crea en **este proyecto**; **`/paquete cancelar`** lo descarta. Lo leído espera 15 minutos. Se contesta al
+  momento, sin gastar una llamada a Hermes. Sola, `/paquete` explica cómo se usa.
+- **Dónde se lee**: una ruta completa de un archivo `.md` del equipo donde corre kywai (empieza por `/`, `~` o `C:\`) o un
+  enlace de **GitHub** a un archivo (`https://github.com/dueño/repo/blob/main/equipo.md`, o su versión `raw`); otros
+  sitios no se leen. Hasta 40 000 caracteres.
+- **`## Rol: Nombre`**: una **plantilla de tareas** del proyecto (ver «Plantillas de tareas») con su orden `/nombre`
+  (o la de la línea `orden:`), el texto de debajo como petición (con sus `{huecos}`), `agente:` para dejarla fija a un
+  agente de tu equipo (si no lo tienes, va al coordinador y la vista previa lo avisa) y `plan: sí` para que te enseñe el
+  plan antes de empezar. Un rol **no tiene herramientas ni permisos propios**: trabaja con los del agente y los del
+  proyecto (`/permisos`); lo que quieras limitarle, escríbelo en su texto.
+- **`## Rutina: Nombre`**: lleva `cuando:` con la misma forma que `/rutina` (`lunes a las 9:00`, `cada día a las 8:30`,
+  `cada 6 horas`, `mañana a las 7:00`…) y el texto de debajo. Se crea **APAGADA y con visto bueno al plan**: la
+  enciendes tú en la pestaña Rutinas cuando la hayas revisado.
+- Otras secciones `##` (notas, documentación) se ignoran y la vista previa lo dice. Hasta 12 roles y 6 rutinas.
+- **Sin claves**: si el archivo parece traer una clave de API, un token, una clave privada o «contraseña: …», se
+  **rechaza entero** y dice qué parece ser. Un paquete se comparte, y las credenciales no van en él.
+- Si una orden ya existe (de kywai o de otra plantilla del proyecto), ese rol se salta y se cuenta al crear: no pisa
+  nada. Las órdenes `/plan`, `/meta`, `/permisos` y `/paquete` están reservadas.
+- Para desarrolladores: `src/shared/teamPack.ts` (formato y reglas), `src/main/teamPack.ts` (leer, vista previa e
+  instalar), el enganche en `sendMessage`; pruebas en `teamPack.test.ts` y `teamPackFlow.test.ts`.
+
+### Segunda ronda: Hermes mira los primeros resultados y sigue (1.103.0)
+
+Idea tomada del orquestador de sesiones de PI-Desktop, que reacciona a lo que van devolviendo sus agentes (solo la
+idea, sin copiar código). Hasta ahora un plan era cerrado: Hermes repartía todo de una vez y, si algo fallaba,
+replanificaba una vez para buscar otro camino. Ahora también puede **planificar en dos rondas** cuando lo de después
+depende de lo que salga de lo primero (investigar o explorar antes de decidir, medir antes de optimizar, elegir una
+opción y luego construirla).
+
+- En su plan, Hermes puede escribir `"after"`: qué mirará en los resultados y qué haría con ello. Lo pide **casi
+  nunca**: si todo cabe ya en el plan, lo deja vacío y no cambia nada.
+- Cuando **todas** las tareas de la primera ronda acaban bien, Hermes vuelve a planificar **una sola vez** con los
+  resultados de cada tarea delante (hasta 6000 caracteres cada una) y lo que dijo que haría. Crea las tareas que
+  falten (no repite las hechas) o, si ya no hace falta nada, cierra con su respuesta. En el chat sale «Primera ronda
+  lista: … decide el siguiente paso (una sola vez)» y queda anotado en el rastro de la tarea.
+- **No hay una tercera ronda**: la segunda no puede pedir otra. Es independiente de «otro camino» (el replan tras un
+  fallo, que sigue siendo una vez por petición), así que como mucho una petición pasa por dos replanificaciones.
+- No se hace en rutinas, en «Rápido», en recetas, en «/explorar», si cancelas, si alguna tarea de la ronda falló o
+  espera una decisión tuya, ni si no queda ningún coordinador disponible. **Tampoco con «Pedir mi visto bueno a cada plan»
+  encendido ni con `/plan`**: un plan que apruebas a mano sale de su propuesta y no lleva segunda ronda (la propia
+  segunda ronda sí te enseña su plan si lo tienes encendido).
+- Para desarrolladores: `after` en `parsePlan` (`plan.ts`), `tryFollowUp` y `Run.after`/`Run.followedUp` en
+  `orchestrator.ts`; prueba en `coordinatorFast.test.ts`.
+
 ### Criterio de aceptación y archivos de cada tarea
 
 Cada tarea que crea o cambia archivos lleva un **criterio de aceptación** («npm test pasa y la página carga sin
@@ -4787,6 +4942,11 @@ con el resumen) y se aparta de git en `.git/info/exclude` (solo en ese equipo: e
   cuándo se puso al día; **«Ver el mapa»** abre el grafo (`graph.html`) en el panel de vista previa (se mueve y se
   busca, como la vista de grafo de Obsidian; con más de 5.000 piezas enseña los grupos). **«Poner al día»** o, en un
   proyecto más pequeño, **«Crear el mapa»** lo hace al momento.
+- **Carpetas sin código** (1.102.1, 29 nov 2026): Graphify solo mapea código; en un proyecto de solo documentos (notas,
+  `.md`, `.txt`) acababa con «graph is empty» y la tarjeta enseñaba ese texto en inglés, con un «Reintentar» que no
+  podía arreglarlo. Ahora, si Graphify no encuentra nada (o la carpeta no tiene ni un archivo de código), el estado
+  es `no-code` y la tarjeta dice que no hay código que mapear y que el mapa se crea solo cuando lo haya; el botón solo
+  sale si kywai sí cuenta archivos de código (por si Graphify los ignoró) (`isEmptyGraphError`, `projectMap.ts`).
 - **Ahorro** (1.29.2): cada consulta apunta lo que habría costado abrir los archivos que nombra la respuesta (los 6
   primeros, hasta 24 KB de cada uno) menos lo que ocupa la respuesta (4 caracteres ≈ 1 token), en
   `<workspace>/mapa-ahorro.json`. **⚙ → «Uso y coste»** enseña «Ahorrado con el mapa del proyecto» del periodo (y del
@@ -4936,6 +5096,14 @@ Sirve para lo que una API no da: por ejemplo, documentar los pasos de un workflo
   `KYWAI_TURN_TOKEN` en el entorno, kywai las pide a Cloudflare. Las credenciales duran 4 horas y se renuevan 10
   minutos antes; las del puerto 53 se descartan. Sin nada de eso, WebRTC solo conecta con camino directo y en la
   nube manda el vídeo por WebSocket.
+
+**Varios pasos en una llamada: «navegador_pasos» (29 nov 2026, 1.102.0; idea de Ghost Mode y faster-mac-use, sin su
+código).** Los agentes pueden pedir hasta 10 pasos seguidos (`ir`, `clic`, `escribir`, `tecla`, `desplazar`, `atras`) en
+una sola llamada, con un solo «motivo». Cada paso pasa por su herramienta de siempre, así que pide el mismo permiso,
+deja la misma captura en «/manual» y respeta «Tomar el control». Si un paso falla, se para ahí y dice cuál. Al final no
+devuelve la página entera: si no cambió de página, solo las líneas nuevas (+) y las que ya no están (−); si abrió otra
+página o el cambio es casi todo, la página nueva. Gasta muchos menos tokens que llamar paso a paso. El coordinador al
+responder (solo lectura) no la tiene. Código: `browserSteps` y `pageDiff` en `src/main/coworkMcp.ts`.
 
 **Cómo está hecho** (`src/main/browser.ts`, `src/shared/browser.ts`, `src/renderer/src/ui/pane/BrowserPane.tsx`):
 es una `WebContentsView` pegada a la ventana principal que la interfaz coloca encima de su hueco (`browserShow`). Si
@@ -6085,7 +6253,7 @@ caracteres; el texto entero lo leen cuando lo necesitan.
 ### Extensiones: mods
 
 La cuarta parte de **Extensiones** son los **mods**: cambian kywai en sí, no a los agentes. Un mod es una carpeta con
-un manifiesto `kywai-mod.json` y puede traer tres cosas:
+un manifiesto `kywai-mod.json` y puede traer cuatro cosas:
 
 - **Órdenes `/nombre`** para el chat. Al escribir `/revisa el login`, en el chat se ve eso y al equipo le llega el
   texto de la orden con `{args}` cambiado por «el login» (si la orden no usa `{args}`, lo de detrás va al final).
@@ -6114,6 +6282,18 @@ un manifiesto `kywai-mod.json` y puede traer tres cosas:
     archivos ni navegación a otras páginas, y el mismo código funciona sin cambios: un guion que pone kywai delante
     lleva `parent.postMessage` al puente de la app (`KywaiBridge`), y lo que se propone al chat también se confirma.
 
+- **Temas de colores** (1.103.0): `"themes": [{ "id", "title", "dark", "colors": {…} }]` (hasta 8 por mod). Un tema
+  cambia los colores de la interfaz encima del tema de kywai: solo los de esta lista cerrada (`bg-app`, `bg-panel`,
+  `bg-surface`, `bg-elevated`, `bg-input`, `bg-hover`, `bg-active`, `text-1`, `text-2`, `text-3`, `cyan`, `live`,
+  `demo`, `warn`, `alert`, `k-blue`, `k-green`, `k-orange`) y con valores `#hex`, `rgb()` o `hsl()` sueltos (nada de
+  `url()`, `var()` ni nombres de color; los colores que no valen se descartan, y un tema sin ningún color válido
+  hace que el mod no se instale). `dark: false` avisa de que los colores son claros (controles y barras del
+  sistema). Se eligen en ⚙ → Extensiones → Mods con **Usar** / **Quitar** y **valen solo en ese dispositivo** (se
+  guardan en su almacén local, no en el servidor). Si apagas o quitas el mod, el tema deja de aplicarse. El acento
+  de la «Rueda de color» sigue mandando sobre el `cyan` del tema. Un tema **no cambia el espacio 3D** ni Órbita: solo
+  la interfaz del escritorio y la web. Idea tomada de los paquetes de temas de PI-Desktop (solo la idea, sin copiar
+  código). Hay un ejemplo en `docs/mods/tema-medianoche` (Medianoche y Papel).
+
 **El manifiesto** (`kywai-mod.json`):
 
 ```json
@@ -6125,6 +6305,7 @@ un manifiesto `kywai-mod.json` y puede traer tres cosas:
   "commands": [{ "name": "revisa", "description": "Revisión crítica", "prompt": "Revisa con ojo crítico {args}…" }],
   "hooks": [{ "on": "request.finished", "run": "echo Petición terminada", "timeout": 10 }],
   "panels": [{ "id": "equipo", "title": "Estado del equipo", "file": "panel.html" }],
+  "themes": [{ "id": "noche", "title": "Noche", "dark": true, "colors": { "bg-app": "#070b17", "cyan": "#5ab0ff" } }],
   "permissions": ["chat"]
 }
 ```
@@ -9594,6 +9775,8 @@ el motor) o, si abres la ventana desde un **PC cliente**, ese PC (y lo del servi
 | Claude Code | `~/.claude/projects/<carpeta>/<sesión>.jsonl` (o `$CLAUDE_CONFIG_DIR`) | Una conversación por sesión, retomable con su sesión real (`--resume`) |
 | Codex | `~/.codex/sessions/AAAA/MM/DD/rollout-*.jsonl` (o `$CODEX_HOME`) | Una conversación por sesión, retomable con su sesión real (`exec resume`) |
 | Hermes y Hermes Desktop | `~/.hermes/state.db` y `~/.hermes/profiles/<perfil>/state.db` (o `$HERMES_HOME`; en Windows también `%LOCALAPPDATA%\hermes`) | Una conversación por sesión, para leer y seguir con lo hablado como contexto |
+| OpenCode (1.103.0) | `~/.local/share/opencode/opencode.db` (o `$XDG_DATA_HOME/opencode`); en versiones anteriores, sus archivos `storage/session`, `storage/message` y `storage/part` | Una conversación por sesión, para leer y seguir con lo hablado como contexto. Las sesiones de sub-agentes van dentro de la que las lanzó y no se traen; el texto que OpenCode añade por su cuenta (contexto, resúmenes) tampoco |
+| Pi (1.103.0) | `~/.pi/agent/sessions/--ruta--/<fecha>_<id>.jsonl` (o `$PI_CODING_AGENT_DIR`) | Una conversación por sesión, para leer y seguir con lo hablado como contexto. Pi guarda sus mensajes en árbol (cada rama es otra pregunta tras volver atrás): se trae la rama donde quedó la conversación |
 
 - Se agrupa **por carpeta de trabajo**: cada carpeta pasa a ser un proyecto de kywai **con esa carpeta** (si ya tienes
   un proyecto que trabaja en ella, se usa ese; la etiqueta «→ nombre» lo dice). De entrada va marcado todo lo que no se
@@ -9606,6 +9789,7 @@ el motor) o, si abres la ventana desde un **PC cliente**, ese PC (y lo del servi
   el agente vuelve a **su sesión real**, con todo lo que leyó y decidió, aunque tenga más de 14 días (el límite normal
   de las sesiones de kywai no se aplica a las importadas). Sin ese agente, o si la carpeta ya no existe («solo
   lectura»), la conversación se lee igual y al seguirla el coordinador recibe lo hablado como contexto.
+- **OpenCode y Pi no se retoman**: kywai no tiene un agente de esos programas que continúe su sesión real, así que se leen y, al seguirlas, el coordinador recibe lo hablado como contexto. Las respuestas salen con el nombre del programa. De OpenCode se lee la base `opencode.db` con las tablas `session`, `message` y `part` y sus archivos JSON antiguos; una base de otra generación (sin esas tablas) se salta sin error. Se probó con bases y archivos fabricados según su formato publicado, no con una instalación real de OpenCode.
 - **Solo lo que empezaste tú**: no salen los encargos que el propio kywai da a Claude, Codex y Hermes (empiezan por
   «Eres …, parte de un equipo de agentes» o «… el coordinador», o se hicieron en la carpeta de datos de kywai, aunque
   el proyecto ya se borrara), ni las sesiones de Claude manejadas a distancia por un proyecto (empiezan con «<wake …>»),
