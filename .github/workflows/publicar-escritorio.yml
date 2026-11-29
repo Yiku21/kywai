@@ -324,8 +324,21 @@ jobs:
 
           You still need at least one AI agent (Claude Code, Codex CLI, Gemini CLI, a local model…). The setup assistant installs and signs in to them on first launch.
           EOF
-          gh release create "v${V}" dist/* --repo "${GITHUB_REPOSITORY}" --target "${TARGET}" \
-            --title "kywai ${V}" --notes-file notas.md --latest
+          # Subir los instaladores a veces se queda colgado (28 nov 2026: «HTTP 408: Upload body timed out», 5 min
+          # perdidos y hubo que relanzar a mano). Cada intento tiene tope de 4 min; si falla se borra el borrador a
+          # medias (nunca una Release ya publicada) y se vuelve a intentar, hasta 3 veces.
+          for intento in 1 2 3; do
+            if timeout 240 gh release create "v${V}" dist/* --repo "${GITHUB_REPOSITORY}" --target "${TARGET}" \
+                --title "kywai ${V}" --notes-file notas.md --latest; then
+              break
+            fi
+            [ "$intento" = 3 ] && { echo "::error::No se pudo crear la Release v${V}"; exit 1; }
+            echo "::warning::La subida falló (intento $intento); se borra el borrador y se repite."
+            if [ "$(gh release view "v${V}" --repo "${GITHUB_REPOSITORY}" --json isDraft --jq .isDraft 2>/dev/null)" = "true" ]; then
+              gh release delete "v${V}" --repo "${GITHUB_REPOSITORY}" --yes --cleanup-tag || true
+            fi
+            sleep 5
+          done
       - name: Apuntar los botones de descarga de la web a la nueva versión
         # web/descargas.json es la copia fija de los enlaces (la que se ve sin JavaScript o si la API de GitHub
         # no responde). Se rehace con la Release recién creada y se vuelve a publicar la web.
