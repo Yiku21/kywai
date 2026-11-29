@@ -93,11 +93,39 @@
     button.addEventListener('click', function () {
       var code = button.parentNode.querySelector('code');
       if (code && navigator.clipboard) navigator.clipboard.writeText(code.textContent).then(function () {
-        button.textContent = button.dataset.copy;
-        setTimeout(function () { button.textContent = original; }, 1800);
+        // La ✓ se dibuja sola junto a «Copiado» (el SVG se crea de nuevo para que la animación se repita al pulsar otra vez).
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        svg.setAttribute('class', 'ck'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+        path.setAttribute('d', 'M20 6 9 17l-5-5'); svg.append(path);
+        button.textContent = ''; button.append(svg, document.createTextNode(button.dataset.copy)); button.setAttribute('data-done', '');
+        clearTimeout(button.copyTimer);
+        button.copyTimer = setTimeout(function () { button.removeAttribute('data-done'); button.textContent = original; }, 1800);
       }, function () {});
     });
   });
+  // Las tarjetas que aún no se ven entran con un fundido corto al llegar a pantalla (solo ellas; las que ya se ven al abrir no se
+  // tocan, y sin movimiento reducido ni IntersectionObserver todo queda visible como siempre).
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var reveal = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var card = entry.target;
+        reveal.unobserve(card);
+        card.setAttribute('data-rv', 'in');
+        card.addEventListener('transitionend', function done(event) {
+          if (event.target !== card || event.propertyName !== 'transform') return;
+          card.removeEventListener('transitionend', done);
+          card.removeAttribute('data-rv'); card.style.removeProperty('--rv-d');
+        });
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    var cards = Array.from(document.querySelectorAll('.explore-grid > a, .cloud-grid > article, .agent-cast > div, .feature-extras > li, .platform-card, .agent-catalog-card'));
+    cards.forEach(function (card, index) {
+      if (card.getBoundingClientRect().top < innerHeight) return;
+      card.setAttribute('data-rv', 'wait'); card.style.setProperty('--rv-d', (index % 3) * 70 + 'ms');
+      reveal.observe(card);
+    });
+  }
   // Pausa la órbita al leer una descripción; el giro del símbolo es independiente.
   var orbit = document.querySelector('.orbit-system');
   if (orbit) {
