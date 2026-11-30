@@ -105,7 +105,7 @@ export function renderActualizaciones({ a, lang, esc, releases, base }) {
   const aviso = lang === 'es' ? '' : `<p class="upd-old">${esc(a.old)}</p>`
   return `<section class="upd-page" data-upd><div class="wrap">`
     + `<ul class="upd-stats"><li><strong>${total}</strong><span>${esc(a.stats[0])}</span></li><li><strong>${DATOS.length}</strong><span>${esc(a.stats[1])}</span></li><li><strong><time datetime="${primero}">${esc(DIA_NOMBRE(lang, primero))}</time></strong><span>${esc(a.stats[2])}</span></li></ul>`
-    + `<h2 class="upd-h">${esc(a.milestones)}</h2><ol class="upd-milestones">${hitos}</ol>`
+    + `<h2 class="upd-h">${esc(a.milestones)}</h2><ol class="upd-milestones" data-escena="linea">${hitos}</ol>`
     + `<h2 class="upd-h">${esc(a.history)}</h2>${aviso}`
     + `<div class="upd-tools"><div class="upd-filters" role="group" aria-label="${esc(a.history)}">${filtros}</div><input type="search" class="upd-search" placeholder="${esc(a.search)}" aria-label="${esc(a.searchLabel)}" autocomplete="off"></div>`
     + `<nav class="upd-jump" aria-label="${esc(a.jump)}"><span>${esc(a.jump)}</span>${salto}</nav>`

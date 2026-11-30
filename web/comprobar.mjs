@@ -68,8 +68,31 @@ for (const preview of [false, true]) {
         assert.equal(relato.querySelectorAll('.rl-paso.on').length, 1, route + ': sin JS queda el último paso')
         assert(document.querySelector('script[src*="relato.js"]'), route + ': script del relato')
       }
-      if (page.id === 'dispositivos') assert.equal(document.querySelectorAll('.device-options>article').length, 4)
-      if (page.id === 'como') assert.equal(document.querySelectorAll('.walkthrough-tabs [role=tab]').length, 5)
+      if (page.id === 'dispositivos') {
+        assert.equal(document.querySelectorAll('.device-options>article').length, 4)
+        const e = document.querySelector('.escena-disp [data-escena=slides]')
+        assert(e, route + ': escena de dispositivos')
+        assert.equal(e.querySelectorAll('[data-slide]').length, 3, route + ': 3 diapositivas')
+        assert.equal(e.querySelectorAll('.esc-paso').length, 3, route + ': 3 pasos')
+        assert.equal(e.dataset.pasos, '3')
+      }
+      if (page.id === 'como') {
+        assert.equal(document.querySelectorAll('.walkthrough-tabs [role=tab]').length, 5)
+        const e = document.querySelector('[data-escena=tabs]')
+        assert(e && e.dataset.pasos === '5' && e.querySelector('.walkthrough-layout'), route + ': escena de Cómo funciona con sus 5 pestañas')
+      }
+      if (page.id === 'temas') {
+        const e = document.querySelector('.escena-temas [data-escena=slides]')
+        assert(e, route + ': escena de temas')
+        const n = e.querySelectorAll('[data-slide]').length
+        assert(n >= 6 && e.dataset.pasos === String(n) && e.querySelectorAll('.esc-puntos i').length === n, route + ': diapositivas, puntos y data-pasos coinciden')
+        assert.equal(e.querySelectorAll('figcaption strong').length, n)
+      }
+      if (page.id === 'actualizaciones') {
+        const l = document.querySelector('.upd-milestones[data-escena=linea]')
+        assert(l && l.querySelectorAll(':scope > li').length >= 3, route + ': línea del tiempo con hitos')
+      }
+      if (document.querySelector('[data-escena]')) assert(document.querySelector('script[src*="escenas.js"]'), route + ': script de las escenas')
       if (page.id === 'funciones') {
         assert.equal(document.querySelectorAll('.feature-tile').length, 6)
         assert(document.querySelector('.feature-full-details:not([open])'))
@@ -161,10 +184,11 @@ async function relato(route, { reducido = false } = {}) {
   if (reducido) w.matchMedia = () => ({ matches: true })
   w.eval(relatoJs)
   const ir = async p => { top = -p * SPAN; w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
-  return { w, el, ir }
+  const poner = async t => { top = t; w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
+  return { w, el, ir, poner }
 }
 {
-  const { w, el, ir } = await relato('es/')
+  const { w, el, ir, poner } = await relato('es/')
   const msg = el.dataset.msg, pasos = [...el.querySelectorAll('.rl-paso')]
   assert(el.classList.contains('relato-anim'), 'con JS y movimiento normal el relato se anima')
   for (const [p, paso] of [[0, 1], [0.1, 1], [0.19, 1], [0.3, 2], [0.5, 3], [0.7, 3], [0.8, 4], [1, 4]]) {
@@ -177,6 +201,10 @@ async function relato(route, { reducido = false } = {}) {
     assert.equal(escrito + el.querySelector('.rl-b').textContent, msg, `scroll ${p}: el texto nunca cambia de tamaño`)
     assert.equal(escrito.length, Math.round(Math.min(1, p / 0.2) * msg.length), `scroll ${p}: letras escritas`)
   }
+  // Entrada con profundidad: antes de quedarse fija la escena va llegando (--in de 0 a 1).
+  await poner(0.275 * w.innerHeight)
+  assert(Math.abs(parseFloat(el.style.getPropertyValue('--in')) - 0.5) < 0.01, 'la escena llega a medias a mitad de recorrido de entrada')
+  await ir(0.5); assert.equal(el.style.getPropertyValue('--in'), '1.0000', 'con la escena fija la entrada está completa')
   await ir(0); assert.equal(el.querySelector('.rl-a').textContent, '', 'arriba del todo no hay nada escrito')
   await ir(0.2); assert.equal(el.querySelector('.rl-a').textContent, msg, 'a 0,2 el mensaje está completo')
   w.close()
@@ -190,6 +218,109 @@ async function relato(route, { reducido = false } = {}) {
     if (max - min < 0.12) continue
     const h = max === r ? ((g - b) / (max - min) + 6) % 6 * 60 : max === g ? ((b - r) / (max - min) + 2) * 60 : ((r - g) / (max - min) + 4) * 60
     assert(h < 250 || h > 320, 'sin morado en el relato: ' + hex)
+  }
+}
+// Portada cinemática: el scroll mueve el hero (--hp) y el logo (--lp); con movimiento reducido no hay nada animado.
+const cineJs = readFileSync(join(root, 'assets/cine.js'), 'utf8')
+async function cine(route, { reducido = false } = {}) {
+  const dom = new JSDOM(readFileSync(join(root, 'dist', route, 'index.html'), 'utf8'), { url: origin + '/' + route, runScripts: 'outside-only', pretendToBeVisual: true })
+  const w = dom.window, st = w.document.getElementById('logo-stage'), hero = w.document.querySelector('.hero-centro')
+  const ALTO = 1900, SPAN = ALTO - w.innerHeight
+  let y = 0
+  Object.defineProperty(w, 'scrollY', { get: () => y, configurable: true })
+  st.getBoundingClientRect = () => ({ top: -y + 800, height: ALTO })
+  if (reducido) w.matchMedia = () => ({ matches: true })
+  w.eval(cineJs)
+  const ir = async n => { y = n; w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
+  return { w, st, hero, ir, SPAN }
+}
+{
+  const c = await cine('es/')
+  assert(c.w.document.documentElement.classList.contains('cine') && c.st.classList.contains('logo-anim'), 'con movimiento normal la portada se anima')
+  assert.equal(c.hero.style.getPropertyValue('--hp'), '0.0000', 'arriba del todo el hero está entero')
+  await c.ir(0.375 * c.w.innerHeight); assert(Math.abs(parseFloat(c.hero.style.getPropertyValue('--hp')) - 0.5) < 0.001, 'a media salida el hero va por la mitad')
+  await c.ir(2 * c.w.innerHeight); assert.equal(c.hero.style.getPropertyValue('--hp'), '1.0000', 'pasado el hero, ya se fue')
+  // El logo empieza cuando su escena llega arriba (top = 0 de la cabecera) y termina al agotar su recorrido.
+  await c.ir(800); assert.equal(c.st.style.getPropertyValue('--lp'), '0.0000', 'el logo aún no se acerca')
+  await c.ir(800 + c.SPAN / 2); assert(Math.abs(parseFloat(c.st.style.getPropertyValue('--lp')) - 0.5) < 0.001, 'a mitad de recorrido el logo va por la mitad')
+  await c.ir(800 + c.SPAN); assert.equal(c.st.style.getPropertyValue('--lp'), '1.0000', 'al final del recorrido el logo ha pasado')
+  await new Promise(r => c.w.requestAnimationFrame(() => c.w.requestAnimationFrame(() => r())))
+  assert(c.w.document.documentElement.classList.contains('cine-lista'), 'la inercia se activa tras el primer fotograma')
+  c.w.close()
+  const q = await cine('es/', { reducido: true })
+  assert(!q.w.document.documentElement.classList.contains('cine') && !q.st.classList.contains('logo-anim'), 'con movimiento reducido no hay animación')
+  assert.equal(q.hero.style.getPropertyValue('--hp'), '')
+  q.w.close()
+}
+// Escenas de scroll del resto de la web (escenas.js): el scroll elige pestaña, diapositiva o hito; con movimiento reducido o pantalla baja no se anima.
+const escenasJs = readFileSync(join(root, 'assets/escenas.js'), 'utf8')
+async function escenas(route, { reducido = false, baja = true } = {}) {
+  const dom = new JSDOM(readFileSync(join(root, 'dist', route, 'index.html'), 'utf8'), { url: origin + '/' + route, runScripts: 'outside-only', pretendToBeVisual: true })
+  const w = dom.window, els = [...w.document.querySelectorAll('[data-escena]')], altos = new Map(els.map(e => [e, e.dataset.escena === 'linea' ? 1500 : 3600]))
+  let y = 0
+  Object.defineProperty(w, 'scrollY', { get: () => y, configurable: true })
+  const tops = new Map(els.map(e => [e, 0]))
+  els.forEach(e => { e.getBoundingClientRect = () => ({ top: tops.get(e), height: altos.get(e) }) })
+  w.matchMedia = q => ({ matches: /reduce/.test(q) ? reducido : baja })
+  // site.js no se carga aquí: se imita su showWalk al pulsar una pestaña.
+  w.document.querySelectorAll('.walkthrough-tabs [role=tab]').forEach((t, i, todas) => t.addEventListener('click', () => todas.forEach((x, k) => x.setAttribute('aria-selected', String(k === i)))))
+  w.eval(escenasJs)
+  const ir = async (e, p) => { tops.set(e, e.dataset.escena === 'linea' ? w.innerHeight * 0.62 - p * altos.get(e) : -p * (altos.get(e) - w.innerHeight)); w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
+  return { w, els, ir }
+}
+{
+  const c = await escenas('es/como-funciona/'), e = c.els[0], tabs = [...e.querySelectorAll('[role=tab]')]
+  assert(e.classList.contains('escena-anim'))
+  for (const [p, i] of [[0, 0], [0.19, 0], [0.21, 1], [0.5, 2], [0.79, 3], [0.81, 4], [1, 4]]) {
+    await c.ir(e, p)
+    assert.deepEqual(tabs.map(t => t.getAttribute('aria-selected')), tabs.map((_, k) => String(k === i)), `cómo funciona, scroll ${p}: pestaña ${i}`)
+  }
+  assert(Math.abs(parseFloat(e.style.getPropertyValue('--p')) - 1) < 0.001)
+  c.w.close()
+
+  const d = await escenas('es/dispositivos/'), de = d.els[0], sl = [...de.querySelectorAll('[data-slide]')], pasos = [...de.querySelectorAll('.esc-paso')]
+  for (const [p, i] of [[0, 0], [0.24, 0], [0.26, 1], [0.5, 1], [0.76, 2], [1, 2]]) {
+    await d.ir(de, p)
+    assert.deepEqual(pasos.map(x => x.classList.contains('on')), pasos.map((_, k) => k === i), `dispositivos, scroll ${p}: paso ${i}`)
+    sl.forEach((s, k) => {
+      const dist = k - p * (sl.length - 1)
+      assert(Math.abs(parseFloat(s.style.getPropertyValue('--d')) - dist) < 0.002, `dispositivos, scroll ${p}: --d de la diapositiva ${k}`)
+      assert(Math.abs(parseFloat(s.style.getPropertyValue('--ad')) - Math.min(1, Math.abs(dist))) < 0.002)
+    })
+  }
+  d.w.close()
+
+  const t = await escenas('es/temas/'), te = t.els[0], pts = [...te.querySelectorAll('.esc-puntos i')]
+  for (const p of [0, 0.37, 0.5, 1]) {
+    await t.ir(te, p)
+    const i = Math.round(p * (pts.length - 1))
+    assert.deepEqual(pts.map(x => x.classList.contains('on')), pts.map((_, k) => k === i), `temas, scroll ${p}: punto ${i}`)
+  }
+  t.w.close()
+
+  const u = await escenas('es/actualizaciones/'), ue = u.els[0], hitos = [...ue.querySelectorAll(':scope > li')]
+  await u.ir(ue, 0); assert.equal(hitos.filter(h => h.classList.contains('ya')).length, 0, 'actualizaciones: al principio no hay hitos encendidos')
+  await u.ir(ue, 0.5); const medio = hitos.filter(h => h.classList.contains('ya')).length
+  assert(medio > 0 && medio < hitos.length, 'actualizaciones: a mitad hay hitos encendidos y apagados')
+  assert(hitos.slice(0, medio).every(h => h.classList.contains('ya')), 'actualizaciones: se encienden en orden')
+  await u.ir(ue, 1); assert.equal(hitos.filter(h => h.classList.contains('ya')).length, hitos.length, 'actualizaciones: al final están todos')
+  u.w.close()
+
+  // Movimiento reducido y pantallas bajas: nada de sticky ni animación; la página queda como siempre.
+  for (const ruta of ['es/como-funciona/', 'es/dispositivos/', 'es/temas/', 'es/actualizaciones/']) {
+    const q = await escenas(ruta, { reducido: true })
+    assert(q.els.every(x => !x.classList.contains('escena-anim') && x.style.getPropertyValue('--p') === ''), ruta + ': con movimiento reducido no hay animación')
+    q.w.close()
+  }
+  const bajo = await escenas('es/temas/', { baja: true }), bajoB = await escenas('es/dispositivos/', { baja: false })
+  assert(!bajoB.els[0].classList.contains('escena-anim'), 'en pantalla baja las escenas con sticky no se activan')
+  bajo.w.close(); bajoB.w.close()
+  const css = readFileSync(join(root, 'assets/espacio.css'), 'utf8').split('Escenas de scroll ·')[1]
+  for (const hex of css.match(/#[0-9a-f]{6}\b/gi) || []) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), max = Math.max(r, g, b), min = Math.min(r, g, b)
+    if (max - min < 0.12) continue
+    const h = max === r ? ((g - b) / (max - min) + 6) % 6 * 60 : max === g ? ((b - r) / (max - min) + 2) * 60 : ((r - g) / (max - min) + 4) * 60
+    assert(h < 250 || h > 320, 'sin morado en las escenas: ' + hex)
   }
 }
 const connectors = await client('es/conectores/')
