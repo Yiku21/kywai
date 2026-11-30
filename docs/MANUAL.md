@@ -3235,6 +3235,50 @@ simulados; conviene probarla unos días con trabajo real antes de dejarla encend
 Para desarrolladores: `src/main/fastRoute.ts` (filtro, encargo y lectura), `fastRouteOutcome` en `orchestrator.ts`
 (dentro de `triage`), `fastRouter` en la configuración; prueba en `fastRoute.test.ts`.
 
+### Hilos: el chat principal contesta y lo grande se hace aparte (1.105.0)
+
+Idea de trabajo del propio equipo de desarrollo: un chat principal que contesta lo pequeño y reparte lo grande en
+**hilos** que avanzan en paralelo, para que hablar con kywai no se quede esperando a que acabe un encargo largo. Se
+enciende en **⚙ → Agentes → «Hilos»** y **viene apagado**.
+
+**Qué es un hilo.** No es un motor nuevo: es una **conversación guardada** (hija del chat principal) a la que se
+escribe como a cualquier otra, así que conserva el plan del coordinador, los agentes, la verificación, la memoria y
+«Te necesita» de siempre. Lo único nuevo es lo que la une al chat de origen: el **encargo** (qué conseguir y cuándo
+está hecho), los **mensajes del chat principal que viajan con él** (copiados tal cual; el hilo no hereda el resto del
+chat), el agente pedido si lo hubo, y si está resuelto.
+
+**Dónde se ve.**
+- En la barra lateral, **colgando de su chat**, con un punto de estado: naranja *te necesita*, azul *trabajando*,
+  rojo *falló*, verde *listo*. Los resueltos se esconden.
+- Encima del chat principal, una tira con los hilos vivos y **«+ Hilo»** para abrir uno a mano (título, encargo y, si
+  quieres, un agente por su nombre: queda fijado y no se cambia sin tu permiso).
+- Dentro de un hilo, la cabecera con **«Volver al chat principal»** y **«Resolver» / «Reabrir»**. En el chat principal
+  salen tarjetas que llevan al hilo. Escribir en un hilo resuelto lo reabre.
+
+**Cuando un hilo termina.** Al acabar el equipo lo pedido dentro de un hilo, abajo del chat principal sale un aviso con
+el **enlace al hilo** (su título, cómo acabó, la última respuesta del equipo en pocas palabras y «Abrir hilo»), para no
+tener que buscarlo a mano. Si falló, el aviso sale en rojo. No avisa si el hilo ya está resuelto ni desde una rutina.
+
+**Cómo los abre el coordinador.** Con los hilos encendidos, el plan del coordinador puede traer dos campos nuevos:
+- `hilos`: para un encargo **grande** (horas de trabajo, o algo que querrás seguir y retocar aparte) abre hasta 3
+  hilos con título (verbo + objeto, de 3 a 6 palabras), encargo y los mensajes recientes que necesita. Lo pequeño, las
+  preguntas y lo que cabe en una tarea **no** abren hilo.
+- `toHilo`: si tu mensaje continúa o corrige un hilo abierto (aunque no lo nombres), kywai se lo reenvía **tal cual lo
+  escribiste**: el coordinador solo elige a cuál y no puede reescribirlo ni resumirlo. Si duda entre dos, pregunta.
+No se abren hilos desde una rutina ni desde dentro de otro hilo (no hay hilos de hilos).
+
+**Medir el «antes» (F0).** En **⚙ → Agentes → «Cómo va hoy el chat» → «Medir»** kywai calcula sobre lo ya guardado
+cuántos mensajes salen por petición, cuánto tarda la primera señal del equipo y cuántos avisos de «Te necesita» hay por
+hora. Sirve de línea base para comparar cuando los hilos estén encendidos; no registra nada nuevo.
+
+Límites iniciales: título de 48 caracteres, encargo de 1.500, hasta 8 mensajes adjuntos de 4.000 caracteres, 3 hilos por
+mensaje y 8 hilos enseñados al coordinador. Quedan para fases siguientes: avisos agrupados y decisiones con opción
+recomendada, fallo de agente dentro de un hilo, memoria con versión, 3D y móvil.
+Para desarrolladores: lo puro está en `src/shared/hilos.ts` y `hiloBaseline.ts`, el motor en `src/main/hilos.ts`, el
+guardado en `conversations.ts` (`createHiloConversation`, `setHiloResolved`), la lectura del plan en `plan.ts` y su
+aplicación en `applyHilos` de `orchestrator.ts`; la interfaz en `ui/left/HiloBar.tsx` y la barra lateral
+(`withHilos`); pruebas en `hilos.test.ts` (shared y main), `hiloBaseline.test.ts`, `conversations.test.ts` y `plan.test.ts`.
+
 ### Paquetes de equipo en Markdown: «/paquete» (1.103.0)
 
 Idea de Mausbot, que instala equipos desde un solo archivo `.md` con cabecera YAML, y de los subagentes en Markdown de
