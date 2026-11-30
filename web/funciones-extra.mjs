@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const D = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'funciones-extra.json'), 'utf8'))
-export const SALTOS = ['nov', 'par', 'voz', 'msg', 'ctl', 'amg', 'arc', 'cmd', 'cat']
+export const SALTOS = ['col', 'nov', 'par', 'voz', 'msg', 'ctl', 'amg', 'arc', 'cmd', 'cat']
 export function etiquetaSalto(id, lang) { return D.ui.jump[id][Math.max(0, D.L.indexOf(lang))] }
 const cabecera = (id, i, esc, n) => { const h = (D.heads[id][D.L[i]] || D.heads[id].en).map(x => x.replace('{n}', n)); return `<div class="fx-head" id="fx-${id}"><p class="eyebrow">${esc(h[0])}</p><h2>${esc(h[1])}</h2><p class="lede">${esc(h[2])}</p></div>` }
 export function renderFuncionesExtra({ lang, esc }) {
