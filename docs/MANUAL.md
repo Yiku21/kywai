@@ -299,6 +299,12 @@ sube a una Release nueva, `v0.1.<número de commits>`, en https://github.com/Yik
   identificador estaba kywai y si la entrada estaba activa; si al abrirse ve otro identificador (migración a
   `app.kywai`) y estaba activa, la vuelve a activar, una sola vez por cambio. Así un Mac que arranca kywai solo (el
   servidor) no deja de hacerlo tras migrar. Los permisos de privacidad no se pueden conservar: macOS los vuelve a pedir.
+- **Identificador del Mac (`app.kywai`):** el Mac usa `mac.appId` `app.kywai` en `package.json` (el de Apple, ligado a la
+  firma Developer ID); Windows y Linux siguen con `appId` `com.aicowork.app` para no duplicar la instalación ni romper
+  los accesos. Al pasar de `com.aicowork.app` a `app.kywai`, macOS ve otra app: vuelve a pedir los permisos de privacidad
+  (una sola vez) y `macLoginItem.ts` reactiva «Abrir al iniciar sesión». `macPermissions.ts` reconoce los dos
+  identificadores (`APP_BUNDLE_IDS`). El Mac mini del servidor compila e instala desde su clon: tras la primera
+  actualización con este cambio hay que estar delante para aceptar sus avisos de acceso a carpetas.
 - **Mac sin firma de Apple (mientras falten los secretos):** Windows sin los secretos de arriba avisa con SmartScreen
   («Más información» → «Ejecutar de todas formas»). En el Mac va firmada «ad hoc»: la primera vez, clic derecho →
   Abrir; si dice que está dañada, `xattr -cr "/Applications/kywai.app"`.
@@ -1695,9 +1701,9 @@ kywai no es solo para los agentes de fábrica: es una plataforma donde conectas 
     kywai cloud lo prepara con el mismo botón (pregunta antes) y lo presta por el puente, como Ollama o LM Studio
     (`BRIDGE_ROUTES.omniroute`: solo `GET /v1/models` y `POST /v1/chat/completions`, ni el panel ni sus claves).
     Dentro del espacio, un relevo escucha en `127.0.0.1:20128` (la misma dirección que en tu equipo) y pasa cada
-    petición de Hermes a tu equipo, con la respuesta a trozos. Tus suscripciones y claves no salen de tu equipo. Si tu
-    equipo no está conectado, Hermes avisa de que no llega y qué encender («Prestar los modelos de este equipo»).
-    También se puede poner a mano una dirección pública de OmniRoute (protegida con contraseña).
+    petición de Hermes a tu equipo, con la respuesta a trozos. Tus suscripciones y claves no salen de tu equipo. **Desde
+    la 1.106.2 el Hermes de la nube ya no usa este relevo** (solo el OmniRoute del espacio); el relevo sigue existiendo pero
+    Hermes no apunta a él. También se puede poner a mano una dirección pública de OmniRoute (protegida con contraseña).
     **En la bienvenida de Mi cuenta** (29 nov 2026), Hermes se conecta en su propia pantalla («Conecta Hermes»), con dos
     pasos: 1) «Iniciar sesión con Claude» o «con ChatGPT» (tu suscripción directa) y, plegado, «Otra opción: el OmniRoute
     de tu espacio» (conectar ahí tu Claude o tu ChatGPT); 2) «Probar Hermes» (y, plegada, la clave gratis de OpenRouter).
@@ -1731,7 +1737,17 @@ kywai no es solo para los agentes de fábrica: es una plataforma donde conectas 
     le pide una clave de API para Hermes (`/api/keys`, guardada como `cloud:omniroute-espacio`). El OmniRoute de tu
     ordenador sigue llegando por el puente, ahora al relevo 127.0.0.1:20129; un Hermes que lo usaba con la dirección
     de antes pasa solo al relevo al arrancar (`moveBridgedHermesToRelay`). Si el OmniRoute del espacio falla o se
-    queda sin cupo, Hermes sigue con la reserva de OpenRouter. En un espacio nuevo o formateado, el config.yaml de Hermes
+    queda sin cupo, Hermes sigue con la reserva de OpenRouter. **Hermes en la nube nunca usa el OmniRoute del PC (1.106.2)**:
+    si un Hermes de antes quedó apuntado al relevo 20129 (o a la dirección de antes en un espacio que nunca preparó el suyo;
+    `hermesNeedsSpaceOmniRoute`), al arrancar el espacio pasa solo al del espacio, igual que «Configura Hermes» → OmniRoute
+    sin dirección (`moveHermesToSpaceOmniRoute`, `src/main/hermesSpaceFallback.ts`: lo enciende, crea su clave y elige sus
+    modelos Fácil/Normal/Difícil). Si aun así una llamada llega con Hermes apuntado al PC (`ensureOmniRouteForHermes`),
+    pasa en ese momento y sigue con los modelos y la clave del espacio (`runHermesWithReserve`; también al planificar y
+    en «Probar agentes», por `warmHermes`). Si el espacio no tiene con qué (ninguna suscripción en Mi cuenta, o no
+    responde), cae a la reserva de OpenRouter si la hay y, si no, dice que conectes Claude o ChatGPT en Mi cuenta y deja un
+    aviso en «Te necesita» (`hermes-sin-omniroute`, se cierra solo al volver a funcionar). Un intento fallido no se repite
+    durante 60 s. Quien coordina que no está disponible (`offline`) mientras otro agente sí puede planificar sale como
+    aviso normal, no en rojo. En un espacio nuevo o formateado, el config.yaml de Hermes
     no tiene sección `model:` y sin ella Hermes se cree sin configurar: al escribir el proveedor, kywai la añade con ese
     proveedor y su modelo (`upsertHermesProvider`).
   - **El panel real de OmniRoute de tu espacio (v1.54.0).** «Configura Hermes» → OmniRoute → **«Abrir el panel de OmniRoute»**
@@ -2899,6 +2915,7 @@ siempre Claude) hacía todo, tardaba más y agotaba su cuota. Desde la 1.48.0 **
 - **«Hazme 6 vídeos…»** (`sendVideo`): los vídeos de una misma petición también se reparten por turnos entre los
   agentes (antes solo los de estilo de película, y los guiones sin película iban todos al mismo).
 - Si un agente falla o se queda sin cuota a mitad, su tarea pasa a otro como siempre (reasignación del planificador).
+- **Piezas a la vez (1.107.0).** El coordinador parte la petición en cuanto hay 2 o más piezas separables de más de unos 5 minutos, sin dependencias entre ellas y en archivos distintos: cada pieza a un agente distinto según su ficha, para que empiecen juntas. Si todas caen en un solo agente, kywai pasa las que sobran a otro con cuota libre (mismo criterio que el reparto de tareas iguales; lo que nombraste o lo que ya va al Agente kywai no se mueve) y lo cuenta en el chat («Repartí las N piezas…»). Si una pieza falla, pasa a otro como siempre; si el agente falla y lo nombraste tú, la tarea se para en «Te necesita» sin reasignarla en silencio. El trabajo encadenado (cada paso necesita el anterior) sigue yendo entero a un solo agente.
 
 ### El plan se ve mientras se escribe
 
@@ -4230,6 +4247,15 @@ lo vuelvo a intentar en 30 s»). Si tras esos dos reintentos sigue igual, pasa a
 viniera de un relevo** (antes, Gemini daba un 503 después del relevo de Codex a Aider y la tarea moría ahí). Un mensaje
 directo solo se reintenta con su agente. En el código: `isTransientError` y el principio de `handleFailure`
 (orchestrator.ts); la tarea espera en `schedule` hasta `retryAt`.
+
+### Un agente que muere por falta de procesos o hilos (1.105.1)
+
+Si el CLI de un agente se cierra con «Failed to start … thread: EAGAIN», «Resource temporarily unavailable», «pids
+limit» o «Aborted (core dumped)», el error ya no sale como esa línea suelta (que parecía un fallo de cada agente a la
+vez, 29 nov 2026): dice que se agotaron los procesos o hilos que permite el equipo (en kywai cloud, el límite de tu
+espacio, que ahora sube con el plan) o que el programa del agente se cerró de golpe, y deja detrás la línea original.
+En el código: `processLimitCause` y `PROCESS_LIMIT_RE` / `CORE_DUMP_RE` (`src/main/agents/spawn.ts`), usados por
+`stderrSummary`, que es lo que enseñan Claude, Codex, Hermes y los agentes genéricos.
 
 ### Entregables en una carpeta
 
@@ -5641,9 +5667,10 @@ ChatGPT» (abren Mi cuenta, donde se inicia sesión en el OmniRoute del espacio)
 `localhost:20128`, `connectHermesEndpoint` (`src/main/hermesConnect.ts`) prepara y enciende el OmniRoute del espacio
 (`ensureSpaceOmniRoute`), mira que tenga una suscripción conectada (si no, dice que la conectes), pide para Hermes su
 clave propia (`spaceHermesKey`) y deja Hermes con él (con la clave de OpenRouter de reserva si la había).
-`cloudHermesOmniRoute` (`src/main/omniroute.ts`) decide a dónde va: `space` (vacío o 20128), relevo `127.0.0.1:20129`
-sin clave (el de tu ordenador, solo con «Prefiero usar el OmniRoute de mi PC»; si tu ordenador no lo presta, pide
-encender «Conectar kywai cloud con este PC») o una dirección pública tal cual. En tu equipo (sin nube) no cambia nada.
+`cloudHermesOmniRoute` (`src/main/omniroute.ts`) decide a dónde va: `space` (vacío, cualquier `localhost`, también el 20129
+de antes) o una dirección pública tal cual. **Desde la 1.106.2 (30 nov 2026, Yil) el Hermes de la nube nunca apunta al
+OmniRoute del PC, solo al del espacio**: se quitó «Prefiero usar el OmniRoute de mi PC» y el relevo al PC (20129) ya no se
+usa con Hermes. En tu equipo (sin nube) no cambia nada.
 
 **Cómo funciona por dentro.** `src/main/mudanza.ts` (sin Electron, lo usan los dos lados): junta lo que se lleva, lo
 escribe como un paquete de registros `[cabecera][bytes][SHA-256]` y lo parte en trozos de 16 MB cifrados con
