@@ -989,6 +989,16 @@ El servidor (8787 y la versión HTTPS en 8788) escucha solo en la IP de Tailscal
 internet) y exige el código en cada petición. Desde la web se puede chatear, ver el espacio, subir archivos y
 ver resultados; elegir carpetas, instalar CLIs e iniciar sesión en ellos se hace en el propio equipo.
 
+#### Órbita para iPhone (`ios/`)
+
+La app de iPhone es la gemela de Órbita (Android): misma versión (la de `android/release/orbita.json`), mismos colores y tema (el que el ordenador manda en `settings.theme`), mismas funciones, y cada cambio se hace en las dos. Es SwiftUI nativo, sin WebView, y habla con la misma API móvil `/api/mobile/v1`. Identificador `app.kywai.orbita`, iOS 16 o más.
+
+- **Primera versión (núcleo):** emparejar (dirección, huella del certificado propio con confirmación explícita y código), Inicio, Chat con respuesta en vivo, planes con visto bueno (aprobar o descartar), cola de mensajes sin conexión (mismo `clientMessageId` al reintentar), Tareas (En curso · Por revisar · Hechas, con paso a paso, detener y reanudar), Equipo, Memoria, Consumo y Ajustes (idioma, visto bueno de planes, acceso de los agentes, desemparejar). Seis idiomas desde el primer día (es, en, pt, fr, zh, hi).
+- **Pendiente para las versiones siguientes (paridad con Android):** archivos y resultados, adjuntos, voz y «Hablar con kywai», música, mundo 3D, rutinas, plantillas, vídeo, bandeja «Te necesita» con avisos, kywai Cloud, buscador y varios chats por proyecto.
+- **Código:** `ios/KywaiCore` (paquete Swift: modelos del contrato, reductor de eventos, cliente HTTP/WebSocket con huella TLS, temas e idiomas; `swift test`) y `ios/App` (pantallas). El proyecto de Xcode se genera con XcodeGen (`ios/project.yml`). Los textos pasan por `t("…")` con la frase en español como clave; `node ios/scripts/generar-i18n.mjs` genera los diccionarios a partir de los de Android y de `ios/i18n-extra.json`.
+- **Pruebas:** el flujo «Probar» corre en el Mac mini y, si un PR cambia `ios/`, ejecuta `swift test` y compila la app para el simulador sin firma.
+- **Firma y TestFlight:** el certificado «Apple Distribution» está en los secretos `IOS_DIST_CERT_P12_BASE64` e `IOS_DIST_CERT_PASSWORD`; faltan el perfil «iOS App Store» y el equipo de Apple.
+
 ### Conectar otras apps con AG-UI
 
 (17 nov 2026, protocolo [AG-UI](https://github.com/ag-ui-protocol/ag-ui), MIT; escrito desde cero, sin su SDK.) Una
@@ -5351,6 +5361,47 @@ Lo que kywai impone antes y después de aprender (porque API Anything no lo impo
   todo desde aquí; el contenedor no tiene red hacia dentro, pero conviene que el espacio no vea servicios privados del
   servidor. No es asesoría legal: las condiciones de cada web siguen siendo cosa de quien la enseña.
 
+
+#### Rehecho en 1.121.0: «Añadir una web» en dos pasos
+
+(Pedido por el dueño el 30 nov 2026: «funciona mal, rehacer como lo tenemos y que sea fácil e intuitivo». Antes de tocar
+nada se probó el motor real, `api-anything@0.5.0` con Chromium, con páginas de verdad.)
+
+**Lo que se comprobó que fallaba.** (1) Había que escribir la dirección con `{algo}` entre llaves y tres ejemplos: casi
+nadie sabe qué es eso. (2) Si algo fallaba, salía el texto en inglés del motor («no request in run 1 carries…») y un
+`JSON` cortado a 600 caracteres. (3) El resultado traía todos los campos con nombres sin sentido (`upvoterUrl`,
+`byline2`, `aiTooling`), sin poder elegir. (4) No había forma de volver a probar una web ya enseñada. (5) «Apagar todas
+las webs» dejaba encendidas las tuyas (`save(true, [])` sin `propiasOn`), y había dos botones de apagar que nadie sabía distinguir. (6) Fuera de kywai Cloud la sección no
+aparecía y nadie sabía que existía. (7) Una página sin nada que cambie (una portada fija) no se puede aprender: el motor
+exige valores (`args is empty`). Eso no se arregla: se explica y se manda al agente.
+
+**Qué ve la persona ahora** (⚙ → Ajustes → Conectores → «Webs como API», tras aceptar el aviso de siempre):
+
+1. **Haz una búsqueda en la web y pega la dirección** (`https://lobste.rs/search?q=rust`). kywai decide solo qué parte
+   cambia (`ownCandidates` en `src/shared/webApi.ts`: valores de la consulta `?a=b` o la última parte de la ruta, con
+   el más probable primero: `q`, `query`, `name`…) y construye la plantilla; no hay llaves ni nombres técnicos. Si se
+   equivocó, un enlace pequeño («¿«rust» no es lo que cambia?») deja elegir otra parte.
+2. **Escribe otras dos búsquedas distintas** (el motor necesita tres valores; el primero es el que ya pegó) y pulsa
+   «Aprender y probar».
+
+Al acabar se ve una tabla con las primeras filas y el total, y los campos como botones para quitar o poner cuáles se usan
+(`WebApiOwn.campos`; vacío = todos). Los agentes reciben esos campos si no piden otros (`webApiCall`). Si falla,
+`explainLearnError` lo cuenta en claro (anti-bots, hace falta clic o sesión, tardó demasiado, 404…) y el texto del motor
+queda plegado en «Detalle técnico». En «Tus webs», cada web enseñada tiene encendido/apagado, **Probar** (una lectura con
+el ejemplo guardado, `WebApiOwn.ejemplo`; cuenta como una llamada del día) y la ×. Las webs ya preparadas (verdes y ámbar)
+siguen igual pero plegadas. Un solo botón, «Apagar Webs como API», apaga todo (también las webs propias) y quita el aviso.
+Se quitó la forma antigua con `{algo}` entre llaves y tres ejemplos («Avanzado»): era lo más difícil de entender; el
+motor y la API (`webApiLearn`) la siguen aceptando. Fuera de kywai Cloud sale una tarjeta que dice que solo está en la nube.
+
+**Qué no cambia.** Los límites de seguridad son los de siempre y siguen en `src/main/webApi.ts`: solo https y servidores
+públicos, lista de bloqueados, solo lecturas con HTTP simple, nunca con sesión iniciada, 300 llamadas/día y 8 webs nuevas
+al día. **No se usa reverse-api-engineer** (MIT): es una herramienta para programadores (Python, un modelo de lenguaje con
+clave, CLI interactiva) que genera un cliente de código a partir de una captura HAR y, con su modo por defecto, maneja el
+Chrome real de la persona con sus cookies; no encaja con «solo páginas públicas y sin cuenta». API Anything ya aprende del
+tráfico de la página sin modelo de lenguaje.
+
+**Pruebas.** `src/shared/webApi.test.ts` (asistente, errores y vista), `src/main/webApi.test.ts` («Probar», campos,
+vista tras aprender).
 ### Extensiones: tus servidores MCP para los agentes
 
 En **⚙ → Ajustes → Extensiones** añades servidores MCP (herramientas como Playwright, GitHub, Notion, buscar en la
@@ -6544,6 +6595,33 @@ Si YouTube u otra web pide iniciar sesión («no eres un robot»), kywai lo dice
 no sale del equipo. Código: `src/main/learn.ts` y `src/main/learnDocs.ts` (y `sendLearn`/`prepareLearn`/`completeLearn` en
 el orquestador). Antes de la 1.104.0 solo aceptaba enlaces de vídeo, vídeos y audios adjuntos, y su respuesta era siempre una
 habilidad.
+
+### Ordenar el código del proyecto (`/ordenar-app`) (1.120.0)
+
+Pedido del dueño (30 nov 2026): «usa esa skill como hábito», «siempre activa». La habilidad es **improve-codebase-architecture**
+de Matt Pocock (MIT, ya en el paquete «kywai default skills», fuente «Matt Pocock Skills»; `skillPack.ts` la baja con sus
+tres compañeras `codebase-design`, `grilling` y `domain-modeling` y con su guía `HTML-REPORT.md`). Antes de esta orden
+estaba instalada pero **no se pegaba sola**: a los encargos solo llegan enteras hasta 3 habilidades que encajan por palabras
+(`skills.ts`). Su aviso `disable-model-invocation: true` (de Claude Code) kywai lo ignora: no era el motivo.
+
+**«/ordenar-app [carpeta o módulo o lo que te duele]»** (también `/ordenar`, `/ordenar-codigo`, `/arquitectura`,
+`/architecture` y `/improve-codebase-architecture`; vale vacía) lanza un agente directo, como «/acelerar»
+(`src/main/ordenarApp.ts`, cableada en `orchestrator.ts`; `bestAgentFor` elige el que mejor sepa de código). El encargo le
+manda leer la habilidad por su ruta y las de sus compañeras (si el paquete no la tiene, lleva su idea de fondo: módulos poco
+profundos y «test de borrado»), mirar primero lo que dijo la persona o, si es un repositorio git, las zonas que más cambian,
+y dejar **`ordenar/informe-<fecha>.html`** dentro del proyecto (no en la carpeta temporal del sistema, para que se vea en kywai)
+con **como mucho 3 mejoras**: archivos, problema, solución, beneficio, dibujo del antes y el después y una etiqueta Fuerte /
+Merece la pena / Especulativa, más «Mi primera recomendación». **No cambia nada**: ni archivos, ni ramas, ni commits, ni
+instalaciones. Acaba preguntando «¿Cuál de estas quieres explorar?»; solo cuando la persona elige sigue la conversación de la
+habilidad (interrogatorio sobre condiciones y forma del módulo) y cambiar código requiere que lo pida con claridad, en una rama
+nueva. No es una ruta fija de Hermes (`plannedCommands.ts`) porque la conversación posterior va paso a paso; la guía del
+coordinador (`coordinatorGuide.ts`) le dice que mande a escribir «/ordenar-app» cuando oiga «ordena mi código», «mi código
+está enredado»… y que, si el proyecto lleva varios cambios seguidos de código sin repasar, se lo recuerde una vez. Está en la lista
+del «/» y en el grupo «Código, seguridad y web» de la ayuda, y en Órbita (`ChatCommands.kt`, con sus traducciones y las de 6
+idiomas del escritorio); la app de iPhone aún no tiene lista de órdenes, así que no aplica. Pruebas: `src/main/ordenarApp.test.ts`
+(entre ellas, que el paquete saca la habilidad y sus compañeras de las subcarpetas de mattpocock/skills),
+`chatCommands.test.ts`, `coordinatorGuide.test.ts`. **Sin probar todavía con un agente real**: queda por ver el informe que
+deja en un proyecto de verdad.
 
 ### Mejorar las habilidades cada semana (`/repasar-habilidades`)
 
