@@ -2915,7 +2915,8 @@ siempre Claude) hacía todo, tardaba más y agotaba su cuota. Desde la 1.48.0 **
 - **«Hazme 6 vídeos…»** (`sendVideo`): los vídeos de una misma petición también se reparten por turnos entre los
   agentes (antes solo los de estilo de película, y los guiones sin película iban todos al mismo).
 - Si un agente falla o se queda sin cuota a mitad, su tarea pasa a otro como siempre (reasignación del planificador).
-- **Ajustes del reparto (1.107.1).** Las fichas de fábrica ya no comparan con otros agentes («Claude es mejor», «plan B»): solo dicen lo que hace cada uno. Las fichas guardadas con el texto anterior se actualizan solas. Una cuota que no se mide (Gemini, NVIDIA, Copilot…) cuenta como media, no como «sin dato». La consulta rápida («mirar») primero elige al agente que no está trabajando y tiene más cuota libre, y solo después el orden de antes. Código: `src/shared/defaults.ts` (`LEGACY_STRENGTHS`), `quotaLine` en `src/main/agentProfile.ts`, `rankLookCandidates` en `src/shared/loadSpread.ts` y `lookAgent` en `orchestrator.ts`. Lo que queda para otra versión: que «Responder» pase por el coordinador cuando el agente está ocupado.
+- **Ajustes del reparto (1.107.1).** Las fichas de fábrica ya no comparan con otros agentes («Claude es mejor», «plan B»): solo dicen lo que hace cada uno. Las fichas guardadas con el texto anterior se actualizan solas. Una cuota que no se mide (Gemini, NVIDIA, Copilot…) cuenta como media, no como «sin dato». La consulta rápida («mirar») primero elige al agente que no está trabajando y tiene más cuota libre, y solo después el orden de antes. Código: `src/shared/defaults.ts` (`LEGACY_STRENGTHS`), `quotaLine` en `src/main/agentProfile.ts`, `rankLookCandidates` en `src/shared/loadSpread.ts` y `lookAgent` en `orchestrator.ts`. 
+- **Responder y agentes sin historial (1.109.3).** «Responder» bajo la respuesta de un agente sigue yendo directo a ese agente, salvo que esté trabajando y no le quepa otra tarea a la vez: entonces la petición la planifica el coordinador con la respuesta citada y la nota «viene de X». Un agente con menos de 5 tareas en 30 días ya no queda descartado por eso: el coordinador le da tareas normales de su especialidad para que tenga historial. Código: `src/main/orchestrator.ts` (bloque de «Responder») y `src/main/coordinatorGuide.ts`.
 - **Piezas a la vez (1.107.0).** El coordinador parte la petición en cuanto hay 2 o más piezas separables de más de unos 5 minutos, sin dependencias entre ellas y en archivos distintos: cada pieza a un agente distinto según su ficha, para que empiecen juntas. Si todas caen en un solo agente, kywai pasa las que sobran a otro con cuota libre (mismo criterio que el reparto de tareas iguales; lo que nombraste o lo que ya va al Agente kywai no se mueve) y lo cuenta en el chat («Repartí las N piezas…»). Si una pieza falla, pasa a otro como siempre; si el agente falla y lo nombraste tú, la tarea se para en «Te necesita» sin reasignarla en silencio. El trabajo encadenado (cada paso necesita el anterior) sigue yendo entero a un solo agente.
 
 ### El plan se ve mientras se escribe
@@ -4168,11 +4169,11 @@ miniaturas en el sitio del mensaje donde ocurrieron y, al pulsarlas, se abren; l
 completa). También cuentan las imágenes que el agente **abre** aunque estén fuera del proyecto (en `/tmp`, por
 ejemplo): se copian a `avances/` dentro de la carpeta interna del proyecto para que el servidor pueda
 enseñarlas, **una sola copia por imagen** (nombrada por su contenido), aunque se mire en muchas tareas. Esas
-copias (y `historial/`) son de la app: **nunca salen en Entregables ni en Resultados**, que solo
+copias (y `historial/` y `conversaciones/`, los chats guardados) son de la app: **nunca salen en Entregables ni en Resultados**, que solo
 enseñan lo que pediste (por ejemplo, el vídeo y no los dibujos de los agentes que miró para hacerlo). Al abrir esta
 versión por primera vez, cada proyecto borra una vez su `avances/` antigua (una copia por tarea, muchas repetidas)
 y quita de Entregables y Resultados lo que se había colado de ahí; las miniaturas de esos avances en mensajes
-antiguos del chat se quedan sin imagen (`cleanOldProgress` en `projects.ts`). Para no llenar el chat solo salen imágenes de 4 KB a 25 MB, hasta 6 cada 12 segundos y 24 por
+antiguos del chat se quedan sin imagen (`cleanOldProgress` en `projects.ts`). Lo mismo con `conversaciones/` (1.109.2): al guardarse un chat mientras una tarea corría, sus `.json` salían como «creados por el agente» al final de la respuesta; ahora `snapshotFiles` los ignora y cada proyecto los quita una vez del registro (`cleanConversationArtifacts`), sin tocar los archivos del disco. Una carpeta con ese nombre dentro de tu propia carpeta de trabajo sí se mira. Para no llenar el chat solo salen imágenes de 4 KB a 25 MB, hasta 6 cada 12 segundos y 24 por
 tarea (8 documentos), esperando a que el archivo termine de escribirse; no cuentan las carpetas ocultas, los
 adjuntos ni los datos de la app. Se les pide que guarden dentro del proyecto las capturas que hagan.
 
@@ -8487,7 +8488,23 @@ en las rutinas; lo de por defecto no lleva marca (`src/shared/videoChoice.ts`). 
    solo de ese objeto (tres vistas del objeto, gris liso, sin personas; otra imagen cobrada, 27 créditos); se guarda como
    `imagen-0-objeto.jpg`, la segunda referencia después de la hoja (`generateVideoCharacter` con `id` y `object`).
    Repetir la hoja del personaje no la toca. Sin probar con una generación real al subirlo: que Nano Banana Pro deje el
-   cuerpo de frente sin cara depende del modelo. Un LoRA entrenado
+   cuerpo de frente sin cara depende del modelo. **Que se parezca a la foto (1.108.0, 30 nov 2026; el dueño probó con su
+   foto y salió otra cara: sin barba, de adolescente y con orejas de gato):** el encargo se contradecía («la misma cara en
+   cada panel» y a la vez un panel sin cara) y la descripción pisaba a la foto. Ahora, con fotos, el encargo dice que **la
+   foto manda** en la cara, la barba, las gafas, el pelo y la edad y que la descripción solo añade ropa y extras (se ignoran
+   las palabras de edad como «joven»); las orejas son humanas salvo que la descripción pida otra cosa; y las negaciones de
+   orejas, cola, cuernos o alas («sin orejas de animal») se quitan de la descripción (`cleanCharacterAbout`) porque
+   nombrarlas hace que el modelo las dibuje. El **estilo** se elige aparte en el formulario (*Como lo describas*,
+   *Realista*, *Pixar 3D*, *Anime*, *Cómic*; `CHARACTER_STYLES`) y solo cambia cómo se dibuja, no el parecido. El panel del
+   cuerpo de frente pide recortar en el cuello. Sigue siendo **una sola imagen de 27 créditos** (el dueño eligió esta opción
+   y no la de cara primero y cuerpo después, 54): si aun así no se parece, el siguiente paso es dibujar la cara aparte.
+   **Orejas de zorro y letreros «Panel» (1.109.1, 30 nov 2026):** el dueño probó con solo su foto y salió una mujer con orejas
+   de zorro y las palabras «Panel 1/2/3» dibujadas bajo cada cuadro. Causas, ambas del encargo: pedía el detalle del «pelo
+   o **pelaje** y todo lo que lleve en la cabeza» (con una foto de persona, el modelo ponía orejas) y llamaba «Panel 1, 2,
+   3» a los cuadros y «hoja de referencia» a la imagen (las dibujaba como rótulos). Ahora, con fotos, el primer plano solo
+   nombra ojos, piel, pelo, barba y gafas, y se pide el mismo sexo y una persona normal con orejas normales; los cuadros son
+   «tercio izquierdo, central y derecho», sin números, sin franja de pie y a sangre. Sin fotos (una mascota) el pelaje y los
+   adornos de la cabeza se siguen pidiendo. Un LoRA entrenado
    por personaje en RunPod (más fiel; unas 3 h y unos 6 USD por personaje según los tutoriales, sin medir por nosotros) queda
    como siguiente paso, pendiente del visto bueno de Yil al gasto de RunPod. Se guardan en kywai **para todos los proyectos**, en
    `<workspace>/personajes/<id>/` (`personaje.json`, `imagen-N.*`, `miniatura.jpg`; `src/main/videoCharacters.ts`), y
