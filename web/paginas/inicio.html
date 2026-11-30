@@ -16,8 +16,11 @@
 <section class="logo-stage" id="logo-stage" aria-label="kywai">
   <div class="logo-sticky">
     <p class="eyebrow">{{home.orchestration}}</p>
-    <div class="logo-zoom">
-      <img src="{{base}}assets/kywai-simbolo.svg" alt="kywai" width="260" height="260">
+    <div class="logo-core">
+      <div class="logo-zoom">
+        <img src="{{base}}assets/kywai-simbolo.svg" alt="kywai" width="260" height="260">
+      </div>
+      <span class="logo-rings" aria-hidden="true"><i></i><i></i><i></i></span>
     </div>
   </div>
 </section>
@@ -86,16 +89,4 @@
   <video controls playsinline preload="none" poster="{{base}}assets/video/portada.jpg" width="1920" height="1080" aria-describedby="video-caption"><source src="{{base}}assets/video/presentacion.mp4" type="video/mp4"></video>
   <p id="video-caption">{{video.caption}} <a href="{{base}}assets/video/presentacion.mp4" download="kywai-promo-30s.mp4">{{video.download}}</a></p>
 </dialog>
-<script>
-(function(){
-  var st=document.getElementById('logo-stage');
-  if(!st||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
-  var nav=document.querySelector('header.top'),raf=0;
-  function top(){var h=nav?Math.round(nav.getBoundingClientRect().height):64;st.style.setProperty('--logo-top',h+'px');return h}
-  function calc(){raf=0;var h=top(),r=st.getBoundingClientRect(),span=r.height-(innerHeight-h);
-    var p=span>0?Math.max(0,Math.min(1,(h-r.top)/span)):0;st.style.setProperty('--lp',p.toFixed(4))}
-  function ask(){if(!raf)raf=requestAnimationFrame(calc)}
-  st.classList.add('logo-anim');calc();
-  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);
-})();
-</script>
+<script src="{{base}}assets/cine.js" defer></script>

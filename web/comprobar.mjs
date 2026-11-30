@@ -161,10 +161,11 @@ async function relato(route, { reducido = false } = {}) {
   if (reducido) w.matchMedia = () => ({ matches: true })
   w.eval(relatoJs)
   const ir = async p => { top = -p * SPAN; w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
-  return { w, el, ir }
+  const poner = async t => { top = t; w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
+  return { w, el, ir, poner }
 }
 {
-  const { w, el, ir } = await relato('es/')
+  const { w, el, ir, poner } = await relato('es/')
   const msg = el.dataset.msg, pasos = [...el.querySelectorAll('.rl-paso')]
   assert(el.classList.contains('relato-anim'), 'con JS y movimiento normal el relato se anima')
   for (const [p, paso] of [[0, 1], [0.1, 1], [0.19, 1], [0.3, 2], [0.5, 3], [0.7, 3], [0.8, 4], [1, 4]]) {
@@ -177,6 +178,10 @@ async function relato(route, { reducido = false } = {}) {
     assert.equal(escrito + el.querySelector('.rl-b').textContent, msg, `scroll ${p}: el texto nunca cambia de tamaño`)
     assert.equal(escrito.length, Math.round(Math.min(1, p / 0.2) * msg.length), `scroll ${p}: letras escritas`)
   }
+  // Entrada con profundidad: antes de quedarse fija la escena va llegando (--in de 0 a 1).
+  await poner(0.275 * w.innerHeight)
+  assert(Math.abs(parseFloat(el.style.getPropertyValue('--in')) - 0.5) < 0.01, 'la escena llega a medias a mitad de recorrido de entrada')
+  await ir(0.5); assert.equal(el.style.getPropertyValue('--in'), '1.0000', 'con la escena fija la entrada está completa')
   await ir(0); assert.equal(el.querySelector('.rl-a').textContent, '', 'arriba del todo no hay nada escrito')
   await ir(0.2); assert.equal(el.querySelector('.rl-a').textContent, msg, 'a 0,2 el mensaje está completo')
   w.close()
@@ -191,6 +196,38 @@ async function relato(route, { reducido = false } = {}) {
     const h = max === r ? ((g - b) / (max - min) + 6) % 6 * 60 : max === g ? ((b - r) / (max - min) + 2) * 60 : ((r - g) / (max - min) + 4) * 60
     assert(h < 250 || h > 320, 'sin morado en el relato: ' + hex)
   }
+}
+// Portada cinemática: el scroll mueve el hero (--hp) y el logo (--lp); con movimiento reducido no hay nada animado.
+const cineJs = readFileSync(join(root, 'assets/cine.js'), 'utf8')
+async function cine(route, { reducido = false } = {}) {
+  const dom = new JSDOM(readFileSync(join(root, 'dist', route, 'index.html'), 'utf8'), { url: origin + '/' + route, runScripts: 'outside-only', pretendToBeVisual: true })
+  const w = dom.window, st = w.document.getElementById('logo-stage'), hero = w.document.querySelector('.hero-centro')
+  const ALTO = 1900, SPAN = ALTO - w.innerHeight
+  let y = 0
+  Object.defineProperty(w, 'scrollY', { get: () => y, configurable: true })
+  st.getBoundingClientRect = () => ({ top: -y + 800, height: ALTO })
+  if (reducido) w.matchMedia = () => ({ matches: true })
+  w.eval(cineJs)
+  const ir = async n => { y = n; w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
+  return { w, st, hero, ir, SPAN }
+}
+{
+  const c = await cine('es/')
+  assert(c.w.document.documentElement.classList.contains('cine') && c.st.classList.contains('logo-anim'), 'con movimiento normal la portada se anima')
+  assert.equal(c.hero.style.getPropertyValue('--hp'), '0.0000', 'arriba del todo el hero está entero')
+  await c.ir(0.375 * c.w.innerHeight); assert(Math.abs(parseFloat(c.hero.style.getPropertyValue('--hp')) - 0.5) < 0.001, 'a media salida el hero va por la mitad')
+  await c.ir(2 * c.w.innerHeight); assert.equal(c.hero.style.getPropertyValue('--hp'), '1.0000', 'pasado el hero, ya se fue')
+  // El logo empieza cuando su escena llega arriba (top = 0 de la cabecera) y termina al agotar su recorrido.
+  await c.ir(800); assert.equal(c.st.style.getPropertyValue('--lp'), '0.0000', 'el logo aún no se acerca')
+  await c.ir(800 + c.SPAN / 2); assert(Math.abs(parseFloat(c.st.style.getPropertyValue('--lp')) - 0.5) < 0.001, 'a mitad de recorrido el logo va por la mitad')
+  await c.ir(800 + c.SPAN); assert.equal(c.st.style.getPropertyValue('--lp'), '1.0000', 'al final del recorrido el logo ha pasado')
+  await new Promise(r => c.w.requestAnimationFrame(() => c.w.requestAnimationFrame(() => r())))
+  assert(c.w.document.documentElement.classList.contains('cine-lista'), 'la inercia se activa tras el primer fotograma')
+  c.w.close()
+  const q = await cine('es/', { reducido: true })
+  assert(!q.w.document.documentElement.classList.contains('cine') && !q.st.classList.contains('logo-anim'), 'con movimiento reducido no hay animación')
+  assert.equal(q.hero.style.getPropertyValue('--hp'), '')
+  q.w.close()
 }
 const connectors = await client('es/conectores/')
 connectors.document.querySelector('[data-connect-filter=creative]').click()

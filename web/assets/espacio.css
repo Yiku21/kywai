@@ -262,7 +262,7 @@ body:not(.page-inicio) .page-intro .overview-links.jump { gap: 8px; }
 /* Logo de la portada: al bajar se acerca hasta desaparecer (lo activa espacio.js; sin JS o con movimiento reducido queda quieto) */
 .logo-stage.logo-anim { min-height: 0; height: 230vh; padding: 0; display: block; align-content: start; overflow: clip; }
 .logo-stage.logo-anim .logo-sticky { position: sticky; top: var(--logo-top, 64px); height: calc(100vh - var(--logo-top, 64px)); display: grid; align-content: center; justify-items: center; gap: 26px; overflow: visible; }
-.logo-stage.logo-anim .logo-zoom { transform: scale(calc(1 + 9 * var(--lp, 0) * var(--lp, 0))); opacity: calc(1 - clamp(0, (var(--lp, 0) - .5) * 2.2, 1)); will-change: transform, opacity; }
+.logo-stage.logo-anim .logo-zoom { transform: scale(calc(1 + 9 * var(--lp, 0) * var(--lp, 0))); opacity: calc(1 - clamp(0, (var(--lp, 0) - .5) * 2.2, 1)); }
 .logo-stage.logo-anim .eyebrow { opacity: calc(1 - clamp(0, var(--lp, 0) * 4, 1)); }
 
 /* Portada · «el relato»: tu mensaje → kywai reparte → los peluches trabajan → resultado. Un solo momento de scroll.
@@ -356,3 +356,38 @@ body:not(.page-inicio) .page-intro .overview-links.jump { gap: 8px; }
 }
 .rl-sticky > .wrap { width: 100%; box-sizing: border-box; }
 .rl-escena { width: 100%; min-width: 0; }
+
+/* Portada cinemática: entrada del hero, salida suave, logo con anillos y destello, relato con profundidad.
+   El avance lo escriben assets/cine.js (--hp, --lp) y assets/relato.js (--p, --in, --hd); la inercia sale de transicionar estas variables. */
+@property --hp { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --lp { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --p { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --in { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --hd { syntax: '<number>'; inherits: true; initial-value: 1; }
+@keyframes cine-in { from { opacity: 0; transform: translateY(26px) scale(.985); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-centro .hero-copy > * { animation: cine-in .95s cubic-bezier(.2, .8, .2, 1) both; }
+  .hero-centro .hero-copy > :nth-child(2) { animation-delay: .1s; } .hero-centro .hero-copy > :nth-child(3) { animation-delay: .2s; }
+  .hero-centro .hero-copy > :nth-child(4) { animation-delay: .34s; } .hero-centro .hero-copy > :nth-child(5) { animation-delay: .46s; }
+  .hero-centro .hero-copy > :nth-child(6) { animation-delay: .58s; }
+}
+.cine .hero-centro .hero-copy { transform: translateY(calc(var(--hp) * -9vh)) scale(calc(1 - .06 * var(--hp))); opacity: calc(1 - 1.3 * var(--hp)); filter: blur(calc(var(--hp) * 7px)); }
+.cine-lista .hero-centro { transition: --hp .55s cubic-bezier(.22, .7, .2, 1); }
+.cine-lista .logo-stage.logo-anim { transition: --lp .55s cubic-bezier(.22, .7, .2, 1); }
+.rl-lista.relato, .relato-sec.rl-lista { transition: --p .55s cubic-bezier(.22, .7, .2, 1), --in .5s cubic-bezier(.22, .7, .2, 1), --hd .5s cubic-bezier(.22, .7, .2, 1); }
+
+.logo-core { position: relative; display: grid; place-items: center; }
+.logo-rings { position: absolute; inset: 0; pointer-events: none; }
+.logo-rings i { position: absolute; inset: -4%; border-radius: 50%; border: 2px solid var(--c); opacity: 0; }
+.logo-rings i:nth-child(1) { --c: #207efe; --k: 5; } .logo-rings i:nth-child(2) { --c: #08ba7d; --k: 9; } .logo-rings i:nth-child(3) { --c: #fe7c13; --k: 14; }
+.logo-stage.logo-anim .logo-rings i { transform: scale(calc(1 + var(--lp) * var(--k))); opacity: calc(clamp(0, (var(--lp) - .05) * 7, 1) * (1 - clamp(0, (var(--lp) - .5) * 2.4, 1)) * .6); }
+.logo-stage.logo-anim .logo-zoom { transform: scale(calc(1 + 9 * var(--lp) * var(--lp))) rotate(calc(var(--lp) * 80deg)); }
+.logo-stage.logo-anim .logo-zoom img { filter: drop-shadow(0 0 calc(34px + 70px * var(--lp)) rgba(74, 146, 255, calc(.45 + .35 * var(--lp)))) drop-shadow(0 0 90px rgba(31, 202, 133, .18)); }
+.logo-stage.logo-anim .logo-sticky::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  background: radial-gradient(ellipse 70% 80% at 50% 54%, rgba(255, 255, 255, .85), rgba(74, 146, 255, .55) 22%, rgba(8, 186, 125, .32) 46%, transparent 72%); opacity: calc(4 * var(--lp) * var(--lp) * (1 - var(--lp)) * .85); }
+
+.relato-sec.rl-cine .relato-cab { opacity: var(--hd); transform: translateY(calc((1 - var(--hd)) * 28px)); }
+.relato-anim .rl-escena { transform: translateY(calc((1 - var(--in)) * 7vh)) scale(calc(.9 + .1 * var(--in))); opacity: calc(.1 + .9 * var(--in)); }
+.relato-anim .rl-pasos { transform: translateX(calc((1 - var(--in)) * -32px)); opacity: var(--in); }
+.relato-anim .rl-escena > .rl-mundo { transform: scale(calc(1.16 - .12 * var(--p))); }
+@media (max-width: 860px) { .relato-anim .rl-pasos { transform: none; } }
