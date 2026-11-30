@@ -1481,6 +1481,10 @@ cuando habla, crece y mengua como si fuera su voz. Debajo, «Silenciar micro» y
     de hablar y prepara la respuesta. Si no llega a entender nada y en 12 segundos no dice nada, vuelve a «Lista».
   - **Hablando** (el logo crece y mengua como su voz): le puedes interrumpir.
   En el escritorio y la web, los sonidos se apagan con «Efectos y avisos» en Ajustes. En Órbita se ve y suena igual.
+  **Orbe de cristal (v1.126.0, escritorio y web):** con la Interfaz **Vidrio líquido** (y WebGL, sin «Reducir efectos
+  ambientales»), un orbe de cristal azul, verde y naranja rodea las tres gotas del logo (`ui/glass/GlassOrb.tsx`, componente «Liquid Glass Orb» de
+  ReactDrops): al escuchar se abre, al pensar ondula y al hablar late con el volumen de la voz de kywai (al oírte, con el de tu micro).
+  «Silenciar» y «Colgar» llevan refracción de cristal en el canto. Sin WebGL o con Interfaz Normal, la llamada se ve como antes.
 - **No caduca a mitad**: Gemini corta cada conexión a los ~10 minutos y kywai la retoma sola. Si Gemini ya había
   olvidado la conversación («session not found or expired»), kywai abre otra sin que lo notes, con lo último del chat
   como contexto. Los fallos que no tienen arreglo salen en tu idioma y dicen qué hacer.
@@ -12147,7 +12151,7 @@ que decidir, o la ficha del agente con el motivo del aviso. La cotorra coordinad
 con los agentes; solo el saludo del chat nuevo se queda como pegatina. «Reducir efectos» y ocultar el espacio lo dejan quieto.
 
 **Escenas: Flujo y Tema.** Arriba a la izquierda del espacio 2D se elige la escena (se recuerda en cada dispositivo,
-`aicowork.espacio2d.escena`; por defecto **Flujo**): Flujo, Mesa, Aldea, Tren o Tema.
+`aicowork.espacio2d.escena`; por defecto **Flujo**): Flujo, Mesa, Aldea, Tren, Tema o Cristal.
 
 - **Flujo** (`space2d/flow.ts`): cada agente en su puesto, sobre una plataforma que brilla mientras trabaja. El
   coordinador va a la izquierda, las **Entregas** a la derecha y en medio los agentes en columnas según la cadena de
@@ -12164,6 +12168,15 @@ con los agentes; solo el saludo del chat nuevo se queda como pegatina. «Reducir
   (`assets/espacio2d/escenas/aldea/{fondo,puesto,entregas,percha}.webp`, hechas con Nano Banana Pro en los colores de kywai: azul,
   naranja y verde): un prado con camino y arroyo, la casita de cada agente, el puesto del mercado y la plataforma de carga del robot de kywai (desde la 1.76.0; antes era una percha); si faltan, se dibujan con código como antes. En el **Tren nocturno** cada agente va
   en su compartimento, con el paisaje del atardecer pasando por la ventana, y los envíos viajan por los rieles de latón. Desde la 1.76.0 el Tren lleva ilustración (`assets/espacio2d/escenas/tren/{fondo,puesto,entregas,percha}.webp`, en los colores de kywai: vagón de grafito y madera, compartimento con ventana por agente cuyo cristal es transparente y deja ver el paisaje que pasa, cabina de conductor para el robot de kywai (panel de mandos de latón y madera) y cajón de correo para las entregas); si faltan, se dibuja con código.
+- **Cristal** (v1.126.0, `ui/glass/GlassBackdrop.tsx`): los mismos puestos, líneas, sobres y Entregas que Flujo, sobre un
+  fondo de ondas de seda que se cruzan despacio y brillan (al estilo del fondo del PSP), para quien no quiere el espacio 3D
+  pero sí la interfaz de **Vidrio líquido** (Ajustes → Apariencia → Interfaz). Se dibuja con un canvas 2D normal (sin
+  WebGL, ligero) y su código solo se carga al elegir la escena. El usuario elige la **velocidad** (de 0, quietas, a 200 %) y
+  el **color** (azul #207efe, verde #08ba7d, naranja #fe7c13, celeste, o cualquier otro con el selector) en Ajustes →
+  Apariencia → **Fondo de cristal**; se guarda en cada dispositivo (`lib/glassWaves.ts`) y se nota al momento. Con
+  «Reducir efectos ambientales» o «reducir movimiento» del sistema queda un fotograma fijo con ese color. La **Interfaz**
+  tiene dos estilos: **Vidrio líquido** (paneles de cristal que dejan ver las ondas) y **Sólido clásico** (los paneles de
+  cada tema, opacos; es el antiguo «Normal»).
 - **Tema**: el tema puesto dibujado como escenario, como se explica arriba.
 
 En todas las escenas los personajes (aspecto «Personajes») se mueven de verdad y con aspecto de dibujo 2D: cada uno
