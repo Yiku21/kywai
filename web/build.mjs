@@ -149,6 +149,7 @@ if(!PREVIEW) {
   const urls=PAGINAS.flatMap(p=>IDIOMAS.map(i=>`  <url><loc>${SITIO}${dirDe(i,p)}</loc>${IDIOMAS.map(o=>`<xhtml:link rel="alternate" hreflang="${o.hreflang}" href="${SITIO}${dirDe(o,p)}"/>`).join('')}</url>`))
   urls.push(...['terminos/','privacidad/'].map(p=>`  <url><loc>${SITIO}${p}</loc></url>`))
   writeFileSync(join(SALIDA,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`)
-  writeFileSync(join(SALIDA,'404.html'),'<!doctype html><meta charset="utf-8"><title>kywai</title><a href="/">kywai.app</a>')
+  // La 404 también carga la analítica: GitHub Pages no admite reglas de redirección y, así, los enlaces cortos de HeyCatch (/a … /9) se reenvían desde aquí.
+  writeFileSync(join(SALIDA,'404.html'),'<!doctype html><meta charset="utf-8"><title>kywai</title><a href="/">kywai.app</a><script type="module" src="/assets/heycatch.js"></script>')
 }
 console.log(`Web generada en ${SALIDA}: ${PAGINAS.length} páginas × ${IDIOMAS.length} idiomas`)
