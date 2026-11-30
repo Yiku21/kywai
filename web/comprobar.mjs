@@ -24,7 +24,8 @@ for (const preview of [false, true]) {
     for (const page of PAGINAS) {
       const route = language.dir + page.paths[index]
       const html = readFileSync(join(output, route, 'index.html'), 'utf8')
-      const document = new JSDOM(html).window.document
+      const dom = new JSDOM(html)
+      const document = dom.window.document
       assert.equal(document.querySelectorAll('h1').length, 1, route + ': un título principal')
       assert(!html.includes('{{') && !html.includes('undefined'), route + ': textos completos')
       assert.equal(document.querySelector('link[rel=canonical]').href, origin + '/' + route)
@@ -43,8 +44,9 @@ for (const preview of [false, true]) {
         if (target.pathname.endsWith('/')) path = join(path, 'index.html')
         assert(existsSync(path), route + ' → ' + attr)
         if (target.hash && path.endsWith('.html')) {
-          const targetDocument = new JSDOM(readFileSync(path, 'utf8')).window.document
-          assert(targetDocument.getElementById(target.hash.slice(1)), route + ': destino ' + attr)
+          // Se busca el id en el texto: abrir un JSDOM por cada ancla agotaba la memoria con tantas páginas.
+          const id = decodeURIComponent(target.hash.slice(1)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+          assert(new RegExp('\\bid=["\']' + id + '["\']').test(readFileSync(path, 'utf8')), route + ': destino ' + attr)
         }
       }
       for (const [i, link] of [...document.querySelectorAll('.lang a')].entries()) {
@@ -122,6 +124,7 @@ for (const preview of [false, true]) {
         assert.equal(document.querySelector('[data-plan=cloud] .plan-price strong').textContent, '$10')
       }
       checked++
+      dom.window.close()
     }
   }
 }

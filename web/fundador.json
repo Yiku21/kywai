@@ -1,0 +1,6 @@
+{
+  "_como": "Rellena 'nombre' e 'historia' (y, si quieres, 'foto' en web/assets/fundador/) con datos reales y la web publica la página «Quién está detrás» (/about/) y la enlaza desde el pie. 'historia' puede ser un texto o un objeto por idioma ({\"en\":\"…\",\"es\":\"…\"}); separa los párrafos con una línea en blanco. Mientras falte alguno, la página no existe.",
+  "nombre": "",
+  "foto": "",
+  "historia": ""
+}

@@ -1,3 +1,4 @@
+import { HAY_FUNDADOR } from './auditoria-paginas.mjs'
 // Navegación y textos de las páginas nuevas. La web tiene seis idiomas (el hindi usa las rutas del inglés, como el chino).
 export const PAGINAS = [
   { id: 'inicio', file: 'inicio', paths: ['', '', '', '', '', ''] },
@@ -13,6 +14,13 @@ export const PAGINAS = [
   { id: 'guias', paths: ['guides/', 'guias/', 'guias/', 'guides/', 'guides/', 'guides/'] },
   { id: 'actualizaciones', paths: ['updates/', 'actualizaciones/', 'atualizacoes/', 'mises-a-jour/', 'updates/', 'updates/'] },
   { id: 'ayuda', paths: ['help/', 'ayuda/', 'ajuda/', 'aide/', 'help/', 'help/'] },
+  // Páginas de la auditoría (30 nov 2026). `extra`: no entran en el menú ni en SECCIONES.labels (su nombre está en auditoria.mjs).
+  { id: 'reembolsos', extra: true, paths: ['cancellation-and-refunds/', 'cancelacion-y-reembolsos/', 'cancelamento-e-reembolsos/', 'annulation-et-remboursements/', 'cancellation-and-refunds/', 'cancellation-and-refunds/'] },
+  { id: 'vs-conductor', extra: true, paths: Array(6).fill('vs/conductor/') },
+  { id: 'vs-paradev', extra: true, paths: Array(6).fill('vs/paradev/') },
+  { id: 'vs-cursor', extra: true, paths: Array(6).fill('vs/cursor/') },
+  // «Quién está detrás» solo existe cuando web/fundador.json trae nombre e historia reales (no se inventa a nadie).
+  ...(HAY_FUNDADOR ? [{ id: 'acerca', extra: true, paths: Array(6).fill('about/') }] : []),
 ]
 
 export const SECCIONES = {

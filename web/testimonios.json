@@ -1,0 +1,4 @@
+{
+  "_como": "Aquí van SOLO citas reales de usuarios reales, con su permiso. Mientras 'items' esté vacío, la web no muestra la sección. Cada cita: {\"nombre\":\"Nombre de pila\",\"rol\":\"indie game dev, ships with Claude Code and Codex\",\"cita\":\"Una frase con un resultado concreto\",\"foto\":\"nombre-del-archivo.webp\"}. 'cita' y 'rol' pueden ser un texto o un objeto por idioma ({\"en\":\"…\",\"es\":\"…\"}). La foto es opcional y va en web/assets/testimonios/.",
+  "items": []
+}
