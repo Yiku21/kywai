@@ -26,7 +26,10 @@ jobs:
       name: github-pages
       url: ${{ steps.intento1.outputs.page_url || steps.intento2.outputs.page_url }}
     steps:
+      # Historial completo: el sitemap usa la fecha real del último cambio de cada página (lastmod).
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Comprobar que no se ha colado código de la app
         run: |
           for p in src android/app electron.vite.config.ts package.json; do
@@ -51,3 +54,17 @@ jobs:
       - id: intento2
         if: steps.intento1.outcome == 'failure'
         uses: actions/deploy-pages@v4
+
+      # Avisa a los buscadores que usan IndexNow (Bing, Yandex y otros) de que las páginas han cambiado.
+      # La clave es pública a propósito: el archivo web/raiz/707791ff5bd676a451c079e8a18b7461.txt la demuestra. Si falla, no rompe la publicación.
+      - name: Avisar a IndexNow
+        if: always() && (steps.intento1.outcome == 'success' || steps.intento2.outcome == 'success')
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          urls = re.findall(r'<loc>([^<]+)</loc>', open('web/dist/sitemap.xml', encoding='utf-8').read())
+          cuerpo = json.dumps({'host': 'kywai.app', 'key': '707791ff5bd676a451c079e8a18b7461', 'keyLocation': 'https://kywai.app/707791ff5bd676a451c079e8a18b7461.txt', 'urlList': urls}).encode()
+          pedido = urllib.request.Request('https://api.indexnow.org/indexnow', cuerpo, {'Content-Type': 'application/json; charset=utf-8'})
+          print('IndexNow:', urllib.request.urlopen(pedido, timeout=30).status, len(urls), 'direcciones')
+          PY

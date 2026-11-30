@@ -592,3 +592,63 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* Nota «Qué incluyen los planes»: solo texto bajo los planes, sin caja ni fondo. */
 .pricing-page .pricing-note{background:none;border:0;box-shadow:none;padding:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Auditoría 30 nov 2026: comprador y alcance en la portada, objeciones, tabla de planes, preguntas, cancelaciones, comparaciones */
+.hero-scope{margin:10px 0 0;font-size:14px;color:var(--muted);max-width:60ch}
+.objeciones-section .obj-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.obj-list article{padding:26px;border:1px solid var(--line);border-radius:20px;background:var(--surface);display:flex;flex-direction:column;gap:12px}
+.obj-list h3{font-size:19px;line-height:1.25;margin:0}.obj-list p{margin:0;color:var(--muted);line-height:1.6}.obj-list .text-link{margin-top:auto}
+.fx-mas{margin-top:20px}.fx-mas>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-weight:600;color:var(--blue)}.fx-mas>summary:hover{text-decoration:underline}.fx-mas[open]>summary{margin-bottom:16px}
+.plan-anchor{margin:12px 0 0;padding:0 0 0 12px;border-left:3px solid var(--blue);font-size:13.5px;line-height:1.5;color:var(--muted)}
+.plan-trial a{color:var(--blue);text-decoration:underline;white-space:nowrap}
+.pricing-compare,.pricing-faq,.policy-page,.vs-page,.about-page{padding-bottom:60px}
+.pricing-compare h2,.pricing-faq h2,.vs-page h2{font-size:clamp(26px,3.4vw,38px);letter-spacing:-.03em;margin:0 0 22px}
+.compare-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--surface)}.compare-scroll:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.compare-table{width:100%;border-collapse:collapse;min-width:680px;font-size:15px}
+.compare-table th,.compare-table td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+.compare-table thead th{font-weight:700;white-space:nowrap}.compare-table tbody th{font-weight:600;position:sticky;left:0;background:var(--surface);min-width:170px}
+.compare-table tr:last-child th,.compare-table tr:last-child td{border-bottom:0}
+.compare-note{margin:14px 0 0;font-size:13.5px;color:var(--muted);max-width:80ch;line-height:1.55}
+.faq-list{display:grid;gap:10px;max-width:820px}.faq-list details{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 18px}
+.faq-list summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;list-style:none}.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary::after{content:'+';margin-left:auto;padding-left:12px;font-size:20px;color:var(--blue)}.faq-list details[open] summary::after{content:'−'}
+.faq-list details p{margin:0 0 16px;color:var(--muted);line-height:1.6}
+.policy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:28px}
+.policy-grid article{padding:26px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}.policy-grid h2{font-size:21px;margin:8px 0 10px}.policy-grid p{margin:0;color:var(--muted);line-height:1.6}
+.vs-choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:40px}
+.vs-choose article{padding:26px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}.vs-choose .vs-kywai{border-color:var(--blue)}.vs-choose h2{font-size:22px;margin:0 0 14px}
+.vs-list{margin:0;padding:0 0 0 20px;display:grid;gap:10px;color:var(--muted);line-height:1.55}
+.vs-table td:nth-child(3){background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.vs-page .ctas{margin-top:24px}.vs-otras{margin-top:40px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}.vs-otras h2{flex-basis:100%;margin:0 0 4px}
+.testimonios-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.testimonio{margin:0;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--surface);display:flex;flex-direction:column;gap:16px}
+.testimonio blockquote{margin:0}.testimonio p{margin:0;font-size:17px;line-height:1.55}
+.testimonio figcaption{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted)}.testimonio figcaption img{width:48px;height:48px;border-radius:50%;object-fit:cover}.testimonio figcaption b{color:var(--fg)}
+.about-layout{display:flex;gap:32px;align-items:flex-start}.about-foto{width:160px;height:160px;border-radius:24px;object-fit:cover;flex:none}.about-layout p{max-width:68ch;line-height:1.65}
+.footer-compare{margin-top:6px}
+@media(max-width:900px){.objeciones-section .obj-list,.policy-grid,.vs-choose{grid-template-columns:1fr}.about-layout{flex-direction:column}}
+
+/* Auditoría 375 px: objetivos táctiles de al menos 44 px en el menú del móvil, el idioma y el enlace de saltar. */
+.mobile-menu summary{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;padding:0 6px}
+.mobile-menu nav{top:46px}
+.mobile-menu nav a{display:flex;align-items:center;min-height:44px}
+.lang summary{min-height:44px}
+.top .brand{display:inline-flex;align-items:center;min-height:44px}
+.lang-menu a,.lang a,.mobile-menu nav a{min-height:44px;display:flex;align-items:center}
+.account-link{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.vs-otras .text-link,.policy-link{display:inline-flex;align-items:center;min-height:44px}
+.skip:focus{min-height:44px}
+@media(max-width:760px){
+ .btn.account-link{min-height:44px!important;height:44px}
+ .release-badge{min-height:44px}
+ .text-link{display:inline-flex;align-items:center;min-height:44px}
+ .ribbon a,.agent-ribbon a,[class*=ribbon] li>a{min-height:44px}
+ .plan-policy a,.pricing-card .trial-note a{display:inline-block;padding:14px 0}
+}
+@media(max-width:760px){
+ .tour-tabs button,.tour-toggle{min-height:44px;min-width:44px}
+}
+@media(max-width:760px){
+ .pricing-card a:not(.btn),.cloud-page a:not(.btn),.pricing-grid ~ p a{display:inline-block;padding:14px 4px;margin:-14px -4px}
+}
+.footer-more{display:flex;flex-wrap:wrap;gap:14px 24px;margin-top:6px}.site-footer .footer-more a{color:var(--fg);font-weight:600;font-size:14px}.site-footer .footer-more a:hover{color:var(--blue);text-decoration:underline}
