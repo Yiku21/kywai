@@ -46,7 +46,7 @@ env:
 
 jobs:
   revisar:
-    if: github.repository == 'Yiku21/kywai'
+    if: github.repository == 'Yiku21/kywai' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     outputs:
       nueva: ${{ steps.mirar.outputs.nueva }}
