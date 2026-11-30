@@ -57,6 +57,17 @@ for (const preview of [false, true]) {
         assert(!/Hermes, (the coordinator|el coordinador)/.test(document.body.textContent))
       }
       if (page.id === 'temas') assert.equal(document.querySelectorAll('[data-theme-preview]').length, visual.themes.length)
+      if (page.id === 'inicio') {
+        // El relato de la portada: 4 pasos, 3 agentes con su resultado, mensaje a escribir y solo recursos que ya existen (las rutas se comprueban arriba).
+        const relato = document.getElementById('relato')
+        assert(relato, route + ': relato de la portada')
+        assert.equal(relato.querySelectorAll('.rl-paso').length, 4, route + ': 4 pasos del relato')
+        assert.equal(relato.querySelectorAll('.rl-ag').length, 3, route + ': 3 agentes')
+        assert.equal(relato.querySelectorAll('.rl-out').length, 3, route + ': 3 resultados')
+        assert(relato.dataset.msg && relato.querySelector('.rl-a').textContent === relato.dataset.msg, route + ': mensaje completo sin JS')
+        assert.equal(relato.querySelectorAll('.rl-paso.on').length, 1, route + ': sin JS queda el último paso')
+        assert(document.querySelector('script[src*="relato.js"]'), route + ': script del relato')
+      }
       if (page.id === 'dispositivos') assert.equal(document.querySelectorAll('.device-options>article').length, 4)
       if (page.id === 'como') assert.equal(document.querySelectorAll('.walkthrough-tabs [role=tab]').length, 5)
       if (page.id === 'funciones') {
@@ -139,6 +150,48 @@ assert.equal(storyTabs[2].getAttribute('aria-selected'), 'true')
 assert.equal(storyTabs[2].tabIndex, 0)
 assert.equal(storyTabs[0].tabIndex, -1)
 home.w.close()
+// Relato de la portada: la posición del scroll tiene que mover el avance (--p), el paso activo y el mensaje que se escribe.
+const relatoJs = readFileSync(join(root, 'assets/relato.js'), 'utf8')
+async function relato(route, { reducido = false } = {}) {
+  const dom = new JSDOM(readFileSync(join(root, 'dist', route, 'index.html'), 'utf8'), { url: origin + '/' + route, runScripts: 'outside-only', pretendToBeVisual: true })
+  const w = dom.window, el = w.document.getElementById('relato')
+  const ALTO = 3600, VISTA = w.innerHeight, SPAN = ALTO - VISTA
+  let top = 0
+  el.getBoundingClientRect = () => ({ top, height: ALTO })
+  if (reducido) w.matchMedia = () => ({ matches: true })
+  w.eval(relatoJs)
+  const ir = async p => { top = -p * SPAN; w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
+  return { w, el, ir }
+}
+{
+  const { w, el, ir } = await relato('es/')
+  const msg = el.dataset.msg, pasos = [...el.querySelectorAll('.rl-paso')]
+  assert(el.classList.contains('relato-anim'), 'con JS y movimiento normal el relato se anima')
+  for (const [p, paso] of [[0, 1], [0.1, 1], [0.19, 1], [0.3, 2], [0.5, 3], [0.7, 3], [0.8, 4], [1, 4]]) {
+    await ir(p)
+    assert(Math.abs(parseFloat(el.style.getPropertyValue('--p')) - p) < 0.001, `scroll ${p}: --p sigue a la posición`)
+    assert.equal(el.dataset.paso, String(paso), `scroll ${p}: paso activo`)
+    assert.deepEqual(pasos.map(li => li.classList.contains('on')), [1, 2, 3, 4].map(n => n === paso), `scroll ${p}: solo el paso ${paso} está activo`)
+    assert.equal(pasos.filter(li => li.getAttribute('aria-current') === 'step').length, 1)
+    const escrito = el.querySelector('.rl-a').textContent
+    assert.equal(escrito + el.querySelector('.rl-b').textContent, msg, `scroll ${p}: el texto nunca cambia de tamaño`)
+    assert.equal(escrito.length, Math.round(Math.min(1, p / 0.2) * msg.length), `scroll ${p}: letras escritas`)
+  }
+  await ir(0); assert.equal(el.querySelector('.rl-a').textContent, '', 'arriba del todo no hay nada escrito')
+  await ir(0.2); assert.equal(el.querySelector('.rl-a').textContent, msg, 'a 0,2 el mensaje está completo')
+  w.close()
+  const quieto = await relato('es/', { reducido: true })
+  assert(!quieto.el.classList.contains('relato-anim'), 'con movimiento reducido no hay animación ni sticky')
+  assert.equal(quieto.el.querySelector('.rl-a').textContent, msg)
+  quieto.w.close()
+  const css = readFileSync(join(root, 'assets/espacio.css'), 'utf8').split('Portada · «el relato»')[1]
+  for (const hex of css.match(/#[0-9a-f]{6}\b/gi)) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), max = Math.max(r, g, b), min = Math.min(r, g, b)
+    if (max - min < 0.12) continue
+    const h = max === r ? ((g - b) / (max - min) + 6) % 6 * 60 : max === g ? ((b - r) / (max - min) + 2) * 60 : ((r - g) / (max - min) + 4) * 60
+    assert(h < 250 || h > 320, 'sin morado en el relato: ' + hex)
+  }
+}
 const connectors = await client('es/conectores/')
 connectors.document.querySelector('[data-connect-filter=creative]').click()
 assert.equal(connectors.document.querySelectorAll('[data-connect-category]:not([hidden])').length, 1)
@@ -209,4 +262,4 @@ for (const output of ['dist', 'preview']) {
   }
 }
 assert(!readFileSync(join(root, 'assets/site.css'), 'utf8').includes('{{'))
-console.log(`Comprobadas ${checked} páginas: rutas, idiomas, anclas, descargas sin red, recomendación de sistema y navegación por teclado.`)
+console.log(`Comprobadas ${checked} páginas: rutas, idiomas, anclas, descargas sin red, recomendación de sistema, navegación por teclado y el relato de la portada según el scroll.`)
