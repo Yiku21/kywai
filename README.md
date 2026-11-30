@@ -1,6 +1,6 @@
 <p align="center"><img src="web/assets/og.png" alt="kywai" width="720"></p>
 
-<h1 align="center">kywai 1.35</h1>
+<h1 align="center">kywai</h1>
 
 <p align="center"><b>Un equipo de agentes de IA que trabaja por ti.</b><br>Le dejas una tarea y vuelves a un resultado.</p>
 
@@ -38,19 +38,33 @@ kywai junta los agentes que ya usas (Claude Code, Codex, Gemini, modelos locales
 
 | Quieres… | Con kywai |
 |---|---|
-| Repartir un proyecto entre varios agentes | Escribe la tarea: el coordinador hace el plan y lo reparte |
+| Repartir un proyecto entre varios agentes | Escribe la tarea: el coordinador hace el plan y, si tiene piezas separables, cada una va al agente que mejor la hace y todas empiezan a la vez |
+| Empezar sin claves ni suscripciones | El Agente kywai ya viene puesto: enlazas tu cuenta kywai (gratis) y se prueba solo. Después añades Claude, Codex, Gemini o Hermes cuando quieras |
+| Que un encargo grande no te bloquee el chat | «Hilos» (opcional, viene apagado): el coordinador abre una conversación aparte con su equipo y tu chat principal sigue libre |
+| Que un agente vea un vídeo | Pega un enlace de YouTube, un reel o un archivo y pregunta: saca fotogramas, lee lo que se dice y contesta |
 | Que tus agentes usen los programas de tu PC | «Tu ordenador»: lo ves en vivo y lo paras cuando quieras, también desde la web o el móvil |
 | Crecer en Instagram y TikTok | `/crecer`: tandas de reels que revisas en una rejilla y salen solas a su mejor hora |
-| Crear vídeos, voces e imágenes | `/video`, `/editar`, `/recortes` y la película de producto en el Escenario 3D |
+| Crear vídeos, voces, imágenes y música | Pantallas propias de kywai Video, kywai Imagen y kywai Música, y las órdenes `/video`, `/imagen`, `/editar`, `/recortes` y la película de producto en el Escenario 3D |
 | Revisar la seguridad de tu app | `/seguridad`: dos pasadas y 33 ataques reales antes de publicar |
 | Conectar tus apps | Pestaña «Conectores»: 1.740 apps, y tú decides si solo leen o pueden actuar |
 | Repetir un trabajo cada semana | Rutinas por horario, por evento o por carpeta, y un objetivo del equipo que sigue por turnos |
 | Usar tu suscripción, tu clave o un modelo local | 42 agentes compatibles (Antigravity CLI, NVIDIA gratis, Codewhale…) y modelos locales instalados en un clic |
-| Tenerlo encendido siempre | kywai Cloud, con Mi cuenta para agentes, consumo y créditos, y Órbita en Android |
+| Tenerlo encendido siempre | kywai Cloud (el plan de 10 $ al mes empieza con 7 días gratis), con Mi cuenta para agentes, consumo y créditos, y Órbita en Android |
+
+## Lo último
+
+- **Agente kywai de serie:** ya no hay que elegir ni configurar un agente para empezar.
+- **Reparto en piezas:** el coordinador reparte el trabajo entre varios agentes a la vez; lo que nombras tú no se mueve.
+- **Hilos (opcional):** lo grande se hace en una conversación aparte, con su equipo.
+- **Ver vídeos y habilidades de ingeniería de serie:** los agentes ven un vídeo y vienen con 300 habilidades (TDD, revisión de código y seguridad, pruebas E2E…).
+- **kywai Cloud con 7 días gratis** y la posibilidad de iniciar sesión con otra cuenta de Claude en tu espacio.
+- **Órbita (Android):** el chat ocupa toda la pantalla del móvil.
+- **macOS firmado y notarizado por Apple:** arrastra la app a Aplicaciones y ábrela.
+- **Órdenes nuevas:** `/plan`, `/meta`, `/permisos` y `/paquete`.
 
 ## Actualizaciones
 
-Todo lo que ha cambiado en kywai desde el primer día, con filtro y buscador: **[kywai.app/es/actualizaciones](https://kywai.app/es/actualizaciones/)**. Las notas de cada versión están en las [versiones publicadas](https://github.com/Yiku21/kywai/releases).
+Todo lo que ha cambiado en kywai desde el primer día, día a día, con filtro y buscador: **[kywai.app/es/actualizaciones](https://kywai.app/es/actualizaciones/)**. Las notas de cada versión están en las [versiones publicadas](https://github.com/Yiku21/kywai/releases).
 
 ## Instalar
 
@@ -66,13 +80,15 @@ curl -fsSL https://kywai.app/install.sh | bash
 irm https://kywai.app/install.ps1 | iex
 ```
 
+En macOS la app va firmada y notarizada por Apple; en Windows, si SmartScreen avisa, pulsa «Más información» y «Ejecutar de todas formas».
+
 Manual: [docs/MANUAL.md](docs/MANUAL.md) · Guías: [kywai.app/es/guias](https://kywai.app/es/guias/) · Cloud: [kywai.app/cloud](https://kywai.app/cloud/)
 
 ---
 
 ### English
 
-**kywai 1.35: an AI agent team that works for you.** kywai brings the agents you already use into one coordinated team: the coordinator splits the work, and you watch the plan, the tasks, the files and your agents (now felt plushies with 18 finishes) at work in 3D or 2D. They can use the programs on your computer while you watch live, run a reel machine for Instagram and TikTok, check your app's security with 33 real attacks, make designs and small games from the chat and connect to 1,740 apps. Create videos, voices and images, run routines, talk to it from Slack, Teams or your Android phone, or keep it running 24/7 with kywai Cloud. Website, guides and downloads at **[kywai.app](https://kywai.app)**.
+**kywai: an AI agent team that works for you.** kywai brings the agents you already use into one coordinated team: the coordinator splits the work, and you watch the plan, the tasks, the files and your agents (now felt plushies with 18 finishes) at work in 3D or 2D. They can use the programs on your computer while you watch live, run a reel machine for Instagram and TikTok, check your app's security with 33 real attacks, make designs and small games from the chat and connect to 1,740 apps. Create videos, voices and images, run routines, talk to it from Slack, Teams or your Android phone, or keep it running 24/7 with kywai Cloud (7 days free on the $10 plan). It now comes with the kywai Agent built in, so you can start without keys or subscriptions; the coordinator splits big requests into pieces for several agents at once, agents can watch videos, and the macOS app is signed and notarized by Apple. Website, guides and downloads at **[kywai.app](https://kywai.app)**.
 
 <p><img src="web/assets/img/recorrido/en/chat.webp" alt="kywai chat and 3D space with the plushie agents" width="720"></p>
 
