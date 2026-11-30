@@ -4224,7 +4224,18 @@ lleva y lo último que hizo el agente. El porcentaje solo sale si el agente info
 muestra un **brillo que la recorre** (señal de que sigue trabajando) y el tiempo que lleva, y al pasar el ratón
 dice cuánto suelen tardar las tareas parecidas. Ya no hay una barra estimada que suba sola y se quede parada. Si el
 agente lleva más de 30 s sin contar nada (por ejemplo, escribiendo un archivo largo de una vez), lo dice: «Pensando
-o escribiendo algo largo · sin novedades desde hace N min». Con «Reducir efectos» el brillo y el latido se quitan.
+o escribiendo algo largo · sin novedades desde hace N min · última acción: Editando src/pagos.ts» (nombra lo último
+que hizo de verdad, no es genérico). Con «Reducir efectos» el brillo y el latido se quitan.
+
+**Qué archivo toca y hace cuánto (1.119.0).** Mientras una tarea está en marcha, la lista de tareas, el chat y la ficha
+del agente (también en Órbita, Android) dicen lo último que hace con la ruta entera y la hora: «Editando
+src/pagos.ts · hace 8 s». Sale de los pasos que el agente ya cuenta (la tarea guarda `lastActivityAt` y `lastFile`); no
+gasta nada del modelo ni añade avisos nuevos. Si una tarea ya **Lista** tiene archivos que otra tarea vuelve a tocar,
+sale marcada en naranja como «Reabierta: #7 volvió a tocar src/pagos.ts» (`reopened` en la tarea): no se vuelve a
+ejecutar sola y sigue terminada, pero ya no figura como intacta hasta que se repita (con el arco naranja que gira y el ✓ de «Revisando»).
+
+**Tarjeta «en vivo» (estilo AgentTrail).** Además del texto, la tarea en marcha enseña una tarjeta con una insignia verde «Trabajando · hace 8 s» (naranja «Callado» si lleva más de 30 s sin avisar), su acción de ahora con un contador y los **archivos que va tocando** con cuántas veces y hace cuánto («src/pagos.ts ×3 · 12 s»). Sale del rastro `trail` de la tarea (máximo 8 archivos, `taskTrail.ts`), sin servidor aparte ni gasto de modelo; se ve en el chat, en la lista de tareas y en Órbita (Android). No cuenta una tarea que depende
+de ella (seguir sobre su trabajo es lo esperado).
 
 Cada paso real del agente se nota: en el chat, su última acción **entra deslizándose** y empuja a las dos
 anteriores, que se van apagando; la etapa que termina se marca con un ✓ que salta, y cuando la tarea acaba bien
@@ -4658,6 +4669,23 @@ reinicios:
   no van dentro de kywai: se descargan de GitHub a `extensiones/ponytail` de la carpeta de trabajo (fuera de
   «habilidades», para que no las vean los demás proyectos) la primera vez que enciendes el interruptor. Las órdenes `/ponytail …` del propio Ponytail no se usan aquí.
   Instalarla desde Extensiones → Habilidades, en cambio, la deja a la vista de todos los proyectos.
+- **Respuestas para TDAH** y **Repetir lo que entendí** (1.112.0): otros dos interruptores debajo del de Código
+  escueto, por proyecto y **encendidos de fábrica** (también en los proyectos que ya existían; solo un interruptor
+  que tú apagas queda apagado). Hacen sin escribir ninguna orden lo que las habilidades del paquete
+  [I Have ADHD](https://github.com/ayghri/i-have-adhd) e [In your own words](https://github.com/backnotprop/pstack)
+  (las dos MIT) hacen a mano con `/i-have-adhd` y `/in-your-own-words`. No descargan nada: sus reglas son cortas y van
+  en el código (`src/main/estiloRespuesta.ts`), como las reglas de oro de las tareas.
+  - **Respuestas para TDAH**: las respuestas al usuario (la respuesta final del coordinador, su primera respuesta, las
+    consultas rápidas y los mensajes directos a un agente; no las tareas internas) empiezan por lo que puedes hacer
+    ya, llevan pasos numerados, un solo tema, tiempos concretos y sin preámbulos ni despedidas. Si pides que te
+    expliques algo, se explica entero; antes de algo destructivo se pide confirmación; los formatos de kywai
+    («BLOQUEADA:», «Supuse:», «Para la memoria») mandan. Escribe «stop adhd mode» (o «modo normal») en un chat para
+    quitarlas solo en ese chat; el interruptor las quita en todo el proyecto.
+  - **Repetir lo que entendí**: si tu petición es larga (más de unas 5 líneas) o ambigua, la primera respuesta del
+    coordinador (y la de un mensaje directo a un agente) empieza con UNA línea «Entendí: …» con las palabras de la IA,
+    para que corrijas a tiempo. No sale en consultas rápidas ni en peticiones cortas y claras, ni se repite en cada mensaje.
+  - Se guardan en el `project.json` como `adhdMode` y `restateMode` (solo se escribe `false` cuando los apagas). La API
+    de Órbita y de iOS no los muestra todavía: se cambian desde la pestaña Memoria del escritorio, del cliente o de la web.
 - **Memoria**: decisiones, preferencias, hechos y pendientes, cada uno con quién lo aportó (tú o qué agente, en
   qué tarea), cuándo y su estado:
   - **Confirmado**: lo dijiste tú. El coordinador anota lo que decides o prefieres en tus mensajes («todo en
@@ -4683,7 +4711,7 @@ reinicios:
     navegador, el cliente de escritorio y Órbita (botón «Responder» en la tarjeta; API móvil
     `POST /memory/{id}/answer`, `capabilities.memoryAnswer`).
 
-Se guarda en el `project.json` del proyecto (también el interruptor de Código escueto).
+Se guarda en el `project.json` del proyecto (también los interruptores de Código escueto, Respuestas para TDAH y Repetir lo que entendí).
 
 - **Habilidades aprendidas** (debajo de la memoria, solo si hay alguna): si en una tarea el agente siguió un
   procedimiento que el equipo repetirá, añade al final de su respuesta una sección «## Habilidad nueva» con el
@@ -4839,7 +4867,7 @@ Skills, Planning with Files, UI UX Pro Max, Taste Skill, Emil Kowalski Skills, A
 Scientific Skills y Stop Slop. El 22 nov 2026 llegaron Make Interfaces Feel Better (detalles finos de interfaz:
 animaciones, alineación óptica, radios concéntricos, sombras, zonas de clic) y Loopy (bucles de hacer, comprobar y
 corregir con un final claro; solo publica un bucle en Loop Library si el usuario lo pide), y después Claude SEO (auditoría SEO a fondo, 29
-habilidades) y Social Media Skills (estrategia, calendario y textos para redes). El 24 nov 2026 (v1.27.3) se sumaron I Have ADHD (respuestas con el siguiente paso primero y pasos numerados; se activa con /i-have-adhd y se apaga con «stop adhd mode») y Career Ops (buscar trabajo: evaluar ofertas, CV, cartas, entrevistas; para sus modos necesita el programa career-ops y lo pregunta antes de instalarlo). El mismo día (v1.29.11) llegaron las Reglas de Karpathy (no suponer, lo más sencillo, cambios quirúrgicos y una meta comprobable). El 25 nov 2026 (v1.34.0) llegó vgpu (`vercel-labs/vgpu`, MIT), la librería WebGPU de Vercel pensada para agentes: efectos 3D, luz y shaders (lava, cristal, partículas) en webs que se compilan con npm, con su galería y sus órdenes `npx vgpu docs`, `examples` y `check`. El 26 nov 2026 (v1.46.1, vigía ronda 7) llegó Hyper Elements (`hyper-elements/hyper-elements`, MIT, del equipo de Unlayer), con dos habilidades: `hyper-elements` (correos que salen bien en Outlook y Gmail, páginas, documentos y PDF, e imágenes PNG o SVG, todo con componentes de React de `@hyper-elements/react`; el agente instala el paquete en el proyecto si falta y comprueba el diseño con `validate()`/`outline()`) y `email-testing` (ver un correo en Outlook, Gmail, Apple Mail y otros clientes, gratis y en el equipo, con `@hyper-elements/email-clients`). Ninguna lanza órdenes al cargarse. El 26 nov 2026 (v1.50.0, reel de duncanrogoff) llegó Cybersecurity Skills (`mukul975/Anthropic-Cybersecurity-Skills`, Apache-2.0): de sus 818 habilidades solo entran las de defender y revisar lo que se programa, las de los temas `web-application-security`, `api-security`, `cloud-security`, `container-security`, `devsecops`, `supply-chain-security`, `ai-security`, `cryptography` y `vulnerability-management` (unas 250; se filtran por el campo `subdomain:` de su SKILL.md con `subdomains` en `PACK_SOURCES`, sin mayúsculas ni guiones). Las de ataque, malware, forense, control industrial y pruebas de intrusión se quedan fuera a propósito. Con la fuente nueva se añadió `max` (tope de habilidades por fuente, 150 por defecto): Scientific Skills, que ya tiene más de 160, sube a 250 y no pierde las últimas. Get Shit Done se quedó fuera: no trae SKILL.md, su instalador genera las habilidades con hooks propios y se solapa con Superpowers y Planning with Files. De estas solo se copian los SKILL.md y sus archivos: los hooks y los instaladores que
+habilidades) y Social Media Skills (estrategia, calendario y textos para redes). El 24 nov 2026 (v1.27.3) se sumaron I Have ADHD (respuestas con el siguiente paso primero y pasos numerados; se activa con /i-have-adhd y se apaga con «stop adhd mode»; desde la 1.112.0 su idea va además como interruptor por proyecto encendido de fábrica, «Respuestas para TDAH», ver Memoria e instrucciones del proyecto) y Career Ops (buscar trabajo: evaluar ofertas, CV, cartas, entrevistas; para sus modos necesita el programa career-ops y lo pregunta antes de instalarlo). El 30 nov 2026 (v1.112.0) llegó In your own words (`backnotprop/pstack`, MIT; antes de actuar, repite con sus palabras tu objetivo y tu problema; se activa con /in-your-own-words y su idea va también como interruptor «Repetir lo que entendí», encendido de fábrica). El 24 nov 2026 (v1.29.11) llegaron las Reglas de Karpathy (no suponer, lo más sencillo, cambios quirúrgicos y una meta comprobable). El 25 nov 2026 (v1.34.0) llegó vgpu (`vercel-labs/vgpu`, MIT), la librería WebGPU de Vercel pensada para agentes: efectos 3D, luz y shaders (lava, cristal, partículas) en webs que se compilan con npm, con su galería y sus órdenes `npx vgpu docs`, `examples` y `check`. El 26 nov 2026 (v1.46.1, vigía ronda 7) llegó Hyper Elements (`hyper-elements/hyper-elements`, MIT, del equipo de Unlayer), con dos habilidades: `hyper-elements` (correos que salen bien en Outlook y Gmail, páginas, documentos y PDF, e imágenes PNG o SVG, todo con componentes de React de `@hyper-elements/react`; el agente instala el paquete en el proyecto si falta y comprueba el diseño con `validate()`/`outline()`) y `email-testing` (ver un correo en Outlook, Gmail, Apple Mail y otros clientes, gratis y en el equipo, con `@hyper-elements/email-clients`). Ninguna lanza órdenes al cargarse. El 26 nov 2026 (v1.50.0, reel de duncanrogoff) llegó Cybersecurity Skills (`mukul975/Anthropic-Cybersecurity-Skills`, Apache-2.0): de sus 818 habilidades solo entran las de defender y revisar lo que se programa, las de los temas `web-application-security`, `api-security`, `cloud-security`, `container-security`, `devsecops`, `supply-chain-security`, `ai-security`, `cryptography` y `vulnerability-management` (unas 250; se filtran por el campo `subdomain:` de su SKILL.md con `subdomains` en `PACK_SOURCES`, sin mayúsculas ni guiones). Las de ataque, malware, forense, control industrial y pruebas de intrusión se quedan fuera a propósito. Con la fuente nueva se añadió `max` (tope de habilidades por fuente, 150 por defecto): Scientific Skills, que ya tiene más de 160, sube a 250 y no pierde las últimas. Get Shit Done se quedó fuera: no trae SKILL.md, su instalador genera las habilidades con hooks propios y se solapa con Superpowers y Planning with Files. De estas solo se copian los SKILL.md y sus archivos: los hooks y los instaladores que
 traen algunas (Planning with Files, Taste Skill) no se ejecutan. Una habilidad en la raíz de su repositorio lleva sus
 carpetas (como `references/`), menos las de pruebas y las ocultas; con `only`, si la misma sale copiada en varias
 carpetas, vale la primera. Fuera a propósito: gstack (marco con hooks que se solapa con Superpowers), Caveman
@@ -5481,6 +5509,15 @@ ventana estrecha o móvil, pasa a la pestaña **Espacio**. Si ocultas el panel c
 - **Menú «⋯»** (arriba a la derecha del panel): tu ID (clic para copiar), añadir por ID, solicitudes recibidas y
   enviadas, invitaciones a proyectos compartidos y el aviso por correo. Lleva un puntito si hay algo por responder.
   Cada conversación tiene además su propio «⋯» con **Quitar amigo**.
+- **Tu nombre desde la app** (desde la 1.111.0): en ese mismo menú, debajo de tu ID, el campo **«Tu nombre para tus
+  amigos»** con **Guardar** (hasta 40 caracteres). Es el mismo nombre de **Mi cuenta → Amigos** (usa el mismo servicio
+  del portal, `POST /api/amigos/nombre`), así que se ve igual en los dos sitios. Vacío = tus amigos ven tu ID; los
+  nombres que se hacen pasar por el equipo de kywai («Soporte kywai»…) los rechaza el portal. El aviso de «guardado»
+  sale en el idioma de la app.
+- **Idioma de los avisos y caras** (1.111.0): la app dice su idioma al portal (cabecera `X-Kywai-Lang`) y los avisos de
+  Amigos (solicitud enviada, ID no válido…) salen en él, no en el último idioma que se usó en Mi cuenta. Las caras de
+  amigos y grupos no salen nunca moradas: si la cara de blobatar cae en los morados, pasa a azul, verde o naranja de
+  kywai (fijo para esa persona). Las demás caras no cambian. Órbita (Android) e iPhone no tienen el panel de Amigos.
 - **Notas de voz** (desde la 1.52.0): el micrófono junto al cuadro de escribir graba (pide permiso la primera vez), con
   el tiempo y una onda; la papelera la descarta y ➤ la envía. Dura hasta 5 minutos y no se manda si es de menos de 1
   segundo. En la conversación sale con ▶ / ⏸, una barra y la duración, y se oye ahí mismo (una a la vez); también se
@@ -6227,6 +6264,40 @@ deshace; (3) una línea en la guía del coordinador, que crea una tarea corta pa
 instala: ya viene en la imagen del espacio (`agentBrowser.ts` no hace nada allí); cada espacio sigue con sus 2 GB, por eso la
 habilidad pide cerrar la sesión. Convive con Obscura (más ligero, para leer) y con la pestaña «Navegador» de kywai (con la
 sesión de la persona: para webs con cuenta, que agent-browser no toca).
+
+**Acelerar lo lento con Rust: la habilidad «acelerar-con-rust»** (1.113.0, 30 nov 2026; idea de un reel de aiwithbibek).
+Viene de serie (`src/main/fastAnythingSkill.ts`, registrada en `src/main/builtinSkills.ts`) y enseña a los agentes a usar
+**fast-anything** (github.com/EL4CTEO/fast-anything, licencia MIT, © 2026 EL4CTEO; no se copia nada suyo, solo se enseña a instalarlo; versión fija
+`FAST_ANYTHING_VERSION` = 0.9.0, la última publicada en npm el 30 nov 2026). La idea: no reescribir el programa entero en
+Rust, sino solo el 5 % que es lento. La herramienta perfila el programa (`scan`), graba hasta 500 llamadas reales de la
+función elegida (`port`), el agente escribe el Rust de esa función, y `verify` repite cada llamada grabada, más casos raros
+(NaN, infinitos, vacío, texto no ASCII), contra el Rust; **solo si todo coincide** se activa (`enable`), y un port que
+resulta más lento por llamada se queda apagado. Se deshace con `disable` o con `FAST_ANYTHING_DISABLE=1`. Funciona con
+Python, JavaScript/TypeScript, Ruby, Java, Kotlin, Go, PHP, C, C++, C# y R (en Android solo clasifica métodos). Lo que pone
+kywai: la habilidad **no instala nada sola**: dice cuándo sirve (cálculo en pocas funciones puras) y cuándo no (red, disco,
+bases de datos, algoritmos malos, interfaces que repintan), pide el sí de la persona antes de instalar, fija la versión,
+trabaja en una copia o rama aparte, no activa ningún port que no pasó `verify`, avisa de que las llamadas grabadas pueden
+llevar datos reales de la persona (quedan en `.fast/`, que no se sube) y exige contar el resultado con números reales de
+`bench`. No toca el código de kywai ni lo mete dentro de la app: kywai es Electron y lo lento medido en el chat son
+repintados de la interfaz, que esto no arregla. Órbita (Android) e iOS no llevan habilidades: no aplica. Prueba:
+`src/main/builtinSkills.test.ts`. **La orden «/acelerar» (1.114.0, 30 nov 2026):** la misma idea sin tener que pedírsela
+al agente con palabras. «/acelerar <orden con la que ejecutas el programa, carpeta o función lenta>» (también «/acelera»,
+«/speedup»; vale vacía: usa la carpeta del proyecto) lanza un agente directo, como «/seo» (`src/main/acelerar.ts`, cableada en
+`orchestrator.ts` junto a «/seo»; `bestAgentFor` elige el que mejor sepa de rendimiento y terminal). El encargo le manda
+seguir la habilidad «acelerar-con-rust» (su ruta si sigue en la carpeta de habilidades; si la borraron, su método copiado),
+**no instalar fast-anything hasta que la persona diga que sí en el chat** (le explica qué es, que fijará la versión 0.9.0 y cómo
+se quita; si falta Rust, lo dice), trabajar en una **rama nueva** `acelerar-<fecha>` (si la carpeta es git) o en una **copia
+aparte**, dejar `acelerar/informe-<fecha>.md` con lo medido, los números reales y cómo deshacerlo, y aceptar «ninguna función
+merece la pena» como respuesta válida. No es una ruta fija de Hermes (`plannedCommands.ts`): va paso a paso con la persona
+porque pide su sí; la guía del coordinador solo le dice que la mande a escribir «/acelerar» (`coordinatorGuide.ts`). Está en
+la lista del «/» (`chatCommands.ts`, grupo «Código, seguridad y web» de la ayuda) y en Órbita (`ChatCommands.kt`, con sus
+traducciones); en la app de iPhone no hay lista de órdenes todavía, así que no aplica. Pruebas: `src/main/acelerar.test.ts`,
+`chatCommands.test.ts`, `coordinatorGuide.test.ts`. **Probado con el propio kywai (30 nov 2026, fast-anything 0.9.0):** se perfiló el reparto de puntuaciones de la
+búsqueda por significado (`similarity` de `src/shared/semantic.ts` contra 1.500 trozos del índice, 48 llamadas
+grabadas). Lo marcó «portable», el Rust (a mano) coincidió en las 262 comprobaciones, pero **no se activó**: 3,0 ms por
+llamada en JavaScript contra 11,0 ms en Rust, porque pasar 1.500 listas de 256 números a Rust cuesta más que la cuenta
+(V8 ya la hace rápido). Es el freno de la herramienta funcionando: una función barata con muchos datos de entrada no gana.
+También se midieron las que el chat repite mientras un agente trabaja (con sus códigos reales, empaquetados): `workSteps` con 3.000 pasos de una tarea, 3,2 ms por llamada; `parseDiffLines` con un parche de 36.000 líneas, 7,4 ms; `spokenText` con un mensaje de 4 KB, 0,19 ms; `speechChunks`, 0,04 ms. Ninguna pesa lo bastante para notarse y, como en el caso anterior, pasar los datos a Rust costaría más que la cuenta: no hay hoy en kywai ninguna función pura que valga la pena portar. Lo que frena la fluidez del chat son los repintados de la interfaz (ramas `perf/fluidez-chat` y `perf/fluidez-3d`), no funciones lentas.
 
 **Verificados (✓).** En el registro puede publicar cualquiera, así que solo llevan ✓ los de publicadores conocidos
 (Microsoft, GitHub, Notion, Stripe, Cloudflare, Google… lista `TRUSTED_MCP_PUBLISHERS` en `src/main/catalog.ts`) y
@@ -10048,6 +10119,48 @@ su chat, tareas, adjuntos, resultados, historial, memoria y registros de pasos v
 (si no se puede, se borran del todo). Si el proyecto trabajaba en una carpeta tuya, esa carpeta no se toca: solo
 se borra la subcarpeta `.ai-cowork` que creó la app dentro. No se puede eliminar un proyecto con trabajo en marcha
 (detenlo antes). Si era el abierto, la app pasa al más reciente; si era el último, crea «Mi primer proyecto».
+
+### Estado de los proyectos (ficha de cada uno) (30 nov 2026, 1.116.0)
+
+En el selector de proyectos, el botón **Estado** abre una ventana con la ficha de cada proyecto. **Solo lee**: no
+escribe, no borra y no llama a ningún modelo (código: `src/main/projectCard.ts`, lo puro en `src/shared/projectCard.ts`,
+ventana `ui/header/ProjectCardsDialog.tsx`, método `getProjectCards`).
+
+- **Estado** según el último movimiento (el último commit de cualquier rama o la última vez que se usó el proyecto):
+  **Activo** (hasta 7 días), **Lento** (hasta 30), **Dormido** (más) y **Sin decidir** (no hay de dónde saberlo: la
+  carpeta ya no existe o el proyecto nunca se usó). Verde, naranja, azul y gris; nunca morado.
+- **A medias**: ramas con commits que no llegaron a la rama principal (`origin/HEAD`, o `main`/`master`/`trunk`/`develop`;
+  cuenta como fusionada si está en la local o en la de `origin`) y archivos con cambios sin guardar. Una rama cuyo remoto se
+  borró (GitHub lo hace al fusionar; con «squash» git no ve que está fusionada) sale aparte como «ya parece fusionada» y
+  no cuenta como trabajo a medias. Se miran las 40 ramas más recientes y se enseñan 8.
+- **Carpetas que se pueden quitar**: las carpetas de trabajo extra de git (`git worktree`) cuya rama ya está fusionada,
+  sin cambios sin guardar y sin bloqueo. kywai **no las borra**: enseña la orden `git worktree remove "<carpeta>"` para
+  copiarla y que la ejecutes tú. Las que siguen vivas solo se cuentan.
+- **No tocar**: hasta 6 reglas sacadas de `AGENTS.md`, `CLAUDE.md` y `GEMINI.md` de la carpeta (viñetas o frases con
+  «nunca», «no toques», «prohibido», «never», «don't»…). Son los **únicos** archivos que se abren; no siguen enlaces que
+  salgan de la carpeta y se descarta cualquier línea que parezca un secreto (llave, token, contraseña, código `?t=`, IP).
+- **Continuar** abre un chat nuevo en ese proyecto y deja escrito en el cuadro (sin enviar) dónde se quedó, lo que está a
+  medias y las reglas, con la petición de mirar el estado con git antes de tocar nada.
+- **Buscar y filtrar**: por nombre, ruta, rama o regla; por estado (con su recuento) y «Con trabajo a medias».
+- Un proyecto sin carpeta de trabajo o sin git solo sabe cuándo se usó; uno cuya carpeta ya no existe sale «Sin decidir».
+- La lectura usa `GIT_OPTIONAL_LOCKS=0` (ni `git status` toca el índice) y tiene 15 s de tope por orden. Pruebas con git de
+  verdad en `projectCard.test.ts`, de la ventana en `ProjectCardsDialog.test.tsx` y de lo puro en `shared/projectCard.test.ts`.
+
+### Estado de los proyectos en Órbita (30 nov 2026, 1.117.0)
+
+La misma ficha de estado está en **Órbita** (Android; iPhone va de la mano, ver abajo): en el menú «Más» aparece **Estado**
+cuando el ordenador lo ofrece. Es solo lectura, igual que en el escritorio.
+
+- **API móvil**: `GET /api/mobile/v1/projects/cards` devuelve `{ cards: ProjectCard[] }` (mismo contenido que el método
+  `getProjectCards` del escritorio; solo `GET`, otro método da 405). La capacidad `projectCards` de `GET /capabilities` dice
+  si el ordenador lo sabe hacer; sin ella, Órbita no enseña la entrada. Contrato en `docs/mobile-api/openapi.json`
+  (`ProjectCards`), prueba en `mobileApi.test.ts`.
+- **Android** (`ui/orbita/PanelsProjects.kt`, lo puro en `ProjectCards.kt`): búsqueda, filtros por estado con su recuento y
+  «Con trabajo a medias», «A medias», «Carpetas que se pueden quitar» (solo copia la orden `git worktree remove "<carpeta>"`;
+  nunca la ejecuta), «No tocar» y **Continuar**, que abre un chat nuevo en ese proyecto y deja el texto escrito en el cuadro
+  **sin enviarlo**. Textos en los 6 idiomas (`I18n*.kt`, `part8`). Pruebas: `ProjectCardsTest.kt`.
+- **iPhone**: el parche `ficha-proyecto/ios-ficha-proyecto.patch` (SwiftUI) va sobre la app nativa de la PR #541; se aplica
+  cuando esa PR se fusione, para que las dos apps queden con la misma versión y las mismas funciones.
 
 ### Cuotas
 
