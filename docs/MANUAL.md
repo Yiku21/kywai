@@ -5712,6 +5712,129 @@ se sustituye y si no, se guarda como copia. En «Con mi aprobación», `sendMess
 `holdForApproval` (mensaje sin petición). Usa el mismo secreto de espacio que Amigos. La ventana es
 `src/renderer/src/ui/sidebar/ShareProjectDialog.tsx`.
 
+### kywai Colab: pizarras colaborativas (kywai Cloud)
+
+En el espacio hay una pestaña **kywai Colab**, junto a **Espacio** y **Amigos**: pizarras colaborativas para
+trabajar juntos con tus amigos en tiempo real. Solo sale con kywai Cloud.
+
+- **Crear**: **Nueva pizarra** → nombre y plantilla (En blanco, Lluvia de ideas, Tablero kanban, Revisión
+  del equipo o Diagrama). La plantilla se dibuja en el lienzo la primera vez que se abre, si la pizarra sigue
+  vacía; si no, no pasa nada.
+- **Invitar**: en una pizarra tuya (menú ⋯) → **Compartir con un amigo…** → eliges al amigo y el permiso
+  (**Colaborar** o **Solo ver**). Desde ahí se cambia el permiso, se quita a alguien o se **cierra la
+  pizarra** (se borra de la nube y de tu lista). Al invitado le sale en **Pizarras → Te invitan a una
+  pizarra** (Aceptar o Rechazar); si rechaza o sale, deja de verla.
+- **El lienzo** se abre dentro del panel, como los chats en Amigos: un lienzo infinito con paneo y zoom
+  (la rueda mueve el lienzo; con Ctrl hace zoom en el cursor, o en «Mi vista» se cambia para que la rueda acerque;
+  también se mueve arrastrando en vacío o con la barra espaciadora; atajos: V seleccionar, H mover, N nota, T texto,
+  R rectángulo, E elipse, D rombo, G triángulo, L línea, A flecha, P dibujar a mano, I adjuntar un archivo). Lo seleccionado se mueve,
+  se redimensiona (8 asas: esquinas y lados, el lado opuesto se queda quieto; las imágenes conservan su forma y Mayús
+  la libera o la conserva en lo demás), se rota (con Shift, de 15° en 15°), cambia de color, se bloquea, se trae al frente,
+  se duplica (Ctrl+D) y se borra (Supr). El texto se edita con doble clic.
+  **Clic derecho** (como en Miro): sobre un objeto abre su menú —copiar, cortar, duplicar, borrar, editar el texto,
+  copiar y pegar el estilo (el color), ordenar (al frente, subir, bajar, al fondo), bloquear y descargar— y sobre el
+  lienzo vacío, pegar, añadir una nota o un texto ahí, ajustar a la ventana, la retícula y exportar. Al seleccionar un
+  objeto sale encima su **barra flotante** (color, bloquear, al frente, duplicar, borrar y «⋯» con el menú completo).
+  Atajos: Ctrl+C, Ctrl+X, Ctrl+V (también pega texto o archivos del sistema), Ctrl+Alt+C y Ctrl+Alt+V (estilo),
+  Ctrl+Z y Ctrl+Mayús+Z (**deshacer y rehacer** lo tuyo; lo de los demás no se deshace; también los botones de
+  abajo de la barra de herramientas) e Intro para editar el texto.
+- **Como Miro** (funciones del inventario de Miro ya hechas):
+  **Selección múltiple**: arrastrar en vacío dibuja un cuadro (Mayús suma), Mayús o Ctrl+clic suma o quita un objeto y
+  Ctrl+A los coge todos; mover, copiar, cortar, duplicar, borrar, bloquear y ordenar valen para todos a la vez, y con
+  varios aparecen **alinear** (izquierda, centro, derecha, arriba, medio, abajo) y **repartir** (si son tres o más).
+  Para mover el lienzo: rueda, barra espaciadora, botón central o la mano (H).
+  **Comentarios**: herramienta de comentario (C) o «Añadir un comentario» del clic derecho; el globo se fija al
+  objeto (y lo sigue) o al punto del lienzo; en su hilo se responde, se **resuelve** (o reabre) y se borra (quien
+  lo escribió o el dueño). **Reacciones** (8 emoji) y **votos** (uno por persona y objeto) desde la barra del
+  objeto; se ven debajo de él y un clic en ellos suma o quita el tuyo.
+  **Marcos**: herramienta de marco (F) y arrastrar; el nombre se cambia con doble clic; moverlo arrastra lo que
+  tiene dentro. Con marcos sale **Presentar** arriba: recorre los marcos en orden (flechas o los botones; Esc sale).
+  **Formato del texto** de notas, textos y formas: letra más pequeña o grande, negrita y alineación.
+  **Pegatinas y emoji**: el botón de la barra izquierda abre un panel con buscador (en español) y pestañas Todo,
+  Pegatinas (en packs, grandes y con borde) y Emojis; la pestaña GIF sube un GIF de tu equipo (buscar GIF en internet
+  no está: haría falta un servicio externo). Un clic lo pone en el centro de lo que ves.
+  **Añadir** (botón de la barra izquierda, como el de Miro): diagrama de flujo, tabla, línea de tiempo, kanban, matriz de
+  prioridades, documento y diapositivas, directos; «Actividades» y «Ver todas las plantillas…» abren la **galería de
+  plantillas** (buscador y categorías: reuniones, lluvia de ideas, estrategia, diagramas, presentaciones y flujos
+  ágiles; 13 plantillas). Se ponen en el centro de lo que ves como objetos y marcos normales, que se mueven y
+  editan. Las **tablas, listas y formas** se editan con doble clic (la tabla tiene «+ fila» y «+ columna»).
+  **Menú del tablero** (los tres puntos junto al título, como en Miro): **Tablero** (renombrar, compartir, exportar,
+  guardar como plantilla), **Editar** (deshacer, rehacer, copiar, cortar, pegar, duplicar, borrar, seleccionar todo),
+  **Ver** (retícula, cursores de los demás, comentarios en la pizarra, barras de desplazamiento, dimensiones de los
+  objetos, botones de deshacer y rehacer, ajustar a la ventana, zoom al 100 % y pantalla completa), **Preferencias**
+  (la rueda mueve o acerca, imantar a la retícula, ajustes de la pizarra) y **Accesibilidad** (ventana de atajos de
+  teclado y zoom al 100 %). Lo de «Ver» y la rueda es personal y se recuerda en este equipo; la retícula y el imán
+  son de la pizarra y los ven todos. No están «Asignar estado» ni «Enviar a pantalla interactiva» de Miro.
+  **Mis plantillas**: con el clic derecho en el lienzo → «Guardar como plantilla» (o desde la galería → Mis plantillas)
+  se guarda lo que hay en la pizarra, sin imágenes ni archivos, **en este equipo** (hasta 20); se ponen en cualquier
+  otra pizarra como las demás. **Compartir** (⋯ → Compartir con un amigo) tiene dos pestañas, como Miro: **Invitar**
+  (buscador de amigos por nombre o ID, permiso y botón) y **Acceso** (el propietario, quienes están dentro con su
+  permiso y la fila «Cualquiera con el enlace: sin acceso»: no hay enlaces públicos, solo entran los amigos que invitas).
+  **Compartir en el chat**: clic derecho en un archivo, una imagen, un GIF o una tarjeta (nota, texto, forma, tabla,
+  lista) → «Compartir en el chat…». Eliges **la conversación actual**, **otra de tus conversaciones** o **un amigo**
+  (con un mensaje opcional). En una conversación de kywai no se envía solo: el archivo queda adjunto, o el texto de la
+  tarjeta escrito, en el cuadro de escribir de esa conversación, para que añadas lo que quieras y lo mandes tú. Al chat de
+  un amigo sí se envía: el archivo se sube a su chat y la tarjeta va como texto.
+  **La herramienta activa** se ve en azul, un aviso abajo dice cuál es y con **doble clic** en ella queda **fija**
+  (puntito naranja) para usarla varias veces seguidas; Esc la suelta. El **clip** abre el selector de archivos al
+  pulsarlo.
+  Aún no están: conectores que siguen a los objetos, minimapa, buscar, temporizador, agrupar y las funciones de IA.
+- **En vivo**: los cursores y avatares de los demás van en directo y arriba a la derecha sale **En vivo**
+  (o **Reconectando…** si se ha cortado la conexión; la app reintenta sola con pausas crecientes). Lo que
+  uno hace se ve al momento en el otro, y al reabrir la pizarra sigue todo donde quedó.
+- **Objetos**: notas, texto, formas, líneas y flechas, conexiones entre objetos, dibujos a mano alzada,
+  imágenes y GIF, vídeos, enlaces y archivos como tarjetas, tablas, listas y tarjetas de varias páginas.
+  **Adjuntar**: el clip de la barra (o I), arrastrar archivos desde el escritorio o pegarlos con Ctrl+V. Valen
+  imágenes y cualquier otro archivo (hasta 100 MB): las imágenes se ven en la pizarra y los demás salen como
+  tarjeta con su nombre y tamaño; con **doble clic** en la tarjeta se descarga. Se suben al servidor por su huella
+  SHA-256 y solo los ven y los suben los miembros de la pizarra (con permiso de colaborar para subir).
+- **Ajustes**: en el icono de ajustes (la retícula de puntos viene encendida en las pizarras nuevas; una pizarra vacía enseña ayuda con plantillas). Para todos: el **fondo** (10 colores o uno propio), la **retícula** (ninguna,
+  puntos o líneas, de 20, 40 u 80) e **Imantar a la retícula** (los objetos se pegan al cuadro al moverlos y
+  cambiarles el tamaño). Solo para ti, en **Mi vista**: si la **rueda** mueve o acerca y si ves los **cursores**
+  de los demás. Quien solo puede ver cambia lo suyo, no lo de todos.
+- **Exportar**: el menú **Exportar** guarda
+  la pizarra en tu carpeta de descargas como **imagen** (PNG, JPG o WebP), como **PDF** (A4, ajustada al contenido y con la
+  orientación que toque), como **texto Markdown** (cada marco es una sección, con sus comentarios) o como **datos JSON**
+  (copia de todo: objetos, marcos, comentarios, votos y reacciones). Está también en ⋮ → Tablero → Exportar y en el
+  clic derecho del lienzo.
+- **Solo ver**: con ese permiso se ve todo y se puede mover por el lienzo, pero no escribir.
+- **Topes por plan** (provisionales): kywai Cloud 3 pizarras con 3 amigos cada una; Pro 10 con 10;
+  Pro Max 30 con 20.
+- **El asistente de kywai (barra de abajo)**: en la parte baja del lienzo, como la barra de IA de Miro, hay una
+  caja «Pídele algo a kywai» con sugerencias (resumir la pizarra, hacer un diagrama, ordenar lo que hay, preparar un
+  taller, dar ideas, responder comentarios). Escribes lo que quieres («hazme un diagrama de ganancias») y kywai
+  manda la petición, con el contexto de la pizarra (qué hay, qué tienes seleccionado, por dónde la estás viendo),
+  al **mejor agente de tu equipo**, que lo hace **directamente en la pizarra** mientras lo ves aparecer en vivo;
+  lo que tenga que contarte lo cuenta en el chat. Mientras trabaja sale «kywai está trabajando…». Si tu permiso es
+  **Solo ver**, el agente solo puede leerla y contestarte. Se oculta con la X o en ⋮ → Ver → Asistente de kywai
+  (hace falta tener un proyecto abierto en kywai: la petición va a su conversación).
+- **Control total de los agentes**: con permiso de colaborar, tus agentes pueden hacer en kywai Colab todo lo que
+  haces tú: leerla (`colab_pizarra_leer`, que incluye marcos y comentarios), crear uno o muchos objetos de una vez
+  (`colab_objetos_crear`, `colab_objeto_crear`), cambiarlos y borrarlos (`colab_objeto_cambiar`,
+  `colab_objeto_borrar`), crear y mover marcos (`colab_marco_crear`, `colab_marco_cambiar`, `colab_marco_borrar`),
+  comentar, responder y resolver comentarios (`colab_comentario_*`) y reaccionar (`colab_reaccion`). Con
+  **Solo ver**, solo leen.
+- **Tus agentes en la pizarra**: no se invitan ni hay que activar nada. Todos los agentes que conectas a
+  kywai ya están en todas tus pizarras y pueden leerlas y escribir en ellas (herramientas `colab_*`). Cuando invitas
+  a otra persona, **sus agentes** también pueden usar tu pizarra, con el mismo permiso que le diste a ella: con
+  **Colaborar** esa persona y sus agentes editan; con **Solo ver**, solo leen. El dueño elige ese permiso al
+  invitar (y puede cambiarlo o quitarlo). Cuando un agente trabaja en la pizarra lo veis en directo como a
+  cualquier compañero, y cada objeto lleva la firma de quién lo hizo (tuya, de un amigo o de su agente). Los
+  agentes no cuentan en el tope de amigos de la pizarra y no pueden borrar la pizarra ni cambiar quién está dentro.
+
+**Cómo funciona por dentro.** Son dos capas enlazadas por el id de la pizarra. La capa social, en el
+portal de Mi cuenta (`portal/pizarras.py` de kywai-cloud), guarda quién está dentro y con qué permiso,
+las invitaciones y los topes (mismo patrón que `compartidos.py`): la app obtiene la dirección y un token
+(`uid.exp.firma`, que lo emite el portal) en `GET /api/pizarras/<id>`. La capa en vivo, `colab-server`
+(Rust, WebSocket + Yjs), es la única fuente de verdad del contenido: un documento Yjs con los objetos
+(posición, tamaño, rotación y datos por objeto), resuelto campo a campo por última escritura. La app
+habla con él por `src/renderer/src/lib/pizarraSync.ts` (protocolo v1: estado completo al entrar,
+actualizaciones incrementales, presencia con latido cada 3 s) y el lienzo es
+`src/renderer/src/ui/space/pizarra/PizarraView.tsx`. Las imágenes se guardan en colab-server por su
+huella y se sirven en `/api/pizarras/<id>/imagenes/<sha>`. Los agentes no se invitan: el portal
+les emite un token con el uid del usuario al que sirven más su id (usuario~agente) y el permiso de ese usuario, y escriben en el ydoc por la API REST, así que
+su trabajo se ve en directo y queda distinguido por su uid en cada objeto.
+
 ### Pasar de tu self host a kywai Cloud sin perder nada
 
 Si usas kywai en tu propio equipo y te pasas a kywai Cloud, **⚙ → Ajustes → General → Tus datos → Pasar a kywai cloud → Empezar…**
@@ -10223,6 +10346,25 @@ ventana `ui/header/ProjectCardsDialog.tsx`, método `getProjectCards`).
 - Un proyecto sin carpeta de trabajo o sin git solo sabe cuándo se usó; uno cuya carpeta ya no existe sale «Sin decidir».
 - La lectura usa `GIT_OPTIONAL_LOCKS=0` (ni `git status` toca el índice) y tiene 15 s de tope por orden. Pruebas con git de
   verdad en `projectCard.test.ts`, de la ventana en `ProjectCardsDialog.test.tsx` y de lo puro en `shared/projectCard.test.ts`.
+
+### Analítica de Órbita con HeyCatch (30 nov 2026, 1.125.0)
+
+Órbita (Android) y la app de iPhone mandan estadísticas de uso a [HeyCatch](https://heycatch.ai), el panel de analítica de
+kywai. HeyCatch habla el protocolo de PostHog, así que las dos apps usan el SDK abierto de PostHog apuntando a
+`https://in.heycatch.ai` (guía: `https://heycatch.ai/agents-native.md`). La clave de ingesta y la del proyecto son de solo
+escritura y van dentro de la app a propósito: no son secretos.
+
+- **Qué se envía**: abrir y cerrar la app, versión de la app, sistema y modelo del móvil, y el nombre fijo (en inglés) de
+  cada panel o pestaña que se abre (Chat, Tasks, Settings…). El servidor de HeyCatch ve la IP de la conexión.
+- **Qué NO se envía**: correos, nombres, ids de usuario (Órbita no tiene cuentas y no se llama a `identify`), textos de
+  chats, nombres de archivos, el código de acceso ni la dirección del ordenador. Los enlaces abiertos no se capturan
+  (`captureDeepLinks = false`): el enlace de emparejar lleva el código de acceso.
+- **Android**: `Analytics.kt` (se arranca desde `CoworkApplication.onCreate`; en las pruebas de Robolectric no hace nada) y
+  `LaunchedEffect(model.section)` en `OrbitaApp.kt`. **iPhone**: `App/Support/Analytics.swift` (se arranca en `init()` de
+  `OrbitaApp`; la captura automática de pantallas de SwiftUI está apagada y se manda una pestaña a mano en `MainView`).
+  Van de la mano: cada cambio en las dos.
+- **Tiendas**: al publicar en App Store (App Privacy) y en Google Play (Seguridad de los datos) hay que declarar estos datos
+  (uso de la app, identificador anónimo del dispositivo, diagnóstico), sin vincular a la persona.
 
 ### Estado de los proyectos en Órbita (30 nov 2026, 1.117.0)
 
