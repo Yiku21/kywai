@@ -265,7 +265,7 @@ body:not(.page-inicio) .page-intro .overview-links.jump { gap: 8px; }
 .logo-stage.logo-anim .logo-zoom { transform: scale(calc(1 + 9 * var(--lp, 0) * var(--lp, 0))); opacity: calc(1 - clamp(0, (var(--lp, 0) - .5) * 2.2, 1)); will-change: transform, opacity; }
 .logo-stage.logo-anim .eyebrow { opacity: calc(1 - clamp(0, var(--lp, 0) * 4, 1)); }
 
-/* Portada · «el relato»: tu mensaje → Hermes reparte → los peluches trabajan → resultado. Un solo momento de scroll.
+/* Portada · «el relato»: tu mensaje → kywai reparte → los peluches trabajan → resultado. Un solo momento de scroll.
    Lo mueve assets/relato.js con --p (0 a 1). Sin JS o con movimiento reducido queda el estado final (--p:1), sin sticky. */
 .relato-sec { padding-bottom: 0; }
 .relato-cab { margin-bottom: clamp(20px, 3vw, 32px); }

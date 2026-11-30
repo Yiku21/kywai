@@ -1,5 +1,5 @@
 // Portada: «el relato». Un solo momento de scroll que cuenta kywai en cuatro tiempos:
-// tu mensaje → Hermes reparte el trabajo → los agentes (peluches) trabajan → el resultado.
+// tu mensaje → kywai reparte el trabajo → los agentes (peluches) trabajan → el resultado.
 // Todo sale de recursos que la web ya tiene (capturas reales, peluches, miniaturas): coste 0 $ y 0 KB nuevos de vídeo.
 // El avance lo pone el script de paginas/inicio.html en --p (0 a 1). Sin JS o con movimiento reducido queda el estado final, sin sticky.
 
@@ -10,7 +10,7 @@ export const RELATO = {
     msg: 'Lanza mi app: un vídeo de 30 s, 5 imágenes y un informe de ventas.', you: 'Tú',
     steps: [
       ['Tú lo pides', 'Una frase, como se lo dirías a una persona.'],
-      ['Hermes lo reparte', 'kywai / Hermes lo divide y da cada parte al agente que mejor la hace.'],
+      ['kywai lo reparte', 'El orquestador de kywai, que puede ser cualquier agente, lo divide y da cada parte al agente que mejor la hace.'],
       ['Tu equipo trabaja', 'Cada agente avanza en lo suyo y tú lo ves en vivo.'],
       ['Tienes el resultado', 'Imagen, vídeo e informe, listos para abrir y descargar.'],
     ],
@@ -23,7 +23,7 @@ export const RELATO = {
     msg: 'Launch my app: a 30 s video, 5 images and a sales report.', you: 'You',
     steps: [
       ['You ask', 'One sentence, the way you would tell a person.'],
-      ['Hermes splits it', 'kywai / Hermes divides it and gives each part to the agent that does it best.'],
+      ['kywai splits it', 'kywai’s orchestrator, which can be any agent, divides it and gives each part to the agent that does it best.'],
       ['Your team works', 'Each agent moves on its own part and you watch it live.'],
       ['You get the result', 'Image, video and report, ready to open and download.'],
     ],
@@ -36,7 +36,7 @@ export const RELATO = {
     msg: 'Lance meu app: um vídeo de 30 s, 5 imagens e um relatório de vendas.', you: 'Você',
     steps: [
       ['Você pede', 'Uma frase, do jeito que diria a uma pessoa.'],
-      ['O Hermes divide', 'O kywai / Hermes divide e entrega cada parte ao agente que faz melhor.'],
+      ['O kywai divide', 'O orquestrador do kywai, que pode ser qualquer agente, divide e entrega cada parte ao agente que faz melhor.'],
       ['Sua equipe trabalha', 'Cada agente avança na sua parte e você acompanha ao vivo.'],
       ['Você recebe o resultado', 'Imagem, vídeo e relatório, prontos para abrir e baixar.'],
     ],
@@ -49,7 +49,7 @@ export const RELATO = {
     msg: 'Lance mon appli : une vidéo de 30 s, 5 images et un rapport de ventes.', you: 'Vous',
     steps: [
       ['Vous demandez', 'Une phrase, comme vous le diriez à une personne.'],
-      ['Hermes répartit', 'kywai / Hermes découpe la demande et confie chaque partie à l’agent qui la réussit le mieux.'],
+      ['kywai répartit', 'L’orchestrateur de kywai, qui peut être n’importe quel agent, découpe la demande et confie chaque partie à l’agent qui la réussit le mieux.'],
       ['Votre équipe travaille', 'Chaque agent avance sur sa partie et vous le voyez en direct.'],
       ['Vous avez le résultat', 'Images, vidéo et rapport, prêts à ouvrir et à télécharger.'],
     ],
@@ -62,7 +62,7 @@ export const RELATO = {
     msg: '帮我发布应用：一段 30 秒视频、5 张图片和一份销售报告。', you: '你',
     steps: [
       ['你提出需求', '一句话，就像对一个人说话那样。'],
-      ['Hermes 来分工', 'kywai / Hermes 拆分任务，把每一部分交给最擅长的智能体。'],
+      ['kywai 来分工', 'kywai 的编排者（可以是任何智能体）拆分任务，把每一部分交给最擅长的智能体。'],
       ['团队开始工作', '每个智能体负责自己的部分，你可以实时查看。'],
       ['成果到手', '图片、视频和报告，随时打开、下载。'],
     ],
@@ -75,7 +75,7 @@ export const RELATO = {
     msg: 'मेरा ऐप लॉन्च करो: 30 सेकंड का वीडियो, 5 तस्वीरें और बिक्री की रिपोर्ट।', you: 'आप',
     steps: [
       ['आप माँगते हैं', 'एक वाक्य, जैसे किसी इंसान से कहते हैं।'],
-      ['Hermes बाँटता है', 'kywai / Hermes काम बाँटता है और हर हिस्सा उस एजेंट को देता है जो उसे सबसे अच्छा करता है।'],
+      ['kywai बाँटता है', 'kywai का ऑर्केस्ट्रेटर, जो कोई भी एजेंट हो सकता है, काम बाँटता है और हर हिस्सा उस एजेंट को देता है जो उसे सबसे अच्छा करता है।'],
       ['आपकी टीम काम करती है', 'हर एजेंट अपने हिस्से पर आगे बढ़ता है और आप उसे लाइव देखते हैं।'],
       ['नतीजा आपके हाथ में', 'तस्वीर, वीडियो और रिपोर्ट, खोलने और डाउनलोड करने के लिए तैयार।'],
     ],

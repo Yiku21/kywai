@@ -7,7 +7,7 @@
   var txt = el.querySelector('.rl-msg-txt'), a = txt.querySelector('.rl-a'), b = txt.querySelector('.rl-b');
   var pasos = Array.prototype.slice.call(el.querySelectorAll('.rl-paso')), full = el.getAttribute('data-msg') || a.textContent;
   var nav = document.querySelector('header.top'), raf = 0, ultimoPaso = 0, ultimasLetras = -1;
-  // Cortes del relato (en --p): 0–.2 pides · .2–.45 Hermes reparte · .45–.77 trabajan · .77–1 resultado.
+  // Cortes del relato (en --p): 0–.2 pides · .2–.45 kywai reparte · .45–.77 trabajan · .77–1 resultado.
   function paso(p) { return p < 0.2 ? 1 : p < 0.45 ? 2 : p < 0.77 ? 3 : 4; }
   // El mensaje se escribe a mano durante el primer tramo.
   function letras(p) { return Math.round(Math.max(0, Math.min(1, p / 0.2)) * full.length); }
