@@ -391,3 +391,70 @@ body:not(.page-inicio) .page-intro .overview-links.jump { gap: 8px; }
 .relato-anim .rl-pasos { transform: translateX(calc((1 - var(--in)) * -32px)); opacity: var(--in); }
 .relato-anim .rl-escena > .rl-mundo { transform: scale(calc(1.16 - .12 * var(--p))); }
 @media (max-width: 860px) { .relato-anim .rl-pasos { transform: none; } }
+
+/* Escenas de scroll · Cómo funciona, Dispositivos, Temas y Actualizaciones (assets/escenas.js). Sin JS, con «reducir movimiento» o en pantallas bajas: la página de siempre. */
+@property --d { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --ad { syntax: "<number>"; inherits: true; initial-value: 0; }
+.escena-sec:not(:has(.escena-anim)) { display: none; }
+.escena-anim[data-escena="tabs"], .escena-anim[data-escena="slides"] { --esc-top: 64px; height: calc(100svh + (var(--n, 3) - 1) * 62svh); position: relative; }
+.escena-anim .escena-sticky { position: sticky; top: var(--esc-top); height: calc(100svh - var(--esc-top)); display: flex; align-items: center; }
+.escena-anim .escena-sticky > .wrap, .escena-anim .escena-sticky > .walkthrough-layout { width: 100%; box-sizing: border-box; }
+.escena-barra { display: none; }
+.escena-anim .escena-barra { display: block; position: absolute; left: 50%; bottom: 14px; width: min(260px, 56%); height: 3px; margin-left: calc(min(260px, 56%) / -2); border-radius: 3px; background: var(--line); overflow: hidden; }
+.escena-anim .escena-barra i { display: block; height: 100%; width: 100%; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, var(--blue), var(--green)); }
+@keyframes esc-sube { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .escena-anim[data-escena="tabs"] .walkthrough-panels article:not([hidden]) { animation: esc-sube .5s cubic-bezier(.22, .7, .2, 1) both; } }
+.escena-anim[data-escena="tabs"] .walkthrough-layout { width: 100%; }
+
+/* Dispositivos y Temas: diapositivas que entran y salen según --d (distancia con signo al punto del scroll) */
+.esc-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 40px; align-items: center; }
+.esc-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.esc-paso { display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; opacity: .5; transition: opacity .35s, border-color .35s, background .35s; }
+.esc-paso.on { opacity: 1; border-color: var(--blue); background: var(--surface); }
+.esc-num { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); font: 600 15px/1 var(--display); color: var(--blue); }
+.esc-paso.on .esc-num { background: var(--blue); border-color: var(--blue); color: #fff; }
+.esc-paso h3 { font: 600 18px/1.3 var(--display); margin: 2px 0 4px; }
+.esc-paso p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.55; }
+.esc-escena { position: relative; width: 100%; aspect-ratio: 16 / 10; }
+.escena-temas .esc-escena { aspect-ratio: 16 / 9; width: min(100%, calc((100svh - var(--esc-top, 64px) - 120px) * 1.7778)); margin: 0 auto; }
+.esc-slide { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; transform: translateX(calc(var(--d, 0) * 46%)) scale(calc(1 - var(--ad, 0) * .16)); opacity: calc(1 - var(--ad, 0)); }
+.escena-lista .esc-slide { transition: --d .5s cubic-bezier(.22, .7, .2, 1), --ad .5s cubic-bezier(.22, .7, .2, 1); }
+.esc-slide[data-slide] { pointer-events: none; }
+.esc-dev { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); box-shadow: 0 24px 60px -28px rgba(0, 0, 0, .6); max-width: 100%; max-height: 100%; }
+.esc-dev img { display: block; width: 100%; height: auto; }
+.esc-pc { width: 100%; }
+.esc-web { width: 94%; }
+.esc-phone { height: 100%; width: auto; aspect-ratio: 460 / 727; border-width: 6px; border-radius: 30px; }
+.esc-phone img { height: 100%; object-fit: cover; }
+.esc-bar { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--line); font: 400 12px/1 var(--mono); color: var(--muted); }
+.esc-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.esc-bar i:nth-child(1) { background: var(--orange); } .esc-bar i:nth-child(2) { background: var(--green); } .esc-bar i:nth-child(3) { background: var(--blue); }
+.esc-bar span { margin-left: 10px; }
+.esc-slide img { border-radius: 14px; }
+.escena-temas .esc-slide img { width: 100%; height: 100%; object-fit: cover; border: 1px solid var(--line); box-shadow: 0 24px 60px -28px rgba(0, 0, 0, .6); }
+.esc-slide figcaption { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 3px; padding: 44px 24px 20px; border-radius: 0 0 14px 14px; color: #fff; background: linear-gradient(transparent, rgba(6, 12, 28, .82)); }
+.esc-slide figcaption span { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #8fe8c4; }
+.esc-slide figcaption strong { font: 600 clamp(20px, 3vw, 30px)/1.2 var(--display); }
+.esc-slide figcaption em { font-style: normal; font-size: 15px; opacity: .88; }
+.esc-puntos { display: flex; justify-content: center; gap: 8px; margin: 18px 0 0; }
+.esc-puntos i { width: 8px; height: 8px; border-radius: 8px; background: var(--line); transition: width .3s, background .3s; }
+.esc-puntos i.on { width: 26px; background: linear-gradient(90deg, var(--blue), var(--green)); }
+.escena-temas .escena-sticky > .wrap { display: grid; align-content: center; }
+@media (max-width: 860px) {
+  .esc-grid { grid-template-columns: 1fr; gap: 18px; }
+  .esc-escena { order: -1; max-height: 44svh; aspect-ratio: 4 / 3; }
+  .esc-pasos { gap: 0; } .esc-paso:not(.on) { display: none; }
+  .esc-paso { opacity: 1; }
+  .escena-temas .esc-escena { aspect-ratio: 16 / 9; max-height: none; }
+  .escena-anim[data-escena="tabs"] .walkthrough-tabs { overflow-x: auto; }
+}
+
+/* Actualizaciones: la línea del tiempo se dibuja y cada hito se enciende */
+.upd-milestones.escena-anim { position: relative; }
+.upd-milestones.escena-anim::before { content: ""; position: absolute; left: -2px; top: 0; width: 2px; height: calc(var(--p, 0) * 100%); background: linear-gradient(var(--blue), var(--green), var(--orange)); }
+.upd-milestones.escena-anim li { opacity: .35; transform: translateX(-10px); }
+.upd-milestones.escena-anim li.ya { opacity: 1; transform: none; }
+.upd-milestones.escena-lista li { transition: opacity .5s, transform .5s cubic-bezier(.22, .7, .2, 1); }
+.upd-milestones.escena-anim li::before { transform: scale(.5); }
+.upd-milestones.escena-anim li.ya::before { transform: scale(1); }
+.upd-milestones.escena-lista li::before { transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
