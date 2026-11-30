@@ -1215,7 +1215,18 @@ los espacios apagados y los que llevan 24 h sin nadie conectado ni nada en march
 ese navegador. «Actualizar ahora» lo
 apunta en `ocupado.json` y el servidor lo cambia en un par de minutos aunque haya trabajo en marcha; lo que estaba a
 medias sigue solo al volver y la página se recarga sola. Lo mismo está en ⚙ → Buscar actualizaciones. Código:
-`src/renderer/src/ui/quota/CloudUpdateToast.tsx`.
+`src/renderer/src/ui/quota/UpdateToast.tsx`.
+
+**Un solo aviso y un solo reinicio** (1.126.1, Yil 30 nov: «sale un cartel de Windows, la app se cierra y abre varias veces y a
+veces dice que está lista la de escritorio pero no la de la nube»). El cuadro nativo de Windows «La versión … está lista»
+(`updater.ts`) y el de «Hay una versión nueva para este equipo» (`client.ts`) ya no existen, ni las notificaciones de
+sistema al bajar: el único aviso es la tarjeta de dentro de la app (`UpdateToast`, antes `CloudUpdateToast`), que según
+el caso (`updateNotice` en `updateEquipo.ts`) ofrece «Actualizar ahora» (nube; en el cliente solo cuando el espacio y
+este equipo tienen lista la misma versión), o «Reiniciar y actualizar» (solo este equipo o la app con su propio motor).
+Lleva dos líneas, «Tu espacio» y «Este equipo» (`UpdateParts`, también en ⚙ → Buscar actualizaciones), con ✓ lo listo y
+girando lo que falta. El reinicio es uno: `installDownloaded` no se lanza dos veces y apunta el intento en
+`update-attempt.json` (`updateAttempt.ts`); si al arrancar sigue la versión de antes y el intento tiene menos de 15 min, no se
+reinstala sola (el instalador falló: no hay bucle de cerrar y abrir) y se cuenta el motivo.
 
 **Sin versión nueva esperando** (1.30.64, el dueño 25 nov: «¿por qué dice que los updates los genera la nube?»), ⚙ → Buscar
 actualizaciones en la nube dice «Tu espacio tiene la última versión disponible. Cuando haya una nueva, aparecerá aquí el
@@ -1242,7 +1253,7 @@ Desde la 1.38.1 la barra (y las de descarga de modelos locales, en `LocalConfig`
 la marca kywai —azul, verde y naranja, los de las tres gotas del logo— en vez del morado de Qwen: los tokens `--k-blue`,
 `--k-green`, `--k-orange` y `--k-marca` (degradado) están en `src/renderer/src/styles/tokens.css`, y las barras de
 `common/ui.module.css` los usan con `.trackMarca` + `.fillMarca`. El degradado mide como toda la barra y se descubre
-al avanzar. Desde la 1.49.1 el aviso «Hay una versión nueva de kywai» (`CloudUpdateToast`, con los estilos de
+al avanzar. Desde la 1.49.1 el aviso «Hay una versión nueva de kywai» (`UpdateToast`, con los estilos de
 `LocalSetupToast.module.css`) también deja el morado: el icono, su fondo y el borde del aviso son azul kywai (`--k-blue`).
 Desde la 1.87.1 se acaba de limpiar el morado de la interfaz: el acento de «lo local» (`--c-qwen`, que usan los
 modelos locales, la etiqueta «manual» de la música y la tarjeta de «Novedades») ahora vale `--k-blue`; el icono de los
