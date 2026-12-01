@@ -7514,6 +7514,40 @@ película («/serie estilo acuarela una bruja novata»), «personajes fijos» co
 
 Código: `src/main/series.ts` y `sendSeries` en el orquestador.
 
+### Publicar en todas las redes (`/publicar`)
+
+La forma simple de publicar: **un vídeo, un botón, todas tus redes**. Bajo cada vídeo del chat sale **«Publicar en redes»**
+(o escribe `/publicar [qué quieres en los textos]`, también `/publica` y `/subir`; sin vídeo adjunto usa el último del
+chat). kywai (v1.136.0) hace tres cosas:
+
+1. Un agente escribe **un solo texto** que vale para todas las redes conectadas (Instagram, TikTok, YouTube y Facebook),
+   con sus hashtags al final; en YouTube, además, el título (100 letras como mucho). El idioma es el del vídeo.
+2. Deja **una sola tarjeta**, como cualquier gestor de redes: una **descripción** y los **hashtags aparte** (cada uno se
+   quita con la ×, y se añaden escribiéndolos), con el contador del límite de las redes marcadas (2200 en Instagram y
+   TikTok), las redes como botones que se marcan o desmarcan y, para YouTube, el título. El interruptor **«Por red»**
+   deja un texto distinto en cada una; **«Todas las redes»** vuelve al texto común. También sale en «Te necesita».
+3. Un paso **«Cuándo»**: **«Programar solo (recomendado)»** (kywai elige la mejor hora de cada red, nunca dos redes con
+   menos de 2 horas, como en `/instagram` y `/tiktok`), **«Publicar ya»** o **«Elegir fecha y hora»**. El botón dice
+   «Programar en todas» o «Publicar en todas» según lo elegido.
+4. **El botón** sube el vídeo a Zernio **una sola vez** y lo publica (o programa) red a red; cada red cuenta su resultado en
+   la tarjeta (con el enlace, o con la hora si está programado) y una que falle no para las demás. Si alguna falla, el botón pasa a «Reintentar los que
+   fallaron» y solo repite esas. **Nada sale hasta que lo pulsas.**
+
+Cómo sale en cada red:
+- **Instagram**: reel (también en el muro), como `/instagram`.
+- **TikTok**: en público si la cuenta lo permite; si no, como borrador en la bandeja de TikTok. Se marca como hecho con IA.
+- **YouTube**: público, con el título de la tarjeta (un vídeo vertical de 3 minutos o menos sale solo como Short).
+- **Facebook**: como reel si el vídeo es vertical y dura 60 segundos o menos; si no, como vídeo normal de la página.
+
+Para conectar YouTube y Facebook: ⚙ → Ajustes → Multimedia → Estudio de vídeo → **«Redes de kywai»** → «Conectar YouTube» /
+«Conectar Facebook» (con la clave de Zernio, como Instagram y TikTok; en Facebook hay que elegir la página y ser
+administrador o editor de ella). Solo cuentan las redes conectadas **por Zernio**: lo conectado únicamente en Apps conectadas
+no sirve para `/publicar`. Las 2 primeras cuentas son gratis en Zernio; con las 4 redes, las otras 2 tienen coste en Zernio.
+
+Código: `src/main/publicar.ts` (orden, encargo al agente y lectura de la respuesta), `orchestratorSocial.ts`
+(`completePublicar`, `decidePublicarPost`, `publishAll`), `zernio.ts` (YouTube y Facebook) y `PublicarPostBlock` en
+`Messages.tsx`. En Órbita la orden sale en la lista del «/», pero la tarjeta solo se ve en escritorio y web.
+
 ### Instagram y TikTok con un clic (Zernio)
 
 La forma fácil de conectar las redes de kywai, en ⚙ → Ajustes → Multimedia → Estudio de vídeo → **«Redes de kywai:
