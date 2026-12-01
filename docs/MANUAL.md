@@ -4707,10 +4707,19 @@ reinicios:
     («BLOQUEADA:», «Supuse:», «Para la memoria») mandan. Escribe «stop adhd mode» (o «modo normal») en un chat para
     quitarlas solo en ese chat; el interruptor las quita en todo el proyecto.
   - **Repetir lo que entendí**: si tu petición es larga (más de unas 5 líneas) o ambigua, la primera respuesta del
-    coordinador (y la de un mensaje directo a un agente) empieza con UNA línea «Entendí: …» con las palabras de la IA,
-    para que corrijas a tiempo. No sale en consultas rápidas ni en peticiones cortas y claras, ni se repite en cada mensaje.
-  - Se guardan en el `project.json` como `adhdMode` y `restateMode` (solo se escribe `false` cuando los apagas). La API
-    de Órbita y de iOS no los muestra todavía: se cambian desde la pestaña Memoria del escritorio, del cliente o de la web.
+    coordinador (y la de un mensaje directo a un agente) empieza con una o dos frases «Entendí: …» con las palabras de
+    la IA (qué quieres lograr y qué problema resuelves), para que corrijas a tiempo; sigue con su trabajo, no espera.
+    No sale en consultas rápidas ni en peticiones cortas y claras, ni se repite en cada mensaje: una sola vez por
+    petición. Con «Pedir mi visto bueno a cada plan» encendido no hace falta: el «reply» del plan ya cuenta lo
+    entendido (coordinatorGuide.ts) y no se duplica; con el visto bueno apagado, el «reply» del plan empieza con ella.
+  - **Interruptor global (1.135.0)**: además del de la pestaña Memoria (solo ese proyecto), **⚙ → Ajustes → Agentes
+    → «Repetir lo que entendí»** lo quita o lo pone en todos los proyectos a la vez (`restate` en `config.json`; solo
+    un `false` guardado lo apaga; encendido de fábrica). Hace falta que estén encendidos los dos. En Órbita y en el
+    iPhone está en Ajustes (junto al visto bueno de los planes): `POST /settings/restate` `{"enabled"}` →
+    `{"restate":…}`, `settings.restate` y `capabilities.restate` en el snapshot. Licencia: MIT (pstack), ver THIRD-PARTY-NOTICES.md.
+  - Se guardan en el `project.json` como `adhdMode` y `restateMode` (solo se escribe `false` cuando los apagas). «Respuestas
+    para TDAH» y el interruptor por proyecto no salen en la API de Órbita ni de iOS (se cambian desde la pestaña Memoria
+    del escritorio, del cliente o de la web); el global de «Repetir lo que entendí» sí.
 - **Memoria**: decisiones, preferencias, hechos y pendientes, cada uno con quién lo aportó (tú o qué agente, en
   qué tarea), cuándo y su estado:
   - **Confirmado**: lo dijiste tú. El coordinador anota lo que decides o prefieres en tus mensajes («todo en
@@ -9220,18 +9229,44 @@ de trabajo del vídeo (`manim/`).
 vez un banco en `estudio-video/efectos/` (un WAV por sonido; `fuentes.json` dice de dónde sale cada uno) y lo
 reutiliza en todos los vídeos:
 1. **earshot** (github.com/Leonxlnx/earshot, MIT, versión fija): 252 efectos hechos con código, sin red, sin clave y
-   sin modelos. kywai usa 15 (4 whoosh, 4 pop, 3 golpes y 2 subidas). Se instala en `estudio-video/.venv` solo con lo
-   que usa `earshot sfx` (numpy, scipy, soundfile y soxr; sin torch ni su GB de modelos de análisis).
+   sin modelos. Se instala en `estudio-video/.venv` solo con lo que usa `earshot sfx` (numpy, scipy, soundfile y soxr;
+   sin torch ni su GB de modelos de análisis). **Desde la 1.135.0 (1 dic 2026) kywai usa 73 de los 252**, repartidos en
+   19 categorías (antes eran 15 en 4): barrido, pop, golpe, subida, boing, clic, tic, tecla, toque, interruptor, aviso
+   (campanita), destello, firma de logo, deslizar, obturador, glitch, caída grave, swell inverso y gota. El banco ocupa
+   unos 3,4 MB en el equipo de cada persona (los genera allí, en 1 o 2 minutos, la primera vez); **no va dentro del
+   instalador**, así que el instalador pesa lo mismo. Las categorías nuevas solo existen con earshot: sin él, ese
+   momento queda en silencio (no suena a otra cosa).
 2. **Openverse** (api.openverse.org, sin clave): sonidos reales de Freesound con licencia **CC0** (dominio público,
    no hace falta citar a nadie), cortos y recortados. Pone el «boing», que earshot no tiene, y sustituye a earshot si
-   no se pudo instalar. Cuando earshot llega después, sus sonidos sustituyen a los de Openverse.
-3. Los **sintetizados** de siempre, para lo que no haya en el banco (sin red ni Python, el vídeo sale igual).
+   no se pudo instalar (solo para barrido, pop, golpe y boing). Cuando earshot llega después, sus sonidos sustituyen a
+   los de Openverse.
+3. Los **sintetizados** de siempre (barrido, pop, golpe, subida y boing), para lo que no haya en el banco (sin red ni
+   Python, el vídeo sale igual).
+
+**Licencia y atribución.** earshot es MIT (© 2026 Leon Lin; comprobada en la versión fija, `EARSHOT_COMMIT`): se puede
+usar y vender sin pedir permiso a condición de conservar su aviso, y kywai lo guarda en
+`efectos/LICENCIA-earshot.txt` junto al banco. Sus sonidos se generan con código (earshot no trae grabaciones); 15 de su
+banco están medidos sobre grabaciones CC0 de Freesound, de las que no sale ninguna muestra. En kywai se usan dos
+(`fit/tick/domino`, de Macif, y `fit/key/thock`, de Sadiquecat), las dos CC0, y van citadas en el aviso de licencia.
+
+**Qué categoría suena dónde (vídeos rápidos, `buildComposition`).** Barrido en cada transición, y además un deslizar
+en las de rayas y un obturador de cámara en las de iris; pop al entrar la etiqueta y en la portada; un tic suave al
+empezar cada golpe de narración después del primero; golpe en la portada y el cierre; subida antes de la primera
+escena; y la firma del cierre cuando se dibuja el subrayado. Cada categoría tiene su ficha (para qué sirve, qué tan
+fuerte entra, si hay que ponerla antes del momento) en `src/main/sfxCatalog.ts`.
+
+**Para el agente de las películas con estilo.** Al preparar el banco kywai escribe `efectos/LEEME.md`: una tabla con
+cada categoría, cuándo usarla y sus archivos. El encargo le dice que lo lea y elija por categoría («clic» para un
+botón, «tecla» para escribir, «aviso» para tarea hecha, «glitch» para un fallo…), que turne los archivos de una misma
+categoría y que no ponga dos efectos fuertes en el mismo segundo. Si hace falta algo que no esté, puede pedirle más a
+earshot (`earshot sfx list` y `earshot sfx render <id> -o x.wav`).
 
 El banco se prepara con «Instalar lo que falta» (y solo, al arrancar) o con el primer vídeo, mientras se hacen la voz y
-las imágenes (como mucho espera 90 s; lo que no esté listo sale sintetizado). Un tipo que no consigue nada no se
-vuelve a intentar hasta el día siguiente. Las películas con estilo también lo usan: el encargo le dice al agente
-dónde están los WAV y cómo pedirle más a earshot. Ajustes → Multimedia → Estudio de vídeo → **Efectos de sonido**
-dice cuántos hay de cada fuente. Código: `src/main/sfxBank.ts` y `mixSfx` en `src/main/videoScript.ts`.
+las imágenes (como mucho espera 90 s; lo que no esté listo sale sin ese efecto o sintetizado, y el resto se termina en
+segundo plano para el siguiente). Los bancos que ya existían reciben las categorías nuevas sin rehacer lo que tenían.
+Un tipo que no consigue nada no se vuelve a intentar hasta el día siguiente. Las películas con estilo también lo usan.
+Ajustes → Multimedia → Estudio de vídeo → **Efectos de sonido** dice cuántos hay de cada fuente. Código:
+`src/main/sfxBank.ts`, `src/main/sfxCatalog.ts` y `mixSfx` en `src/main/videoScript.ts`.
 
 Mientras, la tarea dice por qué paso va («Poniendo la voz (2 de 6)», «Animando y montando el vídeo»…). Un vídeo de
 medio minuto tarda unos minutos.
