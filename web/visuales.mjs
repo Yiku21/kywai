@@ -127,7 +127,7 @@ export const VISUALES = {
    "files": "प्रोजेक्ट फ़ाइलें",
    "result": "नतीजा",
    "howEnd": "योजना, प्रगति और फ़ाइलें, सब एक जगह।",
-   "video": "30 सेकंड का डेमो देखें",
+   "video": "25 सेकंड का डेमो देखें",
    "step": "कदम",
    "noResults": "इस फ़िल्टर के लिए कोई नतीजा नहीं।"
  },
@@ -139,7 +139,7 @@ export function renderVisual(id,{s,t,data,lang,base,url,esc,marks}) {
  const intro=(title,body,extra='')=>`<section class="page-intro visual-intro"><div class="wrap"><p class="eyebrow">kywai</p><h1>${esc(title)}</h1><p class="lede">${esc(body)}</p>${extra}</div></section>`
  const ctas=()=>`<div class="showcase-cta"><a class="btn btn-primary" href="${url('descargas')}">${esc(s.download)} →</a><a class="text-link" href="${url('precios')}">${esc(s.pricing)} →</a></div>`
  const official=(id,name)=>{const mark=marks.find(m=>m.id===id);if(!mark)throw new Error('Falta logo oficial: '+id);return `<img class="agent-official-logo" src="${base}${mark.path.replace(/^web\//,'')}" alt="${esc(name)}" width="64" height="64" loading="lazy">`}
- const robot=(id,name,cls='')=>`<img class="${cls}" src="${base}assets/robots/${ROBOTS[id]||id}.png" alt="${esc(name)}" width="190" height="190" loading="lazy">`
+ const robot=(id,name,cls='')=>`<img class="${cls}" src="${base}assets/peluche/${PELUCHE[id]||ROBOTS[id]||id}.webp" alt="${esc(name)}" width="190" height="190" loading="lazy">`
  if(id==='agentes') {
   const models=[{id:'lmstudio',name:'LM Studio',kind:'local',text:{[lang]:{summary:s.localBody,account:s.localAccount}}},{id:'ollama',name:'Ollama',kind:'local',text:{[lang]:{summary:s.localBody,account:s.localAccount}}}]
   const catalog=[...data.agents,...models]
