@@ -39,6 +39,7 @@ const RIBBON=(()=>{const all=[...catalogoVisual.agents.map(a=>a.id),'lmstudio','
 // Texto alternativo de logos y peluches (auditoría SEO c_image_alt): ver alts.mjs.
 const rellenarAlts=crearAlts({peluches:PELUCHES,agentes:RIBBON,composio:JSON.parse(readFileSync(join(AQUI,'composio-catalogo.json'),'utf8')).items,modeloLocal:Object.fromEntries(Object.entries(TEXTO_PELUCHES).map(([l,t])=>[l,t.local]))})
 const htmlGenerado=[]
+const VERIFICACION=(()=>{try{return JSON.parse(readFileSync(join(AQUI,'verificacion.json'),'utf8'))}catch{return {}}})()
 const plantilla = readFileSync(join(AQUI,'plantilla.html'),'utf8')
 const logo = readFileSync(join(AQUI,'assets/kywai-logo.svg'),'utf8')
 const logoViewBox = logo.match(/viewBox="([^"]+)"/)[1]
@@ -168,6 +169,8 @@ for(const idioma of IDIOMAS) {
     html=html.replace(/\{\{([\w.]+)\}\}/g,(match,key)=>{if(!(key in values))throw Error(`Hueco sin valor: ${match}`);return values[key]})
     html=html.replace(/href="#(how|ideas|features|extensions|studio|capabilities|anywhere|download|install|video)"/g,(_,id)=>`href="${hashLinks[id]}"`)
     html=html.replace(/((?:\.\.\/)*assets\/[\w/.-]+\.(?:jpg|png|webp|svg|mp4|woff2|css|js))(?=["')])/g,ruta=>ruta+'?v='+huella(ruta.replace(/^(\.\.\/)+/,'')))
+    // Verificación de la propiedad en Search Console y Bing Webmaster (tokens en web/verificacion.json; vacíos, no sale nada).
+    if(pagina.id==='inicio'&&idioma.code==='en'){const v=[VERIFICACION.google&&`<meta name="google-site-verification" content="${esc(VERIFICACION.google)}">`,VERIFICACION.bing&&`<meta name="msvalidate.01" content="${esc(VERIFICACION.bing)}">`].filter(Boolean).join('\n');if(v)html=html.replace('</head>',v+'\n</head>')}
     html=rellenarAlts(html,idioma.code);htmlGenerado.push([dir||'/',html])
     seoPaginas.push({lang:idioma.code,id:pagina.id,titulo:title,descripcion:description,h1:(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]||'').replace(/<[^>]+>/g,'')})
     const destino=join(SALIDA,dir,'index.html');mkdirSync(dirname(destino),{recursive:true});writeFileSync(destino,html)

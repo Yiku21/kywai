@@ -18,7 +18,7 @@ export const HAY_FUNDADOR = Boolean(FUNDADOR.nombre && FUNDADOR.historia)
 const texto = (v, lang) => (v && typeof v === 'object') ? (v[lang] ?? v.en ?? Object.values(v)[0] ?? '') : (v ?? '')
 
 export const ORGANIZACION = (sitio) => ({
-  '@type': 'Organization', '@id': sitio + '#organizacion', name: 'kywai', url: sitio,
+  '@type': 'Organization', '@id': sitio + '#organizacion', name: 'kywai', alternateName: ['kywai.app', 'kywai AI'], url: sitio,
   logo: sitio + 'assets/apple-touch-icon.png',
   // Solo perfiles que el proyecto tiene de verdad. Añadir aquí LinkedIn, X, YouTube, Product Hunt o G2 cuando existan.
   sameAs: ['https://github.com/Yiku21/kywai', 'https://github.com/Yiku21', 'https://ko-fi.com/yilsander'],
@@ -65,7 +65,9 @@ export function renderAcerca({ lang, esc, base, urlActualizaciones }) {
 // Datos estructurados de cada página, en un solo grafo con la Organización.
 export function grafoJson({ sitio, dir, idioma, esInicio, id, title, description, release, pricing, AUD }) {
   const org = ORGANIZACION(sitio), grafo = [org]
-  const pagina = { '@type': esInicio ? 'SoftwareApplication' : 'WebPage', name: title, url: sitio + dir, description, inLanguage: idioma.hreflang }
+  // En la portada el producto se llama «kywai» (no el título largo de la página): así Google asocia el nombre kywai con kywai.app y no con otras marcas parecidas (kywai.com es otra empresa).
+  const pagina = { '@type': esInicio ? 'SoftwareApplication' : 'WebPage', name: esInicio ? 'kywai' : title, url: sitio + dir, description, inLanguage: idioma.hreflang }
+  if (esInicio) grafo.push({ '@type': 'WebSite', '@id': sitio + '#sitio', name: 'kywai', alternateName: ['kywai.app', 'kywai AI'], url: sitio, inLanguage: idioma.hreflang, publisher: { '@id': org['@id'] } })
   if (esInicio) Object.assign(pagina, { applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux, Android', license: 'https://github.com/Yiku21/kywai/blob/master/LICENSE', isAccessibleForFree: true, downloadUrl: release, codeRepository: 'https://github.com/Yiku21/kywai', publisher: { '@id': org['@id'] } })
   else pagina.isPartOf = { '@id': org['@id'] }
   const faq = lista => ({ '@type': 'FAQPage', mainEntity: lista.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
