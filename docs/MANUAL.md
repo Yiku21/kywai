@@ -4918,6 +4918,20 @@ billion-context pide citarlo en todo producto que lo use), así que no van.
   **Gemini**: con una clave gratis de Google AI Studio, Gemini ve el vídeo entero (imagen y sonido) y contesta con
   minutos; sin clave, fotogramas y subtítulos con ffmpeg y yt-dlp. kywai ya trae su propia herramienta `ver_video`
   (apartado «Ver un vídeo»), que no necesita claves; `watch` es para quien quiera que lo mire Gemini.
+- **Unslop (`heydamir/unslop`, CC BY 4.0; v1.133.0, 1 dic 2026, reel de antonspain_ia).** La habilidad `unslop`, de
+  Damir Sokolovsky (@heydamir): audita una pantalla con aspecto de IA (degradados morados, brillos, emojis como
+  iconos, textos a gritos, espaciado desigual), propone una dirección sacada del propio producto y la arregla por
+  pasadas (espaciado, color, iconos, textos, tipo, maquetación, detalles, imágenes y movimiento). Trae scripts para
+  fotografiar una web en vivo (`snapshot.mjs`, con Playwright) y hacer un vídeo cuadrado de menos de 10 s de la pantalla
+  «desenfangándose» (`story.mjs`, con Playwright y ffmpeg); si algo falta, la habilidad dice qué orden lo instala. Si
+  hace falta una imagen de héroe, pide permiso y enseña el texto antes de cada generación de pago. **Licencia:** CC BY 4.0
+  permite usarla en una app de pago citando al autor y enlazando al repositorio; esa atribución está en
+  `THIRD-PARTY-NOTICES.md` y en la línea del tema («Damir Sokolovsky, CC BY 4.0») que ve el agente y el usuario. No se
+  copia al repositorio de kywai: se baja sin tocar al arrancar, como el resto del paquete (carpeta `skills` de su repo;
+  los ejemplos y las pruebas no entran). **Cómo convive con Impeccable:** igual que todo el paquete, solo se pega entera
+  cuando su nombre aparece en la tarea («haz unslop a esta pantalla», `/unslop`), así que no compite con Impeccable,
+  Taste Skill ni Make Interfaces Feel Better en las tareas de diseño normales; quien no la quiera la quita en Ajustes →
+  Extensiones → Habilidades y no vuelve. No hizo falta un interruptor por proyecto.
 
 **Para que no gaste de más**, el paquete no se lista habilidad por habilidad en cada encargo (serían cientos de
 líneas). El agente ve una línea por tema («- Superpowers (14): planificar, TDD, depurar…»), y kywai le pega enteras,
@@ -5152,6 +5166,14 @@ instalar nada ni pedir claves. La herramienta de kywai **`ver_video`** (en las t
 `generar_imagen`; el coordinador no la lleva) recibe `fuente` (un enlace http(s) público o un archivo de la carpeta de
 la tarea), `pregunta` (opcional: qué busca), `desde` y `hasta` (para ver solo un tramo; acepta `90`, `1:30` o `1:02:03`),
 `detalle` (`solo texto`, `rapido` 8 fotogramas, `normal` 16, `a fondo` 32) y `transcribir` (por defecto sí).
+- **Frases-señal (v1.132.0, 1 dic 2026):** los fotogramas ya no van solo a intervalos iguales. Si lo que se oye dice una
+  frase con la que alguien señala algo («mira este botón», «aquí falla», «as you can see», «这个按钮», «यहाँ देखिए»…, en
+  los 6 idiomas), se saca un fotograma justo ahí (medio segundo después) y el informe lo marca con «dice: «…»». Como
+  mucho la mitad del tope (4 de 8, 8 de 16, 16 de 32) va a frases-señal, repartidas si son muchas y sin amontonar las
+  que están muy juntas; el resto se reparte donde más hueco quede. El tope de fotogramas es el de siempre. Sin
+  frases-señal, sin transcripción (`transcribir: false`) o sin voz, el reparto es el de antes. Va sin gasto ni
+  dependencias nuevas: las frases están escritas en `videoWatch.ts` (`findSignals`, `pickFrames`) y se buscan en los
+  subtítulos o en las palabras de Whisper, que ahora se sacan antes que los fotogramas.
 - **Qué devuelve:** un informe con título, duración, el texto de lo que se dice con minutos, y la lista de fotogramas
   con su minuto y su ruta relativa (`.ai-cowork/video-visto/<id>/fotograma-01.jpg`), más **una hoja de contacto** (todos
   los fotogramas en una sola imagen) que el modelo ve directamente. Quien no puede recibir imágenes (los modelos
@@ -10119,7 +10141,7 @@ lo que no debe llevarse el resalte, con `data-no-glide`; `glideTravels` decide s
 ya se está dibujando a su ritmo (`sceneDrawing` en `scene/perfStats.ts`) el movimiento solo apunta la luz y la recoge el
 siguiente fotograma: antes cada movimiento pedía además un dibujo entero del 3D y la tarjeta gráfica trabajaba casi el
 doble justo al mover el ratón. Los peluches que miran al ratón (`lib/PlushAvatar.tsx`) miden todos y después escriben,
-y solo lo que cambia; la mascota que mira (`WatchingMascot`) se mide una vez por fotograma. Los menús que se cierran llevan `data-exit-motion`
+y solo lo que cambia. Los menús que se cierran llevan `data-exit-motion`
 (`lib/dialogMotion.ts`). Los sonidos son `playUi` en `lib/audio.ts` (`tab`, `toggleOn`, `toggleOff`, `open`, `close`,
 `expand`, `collapse`, `pick`, `drop`, `send`, `copy`), sintetizados como el resto. Las
 distancias de las animaciones se multiplican por `--m`, que vale 0 en modo tranquilo (`<html data-calm>`, lo pone
@@ -11828,35 +11850,24 @@ negado («no terminé») no cuenta como bueno. Si pesan más las malas, la respu
 siento» en vez de una cara alegre; lo que pide algo («Te necesita») o sigue trabajando no cambia. La cara «Lo siento» es
 el suspiro de las láminas de estilos (en la Pegatina, el de Facetas).
 
-Al cambiar de pegatina da un saltito (sin él con efectos reducidos o «reducir movimiento»). La pegatina de los
-auriculares («Escucha») está en `assets/mascota/` para la voz y Órbita, aún sin usar. Las imágenes son las pegatinas que
-generó Codex a partir de las fotos de una cotorra real (WebP de 320 px en `assets/mascota/`); el modelo 3D de Meshy y el
-paquete de marca están en la carpeta del proyecto «mascota-kywai».
+Al cambiar de emoción da un saltito (sin él con efectos reducidos o «reducir movimiento»). La cotorra se dibuja como el
+peluche verde de kywai (desde la 1.26.4); las pegatinas que generó Codex a partir de las fotos de una cotorra real se
+quitaron de la app en la 1.130.1 (el modelo 3D de Meshy y el paquete de marca siguen en la carpeta del proyecto
+«mascota-kywai»).
 
-**Estilo de la cotorra.** En ⚙ → Ajustes → General → Apariencia → «Estilo de la cotorra» cada persona elige cómo se ve la
-cotorra en el chat y en el espacio 2D (se recuerda en ese dispositivo). Hay 14: Pegatina (la de siempre, predeterminada),
-Facetas, Juguete, 3D suave, Plastilina, Fieltro, Papel, Acuarela, Anime, Cómic, Píxel, Vidriera, Grabado y Gominola. Cada
-estilo trae las 13 emociones en `assets/mascota/estilos/<estilo>/<emoción>.webp` (288 px, fondo transparente, pies abajo).
-Salen de las láminas que pasó el dueño el 20 nov, recortadas y sin fondo; como las láminas no traen «revisa», «entrega» ni
-«asoma», revisa usa la del portátil, entrega la del guiño (en Facetas, la de contento) y asoma la del saludo. Para añadir
-un estilo: su carpeta con las 13 emociones y su id y nombre en `lib/mascotStyle.ts` (la prueba comprueba que no falte
-ninguna). Si a un estilo le falta una emoción, sale la de la pegatina.
+**Estilo de la cotorra (quitado en la 1.130.1).** Desde la 1.26.4 la cotorra del chat, de la ficha y del espacio 2D es el
+peluche verde de kywai (`lib/plush.ts`), así que las pegatinas dibujadas y sus 14 estilos ya no salían en ningún sitio:
+el ajuste «Estilo de la cotorra» de Ajustes → General → Apariencia solo cambiaba su propia vista previa. Se quitaron el
+ajuste, `lib/mascotStyle.ts`, las imágenes de `assets/mascota/` (pegatinas, `estilos/` y la hoja de la cotorra que
+mira) y el componente `WatchingMascot`, que no se usaba en ningún sitio. Lo guardado en `aicowork.cotorra.estilo` ya no
+se lee.
 
 ### La cotorra que te mira
 
-Ahora no sale en el chat vacío: el dueño prefirió la pegatina «Asoma» (la cotorra detrás del logo de kywai), que volvió ahí
-el 18 nov. El componente sigue en la app por si se usa en otro sitio. Cuando se usa, la cotorra **gira la cabeza hacia donde está el ratón** (nueve direcciones; cerca de ella mira al
-frente) y **reacciona si la tocas**: parpadea y pone una cara (corazón, chispas o contenta, por turnos); si la tocas
-cuatro veces seguidas, se marea. Es un botón (`ui/common/WatchingMascot.tsx`, lógica en `lib/watchMascot.ts`), así que
-también se toca con el teclado. Sin ratón (pantallas táctiles) se queda mirando al frente, y con «Efectos reducidos» o
-«reducir movimiento» no hace el bote.
-
-Cada personaje son dos hojas de 3×3 (`assets/mascota/mira/direcciones.webp` y `reacciones.webp`, 1152 px): nueve
-direcciones de la cabeza y nueve caras (parpadeo, corazón, chispas, sorpresa, guiño, vergüenza, sueño, mareo y
-contenta). Las de la cotorra se renderizaron desde su modelo 3D con Blender (el giro es el hueso de la cabeza y las caras
-son los párpados, más corazones, chispas y espirales dibujados encima), así que es idéntica a la del espacio 3D. La
-idea y el formato vienen de page-mascot (github.com/nilbuild/page-mascot, licencia MIT de Kamran Ahmed; el aviso de
-licencia va en la cabecera del componente).
+En la app ya no existe: el componente `WatchingMascot` (y sus hojas de 3×3, `assets/mascota/mira/`) no se usaba en ningún
+sitio y se quitó en la 1.130.1. Sigue en la web kywai.app (portada, «Nuestra visión»), que lleva su propia copia de las
+hojas: la cotorra gira la cabeza hacia el ratón y reacciona si la tocas. La idea y el formato vienen de page-mascot
+(github.com/nilbuild/page-mascot, licencia MIT de Kamran Ahmed).
 
 ### Crea tu agente: su propio aspecto
 
