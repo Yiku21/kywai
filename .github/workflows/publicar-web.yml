@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -38,8 +38,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.22.2'
+      # --fechas renueva web/fechas-paginas.json: solo las páginas cuyo contenido ha cambiado reciben fecha nueva en el sitemap (web/fechas.mjs).
       - name: Generar la web
-        run: node web/build.mjs
+        run: node web/build.mjs --fechas
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
@@ -68,3 +69,19 @@ jobs:
           pedido = urllib.request.Request('https://api.indexnow.org/indexnow', cuerpo, {'Content-Type': 'application/json; charset=utf-8'})
           print('IndexNow:', urllib.request.urlopen(pedido, timeout=30).status, len(urls), 'direcciones')
           PY
+
+      # Guarda en master las fechas nuevas (web/fechas-paginas.json) para que la próxima publicación no las vuelva a calcular.
+      # Los commits que sube un flujo con GITHUB_TOKEN no lanzan otra publicación. Si no hay nada nuevo, no hace nada.
+      - name: Guardar las fechas de las páginas
+        if: always() && (steps.intento1.outcome == 'success' || steps.intento2.outcome == 'success')
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add web/fechas-paginas.json
+          git diff --cached --quiet && { echo 'Ninguna página ha cambiado de fecha.'; exit 0; }
+          git commit --quiet -m '[skip] Fechas de las páginas del mapa del sitio'
+          for intento in 1 2 3; do
+            git fetch --quiet origin master && git rebase --quiet origin/master && git push --quiet origin HEAD:master && break
+            [ "$intento" = 3 ] && { echo "::error::No se pudo guardar web/fechas-paginas.json"; exit 1; }
+            sleep 5
+          done

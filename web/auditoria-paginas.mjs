@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { AUDITORIA, FECHA_COMPARACION } from './auditoria.mjs'
+import { terminar } from './frases.mjs'
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const leer = (nombre, porDefecto) => { try { return JSON.parse(readFileSync(join(AQUI, nombre), 'utf8')) } catch { return porDefecto } }
@@ -47,7 +48,7 @@ const OTRAS = ['conductor', 'paradev', 'cursor']
 export function renderVs(clave, { lang, esc, url, urlDescargas, urlPrecios }) {
   const V = AUDITORIA[lang].vs, c = V[clave], nombre = c.name
   const lista = items => `<ul class="vs-list">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`
-  const filas = c.rows.map(([etiqueta, ellos, kywai]) => `<tr><th scope="row">${esc(etiqueta)}</th><td>${esc(ellos)}</td><td>${esc(kywai)}</td></tr>`).join('')
+  const filas = c.rows.map(([etiqueta, ellos, kywai]) => `<tr><th scope="row">${esc(etiqueta)}</th><td>${esc(terminar(lang, ellos))}</td><td>${esc(terminar(lang, kywai))}</td></tr>`).join('')
   const otras = OTRAS.filter(o => o !== clave).map(o => `<a class="text-link" href="${url('vs-' + o)}">${esc(V[o].title)} →</a>`).join('')
   return `<section class="vs-page"><div class="wrap"><div class="vs-choose"><article><h2>${esc(V.ifThem.replace('%t', nombre))}</h2>${lista(c.them)}</article><article class="vs-kywai"><h2>${esc(V.ifKywai)}</h2>${lista(c.kywai)}</article></div>`
     + `<h2>${esc(V.facts)}</h2><div class="compare-scroll" role="region" aria-label="${esc(V.facts)}" tabindex="0"><table class="compare-table vs-table"><thead><tr><td></td><th scope="col">${esc(nombre)}</th><th scope="col">kywai</th></tr></thead><tbody>${filas}</tbody></table></div>`
