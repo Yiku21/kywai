@@ -5168,6 +5168,32 @@ usa por dentro) hace `require("@mixmark-io/domino")` en tiempo de ejecución. Po
 al arrancar (22 nov: seis despliegues de la nube se pararon solos por esto). Cualquier dependencia nueva del proceso
 principal que no se meta entera en el paquete tiene que ir en `dependencies`.
 
+### Guiones que no aburren: la habilidad «guion-story-loop» (1.140.0, 1 dic 2026)
+
+Idea de un post público de @borja.obeso (guiones con bucles de tensión); el método está escrito desde cero, con palabras de
+kywai: no se copia su texto ni su skill. Se basa en que un vídeo corto aburre cuando todas las dudas están cerradas, y tiene
+cuatro piezas: **algo en juego** y **una pregunta grande** en los primeros segundos, **un falso giro** hacia la mitad («iba a
+enseñarte A… y salto a B»; real, una vez por vídeo, y en un tutorial nunca toca los pasos ni los avisos de seguridad) y
+**re-ganchos** (cada vez que una duda se cierra se abre otra, sin pasar de 4 o 5 segundos de voz sin una duda abierta), más un
+cierre que contesta la pregunta grande. Va en dos sitios, sin interruptor y sin que la persona haga nada:
+
+- **Fija en el encargo del guion de los vídeos cortos** (`STORY_LOOP_RULE` en `src/main/videoScript.ts`, junto a `HOOK_RULE`): el
+  agente de guion la recibe en todos los estilos de Reel (rápido, presentador/cartoon, mixto, explicador, charla y sketch). Los
+  vídeos Vídeo y Largo (por capítulos) y las películas de estilo siguen con solo el gancho.
+- **Habilidad de serie «guion-story-loop»** (`src/main/storyLoopSkill.ts`, registrada en `src/main/builtinSkills.ts`; se copia a la
+  carpeta de habilidades una vez, y si la borras no vuelve), con tres usos: **escribir** un guion, **reescribir el tramo donde la
+  gente abandona** (con la curva de retención o el segundo en que se van: diagnostica las frases justo antes de la caída y enseña
+  antes y después de ese tramo, sin tocar lo que ya retenía) y **auditar vídeos ya publicados** (con el guion o la transcripción:
+  tramos de unos 5 s, la duda abierta de cada uno, los huecos, las 3 correcciones que más retención darían y el primer tramo
+  reescrito; si son varios, una nota por pieza y el patrón que se repite). Nunca promete lo que el vídeo no entrega ni inventa
+  cifras o peligros.
+
+La guía del coordinador (`coordinatorGuide.ts`, por tema) le dice a Hermes que los Reels ya salen así y que, para reescribir o
+auditar, cree una tarea corta con «usa la habilidad guion-story-loop». Funciona igual en escritorio y en kywai Cloud (ambos usan
+el mismo `videoScript.ts` y la misma carpeta de habilidades). Pruebas: `src/main/storyLoop.test.ts` (se copia, la ven los
+agentes y entra en su lista de habilidades; el método está en el encargo de cada estilo corto), `builtinSkills.test.ts` y
+`coordinatorGuide.test.ts`.
+
 ### Ver un vídeo: la herramienta `ver_video` (v1.98.0, 29 nov 2026)
 
 Idea de **Watch** (`bradautomates/claude-video`, MIT), hecha nativa a petición del dueño: el agente mira un vídeo sin
@@ -5840,6 +5866,18 @@ trabajar juntos con tus amigos en tiempo real. Solo sale con kywai Cloud.
   (puntito naranja) para usarla varias veces seguidas; Esc la suelta. El **clip** abre el selector de archivos al
   pulsarlo.
   Aún no están: conectores que siguen a los objetos, minimapa, buscar, temporizador, agrupar y las funciones de IA.
+- **En la web** (1.140.0): `cuenta.kywai.app/cuenta/pizarras` abre kywai Colab en cualquier navegador con tu cuenta de
+  kywai Cloud (plan activo): lista de pizarras (tuyas y compartidas, invitaciones) y el **mismo lienzo** de la app, en vivo
+  con quien esté dentro. Es el mismo código: `vite.colab-web.config.ts` empaqueta `PizarrasPanel` y `PizarraView` y solo
+  sustituye la «api» (habla con el portal con la cookie de la sesión de Mi cuenta), el almacén y la voz en directo
+  (`src/renderer/src/colabWeb/`). Faltan en la web las cosas que necesitan los agentes de tu PC: la barra del asistente
+  de kywai («Pídele algo a kywai»), la voz en directo y «Compartir en el chat». Para actualizar la web tras cambiar el
+  lienzo: `node scripts/colab-web.mjs ../Kywai-Cloud` y subir `portal/static/colab/` en un PR de Kywai-Cloud (el portal no
+  compila nada, solo sirve esos archivos). En el portal, `/api/pizarras` y la lectura `GET /api/amigos` aceptan la sesión
+  (cambios solo con `Origin` de la propia página); el resto de `/api/amigos` sigue pidiendo el secreto del espacio.
+- **App de PC «kywai Colab»** (`colab-app/`, ver su LEEME): una ventana de Electron que solo abre la página de arriba, con
+  la sesión guardada en el equipo y una pantalla de «Reintentar» sin conexión. Mismo código y mismas pizarras que la web.
+  Todavía sin instaladores publicados (falta decidir dónde y la firma).
 - **En vivo**: los cursores y avatares de los demás van en directo y arriba a la derecha sale **En vivo**
   (o **Reconectando…** si se ha cortado la conexión; la app reintenta sola con pausas crecientes). Lo que
   uno hace se ve al momento en el otro, y al reabrir la pizarra sigue todo donde quedó.
@@ -5875,8 +5913,10 @@ trabajar juntos con tus amigos en tiempo real. Solo sale con kywai Cloud.
   la tarjeta de la llamada es la de `LiveVoice.tsx`, que sube si hay una barra marcada con `data-live-evitar`). Si no
   hay clave de voz, sale el aviso de configurarla.
 - **Mover la pizarra arrastrando el fondo (como Miro)**: con la herramienta Seleccionar, mantener el clic izquierdo sobre el **fondo** (fuera de un objeto) y arrastrar **mueve el lienzo**; un clic sin arrastrar quita la selección. El **cuadro de selección** es ahora **Mayús+arrastrar** (suma a lo ya seleccionado). También se mueve con la herramienta Mano, la barra espaciadora, el botón central o el trackpad.
-- **La rueda, como Miro**: por defecto («Auto») la **rueda del ratón acerca y aleja** en el punto del cursor y el **trackpad** (o Mayús+rueda) mueve el lienzo; Ctrl+rueda y el pellizco siempre hacen zoom. Se distingue por la forma del evento (`esRuedaDeRaton` en `pizarraUtil.ts`: en vertical, de 45 o más y «redondos» —100, 120, o lo que dé la escala de Windows (80, 66,7, 150…)— o por líneas, son de ratón). En ⋮ → Mi vista se puede fijar a «Mueve» o «Acerca». Lo que alguien tenía guardado como «mover» (el valor de antes) pasa a «Auto». Mover y hacer zoom se aplican directo al DOM y React se entera cada ~110 ms (`setVista` en `PizarraView`).
+- **La rueda, como Miro**: por defecto («Auto») la **rueda del ratón acerca y aleja** en el punto del cursor y el **trackpad** (o Mayús+rueda) mueve el lienzo; Ctrl+rueda y el pellizco siempre hacen zoom. Se distingue por la forma del evento (`esRuedaDeRaton` y `ruedaAcerca` en `pizarraUtil.ts`: en vertical, de 45 o más y «redondos» —100, 120, o lo que dé la escala de Windows (80, 66,7, 150…)— o por líneas, son de ratón; con escalas raras como 110 % o 175 % se deshace `devicePixelRatio` antes de mirarlo, y un golpe suelto de 30 o más al empezar el gesto también cuenta como ratón, para los ratones suaves). En ⋮ → Mi vista se puede fijar a «Mueve» o «Acerca». Lo que alguien tenía guardado como «mover» (el valor de antes) pasa a «Auto». **Desde 1.144.0 cada gesto mantiene un solo modo** (`ruedaAcerca` en `pizarraUtil.ts`): mientras los eventos lleguen con menos de 220 ms entre sí, se queda con lo que decidió el primero; antes, un trackpad de Mac con deltas enteros grandes mezclaba zoom y movimiento en el mismo gesto. Mover y hacer zoom se aplican directo al DOM y React se entera cada ~110 ms (`setVista` en `PizarraView`).
 - **Ordenar como Miro (`colab_tablero_crear`)**: para organizar contenido (estados Esperando / En marcha / Hecho, ideas, un documento pasado a notas) el agente usa una herramienta que reparte las secciones en **marcos con título, en columnas** (hasta 12 secciones y 30 filas cada una, `columnas` por fila), con **una lista grande por sección**: un panel blanco con las filas pegadas y separadas por una línea, cada fila «Título — detalle» (título en negrita y detalle debajo; es un objeto `list` con color propio, editable como un solo texto). Con `formato: "tarjetas"` hace en cambio una tarjeta blanca por idea. Calcula el sitio él (a la derecha de lo que ya hay, o en `x`, `y`). La cuenta del reparto está en `src/main/colabTablero.ts` (`planTableroLista`, `planTablero`). El mensaje de la barra y la tabla de capacidades piden usarla en vez de «un muro de notas de colores con letra diminuta». «Ajustar a la ventana» deja libre el sitio de la barra de herramientas y del asistente.
+- **Todo junto en una página (`colab_documento_crear`)**: cuando piden un informe, un resumen, un plan, unas notas o «ponlo todo junto», el agente deja el texto en **UN solo documento**: un papel blanco con títulos, listas y negritas, como el bloque de documento de Miro, en vez de tarjetas sueltas. Es un objeto `text` con `data.documento = true` y el texto en Markdown sencillo (`# `, `## `, `### `, `- `, `1. `, `> `, `---`, `**negrita**`; una línea por bloque), así colab-server no necesita saber nada nuevo y una versión vieja lo ve como texto. El alto lo calcula `altoDocumento` (`src/shared/pizarraDocumento.ts`, que también lee el Markdown); se pinta en `PizarraItemView` (`DocumentoVista`). Doble clic para editar el Markdown entero; `colab_objeto_cambiar` con `texto` lo reescribe. Sin `x` e `y` se coloca a la derecha de lo que ya hay. El mensaje de la barra y la tabla de capacidades piden usarlo para textos largos y dejar `colab_tablero_crear` para cosas cortas.
+- **Formas que no tapan el texto**: `colab_objeto_crear` y `colab_objetos_crear` (`colabComprobarSolape` en `coworkMcp.ts`, cuenta en `formaSobreTexto` de `colabTablero.ts`) no crean nada si una forma pequeña (círculo, rectángulo, rombo, triángulo; las que midan más de 2,5 veces el texto son fondos y se permiten) quedaría encima de un objeto `text`, ni nueva contra nueva ni contra lo que ya hay: devuelven el aviso con la `x` donde ponerla al lado. Nació de un óvalo naranja dibujado sobre un título.
 - **Ver trabajar a los agentes**: lo que crea un agente (firma «usuario~agente») no aparece de golpe: su cursor, con su nombre y el robot verde, va objeto por objeto y **escribe el texto letra a letra** (`useAgenteVivo`, `pizarraAgenteVivo.ts`); si escribe fuera de lo que ves, la vista le sigue. Un lote grande (más de 12) sale deprisa, sin teclear. Lo que había al abrir la pizarra y lo de las personas sale al momento. El asistente de la barra le dice al agente que use SOLO las herramientas `colab_*` y que **no tome el control del ratón ni de la pantalla**; la tabla «Qué se puede hacer aquí ahora» lo repite a quien coordina.
 - **Si la pizarra pone «Reconectando…»**: la app guarda la dirección en vivo y el token que dio el portal al abrirla. Si no logra conectar tras tres intentos seguidos (y luego cada seis), o si el portal aún no tenía el servidor cuando la abriste, **pide un acceso nuevo al portal** (`onRenovar` en `PizarraView`, `onFallos` en `PizarraSync`) y vuelve a conectar sola, sin salir de la pizarra. Si sigue así, comprueba que `https://colab.kywai.app/salud` conteste (el servidor está en Contabo; ver portal/DEPLOY.md de kywai-cloud).
 - **Quien coordina sabe que los agentes escriben en la pizarra**: la tabla «Qué se puede hacer aquí ahora» (`shared/capabilities.ts`, fila `colab`) le dice que, si piden algo en una pizarra de kywai Colab, reparta la tarea a un agente con las herramientas `colab_*` en vez de pedir al usuario que lo pegue. `/puedo` la enseña.
@@ -6855,6 +6895,41 @@ La primera vez que la escribes deja la rutina **«Repaso de habilidades»**, los
   tercio de abajo, como en los reels de historias; idea de un reel de aidylikestech). Sin nada, el amarillo de
   siempre. Vale igual en `/recortes`. Código: `CaptionStyle` y `buildAss` en `src/main/footage.ts`.
 - Sale con el formato de la grabación; con `vertical` o `cuadrado`, recortada siguiendo a quien habla.
+
+**«/editar con gráficos»** (1.137.0, idea de un reel de motionconia) añade, encima del vídeo ya editado, **textos
+animados grandes** con las frases clave, **cifras** que golpean (un «3 errores» sale con el 3 enorme) y un **desenfoque
+con golpe de zoom en cada corte**. Con los **colores de kywai** (azul #207efe, verde #08ba7d y naranja #fe7c13) o, con
+`marca:#ff5500` (o `marca:#ff5500,#0044ff`), los de tu marca. Se pide de tres maneras, que son lo mismo: escribir
+«/editar con gráficos», pulsar **«Con gráficos animados»** en la barra que sale encima del cuadro al escribir «/editar »
+(ahí también están el estilo de los subtítulos, el formato y el color de tu marca) o decirle a Hermes que edite tu
+grabación con gráficos.
+
+Cómo va, paso a paso:
+1. El mismo agente que decide qué sobra elige también **las frases que merecen salir en grande** (campo `highlights` de su
+   JSON: de qué palabra a qué palabra, el texto corto de 1 a 7 palabras y si es «frase», «cifra» o «palabra»). Es un solo
+   encargo: no cuesta nada más. kywai descarta lo que no vale (palabras quitadas, muletillas, frases que se pisan; como
+   mucho 10) y las coloca en el tiempo del vídeo ya montado (cada una dura de 1,6 a 3,4 s).
+2. kywai monta el vídeo editado **sin subtítulos** y enseña la **vista previa**: una tarjeta en el chat (y en «Te necesita»)
+   con la lista de frases, cuándo sale cada una, el botón **«Ver vista previa»** (el vídeo suena con los textos y los
+   desenfoques encima, sin renderizar nada, como un reproductor), cada texto con su casilla para **quitarlo** y su cuadro
+   para **corregirlo**, y la línea «Se hace en este equipo: sin créditos».
+3. **«Exportar con gráficos»**: HyperFrames (GSAP + Chrome sin cabeza, en tu equipo: sin GPU y sin créditos) anima los
+   textos sobre el vídeo y ffmpeg quema encima los subtítulos de siempre (así quedan nítidos, no desenfocados). Sale como
+   `…-editado-con-graficos.mp4` en `videos/`. **«Entregar sin gráficos»** deja el vídeo editado de siempre
+   (`…-editado.mp4`) con sus subtítulos: nunca se pierde lo ya montado. Tarda más o menos medio segundo por segundo de vídeo.
+4. Si el equipo no tiene HyperFrames (y no se puede instalar), no hay vista previa: el vídeo sale sin gráficos y lo dice.
+
+**En Órbita (Android) y en el iPhone** se pide con el mismo «/editar con gráficos» (y la grabación adjunta) y se aprueba
+desde **«Te necesita»**: la tarjeta lleva las frases en el detalle y los botones «Exportar con gráficos» y «Entregar sin
+gráficos» (los mismos del escritorio, con su traducción). Sin barra de botones ni casillas por frase en el móvil todavía:
+ahí se exporta con las frases que eligió el agente; para quitar o corregir alguna, hazlo en el escritorio. No hace falta
+actualizar las apps móviles: el aviso sale de la misma bandeja que el del guion.
+
+Los textos de pantalla no llevan HTML (se escapan) y se quedan en la franja de arriba, sin tapar los subtítulos de abajo.
+`/recortes` no lleva gráficos todavía. Código: `src/main/footageGraphics.ts` (frases, colocación, composición y vista
+previa), `editWithGraphics` y `decideGraphicsReview` en `src/main/orchestrator.ts`, `GraphicsReviewBlock` en
+`src/renderer/src/ui/left/Messages.tsx` y `EditarBar.tsx` (marcas en `src/shared/footageTags.ts`). Pruebas:
+`footageGraphics.test.ts`, `graphicsFlow.test.ts` y `footageTags.test.ts`.
 
 **«/recortes [n] [lo que buscas]»** con un vídeo largo (una charla, un pódcast, un directo) saca los **n mejores
 momentos** (3 por defecto, hasta 8) como clips de 15 a 60 s para Reels, TikTok y Shorts: cada uno empieza con un gancho y
@@ -10040,6 +10115,19 @@ terminar se quedan solo en su conversación. Las sesiones de los CLI van con `re
 llevan `conversationId`, y `loadProject`/`openConversation` devuelven en `activeRunIds` solo las peticiones de la
 conversación abierta. En Órbita el chat con trabajo lleva el punto y «Nuevo chat en este proyecto» ya no se bloquea.
 
+### Ajustes: barra de burbujas y panel que se abre (1 dic 2026, 1.138.0)
+
+Al abrir **Todos los ajustes…** (o Ctrl+,) solo se ve la barra «Ajustes» con cada sección en su burbuja (General, Este PC,
+Agentes, Conectores, Extensiones, Multimedia, Conexión, Avanzado, Acerca de; el color de cada una es azul, verde o naranja de la
+marca). Al pulsar una, la ventana se abre hacia el lado con su panel; al pulsar otra, el panel abierto se recoge (la ventana
+vuelve a ser solo la barra) y el nuevo se abre igual; pulsar la que ya está abierta vuelve a dejar solo la barra. Los avisos que
+mandan a una pestaña (`openSettings('about')`, `openSettingsAt`) la abren directamente. En pantallas estrechas, la lista ocupa todo
+y el panel entra por la derecha con «‹ Ajustes» para volver. Sin animación si el sistema pide «Reducir movimiento».
+Los grises de descripciones y menús se aclaran dentro de Ajustes (variables `--text-2` y `--text-3` redefinidas en `.win`) para
+todos los temas, también los de cristal. Conectores (Conectadas, Conecta una app, Integraciones propias, Webs como API) y
+Multimedia (Imágenes y vídeos, Estudio de vídeo) usan bloques plegables (`ui/settings/Fold.tsx`); las secciones de las demás
+pestañas se recogen con la misma animación (`Collapse`). Código: `ui/settings/SettingsDialog.tsx` y su `.module.css`.
+
 ### La rueda ⚙ y los Ajustes
 
 La **rueda ⚙** (abajo en la barra lateral) abre un menú corto, como en Claude. Arriba dice dónde estás (en una
@@ -10764,6 +10852,25 @@ El chat se lee como ChatGPT o Claude, sin «muro de letras»:
 - **La caja de escribir** (21 nov 2026, pedido por el dueño): la sugerencia gris («… ⇥ Tab») se ve entera aunque ocupe
   dos líneas (la caja ajusta su alto también cuando cambia la sugerencia, no solo al escribir), y el botón de enviar
   (y «Detener») queda siempre centrado en vertical. Por dentro: `ui/left/Composer.tsx` y `Composer.module.css`.
+- **Tarjetas que se reparten en horizontal (1.141.0, 1 dic 2026, pedido por el dueño):** las tarjetas del chat (plan
+  propuesto, preguntas, habilidades, guion, reel/TikTok, conectar agentes, resultados) miden el ancho que tienen, no el
+  de la ventana. Con sitio se ponen en dos columnas (las listas) o en dos zonas (el texto de una publicación junto a sus
+  opciones o su portada); en el móvil y con el chat estrecho siguen en una columna, como antes. En pantallas de 1600 px o
+  más el chat ocupa el 40 % (antes el 30 %), y arrastrar su borde lo ensancha más. Por dentro: cada mensaje del chat
+  (`.main` de `Messages.module.css`) es el contenedor `msg` y `ui/common/cards.module.css` guarda las piezas comunes
+  (`.cols`, rejilla que mete las columnas que quepan; `.split`, dos zonas a partir de 480 px). Una tarjeta nueva usa
+  `composes: cols from '../common/cards.module.css'` en su lista.
+- **Ventanas emergentes que siguen tu Interfaz (1.143.0, 1 dic 2026, pedido por el dueño):** todas las ventanas
+  (Buscar, Soporte, Proyectos, Asistente de inicio, Añadir agente, Archivos del servidor, Sincronizar y las de la familia
+  «Acceso remoto»: Ayuda, Novedades, Uso…) comparten un molde. En Interfaz Normal son sólidas con los colores del tema;
+  con Frost Glass, Amatista o Vidrio líquido (con cualquier tema, claro u oscuro) son de cristal esmerilado, y lo de
+  dentro (filas, tarjetas, campos) también es cristal, no un fondo sólido. Por dentro: las variables `--dlg-*` de
+  `styles/tokens.css` (velo, relleno, borde, sombra, filtro y los fondos de lo de dentro `--dlg-in-*`); una ventana
+  nueva solo pone en su `.backdrop` y en su ventana esas variables (mira `ui/sidebar/SupportDialog.module.css`) y ya
+  sigue la Interfaz elegida, sin reglas `data-glass` propias.
+  En 1.147.0 se suman la galería de plantillas de la Pizarra, la vista previa ampliada, la tarjeta de «Hablar con
+  kywai» (solo con cristal), la introducción guiada y la pantalla de reinicio. Quedan fuera, a propósito, lo que no es
+  una ventana: el Estudio y el navegador (paneles a pantalla completa) y Amigos (panel lateral).
 - **Letra e interlineado:** 15 px con interlineado 1,7 en el escritorio y la web (antes 14 px y 1,55). En Órbita el
   interlineado pasa a 1,55 veces la letra.
 - **Todo el ancho:** el texto de las respuestas ocupa todo el ancho del chat, igual que tus mensajes y las tarjetas
@@ -12270,21 +12377,35 @@ trabajando, pensando o esperando. Es la capa visual que hace evidente que el equ
 - **Ajustes**: la cabecera de la tarjeta la pliega a solo la tira (se recuerda), y «⋯» → «Equipo en vivo» la enciende o
   apaga en este dispositivo (`aicowork.equipoEnVivo`; de serie, encendida).
 
-- **Pantalla en vivo (a la derecha)**: el botón **«En vivo»** de la cabecera de la tarjeta abre a la derecha, en el sitio de
-  la vista previa de archivos, una pantalla por agente que trabaja, con lo que hace *literalmente*: si escribe o edita un
-  archivo, su ruta y el código que va escribiendo (las ediciones se ven como diff: verde lo que añade, rojo lo que quita);
-  si ejecuta un comando, un terminal con el comando y lo que devuelve, y «Ejecutando…», «Salió bien» o «Falló»; si piensa
-  o responde, su texto. En cada pantalla va el **cursor** del agente (barra de su color con su nombre al lado) en el punto
-  donde escribe, y el texto se **teclea** al llegar. Sale del registro real de la tarea (`TraceEntry`, el mismo de «Ver lo
-  que hizo»): los pasos nuevos llegan por los eventos `task.trace` (se guardan los últimos 30 de las 12 tareas más recientes
-  en `liveTrace`) y lo anterior se pide una vez al abrir. Lo único «de adorno» es la velocidad del tecleo: lo que ya llegó
-  se enseña a unos 120 caracteres por segundo y se acelera si va atrás, y lo escrito antes de abrir el panel sale de golpe;
-  nunca se enseña nada que no exista. «Efectos reducidos» lo enseña de golpe y sin parpadeo. Ampliar y cerrar funcionan
-  como en cualquier vista previa. Con la interfaz **Vidrio líquido** (o Frost Glass) la ventana no es sólida: es vidrio
-  translúcido (desenfoque, borde de luz y sombra del tema, `--glass-*`) y se ve el espacio a través de ella; solo el terminal
-  queda oscuro para leer el comando. Código: `shared/liveScreen.ts` (probado), `lib/useLiveScreens.ts`,
-  `lib/useTypewriter.ts` y `ui/preview/LiveScreens.tsx`.
-  En **Órbita y el iPhone** la misma pantalla va dentro de la tarjeta «Equipo en vivo»: tocar a un agente de la tira abre su
+- **Pantalla en vivo (opción «En vivo» de la barra del espacio, desde 1.139.0)**: junto a 3D / 2D y la música, la barra
+  superior del panel de la derecha tiene el botón **«En vivo»** (con un punto mientras alguien trabaja). Al pulsarlo ocupa
+  todo el sitio del espacio (como Amigos o kywai Colab; la música abierta se aparta y Amigos / kywai Colab se cierran) y
+  enseña, *literalmente*, lo que hace cada agente: si escribe o edita un archivo, su ruta y el código que va escribiendo
+  (las ediciones se ven como diff: verde lo que añade, rojo lo que quita); si ejecuta un comando, un terminal con el
+  comando y lo que devuelve, y «Ejecutando…», «Salió bien» o «Falló»; si piensa o responde, su texto. En cada pantalla va
+  el **cursor** del agente (barra de su color con su nombre al lado) donde escribe, y el texto se **teclea** al llegar. El
+  botón «En vivo» de la tarjeta «Equipo en vivo» abre esta misma pestaña. Volver a pulsar «En vivo» (o pulsar 3D / 2D, o la
+  pestaña «Espacio») vuelve al espacio.
+  **Se ve aunque nadie trabaje**: los agentes que ya hicieron algo en este chat salen con su último paso, quieto y más
+  apagado («Terminó», «Falló» o «Libre» y hace cuánto), y el resto del equipo activado, en una fila «Sin actividad en este
+  chat». **Sigue al proyecto y al chat que miras**: solo salen los agentes con tareas de la conversación abierta (las de
+  sus mensajes y las de sus peticiones en marcha; un agente sin tarea, como quien coordina pensando el plan, cuenta si el
+  chat tiene una petición en marcha); al cambiar de proyecto o de chat la pestaña pasa sola al equipo de ese, y la cabecera
+  dice cuál es. La misma regla vale ahora para la tarjeta «Equipo en vivo». En la demo (sin chats) sale todo el equipo.
+  **Con «Agentes» apagado** (Ajustes → General) no hay «En vivo», igual que no hay 3D / 2D ni la tarjeta: si estaba abierta,
+  se cierra. Sale del registro real de la tarea (`TraceEntry`, el mismo de «Ver lo que hizo»): los pasos nuevos llegan por los
+  eventos `task.trace` (se guardan los últimos 30 de las 12 tareas más recientes en `liveTrace`; lo que falte, también de
+  quien ya terminó, se pide al registro de su tarea) y lo anterior se pide una vez al abrir. Lo único «de adorno» es la
+  velocidad del tecleo: lo que ya llegó se enseña a unos 120 caracteres por segundo y se acelera si va atrás, y lo escrito
+  antes de abrir el panel sale de golpe; nunca se enseña nada que no exista. «Efectos reducidos» lo enseña de golpe y sin
+  parpadeo. Con la interfaz **Vidrio líquido** (o Frost Glass) la pestaña no es sólida: es vidrio translúcido (desenfoque,
+  borde de luz y sombra del tema, `--glass-*`) y se ve el fondo a través de ella; solo el terminal queda oscuro para leer
+  el comando. Código: `shared/liveScreen.ts` y `scopeTasks` / `scopeRuntimes` / `deriveIdle` de `shared/livePresence.ts`
+  (probados), `lib/useLivePresence.ts`, `lib/useLiveScreens.ts`, `lib/useTypewriter.ts`, `store.liveOpen`,
+  `ui/preview/LiveScreens.tsx` (pestaña) y el botón en `ui/space/SpaceHeader.tsx`.
+  En **Órbita y el iPhone** (desde 1.139.0) la tarjeta «Equipo en vivo» también se ve sin actividad (aviso «Nadie está
+  trabajando ahora mismo» y los agentes apagados, con «Terminó», «Falló» o «Libre») y sigue al chat abierto (`LiveTeam.chatTasks`,
+  `scopeAgents` y `deriveIdle`, con las mismas pruebas que el escritorio). La misma pantalla va dentro de la tarjeta: tocar a un agente de la tira abre su
   pantalla (código que escribe o comando que ejecuta, con su cursor y su nombre) con el mismo código de lógica
   (`ui/space/LiveScreen.kt` + `LiveScreenView.kt`, probada con `LiveScreenTest`; `KywaiCore/LiveScreen.swift` +
   `ios/App/Views/LiveScreenView.swift`, con `LiveScreenTests`). Usan los últimos pasos que ya trae cada tarea en la
