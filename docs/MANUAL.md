@@ -5782,9 +5782,10 @@ trabajar juntos con tus amigos en tiempo real. Solo sale con kywai Cloud.
   son de la pizarra y los ven todos. No están «Asignar estado» ni «Enviar a pantalla interactiva» de Miro.
   **Mis plantillas**: con el clic derecho en el lienzo → «Guardar como plantilla» (o desde la galería → Mis plantillas)
   se guarda lo que hay en la pizarra, sin imágenes ni archivos, **en este equipo** (hasta 20); se ponen en cualquier
-  otra pizarra como las demás. **Compartir** (⋯ → Compartir con un amigo) tiene dos pestañas, como Miro: **Invitar**
-  (buscador de amigos por nombre o ID, permiso y botón) y **Acceso** (el propietario, quienes están dentro con su
-  permiso y la fila «Cualquiera con el enlace: sin acceso»: no hay enlaces públicos, solo entran los amigos que invitas).
+  otra pizarra como las demás. **Compartir**: el botón azul **Compartir** junto a «En vivo» (solo el propietario; también ⋮ → Compartir con un amigo)
+  tiene dos pestañas, como Miro: **Invitar** (buscador de amigos por nombre o ID, permiso Colaborar o Solo ver y botón) y
+  **Acceso** (el propietario y quienes están dentro, con su permiso, que se puede cambiar o quitar). No hay enlaces
+  públicos: solo entran los amigos que invitas.
   **Compartir en el chat**: clic derecho en un archivo, una imagen, un GIF o una tarjeta (nota, texto, forma, tabla,
   lista) → «Compartir en el chat…». Eliges **la conversación actual**, **otra de tus conversaciones** o **un amigo**
   (con un mensaje opcional). En una conversación de kywai no se envía solo: el archivo queda adjunto, o el texto de la
@@ -5822,7 +5823,18 @@ trabajar juntos con tus amigos en tiempo real. Solo sale con kywai Cloud.
   al **mejor agente de tu equipo**, que lo hace **directamente en la pizarra** mientras lo ves aparecer en vivo;
   lo que tenga que contarte lo cuenta en el chat. Mientras trabaja sale «kywai está trabajando…». Si tu permiso es
   **Solo ver**, el agente solo puede leerla y contestarte. Se oculta con la X o en ⋮ → Ver → Asistente de kywai
-  (hace falta tener un proyecto abierto en kywai: la petición va a su conversación).
+  (hace falta tener un proyecto abierto en kywai: la petición va a su conversación). **El logo de kywai a la izquierda de
+  la caja es el botón de hablar en vivo**: un toque empieza la conversación por voz con kywai (la misma de «Hablar con
+  kywai» del chat: le puedes interrumpir y te cuenta cómo va el trabajo); gira mientras dura la llamada y otro toque la
+  cuelga. La llamada sale encima de la barra (en el código, `PizarraAsistenteBarra` recibe `voz` desde `PizarraView`;
+  la tarjeta de la llamada es la de `LiveVoice.tsx`, que sube si hay una barra marcada con `data-live-evitar`). Si no
+  hay clave de voz, sale el aviso de configurarla.
+- **Mover la pizarra arrastrando el fondo (como Miro)**: con la herramienta Seleccionar, mantener el clic izquierdo sobre el **fondo** (fuera de un objeto) y arrastrar **mueve el lienzo**; un clic sin arrastrar quita la selección. El **cuadro de selección** es ahora **Mayús+arrastrar** (suma a lo ya seleccionado). También se mueve con la herramienta Mano, la barra espaciadora, el botón central o el trackpad.
+- **La rueda, como Miro**: por defecto («Auto») la **rueda del ratón acerca y aleja** en el punto del cursor y el **trackpad** (o Mayús+rueda) mueve el lienzo; Ctrl+rueda y el pellizco siempre hacen zoom. Se distingue por la forma del evento (`esRuedaDeRaton` en `pizarraUtil.ts`: en vertical, de 45 o más y «redondos» —100, 120, o lo que dé la escala de Windows (80, 66,7, 150…)— o por líneas, son de ratón). En ⋮ → Mi vista se puede fijar a «Mueve» o «Acerca». Lo que alguien tenía guardado como «mover» (el valor de antes) pasa a «Auto». Mover y hacer zoom se aplican directo al DOM y React se entera cada ~110 ms (`setVista` en `PizarraView`).
+- **Ordenar como Miro (`colab_tablero_crear`)**: para organizar contenido (estados Esperando / En marcha / Hecho, ideas, un documento pasado a notas) el agente usa una herramienta que reparte las secciones en **marcos con título, en columnas** (hasta 12 secciones y 30 filas cada una, `columnas` por fila), con **una lista grande por sección**: un panel blanco con las filas pegadas y separadas por una línea, cada fila «Título — detalle» (título en negrita y detalle debajo; es un objeto `list` con color propio, editable como un solo texto). Con `formato: "tarjetas"` hace en cambio una tarjeta blanca por idea. Calcula el sitio él (a la derecha de lo que ya hay, o en `x`, `y`). La cuenta del reparto está en `src/main/colabTablero.ts` (`planTableroLista`, `planTablero`). El mensaje de la barra y la tabla de capacidades piden usarla en vez de «un muro de notas de colores con letra diminuta». «Ajustar a la ventana» deja libre el sitio de la barra de herramientas y del asistente.
+- **Ver trabajar a los agentes**: lo que crea un agente (firma «usuario~agente») no aparece de golpe: su cursor, con su nombre y el robot verde, va objeto por objeto y **escribe el texto letra a letra** (`useAgenteVivo`, `pizarraAgenteVivo.ts`); si escribe fuera de lo que ves, la vista le sigue. Un lote grande (más de 12) sale deprisa, sin teclear. Lo que había al abrir la pizarra y lo de las personas sale al momento. El asistente de la barra le dice al agente que use SOLO las herramientas `colab_*` y que **no tome el control del ratón ni de la pantalla**; la tabla «Qué se puede hacer aquí ahora» lo repite a quien coordina.
+- **Si la pizarra pone «Reconectando…»**: la app guarda la dirección en vivo y el token que dio el portal al abrirla. Si no logra conectar tras tres intentos seguidos (y luego cada seis), o si el portal aún no tenía el servidor cuando la abriste, **pide un acceso nuevo al portal** (`onRenovar` en `PizarraView`, `onFallos` en `PizarraSync`) y vuelve a conectar sola, sin salir de la pizarra. Si sigue así, comprueba que `https://colab.kywai.app/salud` conteste (el servidor está en Contabo; ver portal/DEPLOY.md de kywai-cloud).
+- **Quien coordina sabe que los agentes escriben en la pizarra**: la tabla «Qué se puede hacer aquí ahora» (`shared/capabilities.ts`, fila `colab`) le dice que, si piden algo en una pizarra de kywai Colab, reparta la tarea a un agente con las herramientas `colab_*` en vez de pedir al usuario que lo pegue. `/puedo` la enseña.
 - **Control total de los agentes**: con permiso de colaborar, tus agentes pueden hacer en kywai Colab todo lo que
   haces tú: leerla (`colab_pizarra_leer`, que incluye marcos y comentarios), crear uno o muchos objetos de una vez
   (`colab_objetos_crear`, `colab_objeto_crear`), cambiarlos y borrarlos (`colab_objeto_cambiar`,
