@@ -5332,6 +5332,47 @@ dejen iniciar sesión; las ventanitas de «Entrar con Google» se abren aparte e
 van en un mundo aislado en la página principal; los clics son de ratón de verdad (`sendInputEvent`) en la página y
 simulados dentro de marcos. Los permisos usan `askPermission` con la clave `Navegador:<sitio>`.
 
+### Extensión de kywai para el navegador: tu Chrome o Edge para los agentes (1.155.0)
+
+Una extensión de Chrome y Edge (carpeta `extension-navegador/`, Manifest V3) que, vinculada a tu cuenta de kywai Cloud,
+deja que tus agentes usen **tu navegador de siempre**, con tus cuentas ya abiertas. Distinta del «Navegador de kywai»
+(la pestaña de dentro de la app): aquí el agente trabaja en tus pestañas reales. Solo en kywai Cloud.
+
+- **Instalar (prueba):** `chrome://extensions` → «Modo de desarrollador» → «Cargar descomprimida» → carpeta
+  `extension-navegador/`. Publicarla en la Chrome Web Store cuesta 5 USD una vez y necesita el sí de Yil.
+- **Vincular:** en la ventana de la extensión, «Vincular con mi cuenta». Muestra un código y abre cuenta.kywai.app, donde
+  confirmas con tu sesión (nunca escribes la contraseña en la extensión). El espacio le da su propia llave de
+  dispositivo, tipo **browser**: solo sirve para el puente del navegador (`/bridge/poll`, `/bridge/reply`, `/device`,
+  `/device/revoke`); el resto de la API móvil le contesta 403 (`BROWSER_ROUTES` en `src/main/mobileApi.ts`). Se quita en
+  Mi cuenta → Seguridad, desde la propia extensión («Desvincular») o sola si el espacio ya no la acepta.
+- **Todo apagado de serie.** Interruptor general «Dejar que los agentes usen este navegador» y **sitio por sitio**
+  («Permitir este sitio» pide el permiso a Chrome para ese sitio y sus subdominios; nunca se ofrecen `localhost`,
+  direcciones IP ni cuenta.kywai.app). Las pestañas de sitios no permitidos ni se listan. Las **capturas** son otro
+  permiso aparte («Permitir capturas»): Chrome solo deja capturar con el permiso de todas las páginas; aun así kywai
+  solo captura sitios permitidos.
+- **Qué ven los agentes** (solo cuando hay una extensión conectada y encendida): `mi_navegador_pestanas`, `_leer`,
+  `_captura`, `_ir`, `_atras`, `_desplazar`, `_clic`, `_escribir` y `_tecla` (`REMOTE_BROWSER_TOOLS` en
+  `coworkMcp.ts`; `src/main/remoteBrowser.ts` las manda por el puente y `deviceBridge.browser()` es el trabajo
+  `kind: 'browser'`). La extensión no cuenta como equipo: no presta modelos ni aparece en «Tu ordenador».
+- **Permisos:** leer, captura, ir, atrás y desplazar, sin preguntar (en sitios permitidos); clic, escribir y teclas
+  piden permiso en kywai como el navegador de kywai («Permitir siempre en esta sesión» por sitio). Lo que suena a pagar,
+  comprar, borrar, enviar o publicar (`sensitiveLabel`, o Intro / `enviar=true`) se pregunta **siempre** y la respuesta
+  no se recuerda.
+- **Nunca:** leer ni escribir contraseñas, códigos de un solo uso ni tarjetas (`privateField`: tipo, `autocomplete`,
+  nombre e id); ejecutar código en la página ni ver cookies (no hay herramienta); tocar un sitio no permitido (se
+  vuelve a mirar el sitio justo antes de cada acción, por si hubo una redirección). Lo que lee de una página es
+  información, no órdenes.
+- **En la página:** una ventanita azul dice «<agente> está usando esta pestaña» con **Parar**, y cada clic o escritura
+  deja un punto del color del agente con su nombre. Si tocas la página mientras un agente la usa, el control es tuyo
+  (ventanita naranja «Tienes el control», con «Devolver el control»): el agente recibe un error y espera. «Parar»
+  corta esa ejecución en todas las pestañas.
+- **Límites de esta primera versión:** solo el marco principal de cada página (no los iframes); clic y teclas son
+  eventos simulados (algunas webs los ignoran); no hay Firefox ni Safari.
+- **Pruebas:** `src/shared/remoteBrowser.test.ts` (reglas y textos de la extensión en 6 idiomas), pruebas del puente en
+  `deviceBridge.test.ts` y `mobileApi.test.ts`, y `node scripts/e2e/extension-navegador.e2e.mjs`, que carga la extensión
+  en Chromium con servidores de mentira y la prueba de punta a punta (vincular, leer, clic, escribir, contraseñas,
+  «Parar», tomar el control, desvincular). La vinculación está en Kywai-Cloud (`portal/conectar.py`, tipo «navegador»).
+
 ### Chats web: los chats gratis dentro del Navegador de kywai (solo kywai Cloud, 1.37.0)
 
 (`src/shared/chatsWeb.ts`, `src/main/browser.ts`, `src/renderer/src/ui/pane/BrowserPane.tsx`; propuesta aprobada por el
@@ -5870,8 +5911,12 @@ trabajar juntos con tus amigos en tiempo real. Solo sale con kywai Cloud.
   kywai Cloud (plan activo): lista de pizarras (tuyas y compartidas, invitaciones) y el **mismo lienzo** de la app, en vivo
   con quien esté dentro. Es el mismo código: `vite.colab-web.config.ts` empaqueta `PizarrasPanel` y `PizarraView` y solo
   sustituye la «api» (habla con el portal con la cookie de la sesión de Mi cuenta), el almacén y la voz en directo
-  (`src/renderer/src/colabWeb/`). Faltan en la web las cosas que necesitan los agentes de tu PC: la barra del asistente
-  de kywai («Pídele algo a kywai»), la voz en directo y «Compartir en el chat». Para actualizar la web tras cambiar el
+  (`src/renderer/src/colabWeb/`). Faltan en la web la voz en directo y «Compartir en el chat». **La barra del asistente
+  («Pídele algo a kywai»)** sale también en la web desde 1.154.0: lo que escribes va a tu espacio de kywai Cloud
+  (`POST /api/pizarras-asistente` del portal → `sendMessage` del espacio, con tu sesión y el plan activo) al proyecto más
+  reciente de tu espacio, con las mismas instrucciones que en la app (los agentes usan las herramientas `colab_*`, nunca
+  toman tu PC, y su cursor se ve en la pizarra). Mientras trabajan la barra lo muestra y consulta `GET /api/pizarras-asistente`
+  cada pocos segundos; sin espacio o sin proyecto avisa «Abre o crea un proyecto en kywai». Para actualizar la web tras cambiar el
   lienzo: `node scripts/colab-web.mjs ../Kywai-Cloud` y subir `portal/static/colab/` en un PR de Kywai-Cloud (el portal no
   compila nada, solo sirve esos archivos). En el portal, `/api/pizarras` y la lectura `GET /api/amigos` aceptan la sesión
   (cambios solo con `Origin` de la propia página); el resto de `/api/amigos` sigue pidiendo el secreto del espacio.
@@ -7618,6 +7663,17 @@ Para conectar YouTube y Facebook: ⚙ → Ajustes → Multimedia → Estudio de 
 «Conectar Facebook» (con la clave de Zernio, como Instagram y TikTok; en Facebook hay que elegir la página y ser
 administrador o editor de ella). Solo cuentan las redes conectadas **por Zernio**: lo conectado únicamente en Apps conectadas
 no sirve para `/publicar`. Las 2 primeras cuentas son gratis en Zernio; con las 4 redes, las otras 2 tienen coste en Zernio.
+
+**Cuando hay un vídeo nuevo (1.149.0):** al terminar kywai un vídeo (o al subir uno al chat **sin escribir nada**), pregunta
+**«¿Lo publico o lo edito?»** con dos botones: «Publicar en redes» (`/publicar`) y «Editar vídeo» (`/editar`, que quita
+muletillas, silencios y tomas repetidas, limpia la voz y pone subtítulos; necesita que el vídeo tenga voz). Un vídeo subido
+sin texto no se manda a ningún agente: kywai contesta con esa pregunta (mensaje con `videoNext`; Órbita para Android y la app de
+iPhone enseñan los mismos dos botones bajo ese mensaje y mandan la orden con ese vídeo). Si el vídeo va con texto, se hace lo que pides como siempre.
+
+**Redes que faltan y cristal (1.151.0):** antes de ofrecer las redes, `/publicar` vuelve a leer en Zernio qué cuentas hay
+conectadas (si conectaste YouTube o Facebook después de abrir kywai, ya salen); si una sigue sin conectar, el mensaje de la
+tarjeta dice cuál y dónde conectarla («Redes de kywai»). Con Frost Glass, Amatista o Vidrio líquido la tarjeta es un
+cristal esmerilado (mucho desenfoque y un tinte denso del tema, clase `.pubCard`), con los grises más claros y las letras con contorno suave, para que se lea sobre cualquier fondo.
 
 Código: `src/main/publicar.ts` (orden, encargo al agente y lectura de la respuesta), `orchestratorSocial.ts`
 (`completePublicar`, `decidePublicarPost`, `publishAll`), `zernio.ts` (YouTube y Facebook) y `PublicarPostBlock` en
@@ -10127,6 +10183,8 @@ Los grises de descripciones y menús se aclaran dentro de Ajustes (variables `--
 todos los temas, también los de cristal. Conectores (Conectadas, Conecta una app, Integraciones propias, Webs como API) y
 Multimedia (Imágenes y vídeos, Estudio de vídeo) usan bloques plegables (`ui/settings/Fold.tsx`); las secciones de las demás
 pestañas se recogen con la misma animación (`Collapse`). Código: `ui/settings/SettingsDialog.tsx` y su `.module.css`.
+Los iconos de las burbujas (1.159.0) miden 18 px dentro de un círculo de 32 px: tamaño par en círculo par, para que caigan en píxeles
+enteros y queden en el centro exacto también en pantallas normales (con 17 px se corrían medio píxel).
 
 ### La rueda ⚙ y los Ajustes
 
@@ -10871,6 +10929,16 @@ El chat se lee como ChatGPT o Claude, sin «muro de letras»:
   En 1.147.0 se suman la galería de plantillas de la Pizarra, la vista previa ampliada, la tarjeta de «Hablar con
   kywai» (solo con cristal), la introducción guiada y la pantalla de reinicio. Quedan fuera, a propósito, lo que no es
   una ventana: el Estudio y el navegador (paneles a pantalla completa) y Amigos (panel lateral).
+- **Contraste de toda la interfaz (1.156.0, 1 dic 2026, pedido por el dueño):** se midieron 8.873 textos en los 16 temas
+  (Normal y Vidrio líquido; claro y oscuro) y 1.689 no llegaban al mínimo WCAG AA (4,5:1). Se arregló con variables comunes,
+  no ventana por ventana: `--text-3` (texto terciario) sube en cada tema a 4,5:1 sobre sus fondos; con cristal
+  (`[data-glass]`) se acerca a `--text-2`; `::placeholder` usa ese color en vez del gris del navegador; `--on-accent` es
+  la tinta de los botones rellenos de `--cyan` (nunca `color: var(--bg-*)`: dentro de las ventanas de cristal esos
+  fondos son transparentes y la letra desaparecía, como el botón «Invitar» de «Compartir la pizarra»); `--op-disabled`
+  (0,7) sustituye al 0,45 de los botones apagados; los colores de acento, aviso y «en vivo» de los temas claros se
+  oscurecen. El cristal común (`theme-liquido.css`: `--glass-fill`, `--glass-filter`, `--glass-head`, `--glass-sheet`)
+  es más difuminado (44 px) y menos transparente. `styles/contraste.test.ts` vigila que `--text-2`/`--text-3` y
+  `--on-accent` cumplan 4,5:1 en cada tema y que ninguna letra use un `--bg-*` como color.
 - **Letra e interlineado:** 15 px con interlineado 1,7 en el escritorio y la web (antes 14 px y 1,55). En Órbita el
   interlineado pasa a 1,55 veces la letra.
 - **Todo el ancho:** el texto de las respuestas ocupa todo el ancho del chat, igual que tus mensajes y las tarjetas
@@ -11649,6 +11717,9 @@ Código: `SourcePicker` e `InfoTip` en `ui/space/MusicPanel.tsx`. Las fuentes:
   Al elegir la pestaña salen todas; lo que escribas las filtra. En la carátula hay un enlace para apoyarlas.
 - **ytm-rs:** YouTube Music sin anuncios y con letras, con la app [ytm-rs](https://github.com/grapedjuice/ytm-rs) que
   kywai lleva por dentro desde la 1.36.0 (ver más abajo). Sustituye desde la 1.33.0 a la pestaña Spotifast (Spotify).
+  Desde la 1.153.0 la pestaña solo enseña ytm-rs: el reproductor de YouTube de kywai (vídeo, cola y luces) queda escondido y se pausa al
+  pasar a ella (antes salían dos reproductores a la vez). ytm-rs suena siempre en el equipo de la persona (la app de escritorio o
+  el cliente); en kywai cloud no corre (`KYWAI_CLOUD=1` la desactiva), y el vídeo de YouTube también se reproduce en tu equipo.
 
 La pestaña **Audius** se quitó en la 1.33.0 (lo pidió el dueño). Las canciones de Audius que quedaran en la cola salen
 de ella al abrir kywai, y quien la tuviera elegida vuelve a la pestaña YouTube. Órbita deja de enseñarla; un Órbita
@@ -12392,8 +12463,9 @@ trabajando, pensando o esperando. Es la capa visual que hace evidente que el equ
   sus mensajes y las de sus peticiones en marcha; un agente sin tarea, como quien coordina pensando el plan, cuenta si el
   chat tiene una petición en marcha); al cambiar de proyecto o de chat la pestaña pasa sola al equipo de ese, y la cabecera
   dice cuál es. La misma regla vale ahora para la tarjeta «Equipo en vivo». En la demo (sin chats) sale todo el equipo.
-  **Con «Agentes» apagado** (Ajustes → General) no hay «En vivo», igual que no hay 3D / 2D ni la tarjeta: si estaba abierta,
-  se cierra. Sale del registro real de la tarea (`TraceEntry`, el mismo de «Ver lo que hizo»): los pasos nuevos llegan por los
+  **«En vivo» no depende del interruptor «Agentes»** (Ajustes → General, desde 1.150.0): con él apagado no hay 3D / 2D ni la
+  tarjeta, pero el botón «En vivo» sigue en la barra (solo con el icono si la ventana es estrecha) y la pantalla se abre sobre
+  el fondo de ondas. Sale del registro real de la tarea (`TraceEntry`, el mismo de «Ver lo que hizo»): los pasos nuevos llegan por los
   eventos `task.trace` (se guardan los últimos 30 de las 12 tareas más recientes en `liveTrace`; lo que falte, también de
   quien ya terminó, se pide al registro de su tarea) y lo anterior se pide una vez al abrir. Lo único «de adorno» es la
   velocidad del tecleo: lo que ya llegó se enseña a unos 120 caracteres por segundo y se acelera si va atrás, y lo escrito
