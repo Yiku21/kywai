@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { AUDITORIA, FECHA_COMPARACION } from './auditoria.mjs'
+import { terminar } from './frases.mjs'
 
 const AQUI = dirname(fileURLToPath(import.meta.url))
 const leer = (nombre, porDefecto) => { try { return JSON.parse(readFileSync(join(AQUI, nombre), 'utf8')) } catch { return porDefecto } }
@@ -17,7 +18,7 @@ export const HAY_FUNDADOR = Boolean(FUNDADOR.nombre && FUNDADOR.historia)
 const texto = (v, lang) => (v && typeof v === 'object') ? (v[lang] ?? v.en ?? Object.values(v)[0] ?? '') : (v ?? '')
 
 export const ORGANIZACION = (sitio) => ({
-  '@type': 'Organization', '@id': sitio + '#organizacion', name: 'kywai', url: sitio,
+  '@type': 'Organization', '@id': sitio + '#organizacion', name: 'kywai', alternateName: ['kywai.app', 'kywai AI'], url: sitio,
   logo: sitio + 'assets/apple-touch-icon.png',
   // Solo perfiles que el proyecto tiene de verdad. Añadir aquí LinkedIn, X, YouTube, Product Hunt o G2 cuando existan.
   sameAs: ['https://github.com/Yiku21/kywai', 'https://github.com/Yiku21', 'https://ko-fi.com/yilsander'],
@@ -47,7 +48,7 @@ const OTRAS = ['conductor', 'paradev', 'cursor']
 export function renderVs(clave, { lang, esc, url, urlDescargas, urlPrecios }) {
   const V = AUDITORIA[lang].vs, c = V[clave], nombre = c.name
   const lista = items => `<ul class="vs-list">${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>`
-  const filas = c.rows.map(([etiqueta, ellos, kywai]) => `<tr><th scope="row">${esc(etiqueta)}</th><td>${esc(ellos)}</td><td>${esc(kywai)}</td></tr>`).join('')
+  const filas = c.rows.map(([etiqueta, ellos, kywai]) => `<tr><th scope="row">${esc(etiqueta)}</th><td>${esc(terminar(lang, ellos))}</td><td>${esc(terminar(lang, kywai))}</td></tr>`).join('')
   const otras = OTRAS.filter(o => o !== clave).map(o => `<a class="text-link" href="${url('vs-' + o)}">${esc(V[o].title)} →</a>`).join('')
   return `<section class="vs-page"><div class="wrap"><div class="vs-choose"><article><h2>${esc(V.ifThem.replace('%t', nombre))}</h2>${lista(c.them)}</article><article class="vs-kywai"><h2>${esc(V.ifKywai)}</h2>${lista(c.kywai)}</article></div>`
     + `<h2>${esc(V.facts)}</h2><div class="compare-scroll" role="region" aria-label="${esc(V.facts)}" tabindex="0"><table class="compare-table vs-table"><thead><tr><td></td><th scope="col">${esc(nombre)}</th><th scope="col">kywai</th></tr></thead><tbody>${filas}</tbody></table></div>`
@@ -64,7 +65,9 @@ export function renderAcerca({ lang, esc, base, urlActualizaciones }) {
 // Datos estructurados de cada página, en un solo grafo con la Organización.
 export function grafoJson({ sitio, dir, idioma, esInicio, id, title, description, release, pricing, AUD }) {
   const org = ORGANIZACION(sitio), grafo = [org]
-  const pagina = { '@type': esInicio ? 'SoftwareApplication' : 'WebPage', name: title, url: sitio + dir, description, inLanguage: idioma.hreflang }
+  // En la portada el producto se llama «kywai» (no el título largo de la página): así Google asocia el nombre kywai con kywai.app y no con otras marcas parecidas (kywai.com es otra empresa).
+  const pagina = { '@type': esInicio ? 'SoftwareApplication' : 'WebPage', name: esInicio ? 'kywai' : title, url: sitio + dir, description, inLanguage: idioma.hreflang }
+  if (esInicio) grafo.push({ '@type': 'WebSite', '@id': sitio + '#sitio', name: 'kywai', alternateName: ['kywai.app', 'kywai AI'], url: sitio, inLanguage: idioma.hreflang, publisher: { '@id': org['@id'] } })
   if (esInicio) Object.assign(pagina, { applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux, Android', license: 'https://github.com/Yiku21/kywai/blob/master/LICENSE', isAccessibleForFree: true, downloadUrl: release, codeRepository: 'https://github.com/Yiku21/kywai', publisher: { '@id': org['@id'] } })
   else pagina.isPartOf = { '@id': org['@id'] }
   const faq = lista => ({ '@type': 'FAQPage', mainEntity: lista.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })

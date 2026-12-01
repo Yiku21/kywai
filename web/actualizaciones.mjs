@@ -2,6 +2,7 @@
 // al día sincronizar-actualizaciones.mjs). Los textos de la página y los hitos van en los 6 idiomas; los cambios anteriores
 // al 20 nov 2026 solo existen en español y salen así (con lang="es") en los demás idiomas.
 import { readFileSync } from 'node:fs'
+import { terminar } from './frases.mjs'
 
 const DATOS = JSON.parse(readFileSync(new URL('./actualizaciones.json', import.meta.url), 'utf8')).dias
 
@@ -75,14 +76,15 @@ const DIA_NOMBRE = (lang, fecha) => new Intl.DateTimeFormat(lang, { day: 'numeri
 export function renderActualizaciones({ a, lang, esc, releases, base }) {
   const total = DATOS.reduce((suma, d) => suma + d.n.length, 0)
   const primero = DATOS.at(-1).f
-  const texto = (obj) => {
+  // `cierre`: pone el punto final a los títulos de cada cambio (si no, toda la lista cuenta como una sola frase).
+  const texto = (obj, cierre = false) => {
     if (!obj) return ''
     const propio = obj[lang]
-    if (propio) return esc(propio)
+    if (propio) return esc(cierre ? terminar(lang, propio) : propio)
     // Sin traducción: el español, marcado como tal para que los lectores de pantalla lo lean bien.
-    return lang === 'es' ? esc(obj.es) : `<span lang="es">${esc(obj.es)}</span>`
+    return lang === 'es' ? esc(cierre ? terminar('es', obj.es) : obj.es) : `<span lang="es">${esc(cierre ? terminar('es', obj.es) : obj.es)}</span>`
   }
-  const hitos = HITOS.map(([fecha, t]) => `<li><time datetime="${fecha}">${esc(DIA_NOMBRE(lang, fecha))}</time><span>${esc(t[lang] || t.es)}</span></li>`).join('')
+  const hitos = HITOS.map(([fecha, t]) => `<li><time datetime="${fecha}">${esc(DIA_NOMBRE(lang, fecha))}</time><span>${esc(terminar(lang, t[lang] || t.es))}</span></li>`).join('')
   const meses = [...new Set(DATOS.map(d => d.f.slice(0, 7)))]
   const salto = meses.map(m => `<a href="#mes-${m}">${esc(MESES_NOMBRE(lang, m))}</a>`).join('')
   let abiertos = 0
@@ -92,9 +94,9 @@ export function renderActualizaciones({ a, lang, esc, releases, base }) {
       const cuenta = d.n.length
       const items = d.n.map(e => {
         const etiqueta = e.so === 'nube' ? `<em class="upd-tag">${esc(a.cloud)}</em>` : e.so === 'equipo' ? `<em class="upd-tag">${esc(a.device)}</em>` : ''
-        if (e.t === 'd') return `<li class="upd-card" data-t="d"><h4>${texto(e.ti)}</h4>${e.tx ? `<p>${texto(e.tx)}</p>` : ''}${etiqueta}</li>`
+        if (e.t === 'd') return `<li class="upd-card" data-t="d"><h4>${texto(e.ti, true)}</h4>${e.tx ? `<p>${texto(e.tx, true)}</p>` : ''}${etiqueta}</li>`
         const version = e.v ? `<code>v${esc(e.v)}</code>` : ''
-        return `<li class="upd-line" data-t="${e.t}">${e.t === 'a' ? `<b class="upd-fix">${esc(a.fix)}</b>` : ''}${version}<span>${texto(e.ti)}</span>${etiqueta}</li>`
+        return `<li class="upd-line" data-t="${e.t}">${e.t === 'a' ? `<b class="upd-fix">${esc(a.fix)}</b>` : ''}${version}<span>${texto(e.ti, true)}</span>${etiqueta}</li>`
       }).join('')
       return `<details class="upd-day"${abierto ? ' open' : ''}><summary><time datetime="${d.f}">${esc(DIA_NOMBRE(lang, d.f))}</time><span class="upd-count">${cuenta}</span></summary><ul>${items}</ul></details>`
     }).join('')

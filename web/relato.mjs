@@ -93,8 +93,8 @@ export function renderRelato({ r, lang, base, esc }) {
   const pasos = r.steps.map(([t, p], i) => `<li class="rl-paso${i === 3 ? ' on' : ''}" data-paso="${i + 1}"><span class="rl-num" aria-hidden="true">${i + 1}</span><div><h3>${esc(t)}</h3><p>${esc(p)}</p></div></li>`).join('')
   const agentes = AGENTES.map((id, i) => `<div class="rl-ag rl-ag-${id}"><img class="rob" src="${base}assets/peluche/${id}.webp" alt="" width="200" height="190" loading="lazy" decoding="async"><b>${esc(r.agents[i][0])}</b><span class="rl-tarea">${esc(r.agents[i][1])}</span><span class="rl-barra"><i></i></span><small><em class="rl-haciendo">${esc(r.agents[i][2])}</em><em class="rl-hecho">✓</em></small></div>`).join('')
   const salidas = [
-    `<img src="${base}assets/${MINIATURAS[0]}" alt="" width="360" height="225" loading="lazy" decoding="async"><i>PNG</i>`,
-    `<img src="${base}assets/${MINIATURAS[1]}" alt="" width="360" height="225" loading="lazy" decoding="async"><i>MP4</i><u aria-hidden="true"></u>`,
+    `<img src="${base}assets/${MINIATURAS[0]}" alt="${esc(r.outs[0])}" width="360" height="225" loading="lazy" decoding="async"><i>PNG</i>`,
+    `<img src="${base}assets/${MINIATURAS[1]}" alt="${esc(r.outs[1])}" width="360" height="225" loading="lazy" decoding="async"><i>MP4</i><u aria-hidden="true"></u>`,
     `<span class="rl-pdf" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><i>PDF</i>`,
   ].map((c, i) => `<div class="rl-out rl-out-${AGENTES[i]}">${c}<b>${esc(r.outs[i])}</b></div>`).join('')
   return `<section class="section relato-sec" id="relato-sec" aria-labelledby="relato-h"><div class="wrap"><div class="section-head relato-cab"><p class="eyebrow">${esc(r.kicker)}</p><h2 id="relato-h">${esc(r.title)}</h2></div></div>`

@@ -12,11 +12,13 @@ import { ESCAPARATE, renderEscaparate } from './escaparate.mjs'
 import { renderPorque } from './porque.mjs'
 import { GUIAS, renderGuias } from './guias.mjs'
 import { COMPOSIO } from './composio.mjs'
+import { crearAlts, comprobarAlts } from './alts.mjs'
+import { fechasDePaginas } from './fechas.mjs'
 import { VISUALES, renderVisual } from './visuales.mjs'
 import { RECORRIDO, renderRecorrido } from './recorrido.mjs'
 import { ACTUALIZACIONES, renderActualizaciones } from './actualizaciones.mjs'
 import { RELATO, renderRelato } from './relato.mjs'
-import { filaPeluches } from './peluche.mjs'
+import { filaPeluches, PELUCHES, TEXTO_PELUCHES } from './peluche.mjs'
 import { AUDITORIA } from './auditoria.mjs'
 import { SEO, SEO_LEGAL, DEFINICIONES, comprobarSeo } from './seo.mjs'
 import { renderTestimonios, renderPreciosExtra, renderPolitica, renderVs, renderAcerca, grafoJson, llmsTxt, ORGANIZACION, FUNDADOR } from './auditoria-paginas.mjs'
@@ -34,6 +36,10 @@ const catalogoVisual=JSON.parse(readFileSync(join(AQUI,'catalogo-visual.json'),'
 const RIBBON_NAMES={claude:'Claude Code',gemini:'Gemini CLI',muse:'Muse Code',lmstudio:'LM Studio',ollama:'Ollama'}
 const RIBBON_FIRST=['claude','codex','gemini','copilot','cursor','hermes','openclaw','qwen-code','ollama','lmstudio','deepseek','grok','mistral-vibe','kimi','opencode','aider','goose','cline','antigravity','kiro']
 const RIBBON=(()=>{const all=[...catalogoVisual.agents.map(a=>a.id),'lmstudio','ollama'];const order=[...RIBBON_FIRST.filter(id=>all.includes(id)),...all.filter(id=>!RIBBON_FIRST.includes(id))];return order.map(id=>[id,RIBBON_NAMES[id]||[...catalogoVisual.agents].find(a=>a.id===id).name])})()
+// Texto alternativo de logos y peluches (auditoría SEO c_image_alt): ver alts.mjs.
+const rellenarAlts=crearAlts({peluches:PELUCHES,agentes:RIBBON,composio:JSON.parse(readFileSync(join(AQUI,'composio-catalogo.json'),'utf8')).items,modeloLocal:Object.fromEntries(Object.entries(TEXTO_PELUCHES).map(([l,t])=>[l,t.local]))})
+const htmlGenerado=[]
+const VERIFICACION=(()=>{try{return JSON.parse(readFileSync(join(AQUI,'verificacion.json'),'utf8'))}catch{return {}}})()
 const plantilla = readFileSync(join(AQUI,'plantilla.html'),'utf8')
 const logo = readFileSync(join(AQUI,'assets/kywai-logo.svg'),'utf8')
 const logoViewBox = logo.match(/viewBox="([^"]+)"/)[1]
@@ -163,12 +169,15 @@ for(const idioma of IDIOMAS) {
     html=html.replace(/\{\{([\w.]+)\}\}/g,(match,key)=>{if(!(key in values))throw Error(`Hueco sin valor: ${match}`);return values[key]})
     html=html.replace(/href="#(how|ideas|features|extensions|studio|capabilities|anywhere|download|install|video)"/g,(_,id)=>`href="${hashLinks[id]}"`)
     html=html.replace(/((?:\.\.\/)*assets\/[\w/.-]+\.(?:jpg|png|webp|svg|mp4|woff2|css|js))(?=["')])/g,ruta=>ruta+'?v='+huella(ruta.replace(/^(\.\.\/)+/,'')))
+    // Verificación de la propiedad en Search Console y Bing Webmaster (tokens en web/verificacion.json; vacíos, no sale nada).
+    if(pagina.id==='inicio'&&idioma.code==='en'){const v=[VERIFICACION.google&&`<meta name="google-site-verification" content="${esc(VERIFICACION.google)}">`,VERIFICACION.bing&&`<meta name="msvalidate.01" content="${esc(VERIFICACION.bing)}">`].filter(Boolean).join('\n');if(v)html=html.replace('</head>',v+'\n</head>')}
+    html=rellenarAlts(html,idioma.code);htmlGenerado.push([dir||'/',html])
     seoPaginas.push({lang:idioma.code,id:pagina.id,titulo:title,descripcion:description,h1:(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1]||'').replace(/<[^>]+>/g,'')})
     const destino=join(SALIDA,dir,'index.html');mkdirSync(dirname(destino),{recursive:true});writeFileSync(destino,html)
   }
 }
 {
-  const fallos=comprobarSeo([...seoPaginas,...seoLegal])
+  const fallos=[...comprobarSeo([...seoPaginas,...seoLegal]),...comprobarAlts(htmlGenerado)]
   if(fallos.length)throw Error('SEO (web/seo.mjs):\n'+fallos.join('\n'))
   const rutas=Object.fromEntries(PAGINAS.map(p=>[p.id,dirDe(IDIOMAS[0],p)]))
   writeFileSync(join(SALIDA,'llms.txt'),llmsTxt({sitio:SITIO,agentes:RIBBON.length,paginas:rutas}))
@@ -180,7 +189,13 @@ if(!PREVIEW) {
   const cambioWeb=fechaGit('.',':(exclude)actualizaciones.json',':(exclude)descargas.json',':(exclude)dist',':(exclude)preview')
   const modificada=p=>p.id==='actualizaciones'?maxFecha(cambioWeb,fechaGit('actualizaciones.json')):p.id==='descargas'?maxFecha(cambioWeb,fechaGit('descargas.json')):cambioWeb
   const lastmod=f=>f?`<lastmod>${f}</lastmod>`:''
-  const urls=PAGINAS.flatMap(p=>IDIOMAS.map(i=>`  <url><loc>${SITIO}${dirDe(i,p)}</loc>${lastmod(modificada(p))}${IDIOMAS.map(o=>`<xhtml:link rel="alternate" hreflang="${o.hreflang}" href="${SITIO}${dirDe(o,p)}"/>`).join('')}</url>`))
+  // Fecha propia de cada página (fechas.mjs): solo cambia cuando cambia su contenido. Con --fechas (el flujo «Publicar web») se renueva el manifiesto.
+  const ARCHIVO_FECHAS=join(AQUI,'fechas-paginas.json')
+  const previoFechas=(()=>{try{return JSON.parse(readFileSync(ARCHIVO_FECHAS,'utf8'))}catch{return {}}})()
+  const hoy=git('log','-1','--format=%cs')||new Date().toISOString().slice(0,10)
+  const {fechas:fechaPagina,manifiesto}=fechasDePaginas(htmlGenerado,previoFechas,hoy,process.argv.includes('--fechas')&&HISTORIAL)
+  if(process.argv.includes('--fechas')&&HISTORIAL)writeFileSync(ARCHIVO_FECHAS,JSON.stringify(manifiesto,null,1)+'\n')
+  const urls=PAGINAS.flatMap(p=>IDIOMAS.map(i=>`  <url><loc>${SITIO}${dirDe(i,p)}</loc>${lastmod(fechaPagina[dirDe(i,p)||'/']||modificada(p))}${IDIOMAS.map(o=>`<xhtml:link rel="alternate" hreflang="${o.hreflang}" href="${SITIO}${dirDe(o,p)}"/>`).join('')}</url>`))
   urls.push(...['terminos','privacidad'].map(p=>`  <url><loc>${SITIO}${p}/</loc>${lastmod(fechaGit(`legal/${p}.html`))}</url>`))
   writeFileSync(join(SALIDA,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`)
   // La 404 también carga la analítica: GitHub Pages no admite reglas de redirección y, así, los enlaces cortos de HeyCatch (/a … /9) se reenvían desde aquí.
