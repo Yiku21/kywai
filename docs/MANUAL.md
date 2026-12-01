@@ -12167,6 +12167,57 @@ Detalles que antes fallaban (23 nov 2026):
 
 Código: `scene/WorkFx.tsx` (pantalla, aro, hilo y chispas, dentro del grupo del robot: si se mueve, va con él).
 
+### Equipo en vivo (agentes trabajando a la vez, con cursores)
+
+Sobre el espacio (3D, 2D y cristal), abajo a la izquierda, sale la tarjeta **«Equipo en vivo»** mientras haya agentes
+trabajando, pensando o esperando. Es la capa visual que hace evidente que el equipo trabaja a la vez y coordinado:
+
+- **Tira de agentes**: una pastilla por agente, de su color (el del agente; si es morado o lo lleva otro a la vez se
+  cambia por uno de la paleta de kywai: azul, verde, naranja, rojo, turquesa o ámbar, nunca morado) con su nombre, lo que
+  hace («Editando pagos.ts», «Ejecutando», «En la web», «Esperando a Gemini») y hace cuánto. Punteada si lleva más de 30 s
+  sin contar nada («callado»). Pulsarla abre la ficha del agente.
+- **Escenario**: una fila por cada archivo que se está tocando (más «Terminal», «Web», «Pensando» o «Esperando» para quien
+  no está en un archivo) y, sobre la fila, el **cursor** del agente con su nombre, que **se desliza** a la fila nueva cuando
+  cambia de archivo. Cada vez que el agente hace algo nuevo, el cursor lanza una onda; al editar, parpadea un cursor de
+  texto. Los puntos pequeños de la fila son agentes que pasaron por ese archivo hace menos de un minuto. Si dos agentes
+  están en el mismo archivo (o lo tocaron hace poco), la fila se marca en naranja con un aviso y la cabecera cuenta los
+  choques. Pulsar una fila de archivo lo abre en la vista previa.
+- **En el visor de archivos**: si el archivo abierto lo está tocando un agente, el visor muestra su cursor con el nombre
+  («Claude · editando») y un borde de su color; los que pasaron hace poco salen apagados.
+- **Siempre real**: nada se anima por adorno. Sale de lo que los agentes ya cuentan (`AgentRuntime`, `Task.lastActivity`,
+  `Task.lastFile`, `Task.trail`): no gasta modelo, ni servidor, ni créditos. Un cursor solo está donde el agente de verdad
+  tocó algo por última vez. «Efectos reducidos» quita deslizamientos, ondas y parpadeos.
+- **Ajustes**: la cabecera de la tarjeta la pliega a solo la tira (se recuerda), y «⋯» → «Equipo en vivo» la enciende o
+  apaga en este dispositivo (`aicowork.equipoEnVivo`; de serie, encendida).
+
+- **Pantalla en vivo (a la derecha)**: el botón **«En vivo»** de la cabecera de la tarjeta abre a la derecha, en el sitio de
+  la vista previa de archivos, una pantalla por agente que trabaja, con lo que hace *literalmente*: si escribe o edita un
+  archivo, su ruta y el código que va escribiendo (las ediciones se ven como diff: verde lo que añade, rojo lo que quita);
+  si ejecuta un comando, un terminal con el comando y lo que devuelve, y «Ejecutando…», «Salió bien» o «Falló»; si piensa
+  o responde, su texto. En cada pantalla va el **cursor** del agente (barra de su color con su nombre al lado) en el punto
+  donde escribe, y el texto se **teclea** al llegar. Sale del registro real de la tarea (`TraceEntry`, el mismo de «Ver lo
+  que hizo»): los pasos nuevos llegan por los eventos `task.trace` (se guardan los últimos 30 de las 12 tareas más recientes
+  en `liveTrace`) y lo anterior se pide una vez al abrir. Lo único «de adorno» es la velocidad del tecleo: lo que ya llegó
+  se enseña a unos 120 caracteres por segundo y se acelera si va atrás, y lo escrito antes de abrir el panel sale de golpe;
+  nunca se enseña nada que no exista. «Efectos reducidos» lo enseña de golpe y sin parpadeo. Ampliar y cerrar funcionan
+  como en cualquier vista previa. Con la interfaz **Vidrio líquido** (o Frost Glass) la ventana no es sólida: es vidrio
+  translúcido (desenfoque, borde de luz y sombra del tema, `--glass-*`) y se ve el espacio a través de ella; solo el terminal
+  queda oscuro para leer el comando. Código: `shared/liveScreen.ts` (probado), `lib/useLiveScreens.ts`,
+  `lib/useTypewriter.ts` y `ui/preview/LiveScreens.tsx`.
+  En **Órbita y el iPhone** la misma pantalla va dentro de la tarjeta «Equipo en vivo»: tocar a un agente de la tira abre su
+  pantalla (código que escribe o comando que ejecuta, con su cursor y su nombre) con el mismo código de lógica
+  (`ui/space/LiveScreen.kt` + `LiveScreenView.kt`, probada con `LiveScreenTest`; `KywaiCore/LiveScreen.swift` +
+  `ios/App/Views/LiveScreenView.swift`, con `LiveScreenTests`). Usan los últimos pasos que ya trae cada tarea en la
+  instantánea (`trace`).
+- **Órbita (Android)**: la misma tarjeta en «Espacio digital», bajo el título, con la misma lógica (`ui/space/LiveTeam.kt`,
+  probada con `LiveTeamTest`; la tarjeta es `ui/space/LiveTeamCard.kt`): tira de agentes que se desliza de lado, filas de
+  archivos, cursor con nombre que se desliza, aviso naranja de choque, y se pliega al tocar su cabecera. Se oculta al
+  abrir la ficha de un agente o de una zona.
+
+Código: lógica pura y probada en `shared/livePresence.ts` (colores, clasificar la acción, escenario, choques, quién está
+en un archivo); `lib/useLivePresence.ts`, `ui/space/LivePresence.tsx` y `ui/preview/LiveFileCursors.tsx`. No confundir con
+«Equipo en vivo» de proyectos compartidos entre personas (PR #558), que mostrará lo que hacen los agentes de otras personas.
+
 ### Espacio 2D
 
 En la cabecera del espacio hay un interruptor **3D / 2D**. En 2D el tema que tengas puesto se ve dibujado, como un
