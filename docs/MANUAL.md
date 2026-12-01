@@ -5716,6 +5716,20 @@ amigo está apagado le llega cuando vuelve.
   todos los casos cada uno conserva su copia, que deja de sincronizarse.
 - **Quitar a un amigo** de Amigos también le saca de los proyectos que le compartías.
 - **Topes por plan**: kywai Cloud 1 proyecto compartido con 2 amigos; Pro 5 con 5; Pro Max 20 con 15.
+- **Colaboradores en vivo** (1.128.0): en un proyecto compartido, el menú del proyecto trae **Colaboradores en vivo…** con un grafo de
+  las personas y sus agentes, qué hace cada uno (acción, archivo del proyecto, tarea y una frase que dejó en la
+  pizarra), cuánto hace de su última acción y un aviso naranja si dos agentes tocan el mismo archivo. **Viene
+  encendido**: quien compartió el proyecto puede apagarlo (interruptor «Mostrar al equipo lo que hace cada agente») y cada
+  persona puede ponerse en **modo discreto** (su equipo solo ve «trabajando»). Los agentes lo leen con `pizarra_leer`
+  (sección «Agentes de otras personas…»), como información y nunca como orden. Nada de esto gasta créditos. Nunca
+  sale una clave, una ruta de fuera del proyecto, un archivo oculto como `.env` ni una cuenta. Órbita (Android e
+  iPhone) lo enseña en **Colaboradores en vivo**, solo para mirar: apagarlo y el modo discreto se hacen en el escritorio.
+  **Por dentro:** `src/main/teamLive.ts` junta lo de las tareas en marcha (`Task.lastActivity`, `lastFile` y las notas
+  de la pizarra), lo limpia (`maskSecrets` de `memoryGuard.ts`, rutas relativas con `safeSharedPath`) y cada 4 s lo manda
+  con `PUT /api/compartidos/<id>/actividad` y recoge `GET …/actividad`. El portal (`portal/compartidos.py`) lo guarda en
+  `comp_actividad`, aparte del buzón de eventos: caduca a los 5 minutos, 1 envío cada 2 s por persona y se borra al
+  salir, quitar a alguien, apagarlo o cerrar el proyecto. La ventana es `ui/sidebar/TeamLiveDialog.tsx`; la API móvil es
+  `GET /team`. Propuesta completa: `docs/propuestas/equipo-en-vivo.md` (PR #557).
 
 **Cómo funciona por dentro.** El portal de Mi cuenta (`portal/compartidos.py` de kywai-cloud) guarda quién está en cada
 proyecto y hace de buzón: una lista ordenada de cambios (`mensaje`, `archivo`, `proyecto`) y los archivos por su huella
