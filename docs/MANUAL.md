@@ -12218,6 +12218,23 @@ Código: lógica pura y probada en `shared/livePresence.ts` (colores, clasificar
 en un archivo); `lib/useLivePresence.ts`, `ui/space/LivePresence.tsx` y `ui/preview/LiveFileCursors.tsx`. No confundir con
 «Equipo en vivo» de proyectos compartidos entre personas (PR #558), que mostrará lo que hacen los agentes de otras personas.
 
+### Interruptor «Agentes» (quitar el 3D y el 2D)
+
+En **Ajustes → General → Apariencia** hay un interruptor **«Agentes»**, encendido de serie (se guarda en cada
+dispositivo, `aicowork.agentes`; la lógica está en `lib/agentsPref.ts`). Apagado:
+
+- No se dibuja el espacio de los agentes, ni en 3D ni en 2D, y tampoco la tarjeta «Equipo en vivo», el aviso de vista
+  ni el panel de selección de agentes (`App.tsx`). Con el 3D apagado no se carga Three.js.
+- En su sitio queda el **fondo de ondas de seda estilo PSP** (`ui/glass/GlassBackdrop.tsx`, con la velocidad y el color
+  de «Fondo de cristal»): detrás de todo con el cristal puesto, y dentro del panel del espacio con los demás temas.
+- De la barra del espacio (`SpaceHeader`) se quitan el botón 3D / 2D, la pestaña «Espacio», el punto «En vivo» y la
+  opción «Equipo en vivo» de «⋯»; y de los controles de abajo a la derecha (`BottomBar`) los de cámara: solo queda la
+  pantalla completa. Amigos, kywai Colab y la música siguen: sin la pestaña «Espacio», pulsar otra vez la pestaña
+  abierta la cierra y vuelve a las ondas.
+
+Órbita (Android) ya tiene el suyo, «Ver el espacio 3D», que quita el mundo y deja el fondo de ondas; el iPhone no tiene
+espacio 3D ni 2D, así que no necesita este interruptor.
+
 ### Espacio 2D
 
 En la cabecera del espacio hay un interruptor **3D / 2D**. En 2D el tema que tengas puesto se ve dibujado, como un
