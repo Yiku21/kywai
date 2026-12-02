@@ -67,6 +67,7 @@ const HITOS = [
   ['2026-11-28', { es: 'kywai Video, Imagen y Música en pantalla completa', en: 'kywai Video, Image and Music on a full screen', pt: 'kywai Video, Imagem e Música em tela cheia', fr: 'kywai Video, Image et Musique en plein écran', zh: '全屏的 kywai 视频、图片和音乐', hi: 'पूरी स्क्रीन पर kywai वीडियो, इमेज और म्यूज़िक' }],
   ['2026-11-29', { es: 'Hilos, ECC y Watch de serie, prueba de kywai Cloud con 7 días gratis y la app de Mac firmada y notarizada por Apple', en: 'Threads, ECC and Watch built in, a 7-day free trial of kywai Cloud and the Mac app signed and notarized by Apple', pt: 'Threads, ECC e Watch de série, teste de 7 dias grátis do kywai Cloud e o app do Mac assinado e notarizado pela Apple', fr: 'Fils, ECC et Watch intégrés, essai de 7 jours gratuits de kywai Cloud et l’app Mac signée et notariée par Apple', zh: '内置的线程、ECC 和 Watch，kywai Cloud 7 天免费试用，以及经 Apple 签名并公证的 Mac 应用', hi: 'थ्रेड, ECC और Watch पहले से शामिल, kywai Cloud का 7 दिन का मुफ़्त ट्रायल, और Apple से साइन और नोटराइज़ हुआ Mac ऐप' }],
   ['2026-11-30', { es: 'El coordinador reparte el trabajo en piezas entre varios agentes a la vez', en: 'The coordinator splits the work into pieces for several agents at once', pt: 'O coordenador divide o trabalho em partes para vários agentes ao mesmo tempo', fr: 'Le coordinateur répartit le travail en morceaux entre plusieurs agents à la fois', zh: '协调者把工作拆成几块，同时交给多个智能体', hi: 'कोऑर्डिनेटर काम को टुकड़ों में बाँटकर कई एजेंटों को एक साथ देता है' }],
+  ['2026-12-01', { es: 'kywai Colab en la web, «Te necesita» que se resuelve en el propio aviso y el Agente kywai con terminal', en: 'kywai Colab on the web, “Needs you” notices you settle right in the notice, and the kywai Agent with a terminal', pt: 'kywai Colab na web, «Precisa de você» resolvido no próprio aviso e o Agente kywai com terminal', fr: 'kywai Colab sur le web, « A besoin de vous » qui se règle dans l’avis même, et l’Agent kywai avec un terminal', zh: '网页版 kywai Colab、在通知里直接解决的“需要你”，以及带终端的 kywai 智能体', hi: 'वेब पर kywai Colab, सूचना में ही सुलझने वाला «आपकी ज़रूरत», और टर्मिनल वाला kywai एजेंट' }],
 ]
 
 const MESES_NOMBRE = (lang, fecha) => new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(fecha + '-01T00:00:00Z'))
@@ -94,8 +95,8 @@ export function renderActualizaciones({ a, lang, esc, releases, base }) {
       const cuenta = d.n.length
       const items = d.n.map(e => {
         const etiqueta = e.so === 'nube' ? `<em class="upd-tag">${esc(a.cloud)}</em>` : e.so === 'equipo' ? `<em class="upd-tag">${esc(a.device)}</em>` : ''
-        if (e.t === 'd') return `<li class="upd-card" data-t="d"><h4>${texto(e.ti, true)}</h4>${e.tx ? `<p>${texto(e.tx, true)}</p>` : ''}${etiqueta}</li>`
-        const version = e.v ? `<code>v${esc(e.v)}</code>` : ''
+        const version = e.v ? `<code class="upd-v">v${esc(e.v)}</code>` : ''
+        if (e.t === 'd') return `<li class="upd-card" data-t="d">${version}<h4>${texto(e.ti, true)}</h4>${e.tx ? `<p>${texto(e.tx, true)}</p>` : ''}${etiqueta}</li>`
         return `<li class="upd-line" data-t="${e.t}">${e.t === 'a' ? `<b class="upd-fix">${esc(a.fix)}</b>` : ''}${version}<span>${texto(e.ti, true)}</span>${etiqueta}</li>`
       }).join('')
       return `<details class="upd-day"${abierto ? ' open' : ''}><summary><time datetime="${d.f}">${esc(DIA_NOMBRE(lang, d.f))}</time><span class="upd-count">${cuenta}</span></summary><ul>${items}</ul></details>`

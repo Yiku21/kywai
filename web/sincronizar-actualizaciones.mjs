@@ -5,6 +5,10 @@
 //   · CHANGELOG.md: el registro de octubre al 13 nov 2026 (solo en español).
 //   · git log: los títulos de los cambios del 14 al 19 nov (solo en español; los títulos están escritos para el usuario).
 // Lo de antes del 20 nov no cambia nunca: si el código no trae su historial (clon superficial), se conserva lo que ya hay.
+// Versión y día de cada nota: los del commit que la llevó a master (la versión de package.json en ese commit y la
+// fecha en hora de Chicago). Así cada cambio dice en qué versión salió y el día en que llegó de verdad. Sin historial
+// de git se conserva la versión que ya tenía la nota en actualizaciones.json.
+// Lo lanza solo el flujo «Historial de cambios» (.github/workflows/historial-de-cambios.yml) en cada despliegue.
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -28,13 +32,51 @@ const carpeta = join(CODIGO, 'src/shared/notasDeParche')
 for (const archivo of readdirSync(carpeta).filter(f => f.endsWith('.ts'))) notas.push((await import(pathToFileURL(join(carpeta, archivo)))).default)
 notas.push(...(await import(pathToFileURL(join(CODIGO, 'src/shared/patchNotesAnteriores.ts')))).NOTAS_ANTERIORES)
 const TIPO = { destacado: 'd', mejora: 'm', arreglo: 'a' }
+
+// Qué commit de master trajo cada nota (por id). Las sueltas, por el archivo; las anteriores, por su línea «id:» en patchNotes.ts.
+const git = args => execFileSync('git', ['-C', CODIGO, ...args], { encoding: 'utf8', maxBuffer: 1 << 28 })
+const llegada = new Map() // id → { sha, cuando }
+try {
+  const CABEZA = /^@([0-9a-f]{40}) (\S+)$/
+  let actual = null
+  for (const linea of git(['log', 'HEAD', '--first-parent', '--diff-merges=first-parent', '--reverse', '-p', '--format=@%H %cI', '--', 'src/shared/patchNotes.ts']).split('\n')) {
+    const c = CABEZA.exec(linea)
+    if (c) { actual = { sha: c[1], cuando: c[2] }; continue }
+    const id = /^\+\s+id: '([^']+)'/.exec(linea)
+    if (id && actual && !llegada.has(id[1])) llegada.set(id[1], actual)
+  }
+  actual = null
+  for (const linea of git(['log', 'HEAD', '--first-parent', '--diff-merges=first-parent', '--reverse', '--diff-filter=A', '--name-only', '--format=@%H %cI', '--', 'src/shared/notasDeParche']).split('\n')) {
+    const c = CABEZA.exec(linea)
+    if (c) { actual = { sha: c[1], cuando: c[2] }; continue }
+    const archivo = /notasDeParche\/(.+)\.ts$/.exec(linea)
+    if (archivo && actual && !llegada.has(archivo[1])) llegada.set(archivo[1], actual)
+  }
+} catch {
+  console.warn('Sin historial de git: las notas conservan la versión que ya tenían')
+}
+const versiones = new Map()
+const versionEn = sha => {
+  if (!versiones.has(sha)) {
+    let v = null
+    try { v = JSON.parse(git(['show', `${sha}:package.json`])).version } catch {}
+    versiones.set(sha, /^[1-9]\d*\.\d+\.\d+$/.test(v ?? '') ? v : null)
+  }
+  return versiones.get(sha)
+}
+const diaChicago = cuando => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(cuando))
+const versionPrevia = new Map() // título en español → versión que ya tenía (para clones sin historial)
+for (const dia of previo.dias) for (const e of dia.n) if (e.v && e.ti?.es) versionPrevia.set(e.ti.es, e.v)
 const porDia = new Map()
 const poner = (fecha, entrada) => { if (!porDia.has(fecha)) porDia.set(fecha, []); porDia.get(fecha).push(entrada) }
 const vistos = new Set()
 for (const n of notas) {
   if (vistos.has(n.id)) throw Error('Nota repetida: ' + n.id)
   vistos.add(n.id)
-  poner(n.fecha, { t: TIPO[n.tipo], ti: n.titulo, ...(n.texto ? { tx: n.texto } : {}), ...(n.solo ? { so: n.solo } : {}) })
+  const vino = llegada.get(n.id)
+  const v = (vino && versionEn(vino.sha)) || versionPrevia.get(n.titulo.es)
+  const dia = vino ? diaChicago(vino.cuando) : n.fecha
+  poner(dia >= CORTE ? dia : n.fecha, { t: TIPO[n.tipo], ti: n.titulo, ...(n.texto ? { tx: n.texto } : {}), ...(n.solo ? { so: n.solo } : {}), ...(v ? { v } : {}) })
 }
 
 // 2. Antes del corte: lo que ya había (si no se puede rehacer) o el registro + el historial de git.
@@ -73,7 +115,9 @@ for (const [f, n] of antiguo) porDia.set(f, n)
 
 // 3. Fuera: de la más nueva a la más vieja; dentro de cada día, primero lo destacado y al final los arreglos.
 const ORDEN = { d: 0, m: 1, a: 2 }
-const dias = [...porDia.keys()].sort().reverse().map(f => ({ f, n: porDia.get(f).map((e, i) => [e, i]).sort((a, b) => ORDEN[a[0].t] - ORDEN[b[0].t] || a[1] - b[1]).map(p => p[0]) }))
+// Dentro del mismo tipo, la versión más nueva primero.
+const numero = v => (v ? v.split('.').reduce((s, x) => s * 10000 + Number(x), 0) : 0)
+const dias = [...porDia.keys()].sort().reverse().map(f => ({ f, n: porDia.get(f).map((e, i) => [e, i]).sort((a, b) => ORDEN[a[0].t] - ORDEN[b[0].t] || numero(b[0].v) - numero(a[0].v) || a[1] - b[1]).map(p => p[0]) }))
 writeFileSync(SALIDA, JSON.stringify({ dias }) + '\n')
 const total = dias.reduce((s, d) => s + d.n.length, 0)
 console.log(`actualizaciones.json: ${total} cambios en ${dias.length} días (${dias.at(-1).f} → ${dias[0].f})`)

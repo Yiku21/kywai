@@ -1,0 +1,60 @@
+# Pone al día el «Historial completo» de kywai.app/actualizaciones con cada despliegue.
+# El código de la app (Yiku21/kywai-codigo, privado) se despliega solo al fusionar en master, pero este repositorio no
+# se entera: por eso este flujo mira cada media hora si hay notas de parche nuevas, regenera web/actualizaciones.json
+# (con la versión de cada cambio) y, si algo cambió, lo guarda en master y vuelve a publicar la web.
+# También se lanza al final de «Publicar escritorio» y a mano desde Actions.
+name: Historial de cambios
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: historial-de-cambios
+  cancel-in-progress: false
+
+env:
+  CODIGO_REPO: git@github.com:Yiku21/kywai-codigo.git
+
+jobs:
+  historial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bajar el código privado (solo lectura, con todo su historial)
+        env:
+          LLAVE: ${{ secrets.KYWAI_CODIGO_LLAVE }}
+        run: |
+          [ -n "$LLAVE" ] || { echo "::error::Falta el secreto KYWAI_CODIGO_LLAVE"; exit 1; }
+          mkdir -p ~/.ssh && printf '%s\n' "$LLAVE" > ~/.ssh/codigo && chmod 600 ~/.ssh/codigo
+          ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts 2>/dev/null
+          GIT_SSH_COMMAND='ssh -i ~/.ssh/codigo -o IdentitiesOnly=yes' \
+            git clone --quiet --branch master "$CODIGO_REPO" "$RUNNER_TEMP/codigo"
+          rm -f ~/.ssh/codigo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - name: Regenerar el historial
+        run: KYWAI_CODIGO="$RUNNER_TEMP/codigo" node --experimental-strip-types web/sincronizar-actualizaciones.mjs
+      # Los commits que sube un flujo con GITHUB_TOKEN no lanzan «Publicar web» por sí solos: se lanza a mano después.
+      - name: Guardar y volver a publicar la web
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add web/actualizaciones.json
+          git diff --cached --quiet && { echo 'El historial ya estaba al día.'; exit 0; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --quiet -m '[skip] Historial de cambios al día'
+          for intento in 1 2 3; do
+            git pull --quiet --rebase origin master && git push --quiet origin HEAD:master && break
+            [ "$intento" = 3 ] && { echo "::error::No se pudo guardar web/actualizaciones.json"; exit 1; }
+            sleep 5
+          done
+          gh workflow run publicar-web.yml --repo "$GITHUB_REPOSITORY" --ref master
