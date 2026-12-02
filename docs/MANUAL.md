@@ -3051,7 +3051,7 @@ conectada) junta en un solo sitio lo que está esperando por ti, con sus botones
 - **Un permiso que pide un agente** (modo [«Preguntarme antes»](#preguntarme-antes-los-agentes-te-piden-permiso)):
   «Denegar», «Permitir una vez» o «Permitir siempre en esta sesión». Sale también en el chat con los mismos botones.
 - **Una tarea bloqueada** (ver [abajo](#tareas-bloqueadas-le-falta-algo-no-es-un-error)): el agente dijo que le falta
-  algo para terminarla. «Darla por buena así», «Contestarle en el chat» o «Pasársela a otro agente».
+  algo para terminarla. «Darla por buena así», «Contestarle aquí» o «Pasársela a otro agente».
 - **El presupuesto de API** del mes, al llegar al 80 % y al pasarlo, y la petición que se pausó al llegar a su
   **tope por petición** (con «Darle 1 $ más», «Seguir sin tope» o «Quitar»).
 
@@ -3061,7 +3061,27 @@ suelta al final de su texto **no cuenta**: un saludo («¿En qué te ayudo?»), 
 ofrecimiento («¿Quieres que te deje preparado un mensaje…?») ya están en el chat y la petición ha terminado, así que va
 a Resultados como cualquier otra. Antes cualquier respuesta acabada en «?» saltaba como pregunta; al arrancar, kywai
 cierra esos avisos viejos (`dropTextQuestions` en `src/main/orchestrator.ts`). El texto que deja un botón al pulsarlo
-(«Contéstale en el chat del proyecto…») se va solo a los 6 segundos o al cerrar la bandeja: no es otra tarjeta.
+(«Enviado a Claude: lo retoma con lo que le dices») se ve 10 segundos o hasta cerrar la bandeja y no es otra tarjeta:
+siempre dice qué pasó (con «Ir al chat» si el aviso era de otro proyecto); si algo falla, sale en rojo y el aviso se
+queda abierto.
+
+**Cada aviso se resuelve ahí mismo (v1.167.0).** Ya no hay botones que solo cierren el aviso:
+
+| Aviso | Qué puedes hacer en el propio aviso |
+|---|---|
+| **Te pregunta** (tarjeta de preguntas del equipo) | Elegir la opción de cada pregunta (la recomendada ya marcada; varias si es de casillas) o escribir tu propia respuesta, y «Enviar respuesta»: le llega a quien preguntó igual que en el chat (`answers` de `sendMessage`) y el aviso se cierra. |
+| **Bloqueada** («necesita algo para terminar») | «Contestarle aquí»: escribes lo que le falta y la tarea se retoma con tu respuesta (`Task.userAnswer`, que el agente lee como «Respuesta del usuario» en su encargo y queda dicho en el chat). También «Darla por buena así» y «Pasársela a otro agente». |
+| **Fallo** («No se pudo hacer …») | «Reintentar», «Pasársela a otro agente» o «Decirle qué hacer» (reintenta con tu indicación); «Ver el detalle» abre el motivo entero. |
+| **Agente parado** (3 min sin señales) | «Parar la petición» (queda en pausa, con «Reanudar» en «Te necesita») o «Seguir esperando». |
+| **Requiere intervención** (la verificación sigue viendo fallos) | «Decirle qué corregir» (va directo a ese agente, que retoma su sesión), «Deshacer la tarea» o «Lo reviso yo». |
+| Plan, permiso de un agente, pausa, presupuesto, guion… | Los botones de siempre, y «Ir al chat» si el aviso es de otro proyecto. |
+
+Detalle técnico: un botón puede llevar `reply` (se contesta escribiendo; la app enseña el cuadro con su texto de ayuda,
+traducido como el resto del aviso) y un aviso `question` lleva sus `questions`. `actInbox(id, actionId, { text?,
+answers? })` pasa lo escrito al manejador (`onInboxAction(id, (item, input) => …)`; `replyInput` lo limpia y acota a
+8000 caracteres). Si el manejador falla, el aviso no se cierra. Un cliente que aún no manda lo escrito (Órbita) recibe
+una frase que dice dónde contestar, como antes. Código: `src/main/inbox.ts`, `registerInboxActions` y `settleBlocked`
+(`answer`) en `src/main/orchestrator.ts`, `src/renderer/src/ui/header/InboxButton.tsx` e `InboxReply.tsx`.
 
 Solo cuenta lo que espera algo de ti. **Lo terminado no va aquí**: la última petición acabada de cada proyecto sale
 arriba en **Resultados**, en «Recién terminado», con su número en la barra lateral, «Visto» y «Marcar todo como visto»
@@ -3168,8 +3188,8 @@ vídeos de prueba) sin salir en el chat. Ahora:
   «Te necesita» con tres botones:
   - **Darla por buena así** (solo si dejó algo hecho): queda como hecha y sigue lo que dependía de ella (si la
     petición ya había terminado, se reanuda).
-  - **Contestarle en el chat**: le respondes con lo que le faltaba y el coordinador le encarga la continuación al
-    mismo agente, que retoma su sesión.
+  - **Contestarle aquí** (antes «Contestarle en el chat», que solo cerraba el aviso): escribes en el propio aviso lo que
+    le faltaba y la tarea se retoma con el mismo agente, que lee tu respuesta y sigue desde lo que dejó hecho.
   - **Pasársela a otro agente**: la retoma el más adecuado, sabiendo quién se bloqueó y por qué, y continúa desde lo
     que quedó hecho.
 - **No castiga al agente**: en «Cómo rinde cada agente» una tarea bloqueada no cuenta como «Falló o pasó a otro», y por
