@@ -41,7 +41,7 @@ kywai trabaja por ti, pero lo ves todo y la última palabra es tuya.
 | Que recuerde lo importante | La pestaña «Memoria» guarda decisiones, hechos y preferencias del proyecto; el coordinador y los agentes la leen en cada encargo. Las claves y contraseñas no se guardan |
 | Que una rutina vaya con cuidado | Las rutinas nuevas empiezan en «Primero observa»: cuentan lo que harían sin cambiar ni enviar nada, y tú decides cuándo pasar a actuar |
 
-**Lo que conviene saber de los permisos.** Por defecto los agentes trabajan con acceso completo: ejecutan comandos, instalan dependencias y usan internet sin pedir permiso, para no quedarse parados. Se les indica que trabajen en la carpeta del proyecto y que no hagan acciones irreversibles que no se hayan pedido, pero nada se lo impide. Si prefieres que pregunten antes, elige «Preguntarme antes»; «Solo el proyecto» limita a los agentes a la carpeta del proyecto.
+**Cómo funcionan los permisos.** Primero apruebas el plan: el coordinador te enseña qué va a hacer cada agente y nadie empieza hasta que pulsas «Aprobar y empezar». Después, por defecto, los agentes cumplen ese plan con acceso completo (ejecutan comandos, instalan lo que haga falta y usan internet) sin interrumpirte en cada paso, igual que si se lo encargaras a una persona. Se les indica que trabajen en la carpeta del proyecto y que no hagan nada irreversible que no hayas pedido. Si prefieres aprobar también cada paso, elige «Preguntarme antes»; «Solo el proyecto» los limita a la carpeta del proyecto.
 
 **Lo que «Deshacer» no puede hacer.** Cubre los archivos de la carpeta del proyecto. No deshace un correo ya enviado, una compra ni nada que ocurra fuera de esa carpeta.
 
