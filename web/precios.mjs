@@ -19,7 +19,7 @@ export const PRECIOS = {
     freeCta: 'Download kywai', cloudCta: 'Create account',
     trialBadge: '7 days free', trialCta: 'Start 7 days free',
     trialNote: 'A card is required. You pay nothing today. After the 7 days, $10 is charged automatically unless you cancel before. No refund once charged.',
-    noteTitle: 'What the plans include', note: 'Each plan includes hosting and monthly kywai credits for included models, images, video, 3D and connected apps. Your own AI subscriptions and API usage are still paid to your providers; unlimited AI usage is not included.',
+    noteTitle: 'What the plans include', note: 'Each plan includes hosting and monthly kywai credits for included models, images, video, 3D and connected apps. Your own AI subscriptions and API usage are still paid to your providers; unlimited AI usage is not included. One kywai credit is worth one US cent. Some examples: a standard-quality image costs 5 credits and a high-quality one 27; a song of a couple of minutes, 16; a minute of live voice, 5. The kywai Agent uses 1 credit every 20 replies.',
     availability: 'Anyone can create an account and set up a Cloud space: you confirm your email, pick a plan and start. Plans and credit top-ups are paid securely with Stripe.',
   },
   es: {
@@ -39,7 +39,7 @@ export const PRECIOS = {
     freeCta: 'Descargar kywai', cloudCta: 'Crear cuenta',
     trialBadge: '7 días gratis', trialCta: 'Empezar 7 días gratis',
     trialNote: 'Se pide tarjeta. Hoy no pagas nada. Pasados los 7 días se cobran 10 $ automáticamente si no cancelas antes. Sin reembolso tras el cobro.',
-    noteTitle: 'Qué incluyen los planes', note: 'Cada plan incluye el alojamiento y créditos kywai cada mes para modelos incluidos, imagen, vídeo, 3D y apps conectadas. Tus propias suscripciones de IA y el uso de API se siguen pagando a tus proveedores; no incluye consumo ilimitado de IA.',
+    noteTitle: 'Qué incluyen los planes', note: 'Cada plan incluye el alojamiento y créditos kywai cada mes para modelos incluidos, imagen, vídeo, 3D y apps conectadas. Tus propias suscripciones de IA y el uso de API se siguen pagando a tus proveedores; no incluye consumo ilimitado de IA. Un crédito kywai vale un centavo de dólar. Algunos ejemplos: una imagen de calidad normal cuesta 5 créditos y una de calidad alta 27; una canción de un par de minutos, 16; un minuto de voz en vivo, 5. El Agente kywai gasta 1 crédito cada 20 respuestas.',
     availability: 'Cualquiera puede crear una cuenta y preparar su espacio Cloud: confirmas tu correo, eliges un plan y empiezas. Los planes y las recargas de créditos se pagan de forma segura con Stripe.',
   },
   pt: {
@@ -59,7 +59,7 @@ export const PRECIOS = {
     freeCta: 'Baixar kywai', cloudCta: 'Criar conta',
     trialBadge: '7 dias grátis', trialCta: 'Começar 7 dias grátis',
     trialNote: 'O cartão é obrigatório. Hoje você não paga nada. Passados os 7 dias, US$ 10 são cobrados automaticamente se você não cancelar antes. Sem reembolso após a cobrança.',
-    noteTitle: 'O que os planos incluem', note: 'Cada plano inclui a hospedagem e créditos kywai todo mês para modelos incluídos, imagem, vídeo, 3D e apps conectados. Suas próprias assinaturas de IA e o uso de API continuam sendo pagos aos seus provedores; uso ilimitado de IA não está incluído.',
+    noteTitle: 'O que os planos incluem', note: 'Cada plano inclui a hospedagem e créditos kywai todo mês para modelos incluídos, imagem, vídeo, 3D e apps conectados. Suas próprias assinaturas de IA e o uso de API continuam sendo pagos aos seus provedores; uso ilimitado de IA não está incluído. Um crédito kywai vale um centavo de dólar. Alguns exemplos: uma imagem de qualidade normal custa 5 créditos e uma de alta qualidade 27; uma música de alguns minutos, 16; um minuto de voz ao vivo, 5. O Agente kywai gasta 1 crédito a cada 20 respostas.',
     availability: 'Qualquer pessoa pode criar uma conta e preparar seu espaço no Cloud: você confirma seu e-mail, escolhe um plano e começa. Os planos e as recargas de créditos são pagos com segurança pelo Stripe.',
   },
   fr: {
@@ -79,7 +79,7 @@ export const PRECIOS = {
     freeCta: 'Télécharger kywai', cloudCta: 'Créer un compte',
     trialBadge: '7 jours gratuits', trialCta: 'Commencer 7 jours gratuits',
     trialNote: 'Une carte est demandée. Vous ne payez rien aujourd’hui. Passés les 7 jours, 10 $ sont prélevés automatiquement si vous n’annulez pas avant. Aucun remboursement après le prélèvement.',
-    noteTitle: 'Ce que comprennent les offres', note: 'Chaque offre comprend l’hébergement et des crédits kywai chaque mois pour les modèles inclus, les images, la vidéo, la 3D et les apps connectées. Vos propres abonnements IA et l’utilisation des API restent facturés par vos fournisseurs ; l’usage illimité de l’IA n’est pas inclus.',
+    noteTitle: 'Ce que comprennent les offres', note: 'Chaque offre comprend l’hébergement et des crédits kywai chaque mois pour les modèles inclus, les images, la vidéo, la 3D et les apps connectées. Vos propres abonnements IA et l’utilisation des API restent facturés par vos fournisseurs ; l’usage illimité de l’IA n’est pas inclus. Un crédit kywai vaut un cent de dollar. Quelques exemples : une image de qualité normale coûte 5 crédits et une de haute qualité 27 ; une chanson de quelques minutes, 16 ; une minute de voix en direct, 5. L’Agent kywai consomme 1 crédit toutes les 20 réponses.',
     availability: 'Tout le monde peut créer un compte et préparer son espace Cloud : vous confirmez votre e-mail, choisissez un forfait et commencez. Les forfaits et les recharges de crédits se paient en toute sécurité avec Stripe.',
   },
   zh: {
@@ -99,7 +99,7 @@ export const PRECIOS = {
     freeCta: '下载 kywai', cloudCta: '创建账户',
     trialBadge: '免费 7 天', trialCta: '开始 7 天免费试用',
     trialNote: '需要填写银行卡。今天无需付款。7 天后，如果你没有提前取消，将自动扣款 10 美元。扣款后不予退款。',
-    noteTitle: '方案包含什么', note: '每个方案都包含托管服务，以及每月用于内置模型、图片、视频、3D 和已连接应用的 kywai 积分。你自己的 AI 订阅和 API 使用仍由你的服务商收费；不包含无限量 AI 使用。',
+    noteTitle: '方案包含什么', note: '每个方案都包含托管服务，以及每月用于内置模型、图片、视频、3D 和已连接应用的 kywai 积分。你自己的 AI 订阅和 API 使用仍由你的服务商收费；不包含无限量 AI 使用。一个 kywai 积分相当于一美分。举例：一张普通质量的图片 5 积分，高质量的 27 积分；一首几分钟的歌曲 16 积分；一分钟实时语音 5 积分。kywai 智能体每 20 次回复消耗 1 积分。',
     availability: '任何人都可以创建账户并准备自己的 Cloud 空间：确认邮箱、选择套餐即可开始。套餐和积分充值通过 Stripe 安全支付。',
   },
   hi: {
@@ -171,7 +171,7 @@ export const PRECIOS = {
     "trialCta": "7 दिन मुफ़्त शुरू करें",
     "trialNote": "कार्ड ज़रूरी है। आज आप कुछ भी नहीं चुकाते। 7 दिन बाद, अगर आपने पहले रद्द नहीं किया तो 10 $ अपने-आप कट जाएँगे। शुल्क कटने के बाद कोई धनवापसी नहीं।",
     "noteTitle": "प्लान में क्या शामिल है",
-    "note": "हर प्लान में होस्टिंग और शामिल मॉडल, तस्वीरों, वीडियो, 3D और जुड़े ऐप्स के लिए मासिक kywai क्रेडिट शामिल हैं। आपकी अपनी AI सब्सक्रिप्शन और API उपयोग का भुगतान अब भी आपके प्रदाताओं को होता है; असीमित AI उपयोग शामिल नहीं है।",
+    "note": "हर प्लान में होस्टिंग और शामिल मॉडल, तस्वीरों, वीडियो, 3D और जुड़े ऐप्स के लिए मासिक kywai क्रेडिट शामिल हैं। आपकी अपनी AI सब्सक्रिप्शन और API उपयोग का भुगतान अब भी आपके प्रदाताओं को होता है; असीमित AI उपयोग शामिल नहीं है। एक kywai क्रेडिट एक अमेरिकी सेंट के बराबर है। कुछ उदाहरण: सामान्य गुणवत्ता की एक तस्वीर 5 क्रेडिट की है और उच्च गुणवत्ता की 27 की; कुछ मिनट का एक गाना 16 का; लाइव आवाज़ का एक मिनट 5 का। kywai एजेंट हर 20 जवाब पर 1 क्रेडिट लेता है।",
     "availability": "कोई भी खाता बना सकता है और अपना Cloud स्पेस तैयार कर सकता है: ईमेल की पुष्टि करें, प्लान चुनें और शुरू करें। प्लान और क्रेडिट रीचार्ज का भुगतान Stripe से सुरक्षित रूप से होता है।"
   },
 }
