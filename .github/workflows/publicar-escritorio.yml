@@ -176,6 +176,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run publicar-web.yml --repo "$GITHUB_REPOSITORY" --ref master
+      # El «Historial completo» de la web se pone al día con cada publicación (y cada media hora por su cuenta).
+      - name: Poner al día el historial de cambios de la web
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run historial-de-cambios.yml --repo "$GITHUB_REPOSITORY" --ref master
 
   compilar:
     needs: revisar
