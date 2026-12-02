@@ -88,13 +88,42 @@ jobs:
           echo "codigo=$sha" >> "$GITHUB_OUTPUT"
           # ¿Cambió algo de la app? Lo mismo que paths-ignore del flujo antiguo: Órbita, documentos y textos no
           # sacan versión de escritorio.
+          # Desde el 2 dic 2026 la nube vive en nube/ del mismo repo: lo que solo toca nube/ (el portal, la imagen de
+          # los espacios, los scripts del servidor) sale por el despliegue de CONTABO, no saca versión de escritorio.
+          # Esos PR también suben el número de package.json: si package.json y package-lock.json solo cambian en la
+          # versión, tampoco cuenta (lo mismo que mira nube/scripts/auto-desplegar.py).
           cambios=0
+          solo_version=0
           if [ "$FORZAR" = "true" ]; then
             cambios=1
           elif [ -n "$antes" ] && [ "$antes" != "$sha" ]; then
-            if git -C "$C" diff --name-only "$antes" "$sha" \
-                | grep -vE '^android/|^docs/|\.md$|^\.github/FUNDING\.yml$|^\.github/workflows/publicar-orbita\.yml$' | grep -q .; then
+            resto=$(git -C "$C" diff --name-only "$antes" "$sha" \
+                | grep -vE '^nube/|^android/|^docs/|\.md$|^\.github/FUNDING\.yml$|^\.github/workflows/publicar-orbita\.yml$' || true)
+            if [ -z "$resto" ]; then
+              # Nada fuera de nube/, Órbita y documentos: si tocó nube/, ese commit es solo de la nube.
+              git -C "$C" diff --name-only "$antes" "$sha" | grep -q '^nube/' && solo_version=1
+            else
               cambios=1
+              if ! printf '%s\n' "$resto" | grep -qvxE 'package\.json|package-lock\.json'; then
+                # Solo package.json / package-lock.json: ¿algo más que el número de versión?
+                iguales=1
+                for f in $resto; do
+                  git -C "$C" show "$antes:$f" > "$RUNNER_TEMP/antes.json" 2>/dev/null || iguales=0
+                  git -C "$C" show "$sha:$f" > "$RUNNER_TEMP/ahora.json" 2>/dev/null || iguales=0
+                  [ "$iguales" = 1 ] || break
+                  node -e '
+                    const fs = require("fs");
+                    const sin = (r) => { const d = JSON.parse(fs.readFileSync(r, "utf8")); delete d.version;
+                      if (d.packages && d.packages[""]) delete d.packages[""].version; return JSON.stringify(d); };
+                    process.exit(sin(process.argv[1]) === sin(process.argv[2]) ? 0 : 1);
+                  ' "$RUNNER_TEMP/antes.json" "$RUNNER_TEMP/ahora.json" || { iguales=0; break; }
+                done
+                if [ "$iguales" = 1 ]; then
+                  cambios=0
+                  solo_version=1
+                  echo "Solo cambió nube/ (y el número de versión): no hay versión nueva de escritorio."
+                fi
+              fi
             fi
           fi
           # El número de versión (desde el 23 nov 2026) es el de package.json del código: 1.1, 1.2… para cada cambio
@@ -116,8 +145,9 @@ jobs:
                 echo "La versión v$version ya está publicada."
               fi
             else
-              # Un número nuevo en package.json: se publica aunque solo cambie eso.
-              [ -n "$antes" ] && [ "$antes" != "$sha" ] && nueva=1
+              # Un número nuevo en package.json: se publica aunque solo cambie eso (salvo que venga de un cambio que solo
+              # toca nube/: ese número se queda sin Release de escritorio y la siguiente de la app usa el suyo).
+              [ -n "$antes" ] && [ "$antes" != "$sha" ] && [ "$solo_version" = 0 ] && nueva=1
               [ "$FORZAR" = "true" ] && nueva=1
             fi
           else
@@ -144,6 +174,10 @@ jobs:
           cp "$C/LICENSE" LICENSE
           cp "$C/scripts/instalar-kywai.sh" "$C/scripts/instalar-kywai.ps1" scripts/
           despues_inst=$(cat scripts/instalar-kywai.sh scripts/instalar-kywai.ps1 | sha256sum)
+          # El escaparate es público: nada de la nube (nube/ del código privado) puede llegar aquí.
+          if [ -e nube ]; then
+            echo "::error::Algo de nube/ del código privado iba a copiarse al escaparate público. No se sigue."; exit 1
+          fi
           [ "$antes_inst" = "$despues_inst" ] && echo "instaladores=0" >> "$GITHUB_OUTPUT" || echo "instaladores=1" >> "$GITHUB_OUTPUT"
       - id: subir
         name: Guardar en el escaparate
@@ -156,6 +190,9 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           antes=$(cat publicado/codigo.txt 2>/dev/null || true)
           git add android/release docs/MANUAL.md docs/mods LICENSE scripts/instalar-kywai.sh scripts/instalar-kywai.ps1
+          if git diff --cached --name-only | grep -q '^nube/'; then
+            echo "::error::El commit del escaparate traía archivos de nube/. No se sube."; exit 1
+          fi
           git diff --cached --quiet || git commit --quiet -m '[skip] Sincroniza Órbita, manual, licencia e instaladores desde el código'
           if [ "$NUEVA" = "1" ]; then
             # Un commit vacío por cada mejora (solo el título, como ya sale en «Novedades»), del más viejo al más nuevo.
