@@ -1,0 +1,27 @@
+# Sondeo del Mac mini de Yil (runner propio con la etiqueta kywai-mac).
+#
+# Lo lanza «Publicar escritorio» antes de compilar para saber si el Mac mini está encendido y libre. Si este flujo
+# arranca en menos de dos minutos, la app de macOS se compila en el Mac mini; si no, «Publicar escritorio» cancela
+# este sondeo y compila en los Mac de GitHub, como antes. No hace nada más que decir «aquí estoy».
+#
+# Solo se lanza por workflow_dispatch (nunca por pull_request): nadie de fuera puede usar el Mac mini.
+name: Sondeo del Mac mini
+run-name: Sondeo del Mac mini ${{ inputs.id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: 'Identificador del sondeo (lo pone «Publicar escritorio»)'
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  aqui-estoy:
+    if: github.repository == 'Yiku21/kywai'
+    runs-on: [self-hosted, macOS, kywai-mac]
+    timeout-minutes: 2
+    steps:
+      - run: echo "Mac mini listo ($(uname -m), $(sw_vers -productVersion))."

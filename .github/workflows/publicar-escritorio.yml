@@ -16,6 +16,11 @@
 #      «Firma del instalador de Windows» en docs/MANUAL.md); sin ellos sale sin firmar, como antes.
 #      La app de macOS se firma con Developer ID y se notariza con Apple cuando están los cinco secretos APPLE_* (ver
 #      «Firma y notarización de la app de Mac» en docs/MANUAL.md); sin ellos sale firmada «ad hoc», como antes.
+#   4. La app de macOS se compila en el Mac mini de Yil (dos runners propios con la etiqueta kywai-mac, desde el 2 dic
+#      2026) si está encendido: el trabajo «elegir-mac» lanza el flujo «Sondeo del Mac mini» y, si no arranca en dos
+#      minutos, lo cancela y compila en los Mac de GitHub como antes. Windows y Linux siguen en GitHub. Para forzar
+#      un sitio: la opción «mac» de «Run workflow», o la variable del repositorio MAC_COMPILA=github para no usar
+#      nunca el Mac mini.
 #
 # Al ser un repositorio público, los minutos de GitHub Actions no cuestan nada. El código se baja con una llave de
 # despliegue de SOLO LECTURA (secreto KYWAI_CODIGO_LLAVE). No hay disparador pull_request: nadie de fuera puede
@@ -31,6 +36,11 @@ on:
         description: 'Publicar una versión aunque no haya cambios de la app'
         type: boolean
         default: false
+      mac:
+        description: 'Dónde compilar la app de macOS (auto = el Mac mini si está encendido; si no, GitHub)'
+        type: choice
+        options: [auto, mac-mini, github]
+        default: auto
 
 permissions:
   contents: write
@@ -177,8 +187,56 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run publicar-web.yml --repo "$GITHUB_REPOSITORY" --ref master
 
+  elegir-mac:
+    # Corre a la vez que «revisar»: cuando hay que compilar, ya se sabe dónde va macOS.
+    if: github.repository == 'Yiku21/kywai' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      donde: ${{ steps.sondeo.outputs.donde }}
+    steps:
+      - id: sondeo
+        name: ¿Está el Mac mini encendido y libre?
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODO: ${{ inputs.mac || 'auto' }}
+          VARIABLE: ${{ vars.MAC_COMPILA }}
+        run: |
+          R="$GITHUB_REPOSITORY"
+          if [ "$VARIABLE" = "github" ] || [ "$MODO" = "github" ]; then
+            echo "macOS se compila en GitHub (elegido a mano)."; echo "donde=github" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "$MODO" = "mac-mini" ]; then
+            echo "macOS se compila en el Mac mini (elegido a mano; espera a que esté libre)."
+            echo "donde=mac-mini" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          ID="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          if ! gh workflow run sondeo-mac.yml --repo "$R" --ref master -f id="$ID"; then
+            echo "::warning::No se pudo lanzar el sondeo del Mac mini: macOS se compila en GitHub."
+            echo "donde=github" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          run=""; estado=""
+          for i in $(seq 1 24); do
+            sleep 5
+            linea=$(gh api "repos/$R/actions/workflows/sondeo-mac.yml/runs?event=workflow_dispatch&per_page=30" \
+              --jq "[.workflow_runs[] | select(.display_title == \"Sondeo del Mac mini $ID\")][0] | \"\(.id) \(.status) \(.conclusion)\"" 2>/dev/null || true)
+            run=${linea%% *}; estado=${linea#* }
+            case "$estado" in
+              "in_progress "*|"completed success")
+                echo "El Mac mini respondió en $((i * 5)) s: macOS se compila allí."
+                echo "donde=mac-mini" >> "$GITHUB_OUTPUT"; exit 0 ;;
+              "completed "*)
+                break ;;
+            esac
+          done
+          echo "::warning::El Mac mini no respondió en 2 minutos (¿apagado, dormido u ocupado?): macOS se compila en GitHub."
+          if [ -n "$run" ] && [ "$run" != "null" ]; then
+            gh api -X POST "repos/$R/actions/runs/$run/cancel" >/dev/null 2>&1 || true
+          fi
+          echo "donde=github" >> "$GITHUB_OUTPUT"
+
   compilar:
-    needs: revisar
+    needs: [revisar, elegir-mac]
     if: needs.revisar.outputs.nueva == '1'
     strategy:
       fail-fast: true
@@ -201,7 +259,8 @@ jobs:
           - os: ubuntu-latest
             nombre: linux
             args: --linux AppImage --x64 --arm64
-    runs-on: ${{ matrix.os }}
+    # macOS va al Mac mini (runners propios con la etiqueta kywai-mac) si «elegir-mac» lo encontró; si no, a GitHub.
+    runs-on: ${{ (matrix.os == 'macos-latest' && needs.elegir-mac.outputs.donde == 'mac-mini') && fromJSON('["self-hosted","macOS","kywai-mac"]') || matrix.os }}
     timeout-minutes: 45
     defaults:
       run:
@@ -211,16 +270,29 @@ jobs:
         env:
           LLAVE: ${{ secrets.KYWAI_CODIGO_LLAVE }}
           SHA: ${{ needs.revisar.outputs.codigo }}
+          PROPIO: ${{ runner.environment == 'self-hosted' && '1' || '' }}
         run: |
-          mkdir -p ~/.ssh && printf '%s\n' "$LLAVE" > ~/.ssh/codigo && chmod 600 ~/.ssh/codigo
-          ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts 2>/dev/null
-          GIT_SSH_COMMAND='ssh -i ~/.ssh/codigo -o IdentitiesOnly=yes' git clone --quiet "$CODIGO_REPO" codigo
+          if [ -n "$PROPIO" ]; then
+            # Mac mini: nada en el ~/.ssh de Yil; todo en la carpeta temporal de este trabajo, que se borra al acabar.
+            rm -rf codigo
+            D="$RUNNER_TEMP/ssh-codigo"; mkdir -p "$D"
+            printf '%s\n' "$LLAVE" > "$D/llave" && chmod 600 "$D/llave"
+            ssh-keyscan -t ed25519,rsa github.com > "$D/known_hosts" 2>/dev/null
+            GIT_SSH_COMMAND="ssh -i $D/llave -o IdentitiesOnly=yes -o UserKnownHostsFile=$D/known_hosts" \
+              git clone --quiet "$CODIGO_REPO" codigo
+            rm -rf "$D"
+          else
+            mkdir -p ~/.ssh && printf '%s\n' "$LLAVE" > ~/.ssh/codigo && chmod 600 ~/.ssh/codigo
+            ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts 2>/dev/null
+            GIT_SSH_COMMAND='ssh -i ~/.ssh/codigo -o IdentitiesOnly=yes' git clone --quiet "$CODIGO_REPO" codigo
+            rm -f ~/.ssh/codigo
+          fi
           git -C codigo checkout --quiet "$SHA"
-          rm -f ~/.ssh/codigo
       - uses: actions/setup-node@v4
         with:
           node-version: '22.22.2'
-          cache: npm
+          # En el Mac mini la caché de npm ya está en el disco: bajarla de GitHub solo gastaría tiempo.
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
           cache-dependency-path: codigo/package-lock.json
       - run: npm ci --no-audit --no-fund
         working-directory: codigo
@@ -282,7 +354,11 @@ jobs:
                 security import "$RUNNER_TEMP/kywai-firma.p12" -k "$KC" -P "$CSC_KEY_PASSWORD" \
                   -T /usr/bin/codesign -T /usr/bin/productbuild
                 security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPASS" "$KC" >/dev/null
+                # En el Mac mini compilan dos runners a la vez con el mismo usuario: la lista de llaveros se cambia de
+                # uno en uno (candado con mkdir) para que ninguno borre el llavero del otro.
+                for _ in $(seq 60); do mkdir /tmp/kywai-llaveros.lock 2>/dev/null && break; sleep 1; done
                 security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+                rmdir /tmp/kywai-llaveros.lock 2>/dev/null || true
                 security find-identity -v -p codesigning "$KC" | grep -q "Developer ID Application"
                 rm -f "$RUNNER_TEMP/kywai-firma.p12"
                 echo "KYWAI_KC=$KC" > "$RUNNER_TEMP/kywai-kc.env"
@@ -365,6 +441,17 @@ jobs:
             xcrun stapler validate "$app" || fallos=$((fallos + 1))
           done
           [ "$fallos" -eq 0 ] || { echo "::error::La app de macOS no salió firmada y notarizada."; exit 1; }
+      - name: Quitar el llavero temporal de la firma
+        # En los Mac de GitHub la máquina se tira al acabar; en el Mac mini el llavero se quedaría en la lista de Yil.
+        if: always() && runner.os == 'macOS'
+        run: |
+          KC="$RUNNER_TEMP/kywai-firma.keychain-db"
+          for _ in $(seq 60); do mkdir /tmp/kywai-llaveros.lock 2>/dev/null && break; sleep 1; done
+          resto=$(security list-keychains -d user | tr -d '"' | grep -vF "$KC" || true)
+          security list-keychains -d user -s $resto
+          rmdir /tmp/kywai-llaveros.lock 2>/dev/null || true
+          [ -e "$KC" ] && security delete-keychain "$KC" || true
+          rm -f "$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP/kywai-kc.env"
       - name: Guardar aparte el latest-mac.yml de esta mitad
         if: matrix.parte != ''
         run: mv codigo/release/latest-mac.yml "codigo/release/parte-latest-mac-${{ matrix.parte }}.yml"
