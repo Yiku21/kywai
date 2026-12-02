@@ -7754,6 +7754,33 @@ Para conectar YouTube y Facebook: ⚙ → Ajustes → Multimedia → Estudio de 
 «Conectar Facebook» (con la clave de Zernio, como Instagram y TikTok; en Facebook hay que elegir la página y ser
 administrador o editor de ella). Solo cuentan las redes conectadas **por Zernio**: lo conectado únicamente en Apps conectadas
 no sirve para `/publicar`. Las 2 primeras cuentas son gratis en Zernio; con las 4 redes, las otras 2 tienen coste en Zernio.
+*(Hasta 1.194.0. Desde 1.195.0, ver «Con Apps conectadas» justo debajo.)*
+
+**Con Apps conectadas, sin Zernio, y LinkedIn y X (1.195.0):** una red que no está en Zernio sale por **Mi cuenta → Apps conectadas**
+(Composio) si está conectada con **«Leer y escribir»**. Zernio sigue teniendo preferencia en la red donde esté. Cada espacio
+usa sus propias Apps conectadas, así que cada cliente publica con sus cuentas. Cómo sale cada red:
+- **Instagram**: reel, como antes con «con tu cuenta» (`publishReelWithApps`, enlace público al vídeo).
+- **Facebook**: reel en la primera página que administra la cuenta (`FACEBOOK_PUBLISH_PAGE_REEL`); si el vídeo no es
+  vertical de 60 s o menos, vídeo de la página (`FACEBOOK_CREATE_VIDEO_POST`).
+- **YouTube**: público, con el título de la tarjeta (`YOUTUBE_UPLOAD_VIDEO`, categoría 22).
+- **TikTok**: en público si la cuenta lo permite (`TIKTOK_QUERY_CREATOR_INFO`); si no, borrador en la bandeja de TikTok
+  (`TIKTOK_UPLOAD_VIDEO` sin publicar). Mientras TikTok no revise la app de kywai, siempre borrador.
+- **LinkedIn** (solo por Apps conectadas): vídeo en el perfil de quien conectó la cuenta, público
+  (`LINKEDIN_UPLOAD_VIDEO` y `LINKEDIN_CREATE_VIDEO_POST`), con el texto común (3000 letras como mucho).
+- **X** (solo por Apps conectadas; en Composio se llama `twitter`): post con el vídeo (`TWITTER_UPLOAD_LARGE_MEDIA` y
+  `TWITTER_CREATION_OF_A_POST`). El agente escribe una versión corta aparte («X:», 260 letras como mucho); si aun así no
+  cabe, se corta en la última palabra entera antes de 280. Composio no trae X listo (sin OAuth gestionado): hace falta una
+  app de X propia y su Auth Config en Composio, como TikTok.
+LinkedIn y X no salen en el aviso de «Sin conectar» (son opcionales). Facebook, YouTube, TikTok, LinkedIn y X reciben el vídeo como archivo de Composio: kywai pide al portal dónde dejarlo
+(`POST /mcp/apps/archivo`, con el token del espacio; solo para esas herramientas y si la app tiene «Leer y escribir»), el
+portal pide a Composio la dirección firmada (`/files/upload/request`, la clave solo la tiene el portal) y kywai sube el
+vídeo él mismo con `PUT`. El vídeo nunca pasa por el portal. Programar no vale por esta vía: esas redes salen al momento
+(si se eligió una hora, la tarjeta pide «Ahora» para esa red). Cada acción cuenta en el límite diario de Apps conectadas.
+**TikTok necesita una app propia:** Composio no trae TikTok listo (sin OAuth gestionado). Hay que crear la app en
+developers.tiktok.com (Login Kit y Content Posting API; permisos `user.info.basic`, `video.upload`, `video.publish`; como vuelta,
+la «Redirect URI» que enseña Composio al crear la Auth Config con «Use your own developer authentication») y una Auth Config de TikTok en Composio con su Client Key y
+Secret. Sin eso, el portal dice «TikTok todavía no se puede conectar desde kywai». Código: `src/main/appsPublicar.ts`,
+`publishAll` en `orchestratorSocial.ts` y `mcp_upload` en `nube/portal/composio_apps.py`.
 
 **Cuando hay un vídeo nuevo (1.149.0):** al terminar kywai un vídeo (o al subir uno al chat **sin escribir nada**), pregunta
 **«¿Lo publico o lo edito?»** con dos botones: «Publicar en redes» (`/publicar`) y «Editar vídeo» (`/editar`, que quita
@@ -7769,6 +7796,31 @@ cristal esmerilado (mucho desenfoque y un tinte denso del tema, clase `.pubCard`
 Código: `src/main/publicar.ts` (orden, encargo al agente y lectura de la respuesta), `orchestratorSocial.ts`
 (`completePublicar`, `decidePublicarPost`, `publishAll`), `zernio.ts` (YouTube y Facebook) y `PublicarPostBlock` en
 `Messages.tsx`. En Órbita la orden sale en la lista del «/», pero la tarjeta solo se ve en escritorio y web.
+
+### Revisar antes de publicar
+
+En la tarjeta de **«Publicar en redes»** (la de `/publicar`), mientras está pendiente, el botón **«Revisar antes de
+publicar»** hace que un agente rápido lea la descripción (y el título de YouTube) **tal como está en ese momento**,
+como la leería tu público, y deje la revisión **dentro de la misma tarjeta** en menos de un minuto (2 dic 2026, pedido
+del dueño: quien usa kywai es gente de marketing y managers, que no escriben órdenes; tiene que ser visual).
+
+Lo que se ve:
+- **Un semáforo**: «Bien» (verde), «Mejorable» (naranja) o «Flojo» (rojo), con la confianza y una frase que lo explica.
+  Nunca una nota de 0 a 100 ni una promesa de viralidad.
+- **Lo que más lo frena** (de 1 a 3 cosas, la más incómoda primero).
+- **Cada apartado con su punto de color**: gancho, estructura, valor, emoción, encaje con la red y llamada a la acción.
+- **Hasta 3 arreglos**, cada uno con la descripción entera ya reescrita y el botón **«Usar este texto»**, que la pone en
+  la tarjeta (en el texto común o en cada red marcada si está en «Por red»). Se puede seguir editando a mano.
+- **Qué probar al publicar** y qué cifra mirar.
+
+Si el proyecto tiene `cliente-ideal.md`, la revisión mira si el texto le habla a esa persona. El agente **no ve el
+vídeo**: juzga el texto. Revisar no publica ni cambia nada por su cuenta; «Revisar otra vez» repite con el texto nuevo
+y la × cierra la revisión.
+
+La idea viene de la habilidad Content Critic (MIT, ver `THIRD-PARTY-NOTICES.md`); el encargo está escrito para kywai.
+Código: `src/main/revisarPost.ts` (`cardReviewPrompt`, `parseCardReview`), `reviewPublicarPost` en `orchestrator.ts`
+(usa `quickAsk` con un tope de 2 minutos) y `PostReviewPanel` en `Messages.tsx`. Sale en escritorio y web, donde se ve
+la tarjeta de `/publicar`.
 
 ### Instagram y TikTok con un clic (Zernio)
 
@@ -12598,6 +12650,18 @@ dispositivo, `aicowork.agentes`; la lógica está en `lib/agentsPref.ts`). Apaga
 
 Órbita (Android) ya tiene el suyo, «Ver el espacio 3D», que quita el mundo y deja el fondo de ondas; el iPhone no tiene
 espacio 3D ni 2D, así que no necesita este interruptor.
+
+### Modo Laboratorio (órdenes que no son de marketing, 1.186.0)
+
+kywai se centra desde el 2 dic 2026 en community managers y agencias pequeñas. Por eso la lista del «/» y la pestaña
+«Órdenes «/»» de la ayuda ya no enseñan de fábrica las órdenes que no son de marketing: `/mascota`, `/sprite`,
+`/imprimir3d`, `/juego`, `/manual`, `/extension`, `/arreglar`, `/seguridad`, `/consejo`, `/explorar` y `/ordenar-app`.
+
+- **No se ha borrado nada:** escritas a mano siguen funcionando igual.
+- Para volver a verlas: **Ajustes → General → Apariencia → «Laboratorio»** (apagado de serie; se guarda en cada
+  dispositivo, `aicowork.laboratorio`; la lógica está en `lib/labPref.ts`).
+- Qué orden es del Laboratorio lo dice la marca `lab: true` de cada una en `src/shared/chatCommands.ts`
+  (`visibleCommands()` da la lista que se enseña). Órbita lleva la misma lista en `ChatCommands.LAB` y no la enseña.
 
 ### Espacio 2D
 
