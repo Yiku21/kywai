@@ -1664,7 +1664,7 @@ La primera vez que abres kywai (en el escritorio o en kywai Cloud) la bienvenida
 1. **Bienvenida.** Una ventana cuenta los tres pasos que vienen.
 2. **Conecta todos tus agentes.** El Agente kywai ya viene puesto. Si usas otros (Claude, ChatGPT, Gemini…), los marcas y se conectan todos de una vez, uno tras otro («Agente 2 de 3: Claude»). En kywai Cloud, debajo está «Más agentes» con todo el catálogo (Copilot, Cursor, Kimi, Qwen, Mistral…) y un buscador; los que marques se conectan en la misma cola. «Saltar este agente» deja uno para después y «Seguir sin más agentes» pasa a la entrevista.
 3. **Entrevista (obligatoria).** El Agente kywai pregunta de una en una, como en un chat: tu nombre, tu empresa, a qué se dedica, en qué redes estás, cómo es tu marca, qué quieres conseguir (más clientes, ventas, vistas, salir en Google…) y en qué quieres ayuda primero. Si eliges «Otra cosa» en a qué se dedica, hay que escribirlo (por ejemplo «clínica dental en Monterrey»). No se puede saltar; lo contestado se puede cambiar pulsando la burbuja. Las respuestas se guardan en tu perfil y el coordinador las usa para adaptar el trabajo.
-4. **Especialistas.** Con la entrevista, kywai recomienda entre 3 y 5 especialistas de 17: Redes, SEO, Marketing, Anuncios, Textos, Vídeo, Ventas, Tienda, Analista, Web, Competencia, Mercado, Finanzas, Atención al cliente, Email, Diseño e Influencers. Debajo, «Más especialistas» enseña el resto con un buscador (escribe «finanzas» o «competencia») para añadir los que quieras. Cada uno trae sus reglas y sus habilidades completas (por ejemplo, SEO trae la auditoría SEO y GEO). A cada uno le pones el nombre que quieras («Jeff» se queda en «Jeff SEO») y eliges su motor entre los agentes que tienes conectados (kywai, Claude, GPT, Gemini, Hermes); sale marcado el recomendado para su oficio.
+4. **Especialistas.** Con la entrevista, kywai recomienda entre 3 y 5 especialistas de 22: Redes, SEO, Marketing, Anuncios, Textos, Vídeo, Ventas, Tienda, Analista, Web, Competencia, Mercado, Finanzas, Atención al cliente, Email, Diseño, Influencers, Conversión, Lanzamientos, Prensa, Comunidad y Precios (los cinco últimos desde 1.215.0). Debajo, «Más especialistas» enseña el resto con un buscador (escribe «finanzas» o «competencia») para añadir los que quieras. Cada uno trae sus reglas y sus habilidades completas (por ejemplo, SEO trae la auditoría SEO y GEO). A cada uno le pones el nombre que quieras («Jeff» se queda en «Jeff SEO») y eliges su motor entre los agentes que tienes conectados (kywai, Claude, GPT, Gemini, Hermes); sale marcado el recomendado para su oficio.
 5. **Listo.** Ves tu equipo y abres kywai.
 
 Cómo funciona por dentro:
@@ -12160,7 +12160,7 @@ modelo 3D o aspecto lo conservan.
 La técnica (dibujo pintado en capas, ojos SVG que siguen al ratón y reacciones al tocar) se inspira en AnyModelBot
 (licencia MIT); los dibujos son nuestros, no los suyos.
 
-**Peluches de 10 agentes más (3 dic 2026, v1.210.0; Yil: «faltan estos agentes»).** Junie, Letta Code, Kiro, Qoder, Auggie, Rovo Dev, Open Interpreter, ForgeCode, MiniMax y DeepSeek Harness salían con su logo en Mi cuenta y con un peluche blanco teñido en la app. Ahora tienen el suyo, hecho con Nano Banana 2 en RunPod a partir de los de Kimi y Copilot (0,88 USD en total): en la app con el visor vacío (`assets/peluche/<id>.webp` y `@128`, medidas del visor en `PLUSH` y nombre en `BY_WORD` de `lib/plush.ts`) y en el portal con los ojos puestos (`nube/portal/static/peluche/<id>.webp`, en la lista de `desplegar-cuenta.py`).
+**Peluches de 10 agentes más (3 dic 2026, v1.210.1, salió en master con el número 1.210.0 que ya tenía #655; Yil: «faltan estos agentes»).** Junie, Letta Code, Kiro, Qoder, Auggie, Rovo Dev, Open Interpreter, ForgeCode, MiniMax y DeepSeek Harness salían con su logo en Mi cuenta y con un peluche blanco teñido en la app. Ahora tienen el suyo, hecho con Nano Banana 2 en RunPod a partir de los de Kimi y Copilot (0,88 USD en total): en la app con el visor vacío (`assets/peluche/<id>.webp` y `@128`, medidas del visor en `PLUSH` y nombre en `BY_WORD` de `lib/plush.ts`) y en el portal con los ojos puestos (`nube/portal/static/peluche/<id>.webp`, en la lista de `desplegar-cuenta.py`).
 
 **«Personajes» solo en Ajustes (el dueño, 23 nov 2026, v1.6.5).** kywai ya no usa el estilo «Personajes» para enseñarse: se
 puede seguir eligiendo (va el último del selector, `SKINS` en `scene/characters.ts`) y quien ya lo tenía lo conserva,
@@ -12682,6 +12682,22 @@ dispositivo, `aicowork.agentes`; la lógica está en `lib/agentsPref.ts`). Apaga
 
 Órbita (Android) ya tiene el suyo, «Ver el espacio 3D», que quita el mundo y deja el fondo de ondas; el iPhone no tiene
 espacio 3D ni 2D, así que no necesita este interruptor.
+
+### Especialistas con las skills del paquete (1.215.0)
+
+Desde el 3 dic 2026 (v1.215.0) cada especialista, además de sus reglas y sus habilidades propias, recibe en su encargo
+una lista corta de las skills del paquete «kywai default skills» que mejor encajan con su oficio (campo `pack` de
+`src/shared/especialistas.ts`, en forma «fuente:carpeta»), con su descripción y su ruta, y la orden de leer entera la
+que encaje antes de empezar (`specialistPackLines` en el orquestador). Solo salen las que están instaladas en el equipo.
+
+- Fuentes: Marketing Skills (Corey Haines), Claude SEO, Social Media Skills y dos colecciones nuevas en el paquete:
+  Claude Marketing de Rebecca Rae (MIT; Klaviyo, Shopify, GA4, Looker Studio, anuncios, CRO, precios; fuera las de
+  programación) y Aaron Marketing Skills (Apache 2.0; relato de marca, SEO y GEO, redes, correo, anuncios,
+  influencers y lanzamientos). Pasan por SkillSpector como todas.
+- Cinco especialistas nuevos: Conversión (CRO, landings, pruebas A/B), Lanzamientos (plan por fechas), Prensa (notas
+  y medios), Comunidad (grupos, recomendaciones, fidelidad) y Precios (precios, paquetes, promociones). Salen
+  recomendados según el objetivo, el negocio y las palabras de la entrevista, y siempre en «Más especialistas».
+- Una prueba (`skillPack.test.ts`) comprueba que cada skill nombrada sale de una fuente del paquete y no está excluida.
 
 ### Marketing primero, sin esconder nada (1.209.0; sustituye al modo Laboratorio de 1.186.0)
 
