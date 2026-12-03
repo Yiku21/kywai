@@ -1657,6 +1657,21 @@ Lo que se habla en el chat: `saveLiveTranscript` en `src/main/orchestrator.ts` (
 voz: `LiveVoice.sample` en `src/main/liveVoice.ts` (caché en `voz-muestras/` de los datos de la app; portal
 `/api/voz/muestra`). El aviso de configuración: `LiveSetupPanel` en `LiveVoice.tsx`.
 
+### Bienvenida: para tu negocio o para ti, e iconos de las redes (1.218.0)
+
+Desde el 3 dic 2026 (v1.218.0; Yil) la entrevista empieza preguntando si la cuenta es para un negocio o para uso
+personal (campo `use` de `InterviewAnswers`; `interviewFor()` da las preguntas de cada rama y cada pregunta lleva
+`only`). Con «Para mi negocio o mi trabajo» sigue la entrevista de siempre (8 preguntas con esta). Con «Para mí (uso
+personal)» solo pregunta cómo quiere que se le llame y para qué quiere que le ayude kywai: nada de empresa, redes ni
+marca (se guarda con `company` = su nombre para los textos del equipo). Las entrevistas guardadas antes, sin `use`,
+cuentan como negocio. En Mi cuenta, `entrevista.js` enseña solo las preguntas de la rama elegida (`data-solo`) y
+desactiva las otras.
+
+En «¿En qué redes estás o quieres estar?» cada botón lleva el icono oficial de su red sobre una pastilla blanca:
+glifos de Simple Icons (CC0) con el color de cada marca, el degradado de Instagram y la «G» de cuatro colores de
+Google; «Mi web» lleva un globo. Están en `src/renderer/src/assets/redes/` (app) y `nube/portal/static/redes/` (Mi
+cuenta, en la lista de `desplegar-cuenta.py`).
+
 ### Bienvenida: entrevista y equipo de especialistas (1.196.0)
 
 La primera vez que abres kywai (en el escritorio o en kywai Cloud) la bienvenida va así:
@@ -8744,7 +8759,13 @@ imagen a vídeo; kywai lo hace así (`src/shared/videoCine.ts`, `src/main/videoC
    Veo 3.1 en la API de Gemini se cerró el 22 oct 2026; los motores son intercambiables (`CINE_ENGINES`), y Kling o
    Seedance por fal.ai son el siguiente paso.
 5. **Montaje con ffmpeg**: todos los planos al mismo formato (1080×1920 o 1920×1080, 30 fps, 48 kHz), unidos y con el
-   volumen de las redes (−14 LUFS). La carpeta de trabajo (`.ai-cowork/videos/…-cine`) conserva personajes, imágenes
+   volumen de las redes (−14 LUFS). **Desde 1.201.0 entre plano y plano hay un fundido corto** de imagen y sonido
+   (`CINE_FADE_S`, 0,35 s, `crossfadeGraph` con `xfade` y `acrossfade`) en vez del corte seco; Yil (3 dic 2026): «los planos
+   son cortes abruptos directos». El corto dura la suma de los planos menos un fundido por cada unión.
+   **Planos con diálogo** (1.201.0): Yil (3 dic 2026) vio frases cortadas a media palabra porque el plano duraba 5 s y la
+   frase no cabía. Ahora un plano con voz dura al menos lo que tarda la frase (`cineSpeechSeconds`: unas 2 palabras por
+   segundo más 2,5 s de margen, entre 3 y 10 s), tanto al leer el plan (`parseCinePlan`, también al recortar a 75 s) como al
+   cambiar el texto en el guion gráfico (`setSpeech`), y el encargo pide frases de 12 palabras como mucho. La carpeta de trabajo (`.ai-cowork/videos/…-cine`) conserva personajes, imágenes
    y planos, así que repetir no vuelve a gastar en lo ya hecho.
 - Solo **Reel** (con una duración larga sale como vídeo rápido, con aviso). Vertical por defecto. No usa el estudio de
   HyperFrames: `videoPreflight` no pone pegas y el motor, al enviar, solo exige la clave de Gemini. Tiempo estimado: de 8 a
@@ -8812,9 +8833,10 @@ elegido y música; los de kywai salían todos con el mismo dibujo 3D y sin músi
 
 **Cine IA con créditos kywai** (`nivel:`, desde la 1.67.0). En la nube, quien no tiene clave de Gemini también puede hacer
 cortos, pagando con créditos (1 crédito = 1 centavo de USD). Cuatro formas de hacerlo, en el selector de /video → Cine IA
-(marca `nivel:api|rapido|medio|calidad|premium`, solo con `tipo:cine`):
+(marca `nivel:api|heygen|rapido|medio|calidad|premium`, solo con `tipo:cine`):
 - **Mi API** (`api`, la de siempre): tu clave de Gemini, a cargo de tu cuenta de Google. No gasta créditos.
-- **Rápido / Medio / Calidad / Premium**: los clips se animan en la nube de kywai y se cobran por segundo de vídeo: Rápido 3
+- **HeyGen / Rápido / Medio / Calidad / Premium**: los clips se animan en la nube de kywai y se cobran por segundo de vídeo: HeyGen 6
+  créditos por segundo (HeyGen Video 1080p, desde la 1.217.0, el de por defecto), Rápido 3
   créditos por segundo (Pruna P-Video 720p), Medio 15 (Wan 2.6 720p), Calidad 23 (Veo 3.1 Fast 1080p), Premium 135
   (Seedance 2.5 1080p). Tabla en `CINE_CREDIT_LEVELS` (`src/shared/videoCine.ts`): cada nivel solo admite ciertas duraciones
   por plano (Rápido de 1 a 10 s, Medio 5, 10 o 15, Calidad 4, 6 u 8, Premium de 4 a 30) y se cobra la más cercana por
@@ -12162,6 +12184,8 @@ La técnica (dibujo pintado en capas, ojos SVG que siguen al ratón y reacciones
 
 **Peluches de 10 agentes más (3 dic 2026, v1.210.1, salió en master con el número 1.210.0 que ya tenía #655; Yil: «faltan estos agentes»).** Junie, Letta Code, Kiro, Qoder, Auggie, Rovo Dev, Open Interpreter, ForgeCode, MiniMax y DeepSeek Harness salían con su logo en Mi cuenta y con un peluche blanco teñido en la app. Ahora tienen el suyo, hecho con Nano Banana 2 en RunPod a partir de los de Kimi y Copilot (0,88 USD en total): en la app con el visor vacío (`assets/peluche/<id>.webp` y `@128`, medidas del visor en `PLUSH` y nombre en `BY_WORD` de `lib/plush.ts`) y en el portal con los ojos puestos (`nube/portal/static/peluche/<id>.webp`, en la lista de `desplegar-cuenta.py`).
 
+**Peluches de los 8 que quedaban (3 dic 2026, v1.219.0; Yil los marcó en rojo en Mi cuenta).** OpenCode, gptme, Cline, Crush, Continue y Factory Droid tienen su peluche, hecho igual que los anteriores (Nano Banana 2 en RunPod con Kimi y Copilot de referencia, 0,53 USD). Mistral Vibe y Qwen Code usan el de Mistral y el de Qwen (en el portal, copias `mistral-vibe.webp` y `qwen-code.webp`; en la app ya los cogía `BY_WORD`). Con esto ningún agente del catálogo sale con logo.
+
 **«Personajes» solo en Ajustes (el dueño, 23 nov 2026, v1.6.5).** kywai ya no usa el estilo «Personajes» para enseñarse: se
 puede seguir eligiendo (va el último del selector, `SKINS` en `scene/characters.ts`) y quien ya lo tenía lo conserva,
 pero no sale en ningún otro sitio. Lo que se ve por defecto es «Formas animadas» o, donde hace falta un dibujo
@@ -13267,3 +13291,14 @@ La presentación permite usar uno o varios agentes y elegir cualquiera para coor
 Las etiquetas de inicio recorren las elipses SVG dibujadas: usan la geometría del mismo trazado y alternan su profundidad respecto al logo. Cada etiqueta tiene un periodo y un sentido propios. Al abrir su descripción con ratón, teclado o toque se pausa únicamente esa etiqueta; las demás siguen su recorrido. Todas respetan la preferencia de movimiento reducido. Mi cuenta destaca en la cabecera, también en móvil.
 
 Conectores muestra una copia consultable del catálogo público de Composio (1.743 servicios en esta actualización), con búsqueda completa y más resultados por tandas. Las primeras 36 marcas se sirven localmente. El estado de la conexión Cloud indica «en preparación» hasta configurar la integración propia; explorar el catálogo no conecta cuentas. Cada usuario deberá autorizar sus propias cuentas. Las 11 conexiones MCP de escritorio y sus guías siguen disponibles en la misma página.
+
+### Cine IA con HeyGen Video por defecto (1.217.0)
+
+Desde el 3 dic 2026 (v1.217.0) Cine IA con créditos usa por defecto el nivel «HeyGen» (`nivel:heygen`): HeyGen Video a
+1080p, imagen a vídeo, por la API directa de HeyGen (`https://api.heygen.com/v3/models/videos`, modelo `heygen-video-1`,
+modo `image_to_video`). Cuesta 0,04 USD por segundo hasta 15 s (unos 1,20 USD por 30 s) y se cobra a 6 créditos por
+segundo; cada plano pide de 5 a 15 s y el vídeo sale con las proporciones de la imagen de arranque. Yil lo eligió tras
+comparar el mismo guion en Veo 3.1 Fast, HeyGen Video, Gemini Omni y Wan 3.0: mejor calidad, más rápido y más barato que
+rehacer planos malos. El portal (`nube/portal/video_ia.py`) lee la clave de `KYWAI_HEYGEN_CLAVE` en
+`/etc/kywai/portal.env`; sin ella el nivel no se ofrece. Si un plano falla o tarda demasiado, se devuelven los créditos.
+Los demás niveles (Rápido, Medio, Calidad, Premium) siguen igual en RunPod.
