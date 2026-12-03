@@ -4927,7 +4927,7 @@ que hemos ido eligiendo para kywai vienen puestas: nadie tiene que buscarlas, de
 vez que arranca kywai (a los 30 s, en segundo plano, una fuente detrás de otra) descarga cada fuente como un `.tar.gz`
 de codeload.github.com (sin el límite de consultas de la API de GitHub, que en kywai cloud comparten todas las cuentas)
 y la deja en `habilidades/kywai-default-skills/<fuente>/<habilidad>/SKILL.md`. Si SkillSpector está en el equipo, la
-que no recomienda no se queda. Si una fuente falla (sin red), se reintenta al día siguiente; las fuentes nuevas que se
+que bloquea (coincidencia YARA) no se queda y la de «con cuidado» se queda con aviso en el registro. Si una fuente falla (sin red), se reintenta al día siguiente; las fuentes nuevas que se
 añadan a `PACK_SOURCES` llegan solas al arrancar. El estado va en `habilidades/.kywai-default-skills.json`.
 
 Trae 41 fuentes: Superpowers, Anthropic Skills, Knowledge Work (Anthropic), Agent Skills de Addy Osmani, Vercel Agent
@@ -6809,8 +6809,11 @@ Las habilidades son instrucciones que siguen los agentes: instala solo las de fu
 por su análisis antes de llegar a los agentes: 71 patrones de riesgo (instrucciones que intentan saltarse las
 reglas, robo de claves o archivos, código peligroso, dependencias con fallos conocidos, servidores MCP con más
 permisos de los que necesitan…), sin IA ni claves (`skillspector scan <carpeta> --no-llm`). Lo que dice:
-- **No instalar**: no se instala (la habilidad se borra al momento; el plugin ni se llega a guardar) y el aviso
-  dice el riesgo de 0 a 100 y las tres razones más graves con su archivo y línea.
+- **No instalar** con una coincidencia YARA (firma de malware conocida): no se instala (la habilidad se borra al
+  momento; el plugin ni se llega a guardar) y el aviso dice el riesgo de 0 a 100 y las razones, la YARA primero, con su
+  archivo y línea. Desde 1.209.1, un «no instalar» sin coincidencia YARA se trata como **con cuidado**: el análisis
+  estático daba muchas falsas alarmas (en la primera pasada por el paquete marcó 93 habilidades, entre ellas docx, pptx
+  y xlsx oficiales de Anthropic). Decisión de Yil, 2 dic 2026.
 - **Con cuidado**: se instala y el aviso sale debajo («▲ SkillSpector pide revisar…»; en los plugins se queda en su
   ficha).
 - **Segura**: se instala sin más.
@@ -12156,6 +12159,8 @@ celebrar, tiembla con un error, cabecea dormido, mira a su alrededor y parpadea;
 modelo 3D o aspecto lo conservan.
 La técnica (dibujo pintado en capas, ojos SVG que siguen al ratón y reacciones al tocar) se inspira en AnyModelBot
 (licencia MIT); los dibujos son nuestros, no los suyos.
+
+**Peluches de 10 agentes más (3 dic 2026, v1.210.0; Yil: «faltan estos agentes»).** Junie, Letta Code, Kiro, Qoder, Auggie, Rovo Dev, Open Interpreter, ForgeCode, MiniMax y DeepSeek Harness salían con su logo en Mi cuenta y con un peluche blanco teñido en la app. Ahora tienen el suyo, hecho con Nano Banana 2 en RunPod a partir de los de Kimi y Copilot (0,88 USD en total): en la app con el visor vacío (`assets/peluche/<id>.webp` y `@128`, medidas del visor en `PLUSH` y nombre en `BY_WORD` de `lib/plush.ts`) y en el portal con los ojos puestos (`nube/portal/static/peluche/<id>.webp`, en la lista de `desplegar-cuenta.py`).
 
 **«Personajes» solo en Ajustes (el dueño, 23 nov 2026, v1.6.5).** kywai ya no usa el estilo «Personajes» para enseñarse: se
 puede seguir eligiendo (va el último del selector, `SKINS` en `scene/characters.ts`) y quien ya lo tenía lo conserva,
