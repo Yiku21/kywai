@@ -1657,6 +1657,24 @@ Lo que se habla en el chat: `saveLiveTranscript` en `src/main/orchestrator.ts` (
 voz: `LiveVoice.sample` en `src/main/liveVoice.ts` (caché en `voz-muestras/` de los datos de la app; portal
 `/api/voz/muestra`). El aviso de configuración: `LiveSetupPanel` en `LiveVoice.tsx`.
 
+### Bienvenida: entrevista y equipo de especialistas (1.196.0)
+
+La primera vez que abres kywai (en el escritorio o en kywai Cloud) la bienvenida va así:
+
+1. **Bienvenida.** Una ventana cuenta los tres pasos que vienen.
+2. **Conecta todos tus agentes.** El Agente kywai ya viene puesto. Si usas otros (Claude, ChatGPT, Gemini…), los marcas y se conectan todos de una vez, uno tras otro («Agente 2 de 3: Claude»). En kywai Cloud, debajo está «Más agentes» con todo el catálogo (Copilot, Cursor, Kimi, Qwen, Mistral…) y un buscador; los que marques se conectan en la misma cola. «Saltar este agente» deja uno para después y «Seguir sin más agentes» pasa a la entrevista.
+3. **Entrevista (obligatoria).** El Agente kywai pregunta de una en una, como en un chat: tu nombre, tu empresa, a qué se dedica, en qué redes estás, cómo es tu marca, qué quieres conseguir (más clientes, ventas, vistas, salir en Google…) y en qué quieres ayuda primero. Si eliges «Otra cosa» en a qué se dedica, hay que escribirlo (por ejemplo «clínica dental en Monterrey»). No se puede saltar; lo contestado se puede cambiar pulsando la burbuja. Las respuestas se guardan en tu perfil y el coordinador las usa para adaptar el trabajo.
+4. **Especialistas.** Con la entrevista, kywai recomienda entre 3 y 5 especialistas de 17: Redes, SEO, Marketing, Anuncios, Textos, Vídeo, Ventas, Tienda, Analista, Web, Competencia, Mercado, Finanzas, Atención al cliente, Email, Diseño e Influencers. Debajo, «Más especialistas» enseña el resto con un buscador (escribe «finanzas» o «competencia») para añadir los que quieras. Cada uno trae sus reglas y sus habilidades completas (por ejemplo, SEO trae la auditoría SEO y GEO). A cada uno le pones el nombre que quieras («Jeff» se queda en «Jeff SEO») y eliges su motor entre los agentes que tienes conectados (kywai, Claude, GPT, Gemini, Hermes); sale marcado el recomendado para su oficio.
+5. **Listo.** Ves tu equipo y abres kywai.
+
+Cómo funciona por dentro:
+
+- Un especialista es un agente más de tu equipo, con su color y su peluche, que trabaja con la cuenta, la sesión y la cuota del motor que elegiste. No gasta nada aparte.
+- La recomendación es por reglas fijas (tu tipo de negocio, tus redes, tus objetivos y palabras de tu respuesta), no por IA: sale al momento y siempre igual para las mismas respuestas.
+- No hay órdenes que aprender: se le pide al chat y el coordinador reparte a cada especialista lo suyo.
+- Los especialistas se renombran, se añaden o se quitan como cualquier agente, en «Tu equipo».
+- En el móvil (Órbita y la app de iPhone) no hay entrevista: el móvil se empareja con tu kywai y ve a los especialistas por su nombre.
+
 ## Cómo trabaja el equipo
 
 ### Tu equipo: añadir, quitar y elegir quién coordina
@@ -12663,6 +12681,35 @@ kywai se centra desde el 2 dic 2026 en community managers y agencias pequeñas. 
   dispositivo, `aicowork.laboratorio`; la lógica está en `lib/labPref.ts`).
 - Qué orden es del Laboratorio lo dice la marca `lab: true` de cada una en `src/shared/chatCommands.ts`
   (`visibleCommands()` da la lista que se enseña). Órbita lleva la misma lista en `ChatCommands.LAB` y no la enseña.
+
+### Clientes nuevos (kywai te busca clientes, 1.197.0)
+
+Para agencias y community managers: un botón **«Clientes nuevos»** en la barra lateral abre una pantalla completa (como
+«Video kywai») donde kywai busca negocios a los que les hace falta ayuda con sus redes. Sin órdenes «/».
+
+1. **Dónde y qué:** la ciudad (mejor con el país: «Monterrey, México») y el tipo de negocio (restaurantes, clínicas,
+   peluquerías, gimnasios, inmobiliarias, tiendas, hoteles, talleres). Opcional: cómo firmas y lo que ofreces.
+2. **Buscar negocios:** kywai sitúa la ciudad con Photon y busca hasta 40 negocios a 6 km del centro con Overpass (los
+   dos de OpenStreetMap, gratis y sin claves), visita la portada de la web de cada uno (10 s como mucho) y apunta lo que
+   **de verdad comprobó**: sin Instagram, sin web, la web no carga, la web no enlaza a sus redes, sin Facebook, sin
+   TikTok, web sin https. Si la portada trae un correo o el teléfono lleva prefijo de país (+52…), se le puede escribir.
+   No mira si su Instagram está inactivo ni sus reseñas: eso necesita una fuente de pago y no está.
+3. **Mensaje a medida:** cada negocio trae un mensaje en español (trato de «ustedes») con lo que se vio y la oferta de
+   una **muestra gratis de 3 posts con su marca**, y una línea para darse de baja. Se puede cambiar; lo cambiado no lo
+   pisa una búsqueda nueva. «Preparar la muestra gratis» manda al chat el encargo de las 3 publicaciones
+   (`clientes-nuevos/<negocio>/muestra/`, sin publicar ni enviar nada).
+4. **Nada sale sin tu visto bueno:** «Aprobar y abrir en mi correo» abre el correo de la persona (mailto) y «Aprobar y
+   abrir WhatsApp» abre wa.me, los dos con el mensaje escrito: lo envía ella. Tope de **20 al día** para que su correo no
+   acabe en spam. Sin correo ni WhatsApp, «Copiar el mensaje» y «Ya se lo envié».
+5. **Embudo:** pestañas Por escribir / Enviados / Respondieron / Clientes / Descartados, y la cuenta de encontrados,
+   escritos, respondieron y clientes. **«Es mi cliente: crear su espacio»** crea un proyecto con el nombre del negocio y
+   lo abre.
+
+Datos en `workspace/clientes-nuevos.json`. Código: `src/shared/clientesNuevos.ts` (señales, mensaje, embudo, sin red),
+`src/main/clientesNuevos.ts` (Photon, Overpass y la visita a cada web), `ui/clientes/ClientesPanel.tsx`. Métodos:
+`clientesNuevos`, `buscarClientesNuevos`, `actualizarClienteNuevo`, `ganarClienteNuevo`; en la API móvil,
+`GET /clientes-nuevos`, `POST /clientes-nuevos/buscar`, `POST /clientes-nuevos/{id}` y `POST /clientes-nuevos/{id}/ganar`
+(capacidad `clientesNuevos`). Idea de Sellbird (AGPL): no lleva código suyo.
 
 ### Espacio 2D
 
