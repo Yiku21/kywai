@@ -8732,7 +8732,12 @@ imagen a vídeo; kywai lo hace así (`src/shared/videoCine.ts`, `src/main/videoC
    (las mismas acciones `film-go`/`film-stop` que la película de producto). Con «Parar» no se gasta nada en vídeo.
 4. **Cada plano se anima con sonido** con **Gemini Omni 1.1 Flash** por la API de Interacciones (`omniClip`), con la misma
    clave de Gemini que ya usa kywai para imágenes pero **con la facturación activada** (en el plan gratis da error y se
-   explica). Se repite una vez; si no sale, ese plano queda como imagen con un acercamiento lento y sin voz y se dice cuál.
+   explica). Se repite una vez; si no sale, **el corto se para y se dice por qué** (desde 1.199.0; antes ese plano quedaba
+   como imagen con un acercamiento lento y sin voz, y Yil recibió un «vídeo» que desde el segundo 13 era un pase de fotos).
+   Antes de dibujar y otra vez tras «Seguir», `budgetProblem` (`cineBudgetProblem`) comprueba con `/api/video/estado` que
+   llegan los créditos, los segundos del día y, en las cuentas sin límite, los dólares que quedan del tope diario
+   (`usdLeft`, con `usdPerSecond` de cada nivel); si no llegan, para sin gastar en vídeo. La imagen de arranque se
+   recorta al 9:16 o 16:9 justo (`fitFrameArgs`): Qwen-Image da 1140×1472 y el vídeo salía con franjas negras.
    Veo 3.1 en la API de Gemini se cerró el 22 oct 2026; los motores son intercambiables (`CINE_ENGINES`), y Kling o
    Seedance por fal.ai son el siguiente paso.
 5. **Montaje con ffmpeg**: todos los planos al mismo formato (1080×1920 o 1920×1080, 30 fps, 48 kHz), unidos y con el
@@ -8791,11 +8796,14 @@ elegido y música; los de kywai salían todos con el mismo dibujo 3D y sin músi
   Sin elegir, el agente pone `"estilo"` en su plan (el que mejor cuente la historia) y, si falta o no vale, `cine-3d`. El mismo
   aspecto va en la hoja de cada personaje, en la imagen de cada plano y en el texto que se le da al modelo de vídeo
   (`cineLookOf`, `cineKeyframePrompt`, `cineShotPrompt`).
-- **Música**: el plan lleva `"musica"` (`calma`, `normal` o `energia`). Al montar, `runCine` pide una pista a `deps.music`
-  (`realCineMusic` en `src/main/videoCine.ts`): con «Música de fondo con IA» encendido y clave de Gemini, Lyria
-  (`aiBackgroundMusic`); si no, los acordes sintetizados de siempre (`synthMusic`, sin derechos y sin gastar). `joinWithMusicArgs`
-  la mezcla a un 55 % de volumen y la **baja sola mientras alguien habla** (`sidechaincompress`), y deja todo a −14 LUFS. Si algo
-  falla, el corto sale sin música (nunca se pierde por la música).
+- **Música**: desde 1.199.0 Cine IA **no pone música de fondo**: suena lo que hace el modelo de vídeo (voces, efectos y
+  ambiente). Yil (3 dic 2026): «la música de fondo es horrible, es la misma genérica que usa todo el mundo». Antes se pedía
+  una pista a `deps.music` (Lyria o los acordes sintetizados de `synthMusic`). `deps.music` y `joinWithMusicArgs` siguen
+  para cuando haya música elegida por el usuario de sus fuentes (YouTube oficial, SomaFM, ytm-rs): la mezclan al 55 % y la
+  bajan sola mientras alguien habla (`sidechaincompress`).
+- **Realista** (1.199.0): con los aspectos `realismo-cine` y `realista-ugc` (`isRealCineLook`) el encargo, la imagen de cada
+  plano y el texto del modelo de vídeo dicen «acción real, personas reales, nada de animación ni 3D»; antes decían «película
+  de animación» y un vídeo pedido realista salía con aspecto de Pixar.
 - **Personaje** (1.71.0): en el selector de Cine IA vuelve la diapositiva de Personajes (antes se saltaba y Yil no podía elegir; 28 nov 2026): «Ninguno» (kywai inventa los personajes) o un personaje guardado, que va al encargo con su aspecto y sus imágenes (`cinePrompt`). Elegirlo marca el tipo como puesto a mano, así no se vuelve a «Rápido» solo.
 - Sigue pendiente (Yil lo sabe): que «Sorpréndeme» pueda elegir Cine IA; el nivel propio con LTX-2.3 en RunPod y «Repetir este plano».
 
