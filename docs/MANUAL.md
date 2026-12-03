@@ -12678,17 +12678,19 @@ dispositivo, `aicowork.agentes`; la lógica está en `lib/agentsPref.ts`). Apaga
 Órbita (Android) ya tiene el suyo, «Ver el espacio 3D», que quita el mundo y deja el fondo de ondas; el iPhone no tiene
 espacio 3D ni 2D, así que no necesita este interruptor.
 
-### Modo Laboratorio (órdenes que no son de marketing, 1.186.0)
+### Marketing primero, sin esconder nada (1.209.0; sustituye al modo Laboratorio de 1.186.0)
 
-kywai se centra desde el 2 dic 2026 en community managers y agencias pequeñas. Por eso la lista del «/» y la pestaña
-«Órdenes «/»» de la ayuda ya no enseñan de fábrica las órdenes que no son de marketing: `/mascota`, `/sprite`,
-`/imprimir3d`, `/juego`, `/manual`, `/extension`, `/arreglar`, `/seguridad`, `/consejo`, `/explorar` y `/ordenar-app`.
+kywai está pensado ante todo para community managers y agencias pequeñas, pero sigue haciendo todo lo que hacía. Desde
+1.209.0 (decisión de Yil, 3 dic 2026):
 
-- **No se ha borrado nada:** escritas a mano siguen funcionando igual.
-- Para volver a verlas: **Ajustes → General → Apariencia → «Laboratorio»** (apagado de serie; se guarda en cada
-  dispositivo, `aicowork.laboratorio`; la lógica está en `lib/labPref.ts`).
-- Qué orden es del Laboratorio lo dice la marca `lab: true` de cada una en `src/shared/chatCommands.ts`
-  (`visibleCommands()` da la lista que se enseña). Órbita lleva la misma lista en `ChatCommands.LAB` y no la enseña.
+- **Arriba en la lista del «/»** (escritorio, web y Órbita): buscar clientes y llevar las redes. `/cliente-ideal`,
+  `/publicar`, `/instagram`, `/tiktok`, `/turno-noche`, `/ig-reply`, `/ig-comment` y el resto de `/ig-…`, `/marketing`,
+  `/seo` y `/radar`. La lista es `PRIMER_PLANO` en `src/shared/chatCommands.ts` (Órbita: `ChatCommands.PRIMER_PLANO`).
+- **Debajo, todo lo demás, visible:** crear contenido (`/video`, `/imagen`…) y también `/juego`, `/extension`,
+  `/arreglar`, `/seguridad`, `/imprimir3d`, `/mascota`, `/sprite`, `/manual`, `/consejo`, `/explorar` y `/ordenar-app`.
+- En la ayuda, la pestaña «Órdenes «/»» empieza por el grupo «Redes sociales y marketing».
+- Ya no existe el interruptor «Laboratorio» de Ajustes → General → Apariencia: no hace falta, porque no se esconde nada.
+  El iPhone no tiene lista del «/», así que no cambia.
 
 ### Clientes nuevos (kywai te busca clientes, 1.197.0)
 
