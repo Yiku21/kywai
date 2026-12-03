@@ -1819,7 +1819,20 @@ kywai no es solo para los agentes de fábrica: es una plataforma donde conectas 
     (`x-omniroute-cli-token`), que no sale del espacio. Antes de abrir, la app llama a `omniRoutePanelReady`
     (`ensureSpacePanel`): lo enciende y, si arrancó sin panel (404 en `/home`), lo reinicia una vez (`restartOmniRoute`; Hermes
     no lo nota más que un momento). Mientras el panel se usa no se apaga por falta de uso (`touchOmniRoute`). Un espacio que
-    aún no se ha actualizado contesta que pulses «Actualizar ahora». Desde el navegador o el móvil no se abre: usa la app de escritorio.
+    aún no se ha actualizado contesta que pulses «Actualizar ahora». Desde el móvil no se abre.
+  - **El panel de OmniRoute en el navegador (3 dic 2026, v1.224.0; Yil: «omnirouter está en la nube en mi espacio, no en
+    mi pc»).** Mi cuenta → Hermes → «Otra opción: el OmniRoute de tu espacio», la página «Conecta Claude/ChatGPT» del
+    OmniRoute del espacio y «Configura Hermes» → OmniRoute en la interfaz web tienen **«Abrir el panel de OmniRoute»**.
+    El panel tiene **su propia dirección**, `panel-<uid>.nube.kywai.app` (DNS comodín y certificado bajo demanda, sin
+    tocar Caddy): no comparte origen ni cookie con el espacio, así que su JavaScript no ve nada de kywai. El portal
+    (`POST /cuenta/omniroute/panel`, `GET` es un paso con el botón) pide al espacio `omniRoutePanelReady` y da un pase de
+    60 s marcado `panel:` (no vale para el espacio ni al revés); `/_entrar` en esa dirección pone `__Host-kywai_panel`
+    (HMAC distinto del del espacio, 2 h) y lleva a `/home`. `/internal/access` con esa dirección solo acepta esa cookie;
+    `/internal/device` contesta 404 (ni equipos emparejados ni enlaces para compartir). Caddy llega al espacio con la llave
+    del espacio y el espacio (`servePanelHost` en `webServer.ts`) manda todo al panel en su raíz; lo que cambia algo
+    (POST, PUT…) solo pasa con `Origin` igual a la propia dirección del panel, y el panel no se deja enmarcar
+    (`X-Frame-Options: SAMEORIGIN`). Se abre pasada la bienvenida, o en el paso de conectar si el agente es Hermes.
+    Necesita la imagen nueva del espacio («Actualizar ahora»); si no, el portal lo dice.
   - **Hermes con tu suscripción de ChatGPT o Claude en la nube, con su propio inicio de sesión** (`hermes-codex` y
     `hermes-claude` en `cloudAccountSpecs`). Desde el 25 nov 2026 es **lo que sale primero** en la bienvenida y en la
     ficha de Hermes de Mis agentes («Usar mi Claude», «Usar mi ChatGPT»); el OmniRoute del espacio y la clave de
@@ -5246,6 +5259,22 @@ auditar, cree una tarea corta con «usa la habilidad guion-story-loop». Funcion
 el mismo `videoScript.ts` y la misma carpeta de habilidades). Pruebas: `src/main/storyLoop.test.ts` (se copia, la ven los
 agentes y entra en su lista de habilidades; el método está en el encargo de cada estilo corto), `builtinSkills.test.ts` y
 `coordinatorGuide.test.ts`.
+
+### Apps y webs que van rápidas: la habilidad «rendimiento-apps» (1.228.0, 3 dic 2026)
+
+Idea de un reel público de @bybrayan.ai con 31 mejoras de rendimiento para apps hechas con IA; la lista está escrita desde cero,
+con palabras de kywai y ordenada por dónde se nota (pedida por Yil). Habilidad de serie (`src/main/rendimientoSkill.ts`,
+registrada en `src/main/builtinSkills.ts`) con 31 comprobaciones en cinco bloques: **medir** (móvil y red lentos, datos de
+personas reales, trazas del servidor), **lo que se ve** (esqueletos, interfaz optimista, respuestas de IA en directo, listas
+virtualizadas, menos repintados, carga perezosa), **lo que se descarga** (WebP/AVIF, código dividido, dependencias de sobra,
+scripts de terceros diferidos, fuentes propias, Brotli/gzip, caché, CDN, SSR/SSG), **peticiones** (sin repetidas, en paralelo,
+debounce, paginación, tiempos máximos, colas) y **servidor y base de datos** (índices, sin N+1, solo las columnas usadas, pool,
+caché, servidor cerca de la base, reparto de carga). Regla: medir, cambiar una cosa y volver a medir; entrega un informe con los
+números de antes y después, y lo que cueste dinero lo decide la persona.
+
+La tienen asignada los agentes de web y de conversión (`src/shared/especialistas.ts`), el encargo de diseño de webs
+(`src/main/design.ts`) la nombra y la guía del coordinador se la da a Hermes cuando una app o web va lenta o se va a publicar.
+Pruebas: `builtinSkills.test.ts` y `coordinatorGuide.test.ts`.
 
 ### Ver un vídeo: la herramienta `ver_video` (v1.98.0, 29 nov 2026)
 
@@ -8833,10 +8862,10 @@ elegido y música; los de kywai salían todos con el mismo dibujo 3D y sin músi
 
 **Cine IA con créditos kywai** (`nivel:`, desde la 1.67.0). En la nube, quien no tiene clave de Gemini también puede hacer
 cortos, pagando con créditos (1 crédito = 1 centavo de USD). Cuatro formas de hacerlo, en el selector de /video → Cine IA
-(marca `nivel:api|heygen|rapido|medio|calidad|premium`, solo con `tipo:cine`):
+(marca `nivel:api|heygen|heygen-rapido|heygen-alta|rapido|medio|calidad|premium`, solo con `tipo:cine`):
 - **Mi API** (`api`, la de siempre): tu clave de Gemini, a cargo de tu cuenta de Google. No gasta créditos.
-- **HeyGen / Rápido / Medio / Calidad / Premium**: los clips se animan en la nube de kywai y se cobran por segundo de vídeo: HeyGen 6
-  créditos por segundo (HeyGen Video 1080p, desde la 1.217.0, el de por defecto), Rápido 3
+- **HeyGen / Rápido / Medio / Calidad / Premium**: los clips se animan en la nube de kywai y se cobran por segundo de vídeo: HeyGen Estándar 3
+  créditos por segundo (HeyGen Video 768p, el de por defecto desde la 1.225.0), HeyGen Rápido 2 (480p), HeyGen Alta 6 (1080p), Rápido 3
   créditos por segundo (Pruna P-Video 720p), Medio 15 (Wan 2.6 720p), Calidad 23 (Veo 3.1 Fast 1080p), Premium 135
   (Seedance 2.5 1080p). Tabla en `CINE_CREDIT_LEVELS` (`src/shared/videoCine.ts`): cada nivel solo admite ciertas duraciones
   por plano (Rápido de 1 a 10 s, Medio 5, 10 o 15, Calidad 4, 6 u 8, Premium de 4 a 30) y se cobra la más cercana por
@@ -11706,6 +11735,10 @@ mapas; entre paréntesis, cómo se llamaban cuando eran temas sueltos:
 - **Amatista** (`liquido`; hasta el 20 nov 2026 se llamaba «Vidrio líquido»): la ciudad con colores de aurora
   (violeta, verde agua y rosa). Con la Interfaz en Normal, sus paneles son un esmerilado gris neutro.
 
+**Interfaz Remolino, en prueba (3 dic 2026, v1.229.0; Yil: «¿podemos hacer una versión de prueba antes de implementarlo todo?»).** Tercera opción de ⚙ → Ajustes → General → Apariencia → Interfaz: «Remolino (prueba)». Es el primer paso del lavado de cara corporativo (maqueta `diseno-corporativo/kywai-remolino.html` en los archivos del proyecto): blanco cálido, títulos y nombres con serifa (Source Serif 4, licencia OFL, en `assets/fonts/`), negro para actuar (botón principal, enviar, lo elegido), azul kywai para enlaces y lo que coincide, y forma de gota (una esquina en punta) en tus mensajes, el cuadro de escribir, el plan, los adjuntos, los botones y las etiquetas de cada agente (de su color). En la barra lateral lo elegido es una gota negra; las pestañas, texto subrayado en negro; lo que carga gira con el logo de kywai. Además cambia la estructura, como la maqueta: una sola página blanca sin cajas flotantes (líneas finas entre columnas) y, en la cabecera, un menú de texto **Inicio · Chats · Calendario · Clientes nuevos · Colab · Equipo**. **Inicio** es un resumen a toda página para ver lo de hoy de un vistazo (Yil, 3 dic: sin agentes en el remolino; «un cliente escribió un correo, un post obtuvo tantos comentarios, tienes una reunión en tantas horas… y si le das te lleva a lo importante»): fecha, saludo con serifa y tarjetas en gota con la gota de su color (azul Redes, verde Clientes, naranja Agenda y equipo). Salen los avisos de «Te necesita» (comentarios de Instagram o TikTok, preguntas, permisos; abren la campanita), las rutinas de las próximas 24 h («… en 2 h»; abren Rutinas), las tareas que fallaron (abren Tareas) y lo que tiene el equipo en marcha (abre el chat). En el modo Demo salen además tres de ejemplo (un correo de un cliente, un post con 46 comentarios, una reunión en 2 h). Al lado, el logo de kywai en grande. **Chats** es la barra lateral, el chat y a la derecha «Esta semana / Tu equipo ahora» (qué hace cada agente, con su barra de color). **Calendario** (Yil, 3 dic: «un calendario que se vincule con todo lo que tenga que ver con fechas») es el mes con todo lo que la app sabe con fecha, cada cosa con la gota de su color: las rutinas (lo que pasó y lo que toca), las publicaciones programadas o publicadas desde el chat (Instagram, tandas de reels, «Publicar en todas»), los avisos de «Te necesita» y las tareas del equipo (lo hecho, más suave; lo que falló, tachado en rojo). Al pulsar un día, a la derecha sale ese día con la hora de cada cosa y «Abrir», que lleva a Rutinas, Tareas, la campanita o el chat; flechas y «Hoy» para moverse de mes. En Demo salen ejemplos alrededor de hoy (reunión, post, reel, informe). Aún no trae Google Calendar ni el correo: es el siguiente paso. Código: `RemolinoCalendario` y `ui/space/remolinoCalendario.ts`. **Colab** es la pizarra de kywai Colab a toda página (Yil, 3 dic: «Colab tiene que ser la pizarra»): sin barra lateral ni chat, entra directo en la última pizarra que abriste en este dispositivo (`aicowork.colabUltima`) o en la primera que tengas; «Volver» lleva a la lista para crear o elegir otra, y si cierras Colab vuelves a Inicio. **Equipo** es el espacio 3D/2D de siempre. La vista se recuerda en el dispositivo (`aicowork.remolinoVista`); en Inicio y Chats el 3D está parado. Código: `ui/space/RemolinoPortada.tsx` (`RemolinoPortada`, `RemolinoResumen`, `RemolinoNav`). Pisa los colores de cualquier tema y no lleva cristal; se guarda en cada dispositivo como las otras Interfaces. Por dentro: `lib/theme.ts` pone `data-ui="remolino"` en `<html>`; los colores van en `styles/theme-remolino.css` (`:root[data-ui='remolino'][data-theme]`, para ganar a los temas) y las formas en los módulos con `:global(:root[data-ui='remolino'])` (Messages, Composer, Header). Aún no trae la bienvenida nueva ni Órbita/iPhone: eso llega si la prueba convence.
+
+**Remolino oscuro (3 dic 2026, v1.230.0; Yil: «créale a ese mismo estilo la versión oscura»).** En Remolino, la luna del menú de arriba (junto a Equipo) cambia a la versión oscura y el sol vuelve a la clara; se guarda en cada dispositivo (`aicowork.remolinoTono`). Mismas formas de gota, misma serifa y mismas gotas del logo sobre un grafito cálido (#111215 a #212329); lo de actuar (botón principal, enviar, lo elegido, tus mensajes) pasa a blanco cálido con letra oscura. Inicio, Chats, Calendario, Colab y Equipo la siguen. Por dentro: `lib/theme.ts` pone `data-tono="oscuro"` en `<html>` (`setRemolinoOscuro`, `useRemolinoOscuro`) y los colores van en `styles/theme-remolino.css` (`:root[data-ui='remolino'][data-tono='oscuro'][data-theme]`); los módulos usan `--rem-ink`, `--rem-on-ink`, `--rem-card` y `--rem-track` en vez de negro y blanco fijos.
+
 **Interfaz: Normal o Vidrio líquido** (20 nov 2026, pedido por el dueño: «que la interfaz vidrio líquido sea una opción en
 sí misma»). En ⚙ → Ajustes → General → Apariencia, debajo de «Tema» (desde el 23 nov 2026 ya no está en el menú ⚙). El tema elige
 el fondo del espacio y los colores; la Interfaz elige si el chat, los Ajustes, los paneles y la barra lateral son los
@@ -12759,11 +12792,18 @@ Para agencias y community managers: un botón **«Clientes nuevos»** en la barr
 5. **Embudo:** pestañas Por escribir / Enviados / Respondieron / Clientes / Descartados, y la cuenta de encontrados,
    escritos, respondieron y clientes. **«Es mi cliente: crear su espacio»** crea un proyecto con el nombre del negocio y
    lo abre.
+6. **Seguimiento (1.228.0):** si un negocio no contesta, a los **3 días hábiles** kywai deja listo un recordatorio corto
+   en el mismo hilo («Re: …») y a los **7** el último («es mi último mensaje»); nunca más de 3 mensajes y siempre con la
+   línea para darse de baja. Salen en la pestaña **«Toca seguimiento»**, se envían igual que el primero (correo o
+   WhatsApp, lo pulsa la persona) y cuentan para el tope de 20 al día. Si contesta, se descarta o pasa a cliente, no hay
+   más seguimientos. Cuando responde, kywai deja escrita la **propuesta de llamada** de 15 minutos con el enlace para
+   agendar de la agencia (campo «Tu enlace para agendar llamadas», Calendly, Google Calendar, Cal.com…; sin él, pregunta
+   día y hora). Idea de `seed-closer` (Jake Schincariol, MIT): sin código suyo.
 
 Datos en `workspace/clientes-nuevos.json`. Código: `src/shared/clientesNuevos.ts` (señales, mensaje, embudo, sin red),
 `src/main/clientesNuevos.ts` (Photon, Overpass y la visita a cada web), `ui/clientes/ClientesPanel.tsx`. Métodos:
 `clientesNuevos`, `buscarClientesNuevos`, `actualizarClienteNuevo`, `ganarClienteNuevo`; en la API móvil,
-`GET /clientes-nuevos`, `POST /clientes-nuevos/buscar`, `POST /clientes-nuevos/{id}` y `POST /clientes-nuevos/{id}/ganar`
+`GET /clientes-nuevos`, `POST /clientes-nuevos/buscar` (con `agenda`), `POST /clientes-nuevos/{id}` (también `{ seguimiento: true }`; cada negocio trae `siguiente` con sus enlaces) y `POST /clientes-nuevos/{id}/ganar`
 (capacidad `clientesNuevos`). Idea de Sellbird (AGPL): no lleva código suyo.
 
 ### Espacio 2D
@@ -13302,3 +13342,38 @@ comparar el mismo guion en Veo 3.1 Fast, HeyGen Video, Gemini Omni y Wan 3.0: me
 rehacer planos malos. El portal (`nube/portal/video_ia.py`) lee la clave de `KYWAI_HEYGEN_CLAVE` en
 `/etc/kywai/portal.env`; sin ella el nivel no se ofrece. Si un plano falla o tarda demasiado, se devuelven los créditos.
 Los demás niveles (Rápido, Medio, Calidad, Premium) siguen igual en RunPod.
+
+### HeyGen Video en tres calidades (1.225.0)
+
+Desde el 3 dic 2026 (v1.225.0) HeyGen Video tiene tres niveles, como pidió Yil: **HeyGen Estándar** (`nivel:heygen`, 768p,
+0,018 USD/s, 3 créditos/s), el de por defecto; **HeyGen Rápido** (`nivel:heygen-rapido`, 480p, 0,01 USD/s, 2 créditos/s); y
+**HeyGen Alta** (`nivel:heygen-alta`, 1080p, 0,04 USD/s, 6 créditos/s), solo si el usuario la elige. En la 1.217.0 el de
+por defecto salía a 1080p. El portal manda la resolución en el campo `resolution` de la API de HeyGen (`LEVELS[...]['resolucion']`
+en `nube/portal/video_ia.py`). Un corto de 30 s en Estándar cuesta unos 0,54 USD y se cobran 90 créditos por el vídeo.
+
+En kywai Cloud, desde la 1.225.0, Cine IA se hace **siempre con créditos kywai**, nunca con la clave de Gemini del usuario
+(Yil: así kywai puede asegurar la calidad del vídeo). `cineLevelFor` (`src/main/orchestrator.ts`) ignora `nivel:api` en la
+nube y el selector de /video ya no enseña «Mi API» allí. En el escritorio (sin nube) sigue siendo solo «Mi API».
+
+**Coste antes de empezar (1.225.0).** Al elegir Cine IA en la nube, el usuario elige calidad y duración (15, 30, 45 o 60 s,
+marca `segundos:N`) y ve al momento los créditos que costará (`roughCineCredits(nivel, segundos)`, con las imágenes y un
+margen por tomas repetidas). Si no le llegan, el selector lo dice, desactiva «Ver el guion gráfico» y propone lo que sí puede
+hacer (`cineFit` en `src/shared/videoCine.ts`: primero la misma duración con menos calidad de HeyGen, luego más corto); un
+botón lo aplica. `startVideo` lo vuelve a comprobar y no empieza nada si no llega (`cineFitWhy` dice por qué y qué sí se
+puede). La duración elegida va al plan del agente (`cinePrompt`, «en total unos N s»).
+
+### Guion de Cine IA: ritmo, cámara y personajes (1.227.0)
+
+Desde el 3 dic 2026 el plan de planos de Cine IA sigue las guías de HeyGen Video y las ideas de varias skills de cine con IA
+con licencia MIT (DirectorSKILL, ai-film-skills, ai-cinematic-video-director, director-skills; reglas reescritas con
+palabras de kywai). Lo escribe el especialista de Vídeo del usuario si lo tiene (`videoWriter`), y lleva el bucle de
+historia de los vídeos cortos (`STORY_LOOP_RULE`).
+- **Ritmo:** gancho en 2 s, duraciones variadas (nunca tres iguales seguidas), una acción por plano, final en imagen quieta.
+- **Cámara:** campo `camara` por plano (tamaño + ángulo + UN movimiento lento o fijo), cambio de tamaño de al menos dos pasos
+  entre planos seguidos del mismo personaje, regla de los 180° y miradas que casan, plano medio a primer plano como base.
+- **Personajes y lugar:** `aspecto` de 30 a 50 palabras (edad exacta, rasgos, una marca comprobable, pelo, una prenda con
+  color y material) pegado igual en cada imagen; `lugar` fijo (sitio, hora, de dónde viene la luz) en cada imagen.
+- **Texto al modelo de vídeo** (`cineShotPrompt`): ya no repite el aspecto (la imagen lo fija); solo cámara, acción, la frase
+  entre comillas con «labios a tiempo», sonido y «No music». La imagen de arranque (`cineKeyframePrompt`) lleva el encuadre y
+  el lugar. En el portal, HeyGen va con `prompt_enhancement: disabled` y sin la mejora de texto, para que no cambie el sujeto.
+
