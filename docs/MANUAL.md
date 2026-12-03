@@ -7763,8 +7763,9 @@ usa sus propias Apps conectadas, así que cada cliente publica con sus cuentas. 
 - **Facebook**: reel en la primera página que administra la cuenta (`FACEBOOK_PUBLISH_PAGE_REEL`); si el vídeo no es
   vertical de 60 s o menos, vídeo de la página (`FACEBOOK_CREATE_VIDEO_POST`).
 - **YouTube**: público, con el título de la tarjeta (`YOUTUBE_UPLOAD_VIDEO`, categoría 22).
-- **TikTok**: en público si la cuenta lo permite (`TIKTOK_QUERY_CREATOR_INFO`); si no, borrador en la bandeja de TikTok
-  (`TIKTOK_UPLOAD_VIDEO` sin publicar). Mientras TikTok no revise la app de kywai, siempre borrador.
+- **TikTok**: siempre como borrador en la bandeja de TikTok (`TIKTOK_UPLOAD_VIDEO` sin publicar); la persona lo
+  termina y lo publica desde la app de TikTok. Desde 1.195.1 kywai no publica en público por su cuenta (antes lo hacía si
+  la cuenta lo permitía): publicar directo pide a TikTok el permiso `video.publish` y una pantalla con sus reglas.
 - **LinkedIn** (solo por Apps conectadas): vídeo en el perfil de quien conectó la cuenta, público
   (`LINKEDIN_UPLOAD_VIDEO` y `LINKEDIN_CREATE_VIDEO_POST`), con el texto común (3000 letras como mucho).
 - **X** (solo por Apps conectadas; en Composio se llama `twitter`): post con el vídeo (`TWITTER_UPLOAD_LARGE_MEDIA` y
