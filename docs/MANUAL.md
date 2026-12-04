@@ -1672,6 +1672,8 @@ glifos de Simple Icons (CC0) con el color de cada marca, el degradado de Instagr
 Google; «Mi web» lleva un globo. Están en `src/renderer/src/assets/redes/` (app) y `nube/portal/static/redes/` (Mi
 cuenta, en la lista de `desplegar-cuenta.py`).
 
+**Espacios de antes de 1.218.0 (3 dic 2026, v1.231.0; Yil: «pusimos lo de que preguntara si era para uso personal o de negocio»).** Las preguntas de la entrevista del portal las manda el espacio (`getInterviewForm`), así que un espacio sin actualizar seguía con las 7 de antes. Ahora, si el formulario no trae la pregunta `use`, la entrevista enseña «Actualizar mi espacio» (`POST /configurar/actualizar`, llama a `applyUpdate` del espacio como su «Actualizar ahora»); mientras se actualiza, la bienvenida espera sola («Estamos actualizando tu espacio») y luego sigue en la entrevista con la pregunta nueva. Si el espacio ya tenía la última versión publicada, lo dice (`config=al-dia`). La bienvenida también tiene el selector de idioma (sale en el idioma del navegador si no se eligió otro).
+
 ### Bienvenida: entrevista y equipo de especialistas (1.196.0)
 
 La primera vez que abres kywai (en el escritorio o en kywai Cloud) la bienvenida va así:
@@ -1691,6 +1693,8 @@ Cómo funciona por dentro:
 - En el móvil (Órbita y la app de iPhone) no hay entrevista: el móvil se empareja con tu kywai y ve a los especialistas por su nombre.
 
 ## Cómo trabaja el equipo
+
+**El mejor motor de los que tienes (4 dic 2026, v1.234.0; Yil: «me recomienda el mismo, no el mejor de los que tengo, y de 10 agentes me muestra 4»).** `engineChoices` enseña todos los agentes de verdad, también los que aún se conectan (apagados mientras se instalan o esperan el inicio de sesión), al final y con «(conectándose)»; nunca se recomiendan si hay alguno listo. `recommendedEngine` busca, por la lista del oficio, primero el agente propio (Claude, GPT, Gemini), luego uno del catálogo con ese modelo (`ENGINE_FAMILY`: Copilot, Cursor, Amp, Kiro, Auggie, Rovo Dev y Factory Droid cuentan como Claude; Antigravity, como Gemini), después el mejor del resto del catálogo (`OTHER_ENGINES`, DeepSeek, Kimi, Qwen Code…) y solo al final kywai o Hermes. En Mis agentes, un especialista lleva su propio peluche teñido (`AgentLogoFace`), no el logo de su motor. Los especialistas ya creados conservan su motor; esto vale para los que se añadan después (el espacio necesita «Actualizar ahora»).
 
 ### Tu equipo: añadir, quitar y elegir quién coordina
 
@@ -11739,6 +11743,8 @@ mapas; entre paréntesis, cómo se llamaban cuando eran temas sueltos:
 
 **Remolino oscuro (3 dic 2026, v1.230.0; Yil: «créale a ese mismo estilo la versión oscura»).** En Remolino, la luna del menú de arriba (junto a Equipo) cambia a la versión oscura y el sol vuelve a la clara; se guarda en cada dispositivo (`aicowork.remolinoTono`). Mismas formas de gota, misma serifa y mismas gotas del logo sobre un grafito cálido (#111215 a #212329); lo de actuar (botón principal, enviar, lo elegido, tus mensajes) pasa a blanco cálido con letra oscura. Inicio, Chats, Calendario, Colab y Equipo la siguen. Por dentro: `lib/theme.ts` pone `data-tono="oscuro"` en `<html>` (`setRemolinoOscuro`, `useRemolinoOscuro`) y los colores van en `styles/theme-remolino.css` (`:root[data-ui='remolino'][data-tono='oscuro'][data-theme]`); los módulos usan `--rem-ink`, `--rem-on-ink`, `--rem-card` y `--rem-track` en vez de negro y blanco fijos.
 
+**Clientes nuevos en Remolino (3 dic 2026, v1.232.0; Yil: «lo de clientes no encaja visualmente, que no ocupe toda la pantalla»).** Con la Interfaz Remolino, Clientes nuevos ya no tapa toda la pantalla: se abre debajo del menú de arriba (que sigue a la vista para ir a Inicio, Chats, etc.), sobre el blanco cálido de Remolino (o el grafito de la versión oscura), sin el fondo de puntos animado ni el cristal. Tarjetas y botones en gota, lo elegido y el botón principal en negro (blanco cálido en oscuro), señales de cada negocio en naranja suave y lo que ya está bien en verde suave. Fuera de Remolino se ve como siempre. Por dentro: `data-encaje="remolino"` en la raíz del panel; las formas en `ui/studio/Studio.module.css` (`.root[data-encaje='remolino']`) y `ui/clientes/ClientesPanel.module.css`.
+
 **Interfaz: Normal o Vidrio líquido** (20 nov 2026, pedido por el dueño: «que la interfaz vidrio líquido sea una opción en
 sí misma»). En ⚙ → Ajustes → General → Apariencia, debajo de «Tema» (desde el 23 nov 2026 ya no está en el menú ⚙). El tema elige
 el fondo del espacio y los colores; la Interfaz elige si el chat, los Ajustes, los paneles y la barra lateral son los
@@ -12779,8 +12785,11 @@ Para agencias y community managers: un botón **«Clientes nuevos»** en la barr
    peluquerías, gimnasios, inmobiliarias, tiendas, hoteles, talleres). Opcional: cómo firmas y lo que ofreces.
 2. **Buscar negocios:** kywai sitúa la ciudad con Photon y busca hasta 40 negocios a 6 km del centro con Overpass (los
    dos de OpenStreetMap, gratis y sin claves), visita la portada de la web de cada uno (10 s como mucho) y apunta lo que
-   **de verdad comprobó**: sin Instagram, sin web, la web no carga, la web no enlaza a sus redes, sin Facebook, sin
-   TikTok, web sin https. Si la portada trae un correo o el teléfono lleva prefijo de país (+52…), se le puede escribir.
+   **de verdad comprobó**: no encontré su web, la web no carga (solo si no abrió dos veces por un fallo real), la web
+   no enlaza a sus redes (solo si leyó la página y la principal del dominio), web sin https. Si la web le cierra la
+   puerta (429, 403, reto anti-robots) o es un esqueleto de JavaScript, sale **«Web sin revisar»**. Nunca afirma «Sin
+   Instagram/Facebook/TikTok»: que su web no los enlace no prueba que no los tenga (fallo de CareNow, 3 dic 2026,
+   arreglado en 1.237.0; las listas guardadas se limpian al abrir y su mensaje se rehace si nadie lo tocó). Si la portada trae un correo o el teléfono lleva prefijo de país (+52…), se le puede escribir.
    No mira si su Instagram está inactivo ni sus reseñas: eso necesita una fuente de pago y no está.
 3. **Mensaje a medida:** cada negocio trae un mensaje en español (trato de «ustedes») con lo que se vio y la oferta de
    una **muestra gratis de 3 posts con su marca**, y una línea para darse de baja. Se puede cambiar; lo cambiado no lo
@@ -12799,6 +12808,56 @@ Para agencias y community managers: un botón **«Clientes nuevos»** en la barr
    más seguimientos. Cuando responde, kywai deja escrita la **propuesta de llamada** de 15 minutos con el enlace para
    agendar de la agencia (campo «Tu enlace para agendar llamadas», Calendly, Google Calendar, Cal.com…; sin él, pregunta
    día y hora). Idea de `seed-closer` (Jake Schincariol, MIT): sin código suyo.
+
+7. **Para mi negocio (1.237.0; Yil, 3 dic 2026: «en qué te puede ayudar kywai a tu empresa, te tiene que hacer las
+   cosas más fáciles y autónomas»).** Arriba a la derecha, **«Para mi negocio» / «Soy agencia»**. Empieza en el que
+   encaja con la bienvenida (agencia si el negocio o los objetivos dicen agencia; si no, negocio) y se recuerda en el
+   dispositivo. «Soy agencia» es todo lo de arriba, igual. «Para mi negocio» cambia la columna de la izquierda por
+   **3 tarjetas**:
+   - **1. Vecinos que pueden ser clientes:** dónde está tu negocio, a quién quieres atraer (oficinas, escuelas,
+     gimnasios, hoteles, clínicas), qué les ofreces (con ideas según tu sector: para una cafetería, «café y desayunos
+     para sus reuniones, con entrega»…), tu negocio y cómo firmas. «Ver vecinos» busca a unos **1,3 km** a cada lado
+     y deja escrito a cada uno «Somos {tu negocio} y estamos muy cerca de ustedes… Nos gustaría ofrecerles {oferta}»,
+     con la línea de baja. Sin señales de redes ni muestra gratis: no hacen falta. Se envían igual (correo o WhatsApp,
+     lo pulsa la persona), con seguimiento, y «Ya es mi cliente» los pasa a Clientes.
+   - **2. La promo de la semana, lista:** «Preparar la promo» manda al chat el encargo con **lo que contaste en la
+     bienvenida** (tu negocio, a qué te dedicas, tu marca, tu web o tu @ y tus redes; Yil, 3 dic: «la misma kywai que
+     tiene toda la info de tu negocio… poder hacerte los vídeos»): una publicación con tu logo, colores y tono, y el
+     **vídeo del reel de verdad**. Si diste una web, quien coordina lanza `/demo <tu web> vertical` con la oferta, que
+     sale con fotos reales de tu web (logo, colores, producto) y no gasta créditos de vídeo. Si solo diste un @, escribe
+     el guion y, si el vídeo gasta créditos, dice antes cuántos y espera tu sí; si no sabe tu logo o tus colores, te los
+     pide (la bienvenida aún no los pregunta). Nada se publica hasta que lo apruebes.
+   - **3. Que nadie se quede sin respuesta:** cuenta los **comentarios de Instagram sin responder** de tus 10 últimas
+     publicaciones («7 comentarios de Instagram esperando respuesta», hasta 50+; se mira como mucho cada 5 minutos).
+     «Preparar las respuestas» lanza `/ig-reply`: kywai escribe una respuesta para cada uno y tú pulsas «Responder» en
+     las que te gusten. Sin Instagram conectado sale «Conectar Instagram» (abre Ajustes → Extensiones). Aún no lee
+     Facebook, TikTok ni mensajes privados, y la tarjeta lo dice.
+   En el iPhone y en Órbita, lo mismo: selector arriba y las 3 tarjetas. API móvil: `POST /clientes-nuevos/buscar` con
+   `modo: "negocio"` y `negocio`, y `GET /clientes-nuevos/pendientes` (método `pendientesComunidad`).
+8. **Personas, no solo empresas (1.238.0; Yil, 3 dic 2026: «si soy una cafetería o una barbería, ¿para qué me sirve
+   atraer oficinas o empresas?», «lo que les ofrece tiene que ser personalizado», «todas juntas»).** «Para mi negocio»
+   ahora trae a **gente**. Arriba: dónde está tu negocio, tu negocio y cómo firmas. Debajo, 4 tarjetas:
+   - **1. Tus clientes traen clientes:** pegas tus clientes, uno por línea («Nombre, WhatsApp, último día que vino, algo
+     de él»; hasta 200) y el prefijo de tu país. «Preparar sus mensajes» deja uno por persona, con su nombre: a quien vino
+     hace menos de **30 días**, una invitación para traer a un amigo (oferta según tu sector, que puedes cambiar); a quien
+     hace más, «Hace N semanas que no te vemos…» con una oferta para volver (y lo que anotaste de él). Todos acaban con la
+     línea de baja. Salen en Por escribir como «Tu cliente»; se mandan con «Aprobar y abrir WhatsApp» (lo pulsa la
+     persona), sin seguimiento automático, y «Ya vino» los pasa a Clientes. Método `agregarMisClientes`; API móvil
+     `POST /clientes-nuevos/mis-clientes` (`texto`, `prefijo`, `ofertaAmigo`, `ofertaVolver`, `negocio`, `firma`).
+   - **2. Gente de tu zona en Instagram:** hasta 6 etiquetas de tu ciudad y tu sector (#frisco, #friscoeats,
+     #shoplocalfrisco…; la parte de la calle se salta) que abren Instagram, y un comentario amable listo para copiar.
+     Buscar solo las publicaciones nuevas de tu zona necesita que Meta apruebe el permiso «Instagram Public Content
+     Access» (búsqueda por etiqueta, 30 etiquetas por semana); la tarjeta lo dice.
+   - **3. Un anuncio para quien vive cerca:** «Preparar el anuncio» manda al chat el encargo (Instagram y Facebook a unos
+     **3 km**, vídeo o imagen, texto y presupuesto pequeño; con web, `/demo <tu web> vertical`) y la orden de **no gastar
+     ni publicar nada sin tu visto bueno**. «Abrir Meta para pagarlo» abre el Administrador de anuncios: lo pagas tú.
+   - **4. La promo de la semana**, como antes.
+   - **Empresas y escuelas cerca** queda plegado al final, con ideas de oferta distintas para cada tipo (oficinas,
+     escuelas, gimnasios, hoteles, clínicas).
+   **Contestar comentarios se fue a «Tu negocio»** (Yil: «esto no entra en clientes nuevos, entra en gestiona tu
+   negocio»): botón nuevo en la barra lateral (y en el menú de Remolino) con la tarjeta «Que nadie se quede sin
+   respuesta», igual que antes. Código: `ui/clientes/NegocioPanel.tsx` (`negocioOpen`). En Órbita es la sección
+   «Tu negocio» (`TuNegocioPanel.kt`) y en el iPhone, Más → «Tu negocio» (`TuNegocioView.swift`).
 
 Datos en `workspace/clientes-nuevos.json`. Código: `src/shared/clientesNuevos.ts` (señales, mensaje, embudo, sin red),
 `src/main/clientesNuevos.ts` (Photon, Overpass y la visita a cada web), `ui/clientes/ClientesPanel.tsx`. Métodos:
