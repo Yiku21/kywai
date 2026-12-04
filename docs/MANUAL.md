@@ -1696,9 +1696,11 @@ Cómo funciona por dentro:
 
 **El mejor motor de los que tienes (4 dic 2026, v1.234.0; Yil: «me recomienda el mismo, no el mejor de los que tengo, y de 10 agentes me muestra 4»).** `engineChoices` enseña todos los agentes de verdad, también los que aún se conectan (apagados mientras se instalan o esperan el inicio de sesión), al final y con «(conectándose)»; nunca se recomiendan si hay alguno listo. `recommendedEngine` busca, por la lista del oficio, primero el agente propio (Claude, GPT, Gemini), luego uno del catálogo con ese modelo (`ENGINE_FAMILY`: Copilot, Cursor, Amp, Kiro, Auggie, Rovo Dev y Factory Droid cuentan como Claude; Antigravity, como Gemini), después el mejor del resto del catálogo (`OTHER_ENGINES`, DeepSeek, Kimi, Qwen Code…) y solo al final kywai o Hermes. En Mis agentes, un especialista lleva su propio peluche teñido (`AgentLogoFace`), no el logo de su motor. Los especialistas ya creados conservan su motor; esto vale para los que se añadan después (el espacio necesita «Actualizar ahora»).
 
+**Uso personal, motores repartidos y agentes que quedan activos (4 dic 2026, v1.242.0; Yil: «si es para uso personal, no tiene que hacer esto y sigue diciendo mal lo recomendado» y «conecté todos estos pero no se quedaron activos»).** Con uso personal no hay paso «Tu equipo»: el portal pasa de la entrevista a «Listo» (y quien ya estaba en «Tu equipo» con uso personal salta a «Listo»); en el escritorio, igual (`welcomeTeamFor` no recomienda especialistas para uso personal). Para un equipo entero, `recommendedEngines` reparte los motores: cada especialista cuesta según su lista de oficio (Redes prefiere Gemini, Marketing GPT, Textos Claude) y repetir un agente cuesta 3, así con Copilot, Antigravity y DeepSeek salen tres distintos en vez de Copilot para todos; kywai y Hermes nunca ganan a un agente de verdad repetido. Al conectar un agente (`cloudTestAgent`), `enabledAfterConnect` deja encendidos los que ya lo estaban más el nuevo: antes la prueba de la bienvenida dejaba solo el último y el Agente kywai. Los que se apagaron antes hay que marcarlos una vez en «Configurar agentes».
+
 **Programar sin el contexto de marketing (4 dic 2026, v1.239.0; Yil: «desde que dijimos que kywai sería de marketing, la parte de creación de software está fatal, más lenta y más tonta»).** Causa: cada especialista de la bienvenida (1.196.0) es una copia de su motor que en CADA encargo llevaba su oficio (reglas, hasta 15 000 caracteres de habilidades enteras y, desde 1.215.0, la lista de su paquete con «lee entera la que encaje antes de empezar»), y su ficha («crear o rehacer una página web») atraía el código; además, desde 1.210.0 un mensaje directo de 80 letras o menos («hazme una app de tareas en React») iba con razonamiento bajo también en Hermes, Gemini y el catálogo. Ahora (`shared/programar.ts`): lo que es programar (`isProgramming`: categoría código o web de `taskCategory`, sin hablar de redes ni publicaciones) va al motor del especialista (`validatePlan`, salvo que el usuario nombrara al especialista), el coordinador ve en la ficha del especialista «no le des programar», y un especialista no lleva su oficio al programar (`specialtyApplies`: con una web solo el de Web y el de SEO). Programar no cuenta como charla corta y lo fácil no baja a «medium» en Gemini ni en el catálogo. Lo de marketing sigue igual, con su especialista.
 
-**Modo marketing (4 dic 2026, v1.239.0; Yil: «pongamos por ahora un switch de marketing en ajustes para activar específicamente la versión de marketing con sus ajustes o quitarlos»).** Ajustes → Agentes → «Modo marketing», encendido de fábrica (`config.marketing`, solo un `false` guardado lo apaga; `setMarketing`). Apagado: los especialistas quedan guardados pero no reciben trabajo (`workers()` los quita si queda algún agente normal; lo que el coordinador les dé pasa a su motor en `validatePlan`), ningún encargo lleva su oficio, el coordinador no recibe el perfil de negocio de la bienvenida (`coordinatorGuide` con `noMarketing`) y al escribir no sale el especialista sugerido. El panel «Funciones» y todo lo demás siguen igual. También en Órbita y el iPhone (Ajustes): `POST /settings/marketing` `{"enabled"}` → `{"marketing"}`, con `settings.marketing` y `capabilities.marketing` en la instantánea.
+**Modo marketing (4 dic 2026, v1.239.0; Yil: «pongamos por ahora un switch de marketing en ajustes para activar específicamente la versión de marketing con sus ajustes o quitarlos»).** Ajustes → Agentes → «Modo marketing», encendido de fábrica (`config.marketing`, solo un `false` guardado lo apaga; `setMarketing`). Apagado: los especialistas quedan guardados pero no reciben trabajo (`workers()` los quita si queda algún agente normal; lo que el coordinador les dé pasa a su motor en `validatePlan`), ningún encargo lleva su oficio, el coordinador no recibe el perfil de negocio de la bienvenida (`coordinatorGuide` con `noMarketing`) y al escribir no sale el especialista sugerido. El panel «Funciones» y todo lo demás siguen igual. También en Órbita y el iPhone (Ajustes): `POST /settings/marketing` `{"enabled"}` → `{"marketing"}`, con `settings.marketing` y `capabilities.marketing` en la instantánea. Desde v1.253.1 el interruptor va arriba del todo en Ajustes → Agentes, fuera de las secciones plegadas, y con el modo apagado no salen «Clientes nuevos» ni «Tu negocio» (barra lateral, Remolino, Órbita y la pestaña «Más» del iPhone).
 
 ### Tu equipo: añadir, quitar y elegir quién coordina
 
@@ -1841,6 +1843,13 @@ kywai no es solo para los agentes de fábrica: es una plataforma donde conectas 
     (POST, PUT…) solo pasa con `Origin` igual a la propia dirección del panel, y el panel no se deja enmarcar
     (`X-Frame-Options: SAMEORIGIN`). Se abre pasada la bienvenida, o en el paso de conectar si el agente es Hermes.
     Necesita la imagen nueva del espacio («Actualizar ahora»); si no, el portal lo dice.
+  - **Hermes con lo conectado en el panel, en la bienvenida (4 dic 2026, v1.241.0; Yil: «no me deja pegarle ni el api ni
+    el endpoint de omnirouter»).** En la nube no hay que pegar clave ni dirección de OmniRoute: está dentro del espacio y
+    kywai crea su clave (`spaceHermesKey`). En «Otra opción: el OmniRoute de tu espacio» de la bienvenida, y en la página
+    «Conecta Claude/ChatGPT» de ese OmniRoute, hay «Abrir el panel de OmniRoute» y **«Ya lo conecté en el panel: probar
+    Hermes»** (`POST /configurar/probar` con `via=omniroute-claude`: `cloudTestAgent` con `provider: 'omniroute'`,
+    `where: 'space'`, que exige al menos un proveedor conectado). El primer agente de la bienvenida también tiene
+    «Conectarlo más tarde» (`/configurar/saltar`), para que no bloquee.
   - **Hermes con tu suscripción de ChatGPT o Claude en la nube, con su propio inicio de sesión** (`hermes-codex` y
     `hermes-claude` en `cloudAccountSpecs`). Desde el 25 nov 2026 es **lo que sale primero** en la bienvenida y en la
     ficha de Hermes de Mis agentes («Usar mi Claude», «Usar mi ChatGPT»); el OmniRoute del espacio y la clave de
@@ -12862,6 +12871,39 @@ Para agencias y community managers: un botón **«Clientes nuevos»** en la barr
    negocio»): botón nuevo en la barra lateral (y en el menú de Remolino) con la tarjeta «Que nadie se quede sin
    respuesta», igual que antes. Código: `ui/clientes/NegocioPanel.tsx` (`negocioOpen`). En Órbita es la sección
    «Tu negocio» (`TuNegocioPanel.kt`) y en el iPhone, Más → «Tu negocio» (`TuNegocioView.swift`).
+
+9. **Panel «Hoy», mejor encaje y revisar en tanda (1.246.0; reel de Harvey, Yil 3 dic 2026: «esto es lo que tiene
+   que estar en la parte de buscar clientes»).** En «Soy agencia», arriba de la lista: **encontrados, enviados en 14
+   días, conversaciones y clientes**; «N te necesitan» (los que respondieron y los seguimientos de hoy; lleva a su
+   pestaña) y **«Revisar los N listos»**: abre el primero de los que se pueden escribir (correo o WhatsApp), de más a
+   menos encaje, y al aprobar o descartar uno abre el siguiente («Revisando 2 de 10», «Saltar al siguiente»). Sigue
+   sin enviar nada solo: cada uno lo abre la persona en su correo o su WhatsApp, con el tope del día. Los 3 que mejor
+   encajan llevan **«Mejor encaje»** y, en su ficha, **«Por qué encaja»** con lo comprobado (sin web, la web no lleva a
+   sus redes, web sin candado; lo «sin revisar» no cuenta). Código: `resumenHoy`, `ordenTanda`, `mejoresEncajes` y
+   `razonesEncaje` en `src/shared/clientesNuevos.ts`; en Órbita `clientesHoy`/`clientesTanda`/`clientesMejores` y en el
+   iPhone las mismas funciones en KywaiCore.
+
+10. **Con tu Gmail: enviar lo que apruebas y ver quién respondió (1.250.0; reel de Harvey, parte 2).** Si la persona
+   conectó Gmail en Ajustes → Conectores (Apps conectadas, Composio) con «Puede actuar», la ficha muestra **«Aprobar y
+   enviar con mi Gmail»**: kywai envía ese mensaje (o el seguimiento o la propuesta de llamada que toca) desde su
+   Gmail, con el texto tal como está en el cuadro, y lo apunta como enviado; en la tanda abre el siguiente. Uno por
+   pulsación, nunca en lote ni solo, y con el tope del día. Sin «Puede actuar» se explica cómo activarlo; sin Gmail,
+   sigue «Abrir en mi correo». **«Mirar respuestas en Gmail»** (panel «Hoy», solo lee) busca los correos de los
+   negocios a los que se escribió en los últimos 30 días (`from:(…) newer_than:30d`, de 20 en 20): quien contestó
+   pasa a «Respondieron» con **«Su respuesta»** en su ficha; quien contestó solo «no» se descarta y no se le vuelve a
+   escribir. Cada envío o búsqueda gasta una acción de Apps conectadas. Herramientas: `GMAIL_SEND_EMAIL` y
+   `GMAIL_FETCH_EMAILS`. Código: `enviarClienteConGmail` y `mirarRespuestasGmail` en `src/main/clientesNuevos.ts`;
+   `consultasRespuestas`, `correosRecibidos`, `aplicaRespuestas` y `esBaja` en `src/shared/clientesNuevos.ts`. En el
+   móvil: `POST /clientes-nuevos/{id}/gmail` y `POST /clientes-nuevos/respuestas` (capacidad `clientesGmail`).
+
+11. **«Dime qué vendes y a quién» (1.253.0; reel de Harvey, parte 3).** Arriba del formulario de «Soy agencia», una
+   frase («Hago páginas web para clínicas dentales en Monterrey») y **«Rellenar»**: kywai pone el tipo de negocio, la
+   zona y lo que ofreces, y dice lo que entendió («kywai entendió: Clínicas y dentistas · Monterrey · páginas web»).
+   La persona lo revisa y pulsa «Buscar negocios». Sin IA ni red: palabras clave para el tipo (español, inglés,
+   portugués y francés), «en/de/in/em/à + nombre con mayúscula» al final para la zona, y lo de antes de «para/a/de/for/
+   pour» (sin «hago, vendo, ofrezco…») para la oferta. Lo que no ve, no lo pone y pide elegirlo abajo. Órbita e iPhone
+   ganan además el campo «Lo que ofreces (opcional)» en modo agencia, como el escritorio. Código: `leeQueVendes` en
+   `src/shared/clientesNuevos.ts`; `clientesLeeQueVendes` en Órbita y en KywaiCore.
 
 Datos en `workspace/clientes-nuevos.json`. Código: `src/shared/clientesNuevos.ts` (señales, mensaje, embudo, sin red),
 `src/main/clientesNuevos.ts` (Photon, Overpass y la visita a cada web), `ui/clientes/ClientesPanel.tsx`. Métodos:
