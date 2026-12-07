@@ -5277,6 +5277,16 @@ el mismo `videoScript.ts` y la misma carpeta de habilidades). Pruebas: `src/main
 agentes y entra en su lista de habilidades; el método está en el encargo de cada estilo corto), `builtinSkills.test.ts` y
 `coordinatorGuide.test.ts`.
 
+**Tema aburrido: que parezca nuevo (1.255.0, 6 dic 2026; Yil: «Añádela… la ilusión de novedad»).** Idea de un reel público sobre la
+«ilusión de novedad» (un tema no tiene que ser emocionante, tiene que parecer nuevo), escrita con palabras de kywai. La habilidad
+«guion-story-loop» trae un apartado nuevo con cuatro pasos para temas de siempre: **revelación nueva** (lo que la mayoría no ha
+oído), **contraste** (frente a lo que la gente cree), **urgencia con un número** y **prueba exacta** (una fuente comprobable que el
+agente consulta y cita; si no puede, no pone la cifra). La versión corta va en `STORY_LOOP_RULE` (todos los guiones de vídeo
+corto) y una línea en la habilidad `redes-contenido-por-red` (`agenciaSkills.ts`). Pruebas en `src/main/storyLoop.test.ts`. La
+habilidad de serie se pone al día sola: `SUPERSEDED_SKILLS` (`builtinSkills.ts`) guarda el sha256 del texto anterior de cada
+habilidad de serie cambiada, y si la copia de la persona es idéntica (no la tocó) se cambia por la nueva; si la editó, se respeta.
+Al cambiar el texto de una habilidad de serie, añade allí el hash del texto anterior.
+
 ### Apps y webs que van rápidas: la habilidad «rendimiento-apps» (1.228.0, 3 dic 2026)
 
 Idea de un reel público de @bybrayan.ai con 31 mejoras de rendimiento para apps hechas con IA; la lista está escrita desde cero,
