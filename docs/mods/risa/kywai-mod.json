@@ -1,0 +1,9 @@
+{
+  "name": "risa",
+  "title": "Risa",
+  "description": "Mod de ejemplo: cuando llega un mensaje, en vez del aviso de siempre kywai dice «ajajajaj».",
+  "version": "1.0.0",
+  "sounds": [
+    { "on": "message", "say": "ajajajaj" }
+  ]
+}

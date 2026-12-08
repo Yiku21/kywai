@@ -1,0 +1,7 @@
+{
+  "name": "contador-mensajes",
+  "title": "Contador de mensajes",
+  "description": "Mod de ejemplo con código propio: una etiqueta abajo a la derecha cuenta los mensajes de los agentes que llegan.",
+  "version": "1.0.0",
+  "script": "mod.js"
+}

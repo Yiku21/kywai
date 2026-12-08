@@ -1,0 +1,7 @@
+{
+  "name": "estilo-redondo",
+  "title": "Todo redondo",
+  "description": "Mod de ejemplo: cambia cómo se ve kywai con una hoja de estilo (botones redondos y letra más grande).",
+  "version": "1.0.0",
+  "style": "estilo.css"
+}

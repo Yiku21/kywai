@@ -1,0 +1,4 @@
+/* Ejemplo de «style»: se pone encima de toda la interfaz mientras el mod está encendido. */
+button { border-radius: 999px !important; }
+input, textarea, select { border-radius: 14px !important; }
+body { font-size: 15px; letter-spacing: 0.01em; }

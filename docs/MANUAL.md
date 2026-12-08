@@ -2547,6 +2547,46 @@ en escribirse. Como Hermes no enseña nada hasta terminar, kywai le espera hasta
 siguiente coordinador. Se le piden planes escuetos (cada tarea en 2 a 6 frases, sin repetir la petición, que los
 agentes ya reciben completa), así que se escriben antes.
 
+
+### Permisos sin cansarte, problemas de cada tarea y caja de arena (1.269.0, 7 dic 2026)
+
+Ideas de OpenWorker (la app de escritorio de código abierto de Andrew Ng), adaptadas a kywai:
+- **Comandos de solo lectura sin preguntar** (Ajustes → Agentes → Permisos, encendido de fábrica). En «Preguntarme
+  antes», `ls`, `cat`, `grep`, `find`, `git status/log/diff/show`… pasan solos. Es conservador: nada de `>`, `$( )`,
+  intérpretes, red, rutas a programas ni opciones que escriban (`find -delete`, `sort -o`, `git diff --output`…).
+- **«Permitir siempre en este proyecto»**: un cuarto botón que deja una **regla fija** (se recuerda tras reiniciar).
+  Las reglas se ven y se quitan una a una en Ajustes → Agentes.
+- **Revisor automático de permisos** (apagado de fábrica): antes de preguntarte, quien coordina compara la acción con
+  lo que pediste y deja pasar lo rutinario. Solo puede convertir «preguntarte» en «adelante»; si duda, falla o tarda
+  más de 25 s, te pregunta. Si te pasa 3 seguidas en una petición, se pausa en ella (lo dice el registro de la tarea).
+- **Límites fijos**: lo que una regla de comandos manda preguntar y una lista que no se puede apagar (forzar o borrar
+  en un push, `reset --hard`, `clean -f`, borrar carpetas enteras, formatear, apagar, `curl … | sh`, publicar paquetes
+  o releases, borrar tablas, `terraform destroy`, mover dinero con `stripe`, `sudo`, leer o tocar llaves, escribir en
+  `.git/hooks`, `.bashrc`…). Siempre te lo pregunta a ti, solo con «Denegar» y «Permitir una vez»: ni lo permitido en
+  la sesión, ni las reglas fijas, ni el revisor lo saltan.
+- **Registro de permisos** (Ajustes → Agentes → «Registro de permisos»): cada decisión con quién la tomó (tú, la
+  sesión, una regla fija, solo lectura, el revisor) y por qué. Va también al registro de pasos de la tarea y a
+  `workspace/permisos/registro.jsonl`.
+- **Problemas de cada tarea**: arriba en la ventana de pasos, sin IA (`src/shared/traceProblems.ts`): repitió el mismo
+  paso 3 veces o más, relanzó un comando que acababa de fallar, siguió pidiendo permisos tras un «no», dijo que todo
+  estaba bien sin ejecutar ni leer nada, pasos fallidos, revisor en pausa y tareas de 150 pasos o más. Al pulsar uno,
+  salta a ese paso.
+- **Permisos desde Slack y Telegram**: si una petición llegó por ahí y un agente pide permiso, el aviso sale en el
+  mismo hilo o chat con un número; se contesta con «sí 3», «no 3» o «siempre 3» (también sim/não, oui/non, yes/no).
+  En un canal de Slack hay que mencionar al bot. En Slack, además, **cada hilo es su propio chat** de kywai («Slack: …»):
+  lo que se escribe en el mismo hilo sigue en ese chat y el chat que miras en kywai no cambia.
+- **«/seguridad arreglar [qué]»**: un agente arregla lo confirmado del último informe (`seguridad/arreglos-<fecha>.md`)
+  y otro de otra familia lo vuelve a escanear antes de darlo por bueno (`seguridad/verificacion-<fecha>.md`: cerrados,
+  siguen abiertos, fallos nuevos y si las pruebas están en verde). Sin informe previo, pide antes «/seguridad».
+- **«/seguridad dependencias»**: sube solo lo que tiene fallos conocidos, a la versión mínima que los corrige y sin saltos
+  de versión mayor, pasa pruebas y compilación, y otro agente lo comprueba (`seguridad/dependencias-<fecha>.md`). Se
+  lleva a GitHub con «Crear PR» en la tarea de actualización.
+- **Aislar los comandos de los agentes** (apagado de fábrica): Claude Code trabaja con su caja de arena (solo escribe en
+  la carpeta del proyecto y no lee `~/.ssh`, `~/.aws`, `~/.gnupg`…; macOS y Linux/WSL2, en Windows trabaja como
+  siempre) y Codex con «Acceso completo» pasa a `workspace-write` con internet. Gemini, Hermes y los modelos locales no
+  cambian (su caja necesita Docker).
+En el código: `src/main/autoPermisos.ts`, `permissions.ts`, `chatPermisos.ts`, `agents/aislar.ts`,
+`src/shared/traceProblems.ts` y `securityAudit.ts`.
 ### Los agentes hacen lo que pides: kywai y tu ordenador
 
 Si pides **hacer** algo, un agente lo hace; nunca te contesta «hazlo tú». Antes, «quita el nvidia que dio error» iba
@@ -6947,7 +6987,7 @@ caracteres; el texto entero lo leen cuando lo necesitan.
 ### Extensiones: mods
 
 La cuarta parte de **Extensiones** son los **mods**: cambian kywai en sí, no a los agentes. Un mod es una carpeta con
-un manifiesto `kywai-mod.json` y puede traer cuatro cosas:
+un manifiesto `kywai-mod.json` y puede traer órdenes, hooks, paneles, temas, sonidos, estilo y código:
 
 - **Órdenes `/nombre`** para el chat. Al escribir `/revisa el login`, en el chat se ve eso y al equipo le llega el
   texto de la orden con `{args}` cambiado por «el login» (si la orden no usa `{args}`, lo de detrás va al final).
@@ -6978,8 +7018,9 @@ un manifiesto `kywai-mod.json` y puede traer cuatro cosas:
 
 - **Temas de colores** (1.103.0): `"themes": [{ "id", "title", "dark", "colors": {…} }]` (hasta 8 por mod). Un tema
   cambia los colores de la interfaz encima del tema de kywai: solo los de esta lista cerrada (`bg-app`, `bg-panel`,
-  `bg-surface`, `bg-elevated`, `bg-input`, `bg-hover`, `bg-active`, `text-1`, `text-2`, `text-3`, `cyan`, `live`,
-  `demo`, `warn`, `alert`, `k-blue`, `k-green`, `k-orange`) y con valores `#hex`, `rgb()` o `hsl()` sueltos (nada de
+  `bg-surface`, `bg-elevated`, `bg-input`, `bg-hover`, `bg-active`, `border`, `border-strong`, `text-1`, `text-2`,
+  `text-3`, `cyan`, `on-accent`, `accent-text`, `live`, `demo`, `warn`, `alert`, `k-blue`, `k-green`, `k-orange`; en
+  un tema claro conviene dar también `on-accent` y `accent-text`) y con valores `#hex`, `rgb()` o `hsl()` sueltos (nada de
   `url()`, `var()` ni nombres de color; los colores que no valen se descartan, y un tema sin ningún color válido
   hace que el mod no se instale). `dark: false` avisa de que los colores son claros (controles y barras del
   sistema). Se eligen en ⚙ → Extensiones → Mods con **Usar** / **Quitar** y **valen solo en ese dispositivo** (se
@@ -6987,6 +7028,33 @@ un manifiesto `kywai-mod.json` y puede traer cuatro cosas:
   de la «Rueda de color» sigue mandando sobre el `cyan` del tema. Un tema **no cambia el espacio 3D** ni Órbita: solo
   la interfaz del escritorio y la web. Idea tomada de los paquetes de temas de PI-Desktop (solo la idea, sin copiar
   código). Hay un ejemplo en `docs/mods/tema-medianoche` (Medianoche y Papel).
+  **Estilos listos** (1.266.0): la Tienda → Mods trae ocho paletas completas que vienen con kywai (Precisión,
+  Monocromo, Menta oscura, Terminal ámbar, Océano y coral, Lienzo, Arcilla y Cuaderno), inspiradas en la colección
+  awesome-design-md pero con colores y nombres propios. Funcionan como los temas de un mod siempre encendido
+  (`kywai-estilos/<id>`, en `src/renderer/src/lib/estilos.ts`) y se eligen con **Usar** / **Quitar**. Las reglas del
+  diseño de kywai están en `DESIGN.md`, en la raíz del repositorio.
+- **Sonidos** (1.256.0): `"sounds": [{ "on": "message", "say": "ajajajaj" }]` cambia un aviso de kywai por una
+  frase dicha en voz alta con la voz del sistema, o `{ "on": "message", "file": "risa.mp3" }` por un audio del mod
+  (.mp3, .wav, .ogg, .m4a o .webm, hasta 1 MB). Avisos: `message`, `taskStart`, `taskComplete`, `error`, `needsYou`,
+  `friendMessage`, `fileCreated`, `projectCreated`, `transfer`, `callRing` (el clic y la voz de los agentes no).
+  Respetan el volumen y el silencio de «Efectos y avisos»; si dos mods cambian el mismo, gana el primero instalado.
+  Valen en el escritorio y la web mientras el mod está encendido; la ficha tiene «Probar». Ejemplo: `docs/mods/risa`.
+- **Estilo** (1.256.0): `"style": "estilo.css"` pone esa hoja encima de toda la interfaz mientras el mod está
+  encendido (letras, bordes, tamaños, fondos, esconder cosas…). kywai la limpia antes de ponerla: fuera `@import`,
+  `url()` que no sea `data:` e `image-set()`, para que no pueda avisar a nadie de fuera (`cleanModCss`). Hasta 200 KB.
+  Ejemplo: `docs/mods/estilo-redondo`.
+- **Código propio** (1.256.0, Yil: «que los usuarios no estén limitados»): `"script": "mod.js"` corre dentro de la
+  interfaz de kywai con acceso a toda la app, como los mods de Claude Code. **No corre hasta que pulses «Permitir su
+  código»**, que enseña cómo empieza; el permiso es para ese código tal cual (si cambia una letra, se pierde). Recibe
+  `window.kywai`: `on(evento => …)` (cada evento del motor; devuelve cómo dejar de escuchar), `api` (todas las
+  funciones de la app), `sonar(aviso)`, `decir(texto)` y `estilo(css)`. Se sirve en `/api/mod-script/<nombre>.js` (con
+  el mismo acceso que la app), así que corre en kywai 2.0 y la web, no en la app antigua de Electron. Apagarlo o
+  quitarle el permiso recarga la interfaz para quitarlo de verdad. Hasta 500 KB. Ejemplo: `docs/mods/contador-mensajes`.
+
+**Pedírselo a kywai** (1.256.0): `/extension <frase>` o con palabras, «créame un mod para que cuando me llegue un
+mensaje diga ajajajaj», «hazme un mod que cambie la app de tema», «make me a mod that…» (solo si dice «mod» o
+«extensión de kywai»). Un agente elige lo que hace falta (sonido, tema, estilo, panel, órdenes o código) y, al
+terminar, kywai lo instala y lo enciende; si trae código, avisa de que necesita tu permiso.
 
 **El manifiesto** (`kywai-mod.json`):
 
@@ -7889,31 +7957,6 @@ cristal esmerilado (mucho desenfoque y un tinte denso del tema, clase `.pubCard`
 Código: `src/main/publicar.ts` (orden, encargo al agente y lectura de la respuesta), `orchestratorSocial.ts`
 (`completePublicar`, `decidePublicarPost`, `publishAll`), `zernio.ts` (YouTube y Facebook) y `PublicarPostBlock` en
 `Messages.tsx`. En Órbita la orden sale en la lista del «/», pero la tarjeta solo se ve en escritorio y web.
-
-### Revisar antes de publicar
-
-En la tarjeta de **«Publicar en redes»** (la de `/publicar`), mientras está pendiente, el botón **«Revisar antes de
-publicar»** hace que un agente rápido lea la descripción (y el título de YouTube) **tal como está en ese momento**,
-como la leería tu público, y deje la revisión **dentro de la misma tarjeta** en menos de un minuto (2 dic 2026, pedido
-del dueño: quien usa kywai es gente de marketing y managers, que no escriben órdenes; tiene que ser visual).
-
-Lo que se ve:
-- **Un semáforo**: «Bien» (verde), «Mejorable» (naranja) o «Flojo» (rojo), con la confianza y una frase que lo explica.
-  Nunca una nota de 0 a 100 ni una promesa de viralidad.
-- **Lo que más lo frena** (de 1 a 3 cosas, la más incómoda primero).
-- **Cada apartado con su punto de color**: gancho, estructura, valor, emoción, encaje con la red y llamada a la acción.
-- **Hasta 3 arreglos**, cada uno con la descripción entera ya reescrita y el botón **«Usar este texto»**, que la pone en
-  la tarjeta (en el texto común o en cada red marcada si está en «Por red»). Se puede seguir editando a mano.
-- **Qué probar al publicar** y qué cifra mirar.
-
-Si el proyecto tiene `cliente-ideal.md`, la revisión mira si el texto le habla a esa persona. El agente **no ve el
-vídeo**: juzga el texto. Revisar no publica ni cambia nada por su cuenta; «Revisar otra vez» repite con el texto nuevo
-y la × cierra la revisión.
-
-La idea viene de la habilidad Content Critic (MIT, ver `THIRD-PARTY-NOTICES.md`); el encargo está escrito para kywai.
-Código: `src/main/revisarPost.ts` (`cardReviewPrompt`, `parseCardReview`), `reviewPublicarPost` en `orchestrator.ts`
-(usa `quickAsk` con un tope de 2 minutos) y `PostReviewPanel` en `Messages.tsx`. Sale en escritorio y web, donde se ve
-la tarjeta de `/publicar`.
 
 ### Instagram y TikTok con un clic (Zernio)
 
@@ -11218,6 +11261,27 @@ fichas de tareas, memoria y documentos se quedan con 14 px. Órbita: `gapBefore`
 estilo es `CHAT_STYLE` en `src/main/coordinatorGuide.ts` (va en el prompt de Hermes, en las reglas de cada tarea y en la
 respuesta final). El zoom del chat: `chatZoom.ts` (se guarda en `ai-cowork.chatZoom`) y `ChatView.tsx`, que lo aplica
 con `zoom` de CSS a la lista de mensajes y captura Ctrl + rueda para que no amplíe toda la ventana.
+
+### Respuestas interactivas: tarjetas, tablas, gráficos y botones (OpenUI, 1.267.0)
+
+Cuando ayuda **ver** algo (comparar opciones, unas cifras, una tabla, un gráfico de barras o cómo va un avance) o elegir
+con un clic, el coordinador y los agentes responden en el chat con una tarjeta interactiva además del texto. Usa
+[OpenUI](https://github.com/thesysdev/openui) (MIT): el agente escribe un bloque ```` ```openui ```` con su lenguaje y el
+chat lo dibuja con los colores del tema mientras llega.
+
+- **Piezas**: tarjeta (`Card`) con secciones y columnas, texto, avisos de color, cifras (`Stats`), tablas, gráficos de
+  barras, barras de progreso, listas y botones.
+- **Botones**: al pulsar uno, su texto (o el mensaje que lleve) se envía al chat como si lo escribieras tú, por ejemplo
+  «Apruebo el plan» o «Ver los cambios». Cada botón vale una vez. Un botón también puede abrir una web (solo `http`/`https`).
+- **Si algo falla** (el bloque está mal escrito o la pieza no carga), sale el bloque como código de siempre, con su botón
+  de copiar: nunca se pierde lo que escribió el agente.
+- **Seguridad**: los botones solo escriben en el chat o abren una web; no ejecutan nada ni piden datos a ningún sitio.
+  El inspector de OpenUI, que en modo desarrollo se bajaría de un CDN, está apagado (`ui/common/openui/guard.ts`).
+- **Dónde está**: la guía que reciben los agentes es `src/shared/openuiGuide.ts` (va dentro de `CHAT_STYLE`); las piezas,
+  `src/renderer/src/ui/common/openui/kywaiLibrary.tsx`. Si añades una pieza, ponla en los dos sitios (lo comprueba
+  `kywaiLibrary.test.tsx`). En Órbita (Android) e iOS el bloque todavía sale como código.
+- **Telemetría de OpenUI**: al instalar dependencias con scripts, `@openuidev/lang-core` envía un aviso anónimo de
+  instalación. El banco instala con `--ignore-scripts` y las comprobaciones de GitHub llevan `OPENUI_TELEMETRY_DISABLED=1`.
 
 ### Copiar código y comandos con un clic
 
