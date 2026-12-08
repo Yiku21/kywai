@@ -1,4 +1,4 @@
-// Escenas de scroll del resto de la web (la de la portada es relato.mjs): Dispositivos y Temas.
+// Escenas de scroll del resto de la web (la de la portada es relato.mjs): Dispositivos.
 // Cómo funciona y Actualizaciones reutilizan su marcado y solo reciben data-escena. No llevan textos nuevos:
 // salen de los que ya tiene cada página en los 6 idiomas. assets/escenas.js las mueve con el scroll;
 // sin JavaScript o con «reducir movimiento» quedan como una lista normal, sin sticky.
@@ -18,18 +18,3 @@ export function renderEscenaDispositivos({ s, t, lang, base, esc }) {
     + `</div>${barra}</div></div></section>`
 }
 
-// Temas: al bajar, el mundo y la app cambian de tema con fundido. Los 3 temas de la app salen de assets/img/<es|en>/ y los 5 mundos de assets/img/mundos/.
-const TEMAS_ESCENA = [['submarino', 'mundos', 'webp'], ['mundo-clasico', null], ['relicario', 'mundos', 'webp'], ['marfil', 'app', 'jpg'], ['telar', 'mundos', 'webp'], ['matrix', 'app', 'jpg'], ['navidad', 'mundos', 'webp'], ['orbita', 'app', 'jpg'], ['halloween', 'mundos', 'webp']].filter(x => x[1])
-export function renderEscenaTemas({ s, data, lang, base, esc }) {
-  const grupos = ['all', 'world', 'city', 'decor', 'office']
-  const lista = TEMAS_ESCENA.map(([id, tipo, ext]) => {
-    const tema = data.themes.find(x => x.id === id)
-    if (!tema) throw Error('Escena de temas: falta el tema ' + id)
-    const src = tipo === 'mundos' ? `assets/img/mundos/tema-${id}.${ext}` : `assets/img/${lang === 'es' ? 'es' : 'en'}/tema-${id}.${ext}`
-    return { id, tema, src, w: tipo === 'mundos' ? 1280 : 800, h: tipo === 'mundos' ? 720 : 450 }
-  })
-  const slides = lista.map(({ tema, src, w, h }, i) => `<figure class="esc-slide" data-slide="${i}"><img src="${base}${src}" alt="${esc(tema.text[lang].name)}" width="${w}" height="${h}" loading="lazy" decoding="async"><figcaption><span>${esc(s.themeGroups[grupos.indexOf(tema.group)])}</span><strong>${esc(tema.text[lang].name)}</strong><em>${esc(tema.text[lang].hint)}</em></figcaption></figure>`).join('')
-  const puntos = lista.map((_, i) => `<i data-paso="${i}"${i === 0 ? ' class="on"' : ''}></i>`).join('')
-  return `<section class="escena-sec escena-temas" aria-label="${esc(s.themesTitle)}"><div class="escena" data-escena="slides" data-pasos="${lista.length}"><div class="escena-sticky"><div class="wrap">`
-    + `<div class="esc-escena">${slides}</div><p class="esc-puntos" aria-hidden="true">${puntos}</p></div>${barra}</div></div></section>`
-}

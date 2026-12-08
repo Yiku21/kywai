@@ -58,7 +58,6 @@ for (const preview of [false, true]) {
         assert.equal(document.querySelectorAll('.agent-portrait img.agent-official-logo').length, visual.agents.length + 2)
         assert(!/Hermes, (the coordinator|el coordinador)/.test(document.body.textContent))
       }
-      if (page.id === 'temas') assert.equal(document.querySelectorAll('[data-theme-preview]').length, visual.themes.length)
       if (page.id === 'inicio') {
         // El relato de la portada: 4 pasos, 3 agentes con su resultado, mensaje a escribir y solo recursos que ya existen (las rutas se comprueban arriba).
         const relato = document.getElementById('relato')
@@ -82,13 +81,6 @@ for (const preview of [false, true]) {
         assert.equal(document.querySelectorAll('.walkthrough-tabs [role=tab]').length, 5)
         const e = document.querySelector('[data-escena=tabs]')
         assert(e && e.dataset.pasos === '5' && e.querySelector('.walkthrough-layout'), route + ': escena de Cómo funciona con sus 5 pestañas')
-      }
-      if (page.id === 'temas') {
-        const e = document.querySelector('.escena-temas [data-escena=slides]')
-        assert(e, route + ': escena de temas')
-        const n = e.querySelectorAll('[data-slide]').length
-        assert(n >= 6 && e.dataset.pasos === String(n) && e.querySelectorAll('.esc-puntos i').length === n, route + ': diapositivas, puntos y data-pasos coinciden')
-        assert.equal(e.querySelectorAll('figcaption strong').length, n)
       }
       if (page.id === 'actualizaciones') {
         const l = document.querySelector('.upd-milestones[data-escena=linea]')
@@ -296,13 +288,6 @@ async function escenas(route, { reducido = false, baja = true } = {}) {
   }
   d.w.close()
 
-  const t = await escenas('es/temas/'), te = t.els[0], pts = [...te.querySelectorAll('.esc-puntos i')]
-  for (const p of [0, 0.37, 0.5, 1]) {
-    await t.ir(te, p)
-    const i = Math.round(p * (pts.length - 1))
-    assert.deepEqual(pts.map(x => x.classList.contains('on')), pts.map((_, k) => k === i), `temas, scroll ${p}: punto ${i}`)
-  }
-  t.w.close()
 
   const u = await escenas('es/actualizaciones/'), ue = u.els[0], hitos = [...ue.querySelectorAll(':scope > li')]
   await u.ir(ue, 0); assert.equal(hitos.filter(h => h.classList.contains('ya')).length, 0, 'actualizaciones: al principio no hay hitos encendidos')
@@ -313,12 +298,12 @@ async function escenas(route, { reducido = false, baja = true } = {}) {
   u.w.close()
 
   // Movimiento reducido y pantallas bajas: nada de sticky ni animación; la página queda como siempre.
-  for (const ruta of ['es/como-funciona/', 'es/dispositivos/', 'es/temas/', 'es/actualizaciones/']) {
+  for (const ruta of ['es/como-funciona/', 'es/dispositivos/', 'es/actualizaciones/']) {
     const q = await escenas(ruta, { reducido: true })
     assert(q.els.every(x => !x.classList.contains('escena-anim') && x.style.getPropertyValue('--p') === ''), ruta + ': con movimiento reducido no hay animación')
     q.w.close()
   }
-  const bajo = await escenas('es/temas/', { baja: true }), bajoB = await escenas('es/dispositivos/', { baja: false })
+  const bajo = await escenas('es/como-funciona/', { baja: true }), bajoB = await escenas('es/dispositivos/', { baja: false })
   assert(!bajoB.els[0].classList.contains('escena-anim'), 'en pantalla baja las escenas con sticky no se activan')
   bajo.w.close(); bajoB.w.close()
   const css = readFileSync(join(root, 'assets/espacio.css'), 'utf8').split('Escenas de scroll ·')[1]
@@ -363,12 +348,6 @@ const search = agents.document.querySelector('[data-agent-search]')
 search.value = 'codex'; search.dispatchEvent(new agents.w.Event('input'))
 assert.equal(agents.document.querySelectorAll('[data-agent-category]:not([hidden])').length, 1)
 agents.w.close()
-const themes = await client('es/temas/')
-themes.document.querySelector('[data-theme-filter=city]').click()
-assert.equal(themes.document.querySelectorAll('[data-theme-category]:not([hidden])').length, 7)
-themes.document.querySelector('[data-theme-filter=office]').click()
-assert.equal(themes.document.querySelectorAll('[data-theme-category]:not([hidden])').length, 2)
-themes.w.close()
 const walk = await client('es/como-funciona/')
 assert.equal(walk.document.querySelectorAll('.walkthrough-panels article:not([hidden])').length, 1)
 walk.document.querySelector('[data-walk-next]').click()
@@ -377,14 +356,7 @@ walk.document.querySelector('#walk-tab-1').dispatchEvent(new walk.w.KeyboardEven
 assert.equal(walk.document.querySelector('#walk-panel-4').hidden, false)
 assert.equal(walk.document.querySelector('[data-walk-next]').disabled, true)
 walk.w.close()
-const themeSource = readFileSync(join(CODIGO, 'src/renderer/src/lib/theme.ts'), 'utf8')
-// Solo los temas con miniatura propia en la app (Amatista, «liquido», es un color más y aún no tiene captura).
-const sourceThemeIds = [...themeSource.matchAll(/\bid: '([^']+)'/g)].map(m => m[1]).filter(id => existsSync(join(CODIGO, 'src/renderer/src/assets/temas', id + '.webp')))
-assert.deepEqual(visual.themes.map(t => t.id).sort(), sourceThemeIds.sort(), 'galería completa respecto al selector real')
-for (const theme of visual.themes) {
-  assert(readFileSync(join(root, 'assets/galeria', theme.id + '.webp')).equals(readFileSync(join(CODIGO, 'src/renderer/src/assets/temas', theme.id + '.webp'))), 'miniatura original: ' + theme.id)
-  for (const lang of IDIOMAS) assert(theme.text[lang.code].name && theme.text[lang.code].hint)
-}
+// Sin galería de temas desde kywai 2.0 (la app ya no tiene temas, 7 dic 2026).
 const catalogSource = readFileSync(join(CODIGO, 'src/main/catalog.ts'), 'utf8')
 for (const [name] of CONEXIONES) assert(catalogSource.includes("title: '" + name + "'"), 'servicio real en el catálogo: ' + name)
 for (const output of ['dist', 'preview']) {
