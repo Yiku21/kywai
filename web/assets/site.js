@@ -431,7 +431,7 @@
           var name = a.href.split('/').pop();
           var asset = (release.assets || []).find(function (item) { return item.name === name; });
           var info = document.querySelector('[data-artifact-info="' + a.dataset.artifact2 + '"]');
-          if (asset && info) info.textContent = asset.name + ' · ' + Math.round(asset.size / 1048576) + ' MB · kywai 2.0';
+          if (asset && info) info.textContent = asset.name + ' · ' + Math.round(asset.size / 1048576) + ' MB';
         });
       })
       .catch(function () { /* Los enlaces fijos siguen funcionando. */ });

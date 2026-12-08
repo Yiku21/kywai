@@ -106,7 +106,7 @@ for(const idioma of IDIOMAS) {
     // (la publica kywai-codigo). Mac Intel, Linux ARM y Android siguen con la Release de siempre.
     const KYWAI2={win:'kywai-2-windows-x64.exe','mac-arm':'kywai-2-mac-arm64.dmg','linux-x64':'kywai-2-linux-x64.AppImage'}
     const download=(id,title)=>{
-      if(KYWAI2[id]) return `<div class="download-option"><a class="btn btn-primary" data-artifact2="${id}" href="https://github.com/Yiku21/kywai/releases/download/kywai-2/${KYWAI2[id]}">${esc(title)} <span aria-hidden="true">↓</span></a><small data-artifact-info="${id}">${esc(KYWAI2[id])} · kywai 2.0</small></div>`
+      if(KYWAI2[id]) return `<div class="download-option"><a class="btn btn-primary" data-artifact2="${id}" href="https://github.com/Yiku21/kywai/releases/download/kywai-2/${KYWAI2[id]}">${esc(title)} <span aria-hidden="true">↓</span></a><small data-artifact-info="${id}">${esc(KYWAI2[id])}</small></div>`
       const a=RELEASE.assets.find(a=>patrones[id].test(a.name))
       return `<div class="download-option"><a class="btn btn-primary" data-artifact="${id}" href="${esc(a?.browser_download_url??RELEASES)}">${esc(title)} <span aria-hidden="true">↓</span></a><small data-artifact-info="${id}">${a?esc(a.name)+' · '+Math.round(a.size/1048576)+' MB':esc(s.notes)}</small></div>`
     }
