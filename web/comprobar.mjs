@@ -108,10 +108,13 @@ for (const preview of [false, true]) {
         assert.equal(document.querySelectorAll('.composio-card').length, 36)
       }
       if (page.id === 'descargas') {
-        assert.equal(document.querySelectorAll('[data-artifact]').length, 6)
+        assert.equal(document.querySelectorAll('[data-artifact]').length, 3)
+        // kywai 2.0 en Rust: Windows, Mac Apple silicon y Linux x64 de la Release fija «kywai-2».
+        assert.equal(document.querySelectorAll('[data-artifact2]').length, 3)
+        for (const link of document.querySelectorAll('[data-artifact2]')) assert(link.href.startsWith('https://github.com/Yiku21/kywai/releases/download/kywai-2/kywai-2-'))
         for (const link of document.querySelectorAll('[data-artifact]')) assert(release.assets.some(a => a.browser_download_url === link.href))
         assert.equal(document.querySelectorAll('.platform-card').length, 4)
-      } else assert.equal(document.querySelectorAll('[data-artifact]').length, 0)
+      } else assert.equal(document.querySelectorAll('[data-artifact],[data-artifact2]').length, 0)
       if (page.id === 'guias') {
         assert.equal(document.querySelectorAll('[data-service-guide]').length, CONEXIONES.length)
         assert.equal(document.querySelectorAll('.connection-steps > li').length, CONEXIONES.length * 6)
@@ -143,9 +146,9 @@ async function client(route, { platform = 'MacIntel', ua = 'Macintosh', touch = 
 }
 for (const offline of [false, true]) {
   const c = await client('es/descargas/', { reject: offline })
-  assert.equal(c.fetches, 1)
+  assert.equal(c.fetches, 2)
   assert.equal(c.document.querySelector('.recommended').id, 'mac')
-  assert.equal(c.document.querySelectorAll('#mac [data-artifact]').length, 2, 'Mac conserva ambas arquitecturas')
+  assert.equal(c.document.querySelectorAll('#mac [data-artifact], #mac [data-artifact2]').length, 2, 'Mac conserva ambas arquitecturas')
   c.document.querySelector('.theme-toggle').click()
   assert.equal(c.w.localStorage.getItem('kywai-theme'), 'light')
   const tabs = c.document.querySelectorAll('.os-tabs button')

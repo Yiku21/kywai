@@ -102,7 +102,11 @@ for(const idioma of IDIOMAS) {
     const langLinks=IDIOMAS.map(o=>`<li><a href="${langs[o.code]}" hreflang="${o.hreflang}" lang="${o.hreflang}" data-lang="${o.code}"${o.code===idioma.code?' aria-current="page"':''}>${o.label}</a></li>`).join('')
     const hreflangs=[...IDIOMAS.map(o=>`<link rel="alternate" hreflang="${o.hreflang}" href="${SITIO}${dirDe(o,pagina)}">`),`<link rel="alternate" hreflang="x-default" href="${SITIO}${dirDe(IDIOMAS[0],pagina)}">`].join('\n')
     const steps=arr=>`<ol class="install-steps">${arr.map(v=>`<li>${esc(v)}</li>`).join('')}</ol>`
+    // kywai 2.0 en Rust (8 dic 2026): Windows, Mac Apple silicon y Linux x64 se bajan de la Release fija «kywai-2»
+    // (la publica kywai-codigo). Mac Intel, Linux ARM y Android siguen con la Release de siempre.
+    const KYWAI2={win:'kywai-2-windows-x64.exe','mac-arm':'kywai-2-mac-arm64.dmg','linux-x64':'kywai-2-linux-x64.AppImage'}
     const download=(id,title)=>{
+      if(KYWAI2[id]) return `<div class="download-option"><a class="btn btn-primary" data-artifact2="${id}" href="https://github.com/Yiku21/kywai/releases/download/kywai-2/${KYWAI2[id]}">${esc(title)} <span aria-hidden="true">↓</span></a><small data-artifact-info="${id}">${esc(KYWAI2[id])} · kywai 2.0</small></div>`
       const a=RELEASE.assets.find(a=>patrones[id].test(a.name))
       return `<div class="download-option"><a class="btn btn-primary" data-artifact="${id}" href="${esc(a?.browser_download_url??RELEASES)}">${esc(title)} <span aria-hidden="true">↓</span></a><small data-artifact-info="${id}">${a?esc(a.name)+' · '+Math.round(a.size/1048576)+' MB':esc(s.notes)}</small></div>`
     }

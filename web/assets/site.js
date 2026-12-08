@@ -422,6 +422,20 @@
       if (event.target === videoDialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) videoDialog.close();
     });
   }
+  // kywai 2.0 en Rust: tamaño de sus instaladores, de la Release fija «kywai-2».
+  if (document.querySelector('[data-artifact2]')) {
+    fetch('https://api.github.com/repos/Yiku21/kywai/releases/tags/kywai-2', { headers: { Accept: 'application/vnd.github+json' } })
+      .then(function (response) { if (!response.ok) throw Error('Release unavailable'); return response.json(); })
+      .then(function (release) {
+        document.querySelectorAll('[data-artifact2]').forEach(function (a) {
+          var name = a.href.split('/').pop();
+          var asset = (release.assets || []).find(function (item) { return item.name === name; });
+          var info = document.querySelector('[data-artifact-info="' + a.dataset.artifact2 + '"]');
+          if (asset && info) info.textContent = asset.name + ' · ' + Math.round(asset.size / 1048576) + ' MB · kywai 2.0';
+        });
+      })
+      .catch(function () { /* Los enlaces fijos siguen funcionando. */ });
+  }
   if (!document.querySelector('[data-artifact]')) return;
   var patterns = { win: /Setup.*\.exe$/, 'mac-arm': /arm64\.dmg$/, 'mac-intel': /x64\.dmg$/, 'linux-x64': /x86_64\.AppImage$/, 'linux-arm': /arm64\.AppImage$/, android: /orbita\.apk$/ };
   fetch('https://api.github.com/repos/Yiku21/kywai/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
