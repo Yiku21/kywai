@@ -2591,11 +2591,23 @@ Ideas de OpenWorker (la app de escritorio de código abierto de Andrew Ng), adap
 - **«/seguridad dependencias»**: sube solo lo que tiene fallos conocidos, a la versión mínima que los corrige y sin saltos
   de versión mayor, pasa pruebas y compilación, y otro agente lo comprueba (`seguridad/dependencias-<fecha>.md`). Se
   lleva a GitHub con «Crear PR» en la tarea de actualización.
-- **Aislar los comandos de los agentes** (apagado de fábrica): Claude Code trabaja con su caja de arena (solo escribe en
-  la carpeta del proyecto y no lee `~/.ssh`, `~/.aws`, `~/.gnupg`…; macOS y Linux/WSL2, en Windows trabaja como
-  siempre) y Codex con «Acceso completo» pasa a `workspace-write` con internet. Gemini, Hermes y los modelos locales no
-  cambian (su caja necesita Docker).
-En el código: `src/main/autoPermisos.ts`, `permissions.ts`, `chatPermisos.ts`, `agents/aislar.ts`,
+- **Aislar los comandos de los agentes** (encendido de fábrica desde la 1.337.0; apagarlo se guarda como decisión del
+  usuario): Claude Code trabaja con su caja de arena (solo escribe en la carpeta del proyecto y no lee `~/.ssh`, `~/.aws`,
+  `~/.gnupg`… ni los archivos de claves de kywai; macOS y Linux/WSL2, en Windows trabaja como siempre) y Codex con
+  «Acceso completo» pasa a `workspace-write` con internet. Gemini, Hermes y los modelos locales no cambian (su caja
+  necesita Docker). En kywai Cloud no hay caja: el espacio ya es un contenedor aislado y los agentes tienen acceso completo.
+- **La carpeta de datos de kywai** (frontera de secretos, 1.337.0): sus archivos de claves (`clave-local.key`,
+  `agent-keys.json`, `secretos-proyectos.json`, `mcp-servers.json`, la sesión de WhatsApp, el código de acceso, el perfil
+  del navegador, `cuentas/`, `config.json`…) quedan fuera de los agentes. Claude Code lleva reglas «deny» de Read y Edit
+  en todas sus tareas, también al planificar y revisar y en kywai Cloud; con la caja, también para sus comandos. Ningún
+  agente hereda las variables de kywai con claves (`KYWAI_VOZ_SECRETO`, `KYWAI_CARA`…) y cada encargo les prohíbe
+  tocarla. Codex, Gemini y los demás no tienen un bloqueo del sistema que kywai pueda encender: Ajustes → Agentes lo dice.
+- **Secretos por tarea** (1.337.0): una tarea recibe en su entorno solo los secretos del proyecto que nombra lo pedido
+  (por el nombre o su parte propia: «GHL» para `GHL_PIT`), los que usa el código de su carpeta y los marcados «Todas las
+  tareas» en la pestaña Secretos. El encargo nombra los que se quedan fuera; si el agente dice que le falta uno, lo recibe
+  al repetir la tarea.
+En el código: `src/main/autoPermisos.ts`, `permissions.ts`, `chatPermisos.ts`, `agents/aislar.ts`, `agents/frontera.ts`,
+`secretosDeTarea.ts`,
 `src/shared/traceProblems.ts` y `securityAudit.ts`.
 ### Los agentes hacen lo que pides: kywai y tu ordenador
 
