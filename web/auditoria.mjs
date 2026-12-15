@@ -51,7 +51,7 @@ export const AUDITORIA = {
       faqTitle: 'Questions about pricing',
       faq: [
         ['How much does kywai cost?', 'The desktop app is free forever. kywai Cloud, which keeps your space running 24/7, is $10 a month (with 7 days free), $25 for Pro and $50 for Pro Max. Prices are flat per account, not per seat.'],
-        ['Is AI usage included?', 'Each plan includes hosting and monthly kywai credits for included models, images, video, 3D and connected apps. Your own AI subscriptions and API usage are still paid to your providers; unlimited AI usage is not included.'],
+        ['Is AI usage included?', 'Each plan includes hosting and monthly kywai credits for included models, voice, 3D and connected apps. Your own AI subscriptions and API usage are still paid to your providers; unlimited AI usage is not included.'],
         ['What happens when the 7 free days end?', 'No card is needed to start, and you pay nothing today. To keep going, add your card in My account before the 7 days end: $10 is charged that day and every month after. If you don’t add one, your space is paused and nothing is charged.'],
         ['How do I cancel?', 'Yourself, in two clicks: My account → Plan and payments → Cancel. No email needed. You keep access until the end of the period you already paid, and your files are not deleted.'],
         ['Do I need Cloud to use kywai?', 'No. The desktop app is free and works with your own subscriptions and keys, and with free local models (Ollama, LM Studio). Cloud adds a server that runs 24/7 so your computer does not have to stay on.'],
@@ -139,7 +139,7 @@ export const AUDITORIA = {
       faqTitle: 'Preguntas sobre los precios',
       faq: [
         ['¿Cuánto cuesta kywai?', 'La app de escritorio es gratis para siempre. kywai Cloud, que mantiene tu espacio en marcha 24/7, cuesta 10 $ al mes (con 7 días gratis), 25 $ el plan Pro y 50 $ el Pro Max. Los precios son fijos por cuenta, no por usuario.'],
-        ['¿Incluye el uso de IA?', 'Cada plan incluye el alojamiento y créditos kywai cada mes para modelos incluidos, imagen, vídeo, 3D y apps conectadas. Tus suscripciones de IA y el uso de API se siguen pagando a tus proveedores; no incluye consumo ilimitado de IA.'],
+        ['¿Incluye el uso de IA?', 'Cada plan incluye el alojamiento y créditos kywai cada mes para modelos incluidos, voz, 3D y apps conectadas. Tus suscripciones de IA y el uso de API se siguen pagando a tus proveedores; no incluye consumo ilimitado de IA.'],
         ['¿Qué pasa al acabar los 7 días gratis?', 'No hace falta tarjeta para empezar y hoy no pagas nada. Para seguir, añade tu tarjeta en Mi cuenta antes de que acaben los 7 días: ese día se cobran 10 $ y después cada mes. Si no la añades, tu espacio se pausa y no se cobra nada.'],
         ['¿Cómo cancelo?', 'Tú mismo, en dos clics: Mi cuenta → Plan y pagos → Cancelar. Sin escribir a nadie. Sigues con acceso hasta el final del período ya pagado y tus archivos no se borran.'],
         ['¿Necesito Cloud para usar kywai?', 'No. La app de escritorio es gratis y funciona con tus suscripciones y claves, y con modelos locales gratis (Ollama, LM Studio). Cloud añade un servidor siempre encendido para que tu ordenador no tenga que estarlo.'],
@@ -227,7 +227,7 @@ export const AUDITORIA = {
       faqTitle: 'Perguntas sobre preços',
       faq: [
         ['Quanto custa o kywai?', 'O app de desktop é grátis para sempre. O kywai Cloud, que mantém seu espaço ligado 24/7, custa US$ 10 por mês (com 7 dias grátis), US$ 25 o Pro e US$ 50 o Pro Max. Os preços são fixos por conta, não por usuário.'],
-        ['O uso de IA está incluído?', 'Cada plano inclui a hospedagem e créditos kywai todo mês para modelos incluídos, imagem, vídeo, 3D e apps conectados. Suas assinaturas de IA e o uso de API continuam pagos aos seus provedores; o uso ilimitado de IA não está incluído.'],
+        ['O uso de IA está incluído?', 'Cada plano inclui a hospedagem e créditos kywai todo mês para modelos incluídos, voz, 3D e apps conectados. Suas assinaturas de IA e o uso de API continuam pagos aos seus provedores; o uso ilimitado de IA não está incluído.'],
         ['O que acontece quando os 7 dias grátis acabam?', 'Não é preciso cartão para começar e hoje você não paga nada. Para continuar, adicione seu cartão em Minha conta antes de acabarem os 7 dias: nesse dia são cobrados US$ 10 e depois todo mês. Se não adicionar, seu espaço é pausado e nada é cobrado.'],
         ['Como eu cancelo?', 'Você mesmo, em dois cliques: Minha conta → Plano e pagamentos → Cancelar. Sem precisar escrever para ninguém. Você mantém o acesso até o fim do período já pago e seus arquivos não são apagados.'],
         ['Preciso do Cloud para usar o kywai?', 'Não. O app de desktop é grátis e funciona com suas assinaturas e chaves, e com modelos locais grátis (Ollama, LM Studio). O Cloud acrescenta um servidor sempre ligado, para o seu computador não precisar ficar ligado.'],
@@ -315,7 +315,7 @@ export const AUDITORIA = {
       faqTitle: 'Questions sur les tarifs',
       faq: [
         ['Combien coûte kywai ?', 'L’application de bureau est gratuite pour toujours. kywai Cloud, qui garde votre espace actif 24/7, coûte 10 $ par mois (avec 7 jours gratuits), 25 $ pour Pro et 50 $ pour Pro Max. Les prix sont fixes par compte, pas par utilisateur.'],
-        ['L’usage de l’IA est-il inclus ?', 'Chaque offre inclut l’hébergement et des crédits kywai chaque mois pour les modèles inclus, l’image, la vidéo, la 3D et les apps connectées. Vos abonnements IA et l’usage d’API restent payés à vos fournisseurs ; l’usage illimité de l’IA n’est pas inclus.'],
+        ['L’usage de l’IA est-il inclus ?', 'Chaque offre inclut l’hébergement et des crédits kywai chaque mois pour les modèles inclus, la voix, la 3D et les apps connectées. Vos abonnements IA et l’usage d’API restent payés à vos fournisseurs ; l’usage illimité de l’IA n’est pas inclus.'],
         ['Que se passe-t-il à la fin des 7 jours gratuits ?', 'Aucune carte n’est nécessaire pour commencer et vous ne payez rien aujourd’hui. Pour continuer, ajoutez votre carte dans Mon compte avant la fin des 7 jours : 10 $ sont prélevés ce jour-là puis chaque mois. Sinon, votre espace est mis en pause et rien n’est prélevé.'],
         ['Comment annuler ?', 'Vous-même, en deux clics : Mon compte → Forfait et paiements → Annuler. Pas besoin d’écrire. Vous gardez l’accès jusqu’à la fin de la période déjà payée et vos fichiers ne sont pas supprimés.'],
         ['Faut-il Cloud pour utiliser kywai ?', 'Non. L’application de bureau est gratuite et fonctionne avec vos abonnements et clés, et avec des modèles locaux gratuits (Ollama, LM Studio). Cloud ajoute un serveur actif 24/7 pour que votre ordinateur n’ait pas à rester allumé.'],
@@ -403,7 +403,7 @@ export const AUDITORIA = {
       faqTitle: '关于价格的问题',
       faq: [
         ['kywai 要多少钱？', '桌面版永久免费。让你的空间全天候运行的 kywai Cloud 每月 10 美元（含 7 天免费），Pro 25 美元，Pro Max 50 美元。价格按账户固定，不按席位。'],
-        ['包含 AI 使用费吗？', '每个套餐包含托管，以及每月用于所含模型、图像、视频、3D 和已连接应用的 kywai 积分。你自己的 AI 订阅和 API 用量仍向你的服务商付费；不包含无限量 AI 使用。'],
+        ['包含 AI 使用费吗？', '每个套餐包含托管，以及每月用于所含模型、语音、3D 和已连接应用的 kywai 积分。你自己的 AI 订阅和 API 用量仍向你的服务商付费；不包含无限量 AI 使用。'],
         ['7 天免费结束后会怎样？', '开始时不需要银行卡，今天也不收费。如果想继续使用，请在 7 天结束前到“我的账户”添加银行卡：当天扣款 10 美元，之后每月扣款。如果不添加，你的空间会暂停，不会扣任何费用。'],
         ['怎么取消？', '你可以自己操作，只需两步：我的账户 → 套餐与付款 → 取消。无需写信。已付费的周期结束前你仍可使用，文件也不会被删除。'],
         ['使用 kywai 一定要 Cloud 吗？', '不需要。桌面版免费，可搭配你自己的订阅和密钥，以及免费的本地模型（Ollama、LM Studio）。Cloud 增加一台全天候运行的服务器，你的电脑不必一直开着。'],
@@ -491,7 +491,7 @@ export const AUDITORIA = {
       faqTitle: 'क़ीमतों के बारे में सवाल',
       faq: [
         ['kywai की क़ीमत कितनी है?', 'डेस्कटॉप ऐप हमेशा मुफ़्त है। kywai Cloud, जो आपके स्पेस को 24/7 चालू रखता है, 10 $ प्रति माह (7 दिन मुफ़्त के साथ), Pro 25 $ और Pro Max 50 $ है। क़ीमतें हर खाते के लिए तय हैं, प्रति सीट नहीं।'],
-        ['क्या AI का इस्तेमाल शामिल है?', 'हर प्लान में होस्टिंग और हर माह शामिल मॉडल, इमेज, वीडियो, 3D और जुड़े ऐप के लिए kywai क्रेडिट शामिल हैं। आपकी अपनी AI सदस्यताओं और API इस्तेमाल का भुगतान आपके प्रदाताओं को ही होता है; असीमित AI इस्तेमाल शामिल नहीं है।'],
+        ['क्या AI का इस्तेमाल शामिल है?', 'हर प्लान में होस्टिंग और हर माह शामिल मॉडल, आवाज़, 3D और जुड़े ऐप के लिए kywai क्रेडिट शामिल हैं। आपकी अपनी AI सदस्यताओं और API इस्तेमाल का भुगतान आपके प्रदाताओं को ही होता है; असीमित AI इस्तेमाल शामिल नहीं है।'],
         ['7 मुफ़्त दिन ख़त्म होने पर क्या होता है?', 'शुरू करने के लिए कार्ड की ज़रूरत नहीं, और आज आप कुछ नहीं देते। जारी रखने के लिए 7 दिन ख़त्म होने से पहले मेरा खाता में कार्ड जोड़ें: उस दिन 10 $ कटते हैं और फिर हर महीने। अगर नहीं जोड़ते, तो आपका स्पेस रुक जाता है और कुछ नहीं कटता।'],
         ['मैं रद्द कैसे करूँ?', 'ख़ुद, दो क्लिक में: मेरा खाता → प्लान और भुगतान → रद्द करें। किसी को लिखने की ज़रूरत नहीं। पहले से चुकाई गई अवधि के अंत तक पहुँच बनी रहती है और आपकी फ़ाइलें नहीं मिटतीं।'],
         ['क्या kywai इस्तेमाल करने के लिए Cloud चाहिए?', 'नहीं। डेस्कटॉप ऐप मुफ़्त है और आपकी सदस्यताओं और कुंजियों के साथ, तथा मुफ़्त लोकल मॉडल (Ollama, LM Studio) के साथ चलता है। Cloud एक ऐसा सर्वर जोड़ता है जो 24/7 चलता है, ताकि आपका कंप्यूटर चालू न रखना पड़े।'],

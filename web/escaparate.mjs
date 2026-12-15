@@ -5,10 +5,10 @@ import { icon, brandSymbol } from './iconos.mjs'
 // Vista rápida de las funciones y del catálogo MCP existente en la aplicación.
 export const ESCAPARATE = {
   es: {
-    featuresTitle: 'Todo lo que tu equipo puede hacer.', featuresIntro: 'Coordina agentes, crea contenido y automatiza trabajo. En un mismo proyecto.',
-    featureNames: ['Un equipo de IA, coordinado', 'Un estudio para tus ideas', 'Trabajo que se repite, resuelto', 'Tu proyecto, en un solo lugar', 'Tus herramientas, conectadas', 'Control de principio a fin'],
-    featureBodies: ["Uno o varios agentes. Tú eliges cuáles usas y quién coordina.", 'Crea vídeos, edita grabaciones y prepara voces, imágenes y clips.', 'Programa rutinas por horario, eventos o cambios en una carpeta.', 'Conserva archivos, contexto e historial para seguir donde lo dejaste.', 'Amplía lo que pueden hacer tus agentes con servicios y habilidades.', 'Consulta uso y costes, aprueba planes y revisa o deshaz cambios.'],
-    featureTags: [['Planes','Trabajo en paralelo','Revisión'],['Vídeo','Voz','Edición','Clips'],['Horarios','Webhooks','Carpetas'],['Archivos','Memoria','Historial'],['MCP','Skills','Plugins','Mods'],['Tokens','Presupuestos','Cambios']],
+    featuresTitle: 'Todo lo que tu equipo puede hacer.', featuresIntro: 'Coordina agentes, lleva tus proyectos y automatiza el trabajo. Todo en un solo lugar.',
+    featureNames: ['Un equipo de IA, coordinado', 'Un asistente que va por delante', 'Trabajo que se repite, resuelto', 'Tu proyecto, en un solo lugar', 'Tus herramientas, conectadas', 'Control de principio a fin'],
+    featureBodies: ["Uno o varios agentes. Tú eliges cuáles usas y quién coordina.", 'En el móvil o en kywai pocket: te pone al día, lleva tu agenda y encarga el trabajo al equipo.', 'Programa rutinas por horario, eventos o cambios en una carpeta.', 'Conserva archivos, contexto e historial para seguir donde lo dejaste.', 'Amplía lo que pueden hacer tus agentes con servicios y habilidades.', 'Consulta uso y costes, aprueba planes y revisa o deshaz cambios.'],
+    featureTags: [['Planes','Trabajo en paralelo','Revisión'],['Agenda','Voz','Recordatorios','kywai pocket'],['Horarios','Webhooks','Carpetas'],['Archivos','Memoria','Historial'],['MCP','Skills','Plugins','Mods'],['Tokens','Presupuestos','Cambios']],
     exploreConnections: 'Explorar conectores', visualTitle: 'Y puedes ver a tu equipo trabajando.', visualBody: 'Un espacio 3D o 2D y una cuadrícula en vivo. Escritorio, navegador y Órbita para Android.', visualLink: 'Ver dispositivos', allFeatures: 'Ver todas las funciones en detalle', moreTitle: 'También viene con esto', download: 'Empezar gratis', pricing: 'Ver Cloud y precios',
     connectorsTitle: 'Más herramientas. Más posibilidades.', connectorsIntro: 'Conecta servicios para que tus agentes puedan investigar, programar, navegar y crear.', catalogue: 'Explora las conexiones', desktop: 'Catálogo MCP · Escritorio', desktopNote: 'Se configuran dentro de kywai. La disponibilidad depende del agente y de los requisitos de cada servicio.',
     filters: ['Todas','Código','Web e investigación','Creatividad'], connect: 'Cómo conectar', docs: 'Documentación', steps: ['Abre kywai → Ajustes → Extensiones → Servidores MCP.', 'Busca este servicio en el catálogo y añade su conexión.', 'Elige los agentes compatibles y prueba la conexión antes de activarla.'], needsKey: 'Necesita tu token o clave del servicio.', noKey: 'No requiere una clave en su configuración destacada.',
@@ -17,10 +17,10 @@ export const ESCAPARATE = {
     extensionsTitle: 'Más formas de ampliar tu equipo', extensionNames: ['Skills','Plugins','Mods'], extensionBodies: ['Habilidades reutilizables para tus tareas.','Paquetes de habilidades y herramientas compatibles.','Órdenes, automatizaciones y paneles de kywai.'], compatibility: 'Ver compatibilidad y requisitos', empty: 'No hay conexiones en esta categoría.',
   },
   en: {
-    featuresTitle: 'Everything your team can do.', featuresIntro: 'Coordinate agents, create content and automate work. In one project.',
-    featureNames: ['An AI team, coordinated', 'A studio for your ideas', 'Recurring work, handled', 'Your project in one place', 'Your tools, connected', 'Control from start to finish'],
-    featureBodies: ["One agent or several. You choose which ones to use and who coordinates.", 'Create videos, edit recordings and prepare voices, images and clips.', 'Schedule routines by time, events or changes in a folder.', 'Keep files, context and history to pick up where you left off.', 'Expand what your agents can do with services and skills.', 'Track usage and costs, approve plans, and inspect or undo changes.'],
-    featureTags: [['Plans','Parallel work','Review'],['Video','Voice','Editing','Clips'],['Schedules','Webhooks','Folders'],['Files','Memory','History'],['MCP','Skills','Plugins','Mods'],['Tokens','Budgets','Changes']],
+    featuresTitle: 'Everything your team can do.', featuresIntro: 'Coordinate agents, run your projects and automate work. All in one place.',
+    featureNames: ['An AI team, coordinated', 'An assistant one step ahead', 'Recurring work, handled', 'Your project in one place', 'Your tools, connected', 'Control from start to finish'],
+    featureBodies: ["One agent or several. You choose which ones to use and who coordinates.", 'On your phone or on kywai pocket: it keeps you up to date, runs your calendar and hands work to the team.', 'Schedule routines by time, events or changes in a folder.', 'Keep files, context and history to pick up where you left off.', 'Expand what your agents can do with services and skills.', 'Track usage and costs, approve plans, and inspect or undo changes.'],
+    featureTags: [['Plans','Parallel work','Review'],['Calendar','Voice','Reminders','kywai pocket'],['Schedules','Webhooks','Folders'],['Files','Memory','History'],['MCP','Skills','Plugins','Mods'],['Tokens','Budgets','Changes']],
     exploreConnections: 'Explore connectors', visualTitle: 'And you can watch your team work.', visualBody: 'A 3D or 2D space and a live grid. Desktop, browser and Órbita for Android.', visualLink: 'See devices', allFeatures: 'See every feature in detail', moreTitle: 'It also comes with these', download: 'Start for free', pricing: 'See Cloud and pricing',
     connectorsTitle: 'More tools. More possibilities.', connectorsIntro: 'Connect services so your agents can research, code, browse and create.', catalogue: 'Explore connections', desktop: 'MCP catalog · Desktop', desktopNote: 'Set these up inside kywai. Availability depends on the agent and each service’s requirements.',
     filters: ['All','Code','Web and research','Creative'], connect: 'How to connect', docs: 'Documentation', steps: ['Open kywai → Settings → Extensions → MCP servers.', 'Find this service in the catalog and add its connection.', 'Choose compatible agents and test the connection before enabling it.'], needsKey: 'Requires your service token or API key.', noKey: 'No key required in its featured configuration.',
@@ -29,10 +29,10 @@ export const ESCAPARATE = {
     extensionsTitle: 'More ways to extend your team', extensionNames: ['Skills','Plugins','Mods'], extensionBodies: ['Reusable skills for your tasks.','Packages of compatible skills and tools.','Commands, automations and kywai panels.'], compatibility: 'See compatibility and requirements', empty: 'No connections in this category.',
   },
   pt: {
-    featuresTitle: 'Tudo o que sua equipe pode fazer.', featuresIntro: 'Coordene agentes, crie conteúdo e automatize tarefas. No mesmo projeto.',
-    featureNames: ['Uma equipe de IA coordenada', 'Um estúdio para suas ideias', 'Trabalho recorrente, resolvido', 'Seu projeto em um só lugar', 'Suas ferramentas conectadas', 'Controle do início ao fim'],
-    featureBodies: ["Um agente ou vários. Você escolhe quais usar e quem coordena.", 'Crie vídeos, edite gravações e prepare vozes, imagens e clipes.', 'Programe rotinas por horário, eventos ou alterações em uma pasta.', 'Mantenha arquivos, contexto e histórico para retomar de onde parou.', 'Amplie seus agentes com serviços e habilidades.', 'Acompanhe uso e custos, aprove planos e revise ou desfaça alterações.'],
-    featureTags: [['Planos','Trabalho paralelo','Revisão'],['Vídeo','Voz','Edição','Clipes'],['Horários','Webhooks','Pastas'],['Arquivos','Memória','Histórico'],['MCP','Skills','Plugins','Mods'],['Tokens','Orçamentos','Alterações']],
+    featuresTitle: 'Tudo o que sua equipe pode fazer.', featuresIntro: 'Coordene agentes, cuide dos seus projetos e automatize tarefas. Tudo num só lugar.',
+    featureNames: ['Uma equipe de IA coordenada', 'Um assistente um passo à frente', 'Trabalho recorrente, resolvido', 'Seu projeto em um só lugar', 'Suas ferramentas conectadas', 'Controle do início ao fim'],
+    featureBodies: ["Um agente ou vários. Você escolhe quais usar e quem coordena.", 'No celular ou no kywai pocket: deixa você em dia, cuida da agenda e passa o trabalho para a equipe.', 'Programe rotinas por horário, eventos ou alterações em uma pasta.', 'Mantenha arquivos, contexto e histórico para retomar de onde parou.', 'Amplie seus agentes com serviços e habilidades.', 'Acompanhe uso e custos, aprove planos e revise ou desfaça alterações.'],
+    featureTags: [['Planos','Trabalho paralelo','Revisão'],['Agenda','Voz','Lembretes','kywai pocket'],['Horários','Webhooks','Pastas'],['Arquivos','Memória','Histórico'],['MCP','Skills','Plugins','Mods'],['Tokens','Orçamentos','Alterações']],
     exploreConnections: 'Explorar conectores', visualTitle: 'E você pode ver a equipe trabalhando.', visualBody: 'Um espaço 3D ou 2D e uma grade ao vivo. Desktop, navegador e Órbita para Android.', visualLink: 'Ver dispositivos', allFeatures: 'Ver todas as funções em detalhe', moreTitle: 'Também inclui', download: 'Começar grátis', pricing: 'Ver Cloud e preços',
     connectorsTitle: 'Mais ferramentas. Mais possibilidades.', connectorsIntro: 'Conecte serviços para seus agentes pesquisarem, programarem, navegarem e criarem.', catalogue: 'Explorar conexões', desktop: 'Catálogo MCP · Desktop', desktopNote: 'Configure dentro do kywai. A disponibilidade depende do agente e dos requisitos de cada serviço.',
     filters: ['Todas','Código','Web e pesquisa','Criatividade'], connect: 'Como conectar', docs: 'Documentação', steps: ['Abra kywai → Ajustes → Extensões → Servidores MCP.', 'Busque este serviço no catálogo e adicione sua conexão.', 'Escolha agentes compatíveis e teste a conexão antes de ativá-la.'], needsKey: 'Requer seu token ou chave do serviço.', noKey: 'Não requer chave na configuração em destaque.',
@@ -41,10 +41,10 @@ export const ESCAPARATE = {
     extensionsTitle: 'Mais formas de ampliar sua equipe', extensionNames: ['Skills','Plugins','Mods'], extensionBodies: ['Habilidades reutilizáveis nas suas tarefas.','Pacotes de habilidades e ferramentas compatíveis.','Comandos, automações e painéis do kywai.'], compatibility: 'Ver compatibilidade e requisitos', empty: 'Nenhuma conexão nesta categoria.',
   },
   fr: {
-    featuresTitle: 'Tout ce que votre équipe peut faire.', featuresIntro: 'Coordonnez des agents, créez du contenu et automatisez le travail. Dans un même projet.',
-    featureNames: ['Une équipe IA coordonnée', 'Un studio pour vos idées', 'Les tâches récurrentes, organisées', 'Votre projet au même endroit', 'Vos outils connectés', 'Le contrôle de bout en bout'],
-    featureBodies: ["Un agent ou plusieurs. Vous choisissez lesquels utiliser et qui coordonne.", 'Créez des vidéos, montez des enregistrements et préparez voix, images et clips.', 'Programmez des routines par horaire, événement ou changement de dossier.', 'Conservez fichiers, contexte et historique pour reprendre votre travail.', 'Étendez vos agents avec des services et des compétences.', 'Suivez consommation et coûts, approuvez les plans et consultez ou annulez les changements.'],
-    featureTags: [['Plans','Travail parallèle','Vérification'],['Vidéo','Voix','Montage','Clips'],['Horaires','Webhooks','Dossiers'],['Fichiers','Mémoire','Historique'],['MCP','Skills','Plugins','Mods'],['Tokens','Budgets','Changements']],
+    featuresTitle: 'Tout ce que votre équipe peut faire.', featuresIntro: 'Coordonnez des agents, menez vos projets et automatisez le travail. Tout au même endroit.',
+    featureNames: ['Une équipe IA coordonnée', 'Un assistant avec un temps d’avance', 'Les tâches récurrentes, organisées', 'Votre projet au même endroit', 'Vos outils connectés', 'Le contrôle de bout en bout'],
+    featureBodies: ["Un agent ou plusieurs. Vous choisissez lesquels utiliser et qui coordonne.", 'Sur votre téléphone ou sur kywai pocket : il vous tient au courant, gère votre agenda et confie le travail à l’équipe.', 'Programmez des routines par horaire, événement ou changement de dossier.', 'Conservez fichiers, contexte et historique pour reprendre votre travail.', 'Étendez vos agents avec des services et des compétences.', 'Suivez consommation et coûts, approuvez les plans et consultez ou annulez les changements.'],
+    featureTags: [['Plans','Travail parallèle','Vérification'],['Agenda','Voix','Rappels','kywai pocket'],['Horaires','Webhooks','Dossiers'],['Fichiers','Mémoire','Historique'],['MCP','Skills','Plugins','Mods'],['Tokens','Budgets','Changements']],
     exploreConnections: 'Explorer les connecteurs', visualTitle: 'Et vous pouvez voir l’équipe au travail.', visualBody: 'Un espace 3D ou 2D et une grille en direct. Bureau, navigateur et Órbita pour Android.', visualLink: 'Voir les appareils', allFeatures: 'Voir toutes les fonctions en détail', moreTitle: 'Également inclus', download: 'Commencer gratuitement', pricing: 'Voir Cloud et les tarifs',
     connectorsTitle: 'Plus d’outils. Plus de possibilités.', connectorsIntro: 'Connectez des services pour permettre aux agents de chercher, coder, naviguer et créer.', catalogue: 'Explorer les connexions', desktop: 'Catalogue MCP · Bureau', desktopNote: 'À configurer dans kywai. La disponibilité dépend de l’agent et des exigences du service.',
     filters: ['Tous','Code','Web et recherche','Créativité'], connect: 'Comment connecter', docs: 'Documentation', steps: ['Ouvrez kywai → Réglages → Extensions → Serveurs MCP.', 'Recherchez ce service dans le catalogue et ajoutez sa connexion.', 'Choisissez des agents compatibles et testez la connexion avant de l’activer.'], needsKey: 'Votre token ou clé du service est nécessaire.', noKey: 'Aucune clé requise dans sa configuration proposée.',
@@ -53,10 +53,10 @@ export const ESCAPARATE = {
     extensionsTitle: 'D’autres façons d’étendre votre équipe', extensionNames: ['Skills','Plugins','Mods'], extensionBodies: ['Compétences réutilisables pour vos tâches.','Ensembles de compétences et outils compatibles.','Commandes, automatisations et panneaux kywai.'], compatibility: 'Voir la compatibilité et les prérequis', empty: 'Aucune connexion dans cette catégorie.',
   },
   zh: {
-    featuresTitle: '一眼了解团队的能力。', featuresIntro: '协调智能体、创作内容并自动化工作，都在同一个项目中。',
-    featureNames: ['协调一致的 AI 团队','创意工作室','安排重复工作','项目集中管理','连接你的工具','全程保持掌控'],
-    featureBodies: ["一个或多个智能体，由你决定使用哪些、使用多少，以及由谁协调。",'创建视频、编辑录制内容，制作语音、图片和短片。','按时间、事件或文件夹变化设置例行任务。','保留文件、上下文和历史，随时继续工作。','通过服务和技能拓展智能体的能力。','查看用量和费用，批准计划，审查或撤销更改。'],
-    featureTags: [['计划','并行工作','审查'],['视频','语音','剪辑','短片'],['定时','Webhook','文件夹'],['文件','记忆','历史'],['MCP','Skills','插件','Mods'],['Token','预算','更改']],
+    featuresTitle: '一眼了解团队的能力。', featuresIntro: '协调智能体、管理你的项目并自动化工作，全都在一个地方。',
+    featureNames: ['协调一致的 AI 团队','快你一步的助手','安排重复工作','项目集中管理','连接你的工具','全程保持掌控'],
+    featureBodies: ["一个或多个智能体，由你决定使用哪些、使用多少，以及由谁协调。",'在手机上或 kywai pocket 上：让你随时掌握进度，管理日程，并把工作交给团队。','按时间、事件或文件夹变化设置例行任务。','保留文件、上下文和历史，随时继续工作。','通过服务和技能拓展智能体的能力。','查看用量和费用，批准计划，审查或撤销更改。'],
+    featureTags: [['计划','并行工作','审查'],['日程','语音','提醒','kywai pocket'],['定时','Webhook','文件夹'],['文件','记忆','历史'],['MCP','Skills','插件','Mods'],['Token','预算','更改']],
     exploreConnections: '探索连接器', visualTitle: '还能看到团队在工作。', visualBody: '3D 或 2D 空间与实时网格，支持桌面、浏览器及 Android 配套应用 Órbita。', visualLink: '查看设备', allFeatures: '查看所有功能详情', moreTitle: '还包括这些能力', download: '免费开始', pricing: '查看 Cloud 和价格',
     connectorsTitle: '更多工具，更多可能。', connectorsIntro: '连接服务，让智能体研究、编程、浏览和创作。', catalogue: '探索连接', desktop: 'MCP 目录 · 桌面版', desktopNote: '在 kywai 中配置。可用性取决于智能体和各服务的要求。',
     filters: ['全部','代码','网页与研究','创作'], connect: '如何连接', docs: '文档', steps: ['打开 kywai → 设置 → 扩展 → MCP 服务器。','在目录中查找此服务并添加连接。','选择兼容的智能体，测试连接后再启用。'], needsKey: '需要你自己的服务 token 或密钥。', noKey: '目录中的默认配置不需要密钥。',
@@ -66,10 +66,10 @@ export const ESCAPARATE = {
   },
   hi: {
     "featuresTitle": "आपकी टीम जो कुछ कर सकती है।",
-    "featuresIntro": "एजेंटों का समन्वय करें, सामग्री बनाएँ और काम ऑटोमेट करें। एक ही प्रोजेक्ट में।",
+    "featuresIntro": "एजेंटों का समन्वय करें, अपने प्रोजेक्ट संभालें और काम ऑटोमेट करें। सब एक ही जगह।",
     "featureNames": [
      "एक AI टीम, समन्वित",
-     "आपके विचारों के लिए एक स्टूडियो",
+     "एक कदम आगे रहने वाला सहायक",
      "बार-बार का काम, संभला हुआ",
      "आपका प्रोजेक्ट एक जगह",
      "आपके टूल, जुड़े हुए",
@@ -77,7 +77,7 @@ export const ESCAPARATE = {
     ],
     "featureBodies": [
      "एक एजेंट या कई। आप चुनते हैं कि कौन-से इस्तेमाल हों और समन्वय कौन करे।",
-     "वीडियो बनाएँ, रिकॉर्डिंग एडिट करें और आवाज़ें, तस्वीरें व क्लिप तैयार करें।",
+     "फ़ोन पर या kywai pocket पर: आपको अपडेट रखता है, कैलेंडर संभालता है और काम टीम को सौंपता है।",
      "समय, इवेंट या किसी फ़ोल्डर में बदलाव के हिसाब से रूटीन शेड्यूल करें।",
      "फ़ाइलें, संदर्भ और इतिहास संभालकर रखें ताकि जहाँ छोड़ा था वहीं से शुरू कर सकें।",
      "सेवाओं और स्किल्स से अपने एजेंटों की क्षमता बढ़ाएँ।",
@@ -90,10 +90,10 @@ export const ESCAPARATE = {
       "समीक्षा"
      ],
      [
-      "वीडियो",
+      "कैलेंडर",
       "आवाज़",
-      "एडिटिंग",
-      "क्लिप"
+      "रिमाइंडर",
+      "kywai pocket"
      ],
      [
       "शेड्यूल",
@@ -203,14 +203,14 @@ export const CONEXIONES = [
 export function renderEscaparate(id,{s,composio,composioData,guides,t,url,base,img,esc}) {
   const pills=items=>`<ul class="feature-pills">${items.map(v=>`<li>${esc(v)}</li>`).join('')}</ul>`
   if(id==='funciones') {
-    const icons=['team','video','clock','folder','plug','sliders']
+    const icons=['team','phone','clock','folder','plug','sliders']
     // Un peluche en la esquina de las tarjetas que no tienen dibujo propio.
-    const CORNER={2:'becario',3:'qwen',4:'local',5:'codex'}
-    const graphics=[`<div class="feature-team-art" aria-hidden="true"><b>${peluche(base,'hermes','',52)}kywai</b><span>${peluche(base,'claude','',48)}Claude</span><span>${peluche(base,'codex','',48)}Codex</span><span>${peluche(base,'gemini','',48)}Gemini</span></div>`,`<div class="feature-video-art" aria-hidden="true">${peluche(base,'muse','video-rob',72)}${icon('video')}<div>${Array.from({length:16},(_,i)=>`<i style="--bar:${[30,60,45,85,55,100,65,40][i%8]}%"></i>`).join('')}</div><code>/video · /editar · /recortes</code></div>`]
-    const grid=s.featureNames.map((name,i)=>`<article class="feature-tile feature-tile-${i}" id="${i===1?'studio':'f'+(i+1)}"><div class="feature-tile-top"><span class="feature-icon">${icon(icons[i])}</span>${CORNER[i]?peluche(base,CORNER[i],'tile-rob',60):''}<span class="card-index">0${i+1}</span></div>${graphics[i]||''}<h2>${esc(name)}</h2><p>${esc(s.featureBodies[i])}</p>${pills(s.featureTags[i])}${i===4?`<a class="text-link" href="${url('conectores')}">${esc(s.exploreConnections)} →</a>`:''}</article>`).join('')
+    const CORNER={1:'muse',2:'becario',3:'qwen',4:'local',5:'codex'}
+    const graphics=[`<div class="feature-team-art" aria-hidden="true"><b>${peluche(base,'hermes','',52)}kywai</b><span>${peluche(base,'claude','',48)}Claude</span><span>${peluche(base,'codex','',48)}Codex</span><span>${peluche(base,'gemini','',48)}Gemini</span></div>`]
+    const grid=s.featureNames.map((name,i)=>`<article class="feature-tile feature-tile-${i}" id="${i===1?'asistente':'f'+(i+1)}"><div class="feature-tile-top"><span class="feature-icon">${icon(icons[i])}</span>${CORNER[i]?peluche(base,CORNER[i],'tile-rob',60):''}<span class="card-index">0${i+1}</span></div>${graphics[i]||''}<h2>${esc(name)}</h2><p>${esc(s.featureBodies[i])}</p>${pills(s.featureTags[i])}${i===4?`<a class="text-link" href="${url('conectores')}">${esc(s.exploreConnections)} →</a>`:''}</article>`).join('')
     const extra=[9,12,17,19,21,22,23,24,26].map(n=>`<li>${icon(n%2?'team':'folder')}<span>${esc(t['features.'+n+'t'])}</span></li>`).join('')
     const detail=Array.from({length:26},(_,i)=>i+1).map(n=>`<article><h3>${esc(t['features.'+n+'t'])}</h3><p>${esc(t['features.'+n+'b'])}</p></article>`).join('')
-    return `<section class="page-intro showcase-intro" id="features"><div class="wrap"><p class="eyebrow">kywai</p><h1>${esc(s.featuresTitle)}</h1><p class="lede">${esc(s.featuresIntro)}</p><div class="overview-links jump">${s.featureTags.map((tags,i)=>`<a href="#${i===1?'studio':'f'+(i+1)}" data-j="${i===1?'studio':'f'+(i+1)}">${esc(tags[0])}</a>`).join('')}${SALTOS.map(k=>`<a href="#fx-${k}" data-j="fx-${k}">${esc(etiquetaSalto(k,img))}</a>`).join('')}</div></div></section><section class="showcase-page"><div class="wrap"><div class="feature-bento" id="capabilities">${grid}</div>${renderFuncionesExtra({lang:img,esc})}<div class="feature-world"><div><h2>${esc(s.visualTitle)}</h2><p>${esc(s.visualBody)}</p><a class="text-link" href="${url('dispositivos')}">${esc(s.visualLink)} →</a></div><a class="feature-world-images" href="${url('dispositivos')}" aria-label="${esc(s.visualLink)}">${['3d','2d','envivo'].map(n=>`<img src="${base}assets/img/recorrido/${img==='es'?'es':'en'}/${n}.webp" alt="${esc(s.visualTitle)}" width="600" height="338" loading="lazy">`).join('')}</a></div><h2 class="compact-heading">${esc(s.moreTitle)}</h2><ul class="feature-extras">${extra}</ul><details class="feature-full-details"><summary>${esc(s.allFeatures)}</summary><div class="feature-detail-grid">${detail}${Array.from({length:6},(_,i)=>`<article><h3>${esc(t['studio.'+(i+1)+'t'])}</h3><p>${esc(t['studio.'+(i+1)+'b'])}</p></article>`).join('')}</div><a href="https://github.com/Yiku21/kywai/blob/master/docs/MANUAL.md">${esc(t['features.manual'])} →</a></details><div class="showcase-cta"><a class="btn btn-primary" href="${url('descargas')}">${esc(s.download)} →</a><a class="text-link" href="${url('precios')}">${esc(s.pricing)} →</a></div></div></section>`
+    return `<section class="page-intro showcase-intro" id="features"><div class="wrap"><p class="eyebrow">kywai</p><h1>${esc(s.featuresTitle)}</h1><p class="lede">${esc(s.featuresIntro)}</p><div class="overview-links jump">${s.featureTags.map((tags,i)=>`<a href="#${i===1?'asistente':'f'+(i+1)}" data-j="${i===1?'asistente':'f'+(i+1)}">${esc(tags[0])}</a>`).join('')}${SALTOS.map(k=>`<a href="#fx-${k}" data-j="fx-${k}">${esc(etiquetaSalto(k,img))}</a>`).join('')}</div></div></section><section class="showcase-page"><div class="wrap"><div class="feature-bento" id="capabilities">${grid}</div>${renderFuncionesExtra({lang:img,esc})}<div class="feature-world"><div><h2>${esc(s.visualTitle)}</h2><p>${esc(s.visualBody)}</p><a class="text-link" href="${url('dispositivos')}">${esc(s.visualLink)} →</a></div><a class="feature-world-images" href="${url('dispositivos')}" aria-label="${esc(s.visualLink)}">${['3d','2d','envivo'].map(n=>`<img src="${base}assets/img/recorrido/${img==='es'?'es':'en'}/${n}.webp" alt="${esc(s.visualTitle)}" width="600" height="338" loading="lazy">`).join('')}</a></div><h2 class="compact-heading">${esc(s.moreTitle)}</h2><ul class="feature-extras">${extra}</ul><details class="feature-full-details"><summary>${esc(s.allFeatures)}</summary><div class="feature-detail-grid">${detail}</div><a href="https://github.com/Yiku21/kywai/blob/master/docs/MANUAL.md">${esc(t['features.manual'])} →</a></details><div class="showcase-cta"><a class="btn btn-primary" href="${url('descargas')}">${esc(s.download)} →</a><a class="text-link" href="${url('precios')}">${esc(s.pricing)} →</a></div></div></section>`
   }
   if(id==='conectores') {
     const categories=['all','code','web','creative']

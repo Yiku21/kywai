@@ -9,7 +9,7 @@ export const PRECIOS = {
     cloudBody: 'Your kywai on a cloud server, running 24/7 and ready on any device.',
     proBody: 'More power, more agents at once and more credits for heavy work.',
     maxBody: 'The most power and credits, with priority on everything.',
-    selfFeatures: ['Free app for your computer.', 'Unlimited agents with your own subscriptions and keys.', 'Free local generation on your computer (Ollama, LM Studio, voice and images).', 'Create your agent with your own Meshy key.', 'Your computer or server must stay on and online.', 'You set up remote access (a tunnel or Tailscale).'],
+    selfFeatures: ['Free app for your computer.', 'Unlimited agents with your own subscriptions and keys.', 'Free local generation on your computer (Ollama, LM Studio and voice).', 'Create your agent with your own Meshy key.', 'Your computer or server must stay on and online.', 'You set up remote access (a tunnel or Tailscale).'],
     cloudPlus: 'Everything in Free, without keeping your computer on, plus:',
     cloudFeatures: ['Cloud server running 24/7, from the browser and your phone, no tunnels.', '30 GB of space · 2 vCPU · 2 GB of RAM.', '400 kywai credits a month + 100 welcome credits.', '300 connected-app actions a day.', '30 minutes of live voice a month.', 'Friends: chat and files.', 'Community gallery and Create your agent included for 1 agent.', 'Use the models on your computer whenever it is on.', '3 agents working at once.', '5 scheduled tasks running 24/7.', 'Automatic backups kept for 7 days.'],
     proPlus: 'Everything in Cloud, plus:',
@@ -19,7 +19,7 @@ export const PRECIOS = {
     freeCta: 'Download kywai', cloudCta: 'Create account',
     trialBadge: '7 days free', trialCta: 'Start 7 days free',
     trialNote: 'No card needed. You pay nothing today. To keep going after the 7 days, add your card in My account: $10 is charged that day, with no refund once charged. Without a card, your space is paused and nothing is charged.',
-    noteTitle: 'What the plans include', note: 'Each plan includes hosting and monthly kywai credits for included models, images, video, 3D and connected apps. Your own AI subscriptions and API usage are still paid to your providers; unlimited AI usage is not included. One kywai credit is worth one US cent. Some examples: a standard-quality image costs 5 credits and a high-quality one 27; a song of a couple of minutes, 16; a minute of live voice, 5. The kywai Agent uses 1 credit every 20 replies.',
+    noteTitle: 'What the plans include', note: 'Each plan includes hosting and monthly kywai credits for included models, voice, 3D and connected apps. Your own AI subscriptions and API usage are still paid to your providers; unlimited AI usage is not included. One kywai credit is worth one US cent. For example, a minute of live voice costs 5 credits. The kywai Agent uses 1 credit every 20 replies.',
     availability: 'Anyone can create an account and set up a Cloud space: you confirm your email, pick a plan and start. Plans and credit top-ups are paid securely with Stripe.',
   },
   es: {
@@ -29,7 +29,7 @@ export const PRECIOS = {
     cloudBody: 'Tu kywai en un servidor en la nube, en marcha 24/7 y listo en cualquier dispositivo.',
     proBody: 'Más potencia, más agentes a la vez y más créditos para el trabajo pesado.',
     maxBody: 'La máxima potencia y créditos, con prioridad en todo.',
-    selfFeatures: ['App gratuita para tu equipo.', 'Agentes sin límite con tus suscripciones y claves.', 'Generación local gratis en tu equipo (Ollama, LM Studio, voz e imagen).', 'Crea tu agente con tu propia clave de Meshy.', 'Tu ordenador o servidor debe estar encendido y conectado.', 'Tú configuras el acceso remoto (un túnel o Tailscale).'],
+    selfFeatures: ['App gratuita para tu equipo.', 'Agentes sin límite con tus suscripciones y claves.', 'Generación local gratis en tu equipo (Ollama, LM Studio y voz).', 'Crea tu agente con tu propia clave de Meshy.', 'Tu ordenador o servidor debe estar encendido y conectado.', 'Tú configuras el acceso remoto (un túnel o Tailscale).'],
     cloudPlus: 'Todo lo de Gratis, sin tener tu equipo encendido, y además:',
     cloudFeatures: ['Servidor en la nube 24/7, desde el navegador y el móvil, sin túneles.', '30 GB de espacio · 2 vCPU · 2 GB de RAM.', '400 créditos kywai al mes + 100 de bienvenida.', '300 acciones de apps conectadas al día.', '30 minutos de voz en vivo al mes.', 'Amigos: chat y archivos.', 'Galería de la comunidad y Crea tu agente incluido para 1 agente.', 'Usa los modelos de tu PC cuando está encendido.', '3 agentes trabajando a la vez.', '5 tareas programadas 24/7.', 'Copias automáticas de 7 días.'],
     proPlus: 'Todo lo de Cloud, y además:',
@@ -39,7 +39,7 @@ export const PRECIOS = {
     freeCta: 'Descargar kywai', cloudCta: 'Crear cuenta',
     trialBadge: '7 días gratis', trialCta: 'Empezar 7 días gratis',
     trialNote: 'Sin tarjeta. Hoy no pagas nada. Para seguir pasados los 7 días, añade tu tarjeta en Mi cuenta: ese día se cobran 10 $, sin reembolso tras el cobro. Sin tarjeta, tu espacio se pausa y no se cobra nada.',
-    noteTitle: 'Qué incluyen los planes', note: 'Cada plan incluye el alojamiento y créditos kywai cada mes para modelos incluidos, imagen, vídeo, 3D y apps conectadas. Tus propias suscripciones de IA y el uso de API se siguen pagando a tus proveedores; no incluye consumo ilimitado de IA. Un crédito kywai vale un centavo de dólar. Algunos ejemplos: una imagen de calidad normal cuesta 5 créditos y una de calidad alta 27; una canción de un par de minutos, 16; un minuto de voz en vivo, 5. El Agente kywai gasta 1 crédito cada 20 respuestas.',
+    noteTitle: 'Qué incluyen los planes', note: 'Cada plan incluye el alojamiento y créditos kywai cada mes para modelos incluidos, voz, 3D y apps conectadas. Tus propias suscripciones de IA y el uso de API se siguen pagando a tus proveedores; no incluye consumo ilimitado de IA. Un crédito kywai vale un centavo de dólar. Por ejemplo, un minuto de voz en vivo cuesta 5 créditos. El Agente kywai gasta 1 crédito cada 20 respuestas.',
     availability: 'Cualquiera puede crear una cuenta y preparar su espacio Cloud: confirmas tu correo, eliges un plan y empiezas. Los planes y las recargas de créditos se pagan de forma segura con Stripe.',
   },
   pt: {
@@ -49,7 +49,7 @@ export const PRECIOS = {
     cloudBody: 'Seu kywai em um servidor na nuvem, ligado 24/7 e pronto em qualquer dispositivo.',
     proBody: 'Mais potência, mais agentes ao mesmo tempo e mais créditos para trabalho pesado.',
     maxBody: 'A máxima potência e créditos, com prioridade em tudo.',
-    selfFeatures: ['App gratuito para o seu computador.', 'Agentes sem limite com suas assinaturas e chaves.', 'Geração local grátis no seu computador (Ollama, LM Studio, voz e imagem).', 'Crie seu agente com sua própria chave do Meshy.', 'Seu computador ou servidor precisa ficar ligado e conectado.', 'Você configura o acesso remoto (um túnel ou Tailscale).'],
+    selfFeatures: ['App gratuito para o seu computador.', 'Agentes sem limite com suas assinaturas e chaves.', 'Geração local grátis no seu computador (Ollama, LM Studio e voz).', 'Crie seu agente com sua própria chave do Meshy.', 'Seu computador ou servidor precisa ficar ligado e conectado.', 'Você configura o acesso remoto (um túnel ou Tailscale).'],
     cloudPlus: 'Tudo do Grátis, sem deixar seu computador ligado, e mais:',
     cloudFeatures: ['Servidor na nuvem 24/7, pelo navegador e pelo celular, sem túneis.', '30 GB de espaço · 2 vCPU · 2 GB de RAM.', '400 créditos kywai por mês + 100 de boas-vindas.', '300 ações de apps conectados por dia.', '30 minutos de voz ao vivo por mês.', 'Amigos: chat e arquivos.', 'Galeria da comunidade e Crie seu agente incluído para 1 agente.', 'Use os modelos do seu PC quando ele estiver ligado.', '3 agentes trabalhando ao mesmo tempo.', '5 tarefas agendadas 24/7.', 'Backups automáticos de 7 dias.'],
     proPlus: 'Tudo do Cloud, e mais:',
@@ -59,7 +59,7 @@ export const PRECIOS = {
     freeCta: 'Baixar kywai', cloudCta: 'Criar conta',
     trialBadge: '7 dias grátis', trialCta: 'Começar 7 dias grátis',
     trialNote: 'Sem cartão. Hoje você não paga nada. Para continuar depois dos 7 dias, adicione seu cartão em Minha conta: nesse dia são cobrados US$ 10, sem reembolso após a cobrança. Sem cartão, seu espaço é pausado e nada é cobrado.',
-    noteTitle: 'O que os planos incluem', note: 'Cada plano inclui a hospedagem e créditos kywai todo mês para modelos incluídos, imagem, vídeo, 3D e apps conectados. Suas próprias assinaturas de IA e o uso de API continuam sendo pagos aos seus provedores; uso ilimitado de IA não está incluído. Um crédito kywai vale um centavo de dólar. Alguns exemplos: uma imagem de qualidade normal custa 5 créditos e uma de alta qualidade 27; uma música de alguns minutos, 16; um minuto de voz ao vivo, 5. O Agente kywai gasta 1 crédito a cada 20 respostas.',
+    noteTitle: 'O que os planos incluem', note: 'Cada plano inclui a hospedagem e créditos kywai todo mês para modelos incluídos, voz, 3D e apps conectados. Suas próprias assinaturas de IA e o uso de API continuam sendo pagos aos seus provedores; uso ilimitado de IA não está incluído. Um crédito kywai vale um centavo de dólar. Por exemplo, um minuto de voz ao vivo custa 5 créditos. O Agente kywai gasta 1 crédito a cada 20 respostas.',
     availability: 'Qualquer pessoa pode criar uma conta e preparar seu espaço no Cloud: você confirma seu e-mail, escolhe um plano e começa. Os planos e as recargas de créditos são pagos com segurança pelo Stripe.',
   },
   fr: {
@@ -69,7 +69,7 @@ export const PRECIOS = {
     cloudBody: 'Votre kywai sur un serveur cloud, actif 24 h/24 et prêt sur tous vos appareils.',
     proBody: 'Plus de puissance, plus d’agents en même temps et plus de crédits pour les gros travaux.',
     maxBody: 'Le maximum de puissance et de crédits, avec la priorité sur tout.',
-    selfFeatures: ['Application gratuite pour votre ordinateur.', 'Agents illimités avec vos abonnements et vos clés.', 'Génération locale gratuite sur votre ordinateur (Ollama, LM Studio, voix et images).', 'Créez votre agent avec votre propre clé Meshy.', 'Votre ordinateur ou serveur doit rester allumé et connecté.', 'Vous configurez l’accès à distance (un tunnel ou Tailscale).'],
+    selfFeatures: ['Application gratuite pour votre ordinateur.', 'Agents illimités avec vos abonnements et vos clés.', 'Génération locale gratuite sur votre ordinateur (Ollama, LM Studio et voix).', 'Créez votre agent avec votre propre clé Meshy.', 'Votre ordinateur ou serveur doit rester allumé et connecté.', 'Vous configurez l’accès à distance (un tunnel ou Tailscale).'],
     cloudPlus: 'Tout ce qu’offre Gratuit, sans garder votre ordinateur allumé, plus :',
     cloudFeatures: ['Serveur cloud actif 24 h/24, depuis le navigateur et le mobile, sans tunnel.', '30 Go d’espace · 2 vCPU · 2 Go de RAM.', '400 crédits kywai par mois + 100 de bienvenue.', '300 actions d’apps connectées par jour.', '30 minutes de voix en direct par mois.', 'Amis : discussion et fichiers.', 'Galerie de la communauté et Créez votre agent inclus pour 1 agent.', 'Utilisez les modèles de votre PC quand il est allumé.', '3 agents qui travaillent en même temps.', '5 tâches planifiées 24 h/24.', 'Sauvegardes automatiques sur 7 jours.'],
     proPlus: 'Tout ce qu’offre Cloud, plus :',
@@ -79,7 +79,7 @@ export const PRECIOS = {
     freeCta: 'Télécharger kywai', cloudCta: 'Créer un compte',
     trialBadge: '7 jours gratuits', trialCta: 'Commencer 7 jours gratuits',
     trialNote: 'Sans carte. Vous ne payez rien aujourd’hui. Pour continuer après les 7 jours, ajoutez votre carte dans Mon compte : 10 $ sont prélevés ce jour-là, sans remboursement après le prélèvement. Sans carte, votre espace est mis en pause et rien n’est prélevé.',
-    noteTitle: 'Ce que comprennent les offres', note: 'Chaque offre comprend l’hébergement et des crédits kywai chaque mois pour les modèles inclus, les images, la vidéo, la 3D et les apps connectées. Vos propres abonnements IA et l’utilisation des API restent facturés par vos fournisseurs ; l’usage illimité de l’IA n’est pas inclus. Un crédit kywai vaut un cent de dollar. Quelques exemples : une image de qualité normale coûte 5 crédits et une de haute qualité 27 ; une chanson de quelques minutes, 16 ; une minute de voix en direct, 5. L’Agent kywai consomme 1 crédit toutes les 20 réponses.',
+    noteTitle: 'Ce que comprennent les offres', note: 'Chaque offre comprend l’hébergement et des crédits kywai chaque mois pour les modèles inclus, la voix, la 3D et les apps connectées. Vos propres abonnements IA et l’utilisation des API restent facturés par vos fournisseurs ; l’usage illimité de l’IA n’est pas inclus. Un crédit kywai vaut un cent de dollar. Par exemple, une minute de voix en direct coûte 5 crédits. L’Agent kywai consomme 1 crédit toutes les 20 réponses.',
     availability: 'Tout le monde peut créer un compte et préparer son espace Cloud : vous confirmez votre e-mail, choisissez un forfait et commencez. Les forfaits et les recharges de crédits se paient en toute sécurité avec Stripe.',
   },
   zh: {
@@ -89,7 +89,7 @@ export const PRECIOS = {
     cloudBody: '你的 kywai 运行在云服务器上，全天候在线，任何设备都能使用。',
     proBody: '更强的性能、更多同时工作的智能体，以及更多处理重活的积分。',
     maxBody: '最强性能和最多积分，一切优先。',
-    selfFeatures: ['免费应用，装在你的电脑上。', '用你自己的订阅和密钥，智能体数量不限。', '在你的电脑上免费本地生成（Ollama、LM Studio、语音和图片）。', '用你自己的 Meshy 密钥创建智能体形象。', '你的电脑或服务器需要保持开机并联网。', '远程访问由你配置（隧道或 Tailscale）。'],
+    selfFeatures: ['免费应用，装在你的电脑上。', '用你自己的订阅和密钥，智能体数量不限。', '在你的电脑上免费本地生成（Ollama、LM Studio 和语音）。', '用你自己的 Meshy 密钥创建智能体形象。', '你的电脑或服务器需要保持开机并联网。', '远程访问由你配置（隧道或 Tailscale）。'],
     cloudPlus: '包含免费版的全部内容，无需让电脑一直开机，另外还有：',
     cloudFeatures: ['云服务器全天候运行，可用浏览器和手机访问，无需隧道。', '30 GB 空间 · 2 vCPU · 2 GB 内存。', '每月 400 kywai 积分 + 100 欢迎积分。', '每天 300 次已连接应用操作。', '每月 30 分钟实时语音。', '好友：聊天和文件。', '社区图库，并为 1 个智能体包含形象创建。', '电脑开机时可使用电脑上的模型。', '3 个智能体同时工作。', '5 个全天候定时任务。', '自动备份保留 7 天。'],
     proPlus: '包含 Cloud 的全部内容，另外还有：',
@@ -99,7 +99,7 @@ export const PRECIOS = {
     freeCta: '下载 kywai', cloudCta: '创建账户',
     trialBadge: '免费 7 天', trialCta: '开始 7 天免费试用',
     trialNote: '不需要银行卡。今天无需付款。7 天后如果想继续使用，请在“我的账户”添加银行卡：当天扣款 10 美元，扣款后不予退款。不添加银行卡，空间会暂停，不会扣任何费用。',
-    noteTitle: '方案包含什么', note: '每个方案都包含托管服务，以及每月用于内置模型、图片、视频、3D 和已连接应用的 kywai 积分。你自己的 AI 订阅和 API 使用仍由你的服务商收费；不包含无限量 AI 使用。一个 kywai 积分相当于一美分。举例：一张普通质量的图片 5 积分，高质量的 27 积分；一首几分钟的歌曲 16 积分；一分钟实时语音 5 积分。kywai 智能体每 20 次回复消耗 1 积分。',
+    noteTitle: '方案包含什么', note: '每个方案都包含托管服务，以及每月用于内置模型、语音、3D 和已连接应用的 kywai 积分。你自己的 AI 订阅和 API 使用仍由你的服务商收费；不包含无限量 AI 使用。一个 kywai 积分相当于一美分。例如，一分钟实时语音消耗 5 积分。kywai 智能体每 20 次回复消耗 1 积分。',
     availability: '任何人都可以创建账户并准备自己的 Cloud 空间：确认邮箱、选择套餐即可开始。套餐和积分充值通过 Stripe 安全支付。',
   },
   hi: {
@@ -118,7 +118,7 @@ export const PRECIOS = {
     "selfFeatures": [
      "आपके कंप्यूटर के लिए मुफ़्त ऐप।",
      "अपनी सब्सक्रिप्शन और कुंजियों के साथ असीमित एजेंट।",
-     "आपके कंप्यूटर पर मुफ़्त लोकल जनरेशन (Ollama, LM Studio, आवाज़ और तस्वीरें)।",
+     "आपके कंप्यूटर पर मुफ़्त लोकल जनरेशन (Ollama, LM Studio और आवाज़)।",
      "अपनी Meshy कुंजी से अपना एजेंट बनाएँ।",
      "आपका कंप्यूटर या सर्वर चालू और ऑनलाइन रहना चाहिए।",
      "रिमोट एक्सेस आप खुद सेट करते हैं (टनल या Tailscale)।"
@@ -171,7 +171,7 @@ export const PRECIOS = {
     "trialCta": "7 दिन मुफ़्त शुरू करें",
     "trialNote": "कार्ड की ज़रूरत नहीं। आज आप कुछ नहीं चुकाते। 7 दिन बाद जारी रखने के लिए मेरा खाता में कार्ड जोड़ें: उस दिन 10 $ कटेंगे, कटने के बाद कोई धनवापसी नहीं। कार्ड के बिना आपका स्पेस रुक जाता है और कुछ नहीं कटता।",
     "noteTitle": "प्लान में क्या शामिल है",
-    "note": "हर प्लान में होस्टिंग और शामिल मॉडल, तस्वीरों, वीडियो, 3D और जुड़े ऐप्स के लिए मासिक kywai क्रेडिट शामिल हैं। आपकी अपनी AI सब्सक्रिप्शन और API उपयोग का भुगतान अब भी आपके प्रदाताओं को होता है; असीमित AI उपयोग शामिल नहीं है। एक kywai क्रेडिट एक अमेरिकी सेंट के बराबर है। कुछ उदाहरण: सामान्य गुणवत्ता की एक तस्वीर 5 क्रेडिट की है और उच्च गुणवत्ता की 27 की; कुछ मिनट का एक गाना 16 का; लाइव आवाज़ का एक मिनट 5 का। kywai एजेंट हर 20 जवाब पर 1 क्रेडिट लेता है।",
+    "note": "हर प्लान में होस्टिंग और शामिल मॉडल, आवाज़, 3D और जुड़े ऐप्स के लिए मासिक kywai क्रेडिट शामिल हैं। आपकी अपनी AI सब्सक्रिप्शन और API उपयोग का भुगतान अब भी आपके प्रदाताओं को होता है; असीमित AI उपयोग शामिल नहीं है। एक kywai क्रेडिट एक अमेरिकी सेंट के बराबर है। उदाहरण के लिए, लाइव आवाज़ का एक मिनट 5 क्रेडिट का है। kywai एजेंट हर 20 जवाब पर 1 क्रेडिट लेता है।",
     "availability": "कोई भी खाता बना सकता है और अपना Cloud स्पेस तैयार कर सकता है: ईमेल की पुष्टि करें, प्लान चुनें और शुरू करें। प्लान और क्रेडिट रीचार्ज का भुगतान Stripe से सुरक्षित रूप से होता है।"
   },
 }
