@@ -5,7 +5,7 @@ import { icon, brandSymbol } from './iconos.mjs'
 // Vista rápida de las funciones y del catálogo MCP existente en la aplicación.
 export const ESCAPARATE = {
   es: {
-    featuresTitle: 'Todo lo que tu equipo puede hacer.', featuresIntro: 'Coordina agentes, lleva tus proyectos y automatiza el trabajo. Todo en un solo lugar.',
+    featuresTitle: 'Todo lo que tu equipo puede hacer.', featuresIntro: 'Elige una función para ver qué hace y cómo pedírsela.',
     featureNames: ['Un equipo de IA, coordinado', 'Un asistente que va por delante', 'Trabajo que se repite, resuelto', 'Tu proyecto, en un solo lugar', 'Tus herramientas, conectadas', 'Control de principio a fin'],
     featureBodies: ["Uno o varios agentes. Tú eliges cuáles usas y quién coordina.", 'En el móvil o en kywai pocket: te pone al día, lleva tu agenda y encarga el trabajo al equipo.', 'Programa rutinas por horario, eventos o cambios en una carpeta.', 'Conserva archivos, contexto e historial para seguir donde lo dejaste.', 'Amplía lo que pueden hacer tus agentes con servicios y habilidades.', 'Consulta uso y costes, aprueba planes y revisa o deshaz cambios.'],
     featureTags: [['Planes','Trabajo en paralelo','Revisión'],['Agenda','Voz','Recordatorios','kywai pocket'],['Horarios','Webhooks','Carpetas'],['Archivos','Memoria','Historial'],['MCP','Skills','Plugins','Mods'],['Tokens','Presupuestos','Cambios']],
@@ -17,7 +17,7 @@ export const ESCAPARATE = {
     extensionsTitle: 'Más formas de ampliar tu equipo', extensionNames: ['Skills','Plugins','Mods'], extensionBodies: ['Habilidades reutilizables para tus tareas.','Paquetes de habilidades y herramientas compatibles.','Órdenes, automatizaciones y paneles de kywai.'], compatibility: 'Ver compatibilidad y requisitos', empty: 'No hay conexiones en esta categoría.',
   },
   en: {
-    featuresTitle: 'Everything your team can do.', featuresIntro: 'Coordinate agents, run your projects and automate work. All in one place.',
+    featuresTitle: 'Everything your team can do.', featuresIntro: 'Pick a feature to see what it does and how to ask for it.',
     featureNames: ['An AI team, coordinated', 'An assistant one step ahead', 'Recurring work, handled', 'Your project in one place', 'Your tools, connected', 'Control from start to finish'],
     featureBodies: ["One agent or several. You choose which ones to use and who coordinates.", 'On your phone or on kywai pocket: it keeps you up to date, runs your calendar and hands work to the team.', 'Schedule routines by time, events or changes in a folder.', 'Keep files, context and history to pick up where you left off.', 'Expand what your agents can do with services and skills.', 'Track usage and costs, approve plans, and inspect or undo changes.'],
     featureTags: [['Plans','Parallel work','Review'],['Calendar','Voice','Reminders','kywai pocket'],['Schedules','Webhooks','Folders'],['Files','Memory','History'],['MCP','Skills','Plugins','Mods'],['Tokens','Budgets','Changes']],
@@ -29,7 +29,7 @@ export const ESCAPARATE = {
     extensionsTitle: 'More ways to extend your team', extensionNames: ['Skills','Plugins','Mods'], extensionBodies: ['Reusable skills for your tasks.','Packages of compatible skills and tools.','Commands, automations and kywai panels.'], compatibility: 'See compatibility and requirements', empty: 'No connections in this category.',
   },
   pt: {
-    featuresTitle: 'Tudo o que sua equipe pode fazer.', featuresIntro: 'Coordene agentes, cuide dos seus projetos e automatize tarefas. Tudo num só lugar.',
+    featuresTitle: 'Tudo o que sua equipe pode fazer.', featuresIntro: 'Escolha uma função para ver o que ela faz e como pedir.',
     featureNames: ['Uma equipe de IA coordenada', 'Um assistente um passo à frente', 'Trabalho recorrente, resolvido', 'Seu projeto em um só lugar', 'Suas ferramentas conectadas', 'Controle do início ao fim'],
     featureBodies: ["Um agente ou vários. Você escolhe quais usar e quem coordena.", 'No celular ou no kywai pocket: deixa você em dia, cuida da agenda e passa o trabalho para a equipe.', 'Programe rotinas por horário, eventos ou alterações em uma pasta.', 'Mantenha arquivos, contexto e histórico para retomar de onde parou.', 'Amplie seus agentes com serviços e habilidades.', 'Acompanhe uso e custos, aprove planos e revise ou desfaça alterações.'],
     featureTags: [['Planos','Trabalho paralelo','Revisão'],['Agenda','Voz','Lembretes','kywai pocket'],['Horários','Webhooks','Pastas'],['Arquivos','Memória','Histórico'],['MCP','Skills','Plugins','Mods'],['Tokens','Orçamentos','Alterações']],
@@ -41,7 +41,7 @@ export const ESCAPARATE = {
     extensionsTitle: 'Mais formas de ampliar sua equipe', extensionNames: ['Skills','Plugins','Mods'], extensionBodies: ['Habilidades reutilizáveis nas suas tarefas.','Pacotes de habilidades e ferramentas compatíveis.','Comandos, automações e painéis do kywai.'], compatibility: 'Ver compatibilidade e requisitos', empty: 'Nenhuma conexão nesta categoria.',
   },
   fr: {
-    featuresTitle: 'Tout ce que votre équipe peut faire.', featuresIntro: 'Coordonnez des agents, menez vos projets et automatisez le travail. Tout au même endroit.',
+    featuresTitle: 'Tout ce que votre équipe peut faire.', featuresIntro: 'Choisissez une fonction pour voir ce qu’elle fait et comment la demander.',
     featureNames: ['Une équipe IA coordonnée', 'Un assistant avec un temps d’avance', 'Les tâches récurrentes, organisées', 'Votre projet au même endroit', 'Vos outils connectés', 'Le contrôle de bout en bout'],
     featureBodies: ["Un agent ou plusieurs. Vous choisissez lesquels utiliser et qui coordonne.", 'Sur votre téléphone ou sur kywai pocket : il vous tient au courant, gère votre agenda et confie le travail à l’équipe.', 'Programmez des routines par horaire, événement ou changement de dossier.', 'Conservez fichiers, contexte et historique pour reprendre votre travail.', 'Étendez vos agents avec des services et des compétences.', 'Suivez consommation et coûts, approuvez les plans et consultez ou annulez les changements.'],
     featureTags: [['Plans','Travail parallèle','Vérification'],['Agenda','Voix','Rappels','kywai pocket'],['Horaires','Webhooks','Dossiers'],['Fichiers','Mémoire','Historique'],['MCP','Skills','Plugins','Mods'],['Tokens','Budgets','Changements']],
@@ -53,7 +53,7 @@ export const ESCAPARATE = {
     extensionsTitle: 'D’autres façons d’étendre votre équipe', extensionNames: ['Skills','Plugins','Mods'], extensionBodies: ['Compétences réutilisables pour vos tâches.','Ensembles de compétences et outils compatibles.','Commandes, automatisations et panneaux kywai.'], compatibility: 'Voir la compatibilité et les prérequis', empty: 'Aucune connexion dans cette catégorie.',
   },
   zh: {
-    featuresTitle: '一眼了解团队的能力。', featuresIntro: '协调智能体、管理你的项目并自动化工作，全都在一个地方。',
+    featuresTitle: '一眼了解团队的能力。', featuresIntro: '选一个功能，看看它能做什么、怎么让它去做。',
     featureNames: ['协调一致的 AI 团队','快你一步的助手','安排重复工作','项目集中管理','连接你的工具','全程保持掌控'],
     featureBodies: ["一个或多个智能体，由你决定使用哪些、使用多少，以及由谁协调。",'在手机上或 kywai pocket 上：让你随时掌握进度，管理日程，并把工作交给团队。','按时间、事件或文件夹变化设置例行任务。','保留文件、上下文和历史，随时继续工作。','通过服务和技能拓展智能体的能力。','查看用量和费用，批准计划，审查或撤销更改。'],
     featureTags: [['计划','并行工作','审查'],['日程','语音','提醒','kywai pocket'],['定时','Webhook','文件夹'],['文件','记忆','历史'],['MCP','Skills','插件','Mods'],['Token','预算','更改']],
@@ -66,7 +66,7 @@ export const ESCAPARATE = {
   },
   hi: {
     "featuresTitle": "आपकी टीम जो कुछ कर सकती है।",
-    "featuresIntro": "एजेंटों का समन्वय करें, अपने प्रोजेक्ट संभालें और काम ऑटोमेट करें। सब एक ही जगह।",
+    "featuresIntro": "कोई फ़ीचर चुनें और देखें कि वह क्या करता है और उससे काम कैसे लें।",
     "featureNames": [
      "एक AI टीम, समन्वित",
      "एक कदम आगे रहने वाला सहायक",

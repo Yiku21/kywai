@@ -1,0 +1,117 @@
+/* Identidad de la app en la web (Yil, 15 dic 2026: «arregla el diseño con las skills de diseño»).
+   La web usa ahora el mismo sistema que kywai 2.0 (DESIGN.md de kywai-codigo):
+   grafito neutro sin tinte azul, acento cobre metalizado (no azul), Instrument Serif en los títulos grandes
+   e Inter en el texto. La Tierra del fondo sigue siendo lo único llamativo; el resto, tranquilo.
+   Va después de site.css y espacio.css y solo cambia tokens y unos pocos detalles: para volver atrás basta quitar este archivo. */
+
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-latin-ext-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap;
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap;
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* ---------- tokens: oscuro (grafito) ---------- */
+:root {
+  --bg: #141517;
+  --bg-2: rgba(27, 28, 31, .55);
+  --surface: rgba(32, 34, 38, .72);
+  --line: rgba(255, 255, 255, .10);
+  --fg: #ededee;
+  --muted: #b9bcc1;
+  --blue: #e39a62;                 /* el acento de toda la web: cobre, como la app */
+  --btn-fg: #1a1c1f;
+  --af-accent: linear-gradient(135deg, #f6c79f 0%, #e39a62 38%, #b8693a 72%, #eab48b 100%);
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --display: "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari", system-ui, sans-serif;
+  --body: var(--display);
+  --glow: .4;
+}
+/* ---------- tokens: claro (gris blanco neutro) ---------- */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f3f4f5; --bg-2: rgba(248,248,249,.7); --surface: rgba(255,255,255,.82); --line: rgba(26,28,31,.12);
+    --fg: #1a1c1f; --muted: #464a50; --blue: #a4561f; --btn-fg: #ffffff;
+    --af-accent: linear-gradient(135deg, #c47a45 0%, #a4561f 40%, #7d3f14 75%, #b86a34 100%);
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f3f4f5; --bg-2: rgba(248,248,249,.7); --surface: rgba(255,255,255,.82); --line: rgba(26,28,31,.12);
+  --fg: #1a1c1f; --muted: #464a50; --blue: #a4561f; --btn-fg: #ffffff;
+  --af-accent: linear-gradient(135deg, #c47a45 0%, #a4561f 40%, #7d3f14 75%, #b86a34 100%);
+}
+
+body { font-feature-settings: "cv11", "ss01"; }
+
+/* cielo sin tinte azul: negro grafito; en claro, gris perla */
+.cielo { background-color: #0c0d0f; }
+html[data-theme="light"] .cielo { background: radial-gradient(ellipse 90% 34% at 62% 118%, rgba(164,86,31,.10), transparent 70%), linear-gradient(#f7f7f8, #e6e7e9); }
+@media (prefers-color-scheme: light) { html:not([data-theme="dark"]) .cielo { background: radial-gradient(ellipse 90% 34% at 62% 118%, rgba(164,86,31,.10), transparent 70%), linear-gradient(#f7f7f8, #e6e7e9); } }
+.lang ul, .mobile-menu nav, .orbit-tooltip { background: #1b1c1f; }
+
+/* ---------- tipografía ---------- */
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; line-height: 1.05; }
+h2 { font-size: clamp(34px, 4.6vw, 54px); }
+.hero-centro h1, .hero-v2 h1, .hero-centro.hero-cuna h1 { font-weight: 400; letter-spacing: -.015em; line-height: 1.02; }
+.hero-centro.hero-cuna h1 { font-size: clamp(44px, 6.2vw, 88px); max-width: 16ch; }
+h3 { font-family: var(--body); font-weight: 600; letter-spacing: -.01em; }
+/* el serif solo tiene letras latinas: chino e hindi siguen con su sans, con peso */
+:lang(zh) h1, :lang(zh) h2, :lang(hi) h1, :lang(hi) h2 { font-family: var(--display); font-weight: 650; letter-spacing: -.02em; }
+/* los títulos pequeños de tarjetas siguen en Inter: el serif es solo para los grandes */
+.site-footer h2, .proof-strip h2, .legal-page h2, .feature-tile h2, .catalog-heading h2, .guide-entry h2, .guide-before h2,
+.agent-card-top h2, .theme-gallery-card h2, .theme-choice h2, .policy-grid h2, .vs-choose h2, .help-card h2, .cloud-grid h2 {
+  font-family: var(--body); font-weight: 600; }
+/* el serif ya es estrecho: sin apretar más las letras (hay muchas reglas con -.04em en site.css y espacio.css) */
+h1, h2 { letter-spacing: -.005em !important; font-synthesis: none; }
+/* el serif solo tiene peso 400: sin negrita falsa en los títulos de página */
+body:not(.page-inicio) .page-intro h1, .page-intro h1, .section-head h1 { font-weight: 400; }
+:is(.site-footer, .proof-strip, .legal-page, .feature-tile, .catalog-heading, .guide-entry, .guide-before, .agent-card-top, .theme-gallery-card, .theme-choice, .policy-grid, .vs-choose, .help-card, .cloud-grid) h2 { letter-spacing: -.015em !important; }
+:lang(zh) :is(h1, h2), :lang(hi) :is(h1, h2) { letter-spacing: 0 !important; }
+
+/* el título va de una pieza, sin frase pintada de otro color */
+.hero-gradient, .hero-centro .hero-gradient, :root[data-theme="light"] .hero-centro .hero-gradient, :root:not([data-theme="dark"]) .hero-centro .hero-gradient {
+  color: inherit; background: none; -webkit-text-fill-color: currentColor; }
+
+/* etiquetas sobre los títulos: frase normal, sin mayúsculas forzadas ni rayitas */
+.eyebrow, .hero-eyebrow, .hero-centro .hero-eyebrow, .logo-stage .eyebrow, .orchestration-art > .eyebrow, .agent-ribbon-kicker { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 500; }
+:lang(hi) .eyebrow { letter-spacing: 0; }
+.page-inicio .section-head .eyebrow::before, .page-inicio .section-head .eyebrow::after,
+.fx-head .eyebrow::before, .fx-head .eyebrow::after,
+.page-inicio .agent-ribbon-kicker::before, .page-inicio .agent-ribbon-kicker::after { content: none; }
+body:not(.page-inicio) .page-intro .eyebrow::before { background: var(--blue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 22%, transparent); }
+
+/* ---------- botón principal: cobre metalizado, como «Enviar» en la app ---------- */
+.btn-primary, .hero-centro .btn-primary, :root[data-theme="light"] .hero-centro .btn-primary, :root:not([data-theme="dark"]) .hero-centro .btn-primary { background: var(--af-accent); color: var(--btn-fg); border-color: color-mix(in srgb, var(--blue) 60%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px -12px color-mix(in srgb, var(--blue) 80%, transparent); }
+.btn-primary:hover { filter: brightness(1.06); }
+.hero-v2 .ctas .btn-primary { box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 12px 30px -14px color-mix(in srgb, var(--blue) 85%, transparent); }
+
+/* Precios: la cinta de prueba gratis con el acento, en frase normal y sin brillo que se mueve */
+.pricing-card.pricing-trial { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), 0 18px 50px -22px color-mix(in srgb, var(--blue) 60%, transparent); }
+.trial-ribbon { background: var(--af-accent); text-transform: none; letter-spacing: 0; font-weight: 700; font-size: 17px; animation: none;
+  box-shadow: 0 0 0 1px var(--blue), inset 0 1px 0 rgba(255,255,255,.35); }
+.plan-trial { border-left-color: var(--blue); }
+
+/* «Mi cuenta» sin verde: botón secundario neutro, para que el único color sea el de descargar */
+.top .account-link { background: transparent; color: var(--fg); border-color: var(--line); box-shadow: none; }
+.top .account-link:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); box-shadow: none; }
+
+/* ---------- ritmo: menos aire muerto entre secciones ---------- */
+.section { padding-block: clamp(48px, 6vw, 80px); }
+.section + .section { padding-top: clamp(24px, 3vw, 40px); }
+.section-head { margin-bottom: clamp(24px, 3.6vw, 40px); }
+
+/* ---------- pie: una sola fila ordenada, todos los enlaces igual ---------- */
+.footer-bottom { align-items: baseline; justify-content: flex-start; column-gap: 28px; }
+.footer-bottom > a, .site-footer .footer-legal a, .site-footer .footer-more a { color: var(--muted); font-weight: 500; font-size: 14px; }
+.footer-bottom > a:hover, .site-footer .footer-legal a:hover, .site-footer .footer-more a:hover { color: var(--fg); }
+
+@media (prefers-reduced-motion: reduce) { .btn-primary { transition: none; } }
+
+/* «42 agentes compatibles»: mismo serif que el resto de títulos; el número sin degradado azul-verde */
+.page-inicio .agent-ribbon-count { font: 400 clamp(40px, 6.4vw, 88px)/1 var(--serif); letter-spacing: -.005em; font-synthesis: none; }
+.page-inicio .agent-ribbon-count strong { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--blue); -webkit-text-fill-color: currentColor; }
+:lang(zh) .page-inicio .agent-ribbon-count, :lang(hi) .page-inicio .agent-ribbon-count { font-family: var(--display); font-weight: 650; }
+.page-inicio .agent-ribbon-kicker { letter-spacing: 0; font-size: 15px; }
