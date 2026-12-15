@@ -115,3 +115,13 @@ body:not(.page-inicio) .page-intro .eyebrow::before { background: var(--blue); b
 .page-inicio .agent-ribbon-count strong { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--blue); -webkit-text-fill-color: currentColor; }
 :lang(zh) .page-inicio .agent-ribbon-count, :lang(hi) .page-inicio .agent-ribbon-count { font-family: var(--display); font-weight: 650; }
 .page-inicio .agent-ribbon-kicker { letter-spacing: 0; font-size: 15px; }
+
+/* Dispositivos: las diapositivas que esperan fuera de cuadro ya no ensanchan la página (salía barra horizontal en el móvil) */
+.escena, .escena-sticky { overflow-x: clip; }
+
+/* Conectores: la cifra del catálogo y los pasos con el acento, no en verde */
+.composio-heading h2 strong { color: var(--blue); font-weight: 400; }
+.composio-steps b { color: var(--blue); }
+/* Ayuda: las etiquetas «Una vez» / «Cada mes» en frase normal */
+.give .tag { text-transform: none; letter-spacing: 0; font-size: 13px; }
+.give .monthly .tag { background: var(--af-accent); color: var(--btn-fg); }
