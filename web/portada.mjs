@@ -34,7 +34,7 @@ export const PORTADA = {
       ['Órdenes «/» y rutinas', 'Más de 50 atajos y tareas que se lanzan solas.'],
     ],
     moreLink: 'Ver todas las funciones',
-    closing: 'Una tarea. Todo tu equipo de IA.', closingBody: 'Descarga kywai gratis y conecta los agentes que ya pagas. Si quieres tu kywai encendido 24/7, Cloud empieza en 10 $ al mes.', closingCta: 'Descargar gratis', pricing: 'Ver los precios',
+    closing: 'Una tarea. Todo tu equipo de IA.', closingBody: 'Descarga kywai gratis y conecta los agentes que ya pagas. Si quieres tu kywai encendido 24/7, Cloud empieza en 10 $ al mes.', closingCta: 'Descargar gratis', pricing: 'Ver los precios', cancel: 'Cancela cuando quieras, desde tu cuenta.',
   },
   en: {
     eyebrow: 'For developers who already pay for Claude Code, Codex or Gemini',
@@ -65,7 +65,7 @@ export const PORTADA = {
       ['“/” commands and routines', 'More than 50 shortcuts and tasks that run on their own.'],
     ],
     moreLink: 'See every feature',
-    closing: 'One task. Your whole AI team.', closingBody: 'Download kywai for free and connect the agents you already pay for. If you want kywai running 24/7, Cloud starts at $10 a month.', closingCta: 'Download free', pricing: 'See pricing',
+    closing: 'One task. Your whole AI team.', closingBody: 'Download kywai for free and connect the agents you already pay for. If you want kywai running 24/7, Cloud starts at $10 a month.', closingCta: 'Download free', pricing: 'See pricing', cancel: 'Cancel anytime, from your account.',
   },
   pt: {
     eyebrow: 'Para quem já paga Claude Code, Codex ou Gemini',
@@ -96,7 +96,7 @@ export const PORTADA = {
       ['Comandos “/” e rotinas', 'Mais de 50 atalhos e tarefas que rodam sozinhas.'],
     ],
     moreLink: 'Ver todas as funções',
-    closing: 'Uma tarefa. Toda a sua equipe de IA.', closingBody: 'Baixe o kywai grátis e conecte os agentes que você já paga. Se quiser seu kywai ligado 24/7, o Cloud começa em US$ 10 por mês.', closingCta: 'Baixar grátis', pricing: 'Ver os preços',
+    closing: 'Uma tarefa. Toda a sua equipe de IA.', closingBody: 'Baixe o kywai grátis e conecte os agentes que você já paga. Se quiser seu kywai ligado 24/7, o Cloud começa em US$ 10 por mês.', closingCta: 'Baixar grátis', pricing: 'Ver os preços', cancel: 'Cancele quando quiser, pela sua conta.',
   },
   fr: {
     eyebrow: 'Pour les développeurs qui paient déjà Claude Code, Codex ou Gemini',
@@ -127,7 +127,7 @@ export const PORTADA = {
       ['Commandes « / » et routines', 'Plus de 50 raccourcis et des tâches qui se lancent seules.'],
     ],
     moreLink: 'Voir toutes les fonctions',
-    closing: 'Une tâche. Toute votre équipe IA.', closingBody: 'Téléchargez kywai gratuitement et connectez les agents que vous payez déjà. Pour kywai allumé 24 h/24, Cloud commence à 10 $ par mois.', closingCta: 'Télécharger gratuitement', pricing: 'Voir les tarifs',
+    closing: 'Une tâche. Toute votre équipe IA.', closingBody: 'Téléchargez kywai gratuitement et connectez les agents que vous payez déjà. Pour kywai allumé 24 h/24, Cloud commence à 10 $ par mois.', closingCta: 'Télécharger gratuitement', pricing: 'Voir les tarifs', cancel: 'Résiliez quand vous voulez, depuis votre compte.',
   },
   zh: {
     eyebrow: '写给已经在付费使用 Claude Code、Codex 或 Gemini 的开发者',
@@ -158,7 +158,7 @@ export const PORTADA = {
       ['“/”命令和例行任务', '50 多个快捷命令，以及自动运行的任务。'],
     ],
     moreLink: '查看全部功能',
-    closing: '一个任务。整个 AI 团队。', closingBody: '免费下载 kywai，连接你已经付费的智能体。想让 kywai 全天候运行，Cloud 每月 10 美元起。', closingCta: '免费下载', pricing: '查看价格',
+    closing: '一个任务。整个 AI 团队。', closingBody: '免费下载 kywai，连接你已经付费的智能体。想让 kywai 全天候运行，Cloud 每月 10 美元起。', closingCta: '免费下载', pricing: '查看价格', cancel: '随时可以在你的账户里取消。',
   },
   hi: {
     eyebrow: 'उन डेवलपर्स के लिए जो पहले से Claude Code, Codex या Gemini के लिए भुगतान करते हैं',
@@ -189,7 +189,7 @@ export const PORTADA = {
       ['“/” कमांड और रूटीन', '50 से ज़्यादा शॉर्टकट और अपने-आप चलने वाले काम।'],
     ],
     moreLink: 'सभी सुविधाएँ देखें',
-    closing: 'एक काम। आपकी पूरी AI टीम।', closingBody: 'kywai मुफ़्त डाउनलोड करें और उन एजेंटों को जोड़ें जिनका आप पहले से भुगतान करते हैं। kywai को 24/7 चालू रखना हो तो Cloud 10 $ प्रति माह से शुरू होता है।', closingCta: 'मुफ़्त डाउनलोड करें', pricing: 'कीमतें देखें',
+    closing: 'एक काम। आपकी पूरी AI टीम।', closingBody: 'kywai मुफ़्त डाउनलोड करें और उन एजेंटों को जोड़ें जिनका आप पहले से भुगतान करते हैं। kywai को 24/7 चालू रखना हो तो Cloud 10 $ प्रति माह से शुरू होता है।', closingCta: 'मुफ़्त डाउनलोड करें', pricing: 'कीमतें देखें', cancel: 'जब चाहें, अपने खाते से रद्द करें।',
   },
 }
 

@@ -674,3 +674,4 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .cuna-prueba-card{text-align:center;justify-items:center}.cuna-prueba-links{justify-content:center}
 .objeciones-section .obj-list:has(>article:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:900px){.objeciones-section .obj-list:has(>article:nth-child(4)){grid-template-columns:1fr}}
+.cuna-cancela{margin:18px 0 0}
