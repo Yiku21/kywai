@@ -675,3 +675,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .objeciones-section .obj-list:has(>article:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:900px){.objeciones-section .obj-list:has(>article:nth-child(4)){grid-template-columns:1fr}}
 .cuna-cancela{margin:18px 0 0}
+/* Conectores: los cuatro servicios giran en órbita alrededor del logo (Yil, 14 dic 2026). Con «reducir movimiento» se quedan quietos. */
+.connection-orbita{aspect-ratio:1;max-width:400px}.connection-orbita .connection-ring{position:absolute;left:50%;top:50%;height:74%;aspect-ratio:1;border:1px dashed var(--line);border-radius:50%;transform:translate(-50%,-50%);animation:cx-orbita 32s linear infinite}
+.connection-orbita .connection-node{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);animation:cx-derecho 32s linear infinite}
+.connection-orbita .connection-node-0{top:0}.connection-orbita .connection-node-1{left:100%}.connection-orbita .connection-node-2{top:100%}.connection-orbita .connection-node-3{left:0}
+@keyframes cx-orbita{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes cx-derecho{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){.connection-orbita .connection-ring,.connection-orbita .connection-node{animation:none}}
