@@ -120,9 +120,10 @@ html[data-theme="light"] .cielo { background: radial-gradient(ellipse 90% 34% at
 .hero-centro .hero-copy { display: grid; justify-items: center; text-align: center; gap: 22px; max-width: 1040px; margin-inline: auto; }
 .hero-centro .hero-eyebrow { font-size: 13px; letter-spacing: .16em; }
 .hero-centro h1 { font-size: clamp(42px, 7.2vw, 92px); font-weight: 700; line-height: 1; letter-spacing: -.055em; margin: 0; text-wrap: balance; }
-.hero-centro .hero-gradient { display: block; background: linear-gradient(100deg, #fff 8%, #a9c8ff 70%, #7fb0ff); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-:root[data-theme="light"] .hero-centro .hero-gradient { background: linear-gradient(100deg, #0f1b30 5%, #1b5fc4 80%); -webkit-background-clip: text; background-clip: text; }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .hero-centro .hero-gradient { background: linear-gradient(100deg, #0f1b30 5%, #1b5fc4 80%); -webkit-background-clip: text; background-clip: text; } }
+/* Un solo color, sin degradado (Yil, 14 dic 2026). */
+.hero-centro .hero-gradient { display: block; background: none; color: #8fb8ff; -webkit-text-fill-color: currentColor; }
+:root[data-theme="light"] .hero-centro .hero-gradient { color: #1b5fc4; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .hero-centro .hero-gradient { color: #1b5fc4; } }
 .hero-centro .lede { max-width: 600px; margin: 0; font-size: clamp(17px, 2vw, 21px); }
 .hero-centro .ctas { justify-content: center; margin-top: 6px; }
 .hero-centro .btn-primary { background: #fff; color: #0a1224; box-shadow: 0 14px 40px -18px rgba(150,190,255,.9); }
