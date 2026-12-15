@@ -504,6 +504,12 @@ se vuelve a cifrar con la clave propia; después ya no se pide. Es algo menos se
 que corra con tu usuario puede leer ese archivo. Si se borra, hay que volver a escribir esas claves. En Windows y
 Linux sigue el cifrado del sistema.
 
+**Nunca sin cifrar (15 dic 2026).** Las claves de API y los secretos de los proyectos se guardan siempre cifrados. En
+un Linux sin llavero (sin GNOME Keyring ni KWallet), donde antes quedaban en claro, se cifran con la misma clave propia
+de `clave-local.key` (`fallbackCipher` en `src/main/localCipher.ts`); lo que una versión anterior dejó en claro se
+cifra solo la próxima vez que se lee. Si el equipo no puede cifrar de ninguna forma, kywai no guarda la clave y lo
+dice: «Este equipo no puede cifrar la clave, así que no se ha guardado».
+
 #### Linux (se compila en el propio equipo)
 
 Necesita Node.js 22 o más nuevo y git. Clona el repositorio (para que «Buscar actualizaciones» funcione) y, dentro
@@ -734,6 +740,10 @@ veces. Lo que Telegram rechaza para siempre (400, 403 bot bloqueado, 404) o llev
 Mientras haya algo en la cola, Ajustes → Conexión → Telegram dice cuántas respuestas esperan.
 
 ### Hablar con kywai por WhatsApp (20 nov 2026)
+
+**Experimental (15 dic 2026).** Va con una conexión no oficial (Baileys), así que Ajustes y Conectores lo marcan
+como «experimental» y avisan, antes y después de vincular, de que WhatsApp puede bloquear el número: mejor uno que no
+sea el principal.
 
 Como en OpenClaw: kywai se vincula a tu WhatsApp como un dispositivo más (igual que WhatsApp Web) y le escribes en tu
 **chat contigo mismo** («Tú» / «Mensaje a ti mismo»).
