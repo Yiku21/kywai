@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const D = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'porque-extra.json'), 'utf8'))
 const cab = (id, h, esc) => `<div class="fx-head" id="${id}"><p class="eyebrow">${esc(h[0])}</p><h2>${esc(h[1])}</h2>${h[2] ? `<p class="lede">${esc(h[2])}</p>` : ''}</div>`
-export function renderPorque({ lang, esc, funcionesUrl, mas }) {
+export function renderPorque({ lang, esc, funcionesUrl, mas, soloPorque = false }) {
   const i = Math.max(0, D.L.indexOf(lang)), H = k => Array.isArray(D.heads[k][0]) ? D.heads[k].map(x => x[i]) : D.heads[k][i]
   // La portada enseña tres ideas de cada bloque; el resto sigue en la página, plegado (auditoría D2.3: un solo hilo hacia un solo paso).
   const plegar = (lista, visibles, texto, pinta, extra = '') => {
@@ -20,5 +20,6 @@ export function renderPorque({ lang, esc, funcionesUrl, mas }) {
   return `<section class="section pq-section" id="porque"><div class="wrap">${cab('porque-cab', H('porque'), esc)}${ventajas}`
     + `<div class="pq-frente"><p class="eyebrow">${esc(D.heads.frente[i])}</p><div class="fx-grid pq-grid">${frente}</div></div>`
     + `<p class="pq-ver"><a class="text-link" href="${funcionesUrl}#fx-cat">${esc(D.heads.ver[i])} <span aria-hidden="true">→</span></a></p></div></section>`
-    + `<section class="section pq-section" id="formas"><div class="wrap">${cab('formas-cab', H('formas'), esc)}${formas}</div></section>`
+    // La portada de un solo mensaje (portada.mjs) ya no enseña «Pídelo como quieras»: esas formas viven en Funciones.
+    + (soloPorque ? '' : `<section class="section pq-section" id="formas"><div class="wrap">${cab('formas-cab', H('formas'), esc)}${formas}</div></section>`)
 }

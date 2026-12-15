@@ -18,6 +18,7 @@ import { VISUALES, renderVisual } from './visuales.mjs'
 import { RECORRIDO, renderRecorrido } from './recorrido.mjs'
 import { ACTUALIZACIONES, renderActualizaciones } from './actualizaciones.mjs'
 import { RELATO, renderRelato } from './relato.mjs'
+import { textosPortada, renderPortada } from './portada.mjs'
 import { filaPeluches, PELUCHES, TEXTO_PELUCHES } from './peluche.mjs'
 import { AUDITORIA } from './auditoria.mjs'
 import { SEO, SEO_LEGAL, DEFINICIONES, comprobarSeo } from './seo.mjs'
@@ -80,7 +81,7 @@ for(const pagina of ['terminos','privacidad']) {
 }
 const seoPaginas=[]
 for(const idioma of IDIOMAS) {
-  const AUD=AUDITORIA[idioma.code],t=TEXTOS[idioma.code],s=SECCIONES[idioma.code],pricing=PRECIOS[idioma.code],presentation={...PRESENTACION[idioma.code],...AUD.home},showcase=ESCAPARATE[idioma.code],guides=GUIAS[idioma.code],visual=VISUALES[idioma.code],recorrido=RECORRIDO[idioma.code],relato=RELATO[idioma.code]
+  const AUD=AUDITORIA[idioma.code],t=TEXTOS[idioma.code],s=SECCIONES[idioma.code],pricing=PRECIOS[idioma.code],presentation={...PRESENTACION[idioma.code],...AUD.home,...textosPortada(idioma.code,RIBBON.length)},showcase=ESCAPARATE[idioma.code],guides=GUIAS[idioma.code],visual=VISUALES[idioma.code],recorrido=RECORRIDO[idioma.code],relato=RELATO[idioma.code]
   const faltan=[...Object.keys(AUDITORIA.en).flatMap(k=>typeof AUDITORIA.en[k]==='object'&&!Array.isArray(AUDITORIA.en[k])?Object.keys(AUDITORIA.en[k]).filter(j=>!(j in (AUD[k]||{}))).map(j=>k+'.'+j):(k in AUD?[]:[k])),...Object.keys(TEXTOS.en).filter(k=>!(k in t)),...Object.keys(SECCIONES.en).filter(k=>!(k in s)),...Object.keys(PRECIOS.en).filter(k=>!(k in pricing)),...Object.keys(PRESENTACION.en).filter(k=>!(k in presentation)),...Object.keys(ESCAPARATE.en).filter(k=>!(k in showcase)),...Object.keys(GUIAS.en).filter(k=>!(k in guides)),...Object.keys(VISUALES.en).filter(k=>!(k in visual)),...Object.keys(RECORRIDO.en).filter(k=>!(k in recorrido)),...Object.keys(RELATO.en).filter(k=>!(k in relato))]
   if(relato.steps.length!==4||relato.agents.length!==3||relato.outs.length!==3)throw Error(`Relato incompleto en ${idioma.code}`)
   if(faltan.length||s.labels.length!==PAGINAS.filter(p=>!p.extra).length)throw Error(`Faltan textos en ${idioma.code}: ${faltan}`)
@@ -164,7 +165,7 @@ for(const idioma of IDIOMAS) {
     // Portada 1.0: recorrido por las pantallas, sello y franja «Lo nuevo en la 1.0» (recorrido.mjs).
     const {tour,badge}=renderRecorrido({r:recorrido,lang:idioma.code,base,esc,badgeUrl:url('actualizaciones')})
     const values={...Object.fromEntries(Object.entries(presentation).map(([k,v])=>['home.'+k,esc(v)])),...Object.fromEntries(Object.entries(t).map(([k,v])=>[k,esc(v)])),...Object.fromEntries(Object.entries(s).filter(([,v])=>typeof v==='string').map(([k,v])=>['site.'+k,esc(v)])),
-      'site.features':esc(label('funciones')),'meta.title':esc(title),'meta.desc':esc(description),'nav.account':esc(s.account),accountUrl:cuenta,lang:idioma.hreflang,langLabel:idioma.label,ogLocale:idioma.og,base,home:url('inicio'),img:idioma.code,site:SITIO,canonical:SITIO+dir,releases:RELEASES,hreflangs,langLinks,logoDefs,logoViewBox,logoRatio:`${logoW} / ${logoH}`,pageId:pagina.id,downloadUrl:url('descargas'),pricingUrl:url('precios'),agentRibbon,tour,relato:renderRelato({r:relato,lang:idioma.code,base,esc}),porque:renderPorque({lang:idioma.code,esc,funcionesUrl:url('funciones'),mas:{reasons:AUD.home.moreReasons,ways:AUD.home.moreWays}}),testimonios:renderTestimonios({lang:idioma.code,esc,base}),releaseBadge:badge,navigation,footer,
+      'site.features':esc(label('funciones')),'meta.title':esc(title),'meta.desc':esc(description),'nav.account':esc(s.account),accountUrl:cuenta,lang:idioma.hreflang,langLabel:idioma.label,ogLocale:idioma.og,base,home:url('inicio'),img:idioma.code,site:SITIO,canonical:SITIO+dir,releases:RELEASES,hreflangs,langLinks,logoDefs,logoViewBox,logoRatio:`${logoW} / ${logoH}`,pageId:pagina.id,downloadUrl:url('descargas'),pricingUrl:url('precios'),agentRibbon,tour,relato:renderRelato({r:relato,lang:idioma.code,base,esc}),porque:renderPorque({lang:idioma.code,esc,funcionesUrl:url('funciones'),soloPorque:true,mas:{reasons:AUD.home.moreReasons,ways:AUD.home.moreWays}}),...(c=>({cunaDolor:c.dolor,cunaPasos:c.pasos,cunaPrueba:c.prueba,cunaAdemas:c.ademas}))(renderPortada({lang:idioma.code,esc,urls:{funciones:url('funciones'),actualizaciones:url('actualizaciones'),acerca:PAGINAS.some(p=>p.id==='acerca')?url('acerca'):'',separado:'#porque',vs:{cursor:url('vs-cursor'),conductor:url('vs-conductor'),paradev:url('vs-paradev')}}})),testimonios:renderTestimonios({lang:idioma.code,esc,base}),releaseBadge:badge,navigation,footer,
       siteConfig:json({lang:idioma.code,translations:langs,hashLinks,downloadUrl:url('descargas'),forLabel:t['hero.ctaFor']}),
       jsonld:json(grafoJson({sitio:SITIO,dir,idioma,esInicio:pagina.id==='inicio',id:pagina.id,title,description,release:RELEASES,pricing,AUD}))}
     const definicion=DEFINICIONES[idioma.code][pagina.id]
