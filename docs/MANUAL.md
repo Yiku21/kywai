@@ -10225,11 +10225,25 @@ pegarlos en el chat ni crear un `.env` en la carpeta del proyecto.
   cuerpo con los valores tapados. En el navegador de kywai, `navegador_escribir` solo lo escribe en páginas https de
   esa web. Así, aunque una página engañe al agente, no puede mandarlo a otro sitio. `peticion_api` también sirve con
   los secretos normales. La tarjeta muestra «Solo en web»; vaciar el campo lo quita.
-- **Falta una clave (v1.83.0, vigía ronda 8):** si `peticion_api` pide un `{{secreto:NOMBRE}}` que el proyecto no
-  tiene, el agente recibe el error y además sale un aviso en «Te necesita» (y en el móvil): «Codex necesita la clave
-  NOMBRE», con lo que hay que hacer (añadirla en «Secretos» con ese nombre, nunca en el chat). Uno por nombre y proyecto
-  mientras siga abierto (`askForMissingSecret` en `coworkMcp.ts`). Es lo que pide la «Elicitation» de MCP, pero con el
-  aviso de kywai, que ya llega a todas partes; las acciones delicadas siguen pidiendo permiso con su tarjeta.
+- **Falta una clave: se pide con un cuadro (15 dic 2026, Yil):** ya no hace falta crear el secreto a mano. Cuando un
+  agente necesita una clave, un token o una contraseña que el proyecto no tiene, kywai enseña un **cuadro para
+  escribirla** en el chat (en el mensaje del agente: nombre, para qué, campo de contraseña, «Guardar» y «No la tengo»)
+  y el mismo en «Te necesita». Al guardar, se cifra en Secretos con ese nombre y el «para qué» como nota, y el agente
+  sigue con ella; el valor no pasa por el chat ni queda en el aviso. Salta de tres formas (`src/main/pedirSecreto.ts`):
+  - Claude llama a la herramienta `pedir_secreto` (nombre, para qué y, si es solo para una web, cuál) y espera hasta
+    8 minutos. Si la guardas, ya la puede usar con `peticion_api` o `navegador_escribir`.
+  - Cualquier agente (Codex, Gemini…) termina su respuesta con la línea `SECRETO: NOMBRE — para qué`. La tarea se
+    queda esperando el cuadro y, al guardarla, **sigue en su misma sesión con `$NOMBRE` ya en su entorno** (o
+    sabiendo que no la tienes, si pulsas «No la tengo»). Como mucho tres veces por tarea. Claude también lo usa
+    después de `pedir_secreto` cuando la necesita en su terminal.
+  - `peticion_api` o `navegador_escribir` piden un `{{secreto:NOMBRE}}` que no existe (como en la v1.83.0, ahora
+    con el cuadro en vez del aviso que mandaba a la pestaña).
+  Si el agente dice la página https donde se saca (`pagina` en `pedir_secreto`, o la primera dirección https de la
+  línea `SECRETO:`), el cuadro pone «Inicia sesión en … y copia la clave» con dos botones: **Abrir en el navegador de
+  kywai** (se abre al lado del chat) y **Abrir en mi navegador**; en «Te necesita», «Abrir la página».
+  Un cuadro por nombre y proyecto; si la guardas a mano en la pestaña Secretos, el cuadro se cierra solo. Tras
+  reiniciar kywai, un cuadro abierto aún guarda la clave. En el móvil se ve el aviso; la clave se escribe en kywai del
+  ordenador o en la web.
 - **Tapado:** todo lo que devuelve un agente (respuesta, pasos, actividad, errores), lo que guarda con las
   herramientas de kywai (memoria, preguntas) y lo que lee de la página del navegador pasa por un filtro que cambia
   cualquier valor guardado (también escapado en JSON o en una URL) por `[secreto NOMBRE]`. La vista previa de
