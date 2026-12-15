@@ -59,15 +59,17 @@ for (const preview of [false, true]) {
         assert(!/Hermes, (the coordinator|el coordinador)/.test(document.body.textContent))
       }
       if (page.id === 'inicio') {
-        // El relato de la portada: 4 pasos, 3 agentes con su resultado, mensaje a escribir y solo recursos que ya existen (las rutas se comprueban arriba).
-        const relato = document.getElementById('relato')
-        assert(relato, route + ': relato de la portada')
-        assert.equal(relato.querySelectorAll('.rl-paso').length, 4, route + ': 4 pasos del relato')
-        assert.equal(relato.querySelectorAll('.rl-ag').length, 3, route + ': 3 agentes')
-        assert.equal(relato.querySelectorAll('.rl-out').length, 3, route + ': 3 resultados')
-        assert(relato.dataset.msg && relato.querySelector('.rl-a').textContent === relato.dataset.msg, route + ': mensaje completo sin JS')
-        assert.equal(relato.querySelectorAll('.rl-paso.on').length, 1, route + ': sin JS queda el último paso')
-        assert(document.querySelector('script[src*="relato.js"]'), route + ': script del relato')
+        // Portada de un solo mensaje (portada.mjs): titular de la cuña, 3 dolores, 3 pasos, comparativas, 4 preguntas y «Y además».
+        assert.equal(document.querySelectorAll('h1').length, 1, route + ': un solo H1')
+        assert.equal(document.querySelectorAll('#problema .cuna-dolores li').length, 3, route + ': 3 dolores')
+        assert.equal(document.querySelectorAll('#como-funciona .cuna-lista li').length, 3, route + ': 3 pasos')
+        assert.equal(document.querySelectorAll('.cuna-compara a').length, 4, route + ': enlaces de comparación')
+        assert.equal(document.querySelectorAll('.obj-list article').length, 4, route + ': 4 preguntas')
+        assert(document.querySelectorAll('#ademas .cuna-ademas-lista li').length >= 6, route + ': «Y además»')
+        // Nada de «simulados» en lo primero que se ve (hero, dolor y pasos).
+        const arriba = ['.hero-cuna', '#problema', '#como-funciona'].map(q => document.querySelector(q)?.textContent || '').join(' ')
+        assert(!/simulad|simulated|simulé|模拟|सिम्युलेट/i.test(arriba), route + ': sin «simulados» arriba')
+        assert(!document.getElementById('relato') && !document.getElementById('logo-stage'), route + ': el relato y el logo ya no están en la portada')
       }
       if (page.id === 'dispositivos') {
         assert.equal(document.querySelectorAll('.device-options>article').length, 4)
@@ -160,64 +162,8 @@ const home = await client('es/')
 assert.equal(home.fetches, 0, 'las páginas de contenido no consultan las releases')
 assert.equal(new URL(home.document.querySelector('#hero-dl').href).pathname, '/es/descargas/')
 assert.equal(home.document.querySelectorAll('.orbit-trigger').length, 0, 'el logo de la portada ya no tiene etiquetas que orbiten')
-const storyTabs = home.document.querySelectorAll('.story-tabs [role=tab]')
-assert.equal(storyTabs.length, 3)
-storyTabs[1].click()
-assert.equal(home.document.querySelector('#story-two').hidden, false)
-assert.equal(home.document.querySelector('#story-one').hidden, true)
-storyTabs[1].dispatchEvent(new home.w.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
-assert.equal(home.document.querySelector('#story-three').hidden, false)
-assert.equal(storyTabs[2].getAttribute('aria-selected'), 'true')
-assert.equal(storyTabs[2].tabIndex, 0)
-assert.equal(storyTabs[0].tabIndex, -1)
 home.w.close()
-// Relato de la portada: la posición del scroll tiene que mover el avance (--p), el paso activo y el mensaje que se escribe.
-const relatoJs = readFileSync(join(root, 'assets/relato.js'), 'utf8')
-async function relato(route, { reducido = false } = {}) {
-  const dom = new JSDOM(readFileSync(join(root, 'dist', route, 'index.html'), 'utf8'), { url: origin + '/' + route, runScripts: 'outside-only', pretendToBeVisual: true })
-  const w = dom.window, el = w.document.getElementById('relato')
-  const ALTO = 3600, VISTA = w.innerHeight, SPAN = ALTO - VISTA
-  let top = 0
-  el.getBoundingClientRect = () => ({ top, height: ALTO })
-  if (reducido) w.matchMedia = () => ({ matches: true })
-  w.eval(relatoJs)
-  const ir = async p => { top = -p * SPAN; w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
-  const poner = async t => { top = t; w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
-  return { w, el, ir, poner }
-}
-{
-  const { w, el, ir, poner } = await relato('es/')
-  const msg = el.dataset.msg, pasos = [...el.querySelectorAll('.rl-paso')]
-  assert(el.classList.contains('relato-anim'), 'con JS y movimiento normal el relato se anima')
-  for (const [p, paso] of [[0, 1], [0.1, 1], [0.19, 1], [0.3, 2], [0.5, 3], [0.7, 3], [0.8, 4], [1, 4]]) {
-    await ir(p)
-    assert(Math.abs(parseFloat(el.style.getPropertyValue('--p')) - p) < 0.001, `scroll ${p}: --p sigue a la posición`)
-    assert.equal(el.dataset.paso, String(paso), `scroll ${p}: paso activo`)
-    assert.deepEqual(pasos.map(li => li.classList.contains('on')), [1, 2, 3, 4].map(n => n === paso), `scroll ${p}: solo el paso ${paso} está activo`)
-    assert.equal(pasos.filter(li => li.getAttribute('aria-current') === 'step').length, 1)
-    const escrito = el.querySelector('.rl-a').textContent
-    assert.equal(escrito + el.querySelector('.rl-b').textContent, msg, `scroll ${p}: el texto nunca cambia de tamaño`)
-    assert.equal(escrito.length, Math.round(Math.min(1, p / 0.2) * msg.length), `scroll ${p}: letras escritas`)
-  }
-  // Entrada con profundidad: antes de quedarse fija la escena va llegando (--in de 0 a 1).
-  await poner(0.275 * w.innerHeight)
-  assert(Math.abs(parseFloat(el.style.getPropertyValue('--in')) - 0.5) < 0.01, 'la escena llega a medias a mitad de recorrido de entrada')
-  await ir(0.5); assert.equal(el.style.getPropertyValue('--in'), '1.0000', 'con la escena fija la entrada está completa')
-  await ir(0); assert.equal(el.querySelector('.rl-a').textContent, '', 'arriba del todo no hay nada escrito')
-  await ir(0.2); assert.equal(el.querySelector('.rl-a').textContent, msg, 'a 0,2 el mensaje está completo')
-  w.close()
-  const quieto = await relato('es/', { reducido: true })
-  assert(!quieto.el.classList.contains('relato-anim'), 'con movimiento reducido no hay animación ni sticky')
-  assert.equal(quieto.el.querySelector('.rl-a').textContent, msg)
-  quieto.w.close()
-  const css = readFileSync(join(root, 'assets/espacio.css'), 'utf8').split('Portada · «el relato»')[1]
-  for (const hex of css.match(/#[0-9a-f]{6}\b/gi)) {
-    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255), max = Math.max(r, g, b), min = Math.min(r, g, b)
-    if (max - min < 0.12) continue
-    const h = max === r ? ((g - b) / (max - min) + 6) % 6 * 60 : max === g ? ((b - r) / (max - min) + 2) * 60 : ((r - g) / (max - min) + 4) * 60
-    assert(h < 250 || h > 320, 'sin morado en el relato: ' + hex)
-  }
-}
+// El relato (relato.mjs/relato.js) salió de la portada con la portada de un solo mensaje; su prueba de scroll se fue con él.
 // Portada cinemática: el scroll mueve el hero (--hp) y el logo (--lp); con movimiento reducido no hay nada animado.
 const cineJs = readFileSync(join(root, 'assets/cine.js'), 'utf8')
 async function cine(route, { reducido = false } = {}) {
@@ -226,7 +172,7 @@ async function cine(route, { reducido = false } = {}) {
   const ALTO = 1900, SPAN = ALTO - w.innerHeight
   let y = 0
   Object.defineProperty(w, 'scrollY', { get: () => y, configurable: true })
-  st.getBoundingClientRect = () => ({ top: -y + 800, height: ALTO })
+  if (st) st.getBoundingClientRect = () => ({ top: -y + 800, height: ALTO })
   if (reducido) w.matchMedia = () => ({ matches: true })
   w.eval(cineJs)
   const ir = async n => { y = n; w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
@@ -234,19 +180,16 @@ async function cine(route, { reducido = false } = {}) {
 }
 {
   const c = await cine('es/')
-  assert(c.w.document.documentElement.classList.contains('cine') && c.st.classList.contains('logo-anim'), 'con movimiento normal la portada se anima')
+  assert(c.w.document.documentElement.classList.contains('cine'), 'con movimiento normal la portada se anima')
+  assert.equal(c.st, null, 'la portada de un solo mensaje ya no tiene el logo que se acerca')
   assert.equal(c.hero.style.getPropertyValue('--hp'), '0.0000', 'arriba del todo el hero está entero')
   await c.ir(0.375 * c.w.innerHeight); assert(Math.abs(parseFloat(c.hero.style.getPropertyValue('--hp')) - 0.5) < 0.001, 'a media salida el hero va por la mitad')
   await c.ir(2 * c.w.innerHeight); assert.equal(c.hero.style.getPropertyValue('--hp'), '1.0000', 'pasado el hero, ya se fue')
-  // El logo empieza cuando su escena llega arriba (top = 0 de la cabecera) y termina al agotar su recorrido.
-  await c.ir(800); assert.equal(c.st.style.getPropertyValue('--lp'), '0.0000', 'el logo aún no se acerca')
-  await c.ir(800 + c.SPAN / 2); assert(Math.abs(parseFloat(c.st.style.getPropertyValue('--lp')) - 0.5) < 0.001, 'a mitad de recorrido el logo va por la mitad')
-  await c.ir(800 + c.SPAN); assert.equal(c.st.style.getPropertyValue('--lp'), '1.0000', 'al final del recorrido el logo ha pasado')
   await new Promise(r => c.w.requestAnimationFrame(() => c.w.requestAnimationFrame(() => r())))
   assert(c.w.document.documentElement.classList.contains('cine-lista'), 'la inercia se activa tras el primer fotograma')
   c.w.close()
   const q = await cine('es/', { reducido: true })
-  assert(!q.w.document.documentElement.classList.contains('cine') && !q.st.classList.contains('logo-anim'), 'con movimiento reducido no hay animación')
+  assert(!q.w.document.documentElement.classList.contains('cine'), 'con movimiento reducido no hay animación')
   assert.equal(q.hero.style.getPropertyValue('--hp'), '')
   q.w.close()
 }
@@ -371,4 +314,4 @@ for (const output of ['dist', 'preview']) {
   }
 }
 assert(!readFileSync(join(root, 'assets/site.css'), 'utf8').includes('{{'))
-console.log(`Comprobadas ${checked} páginas: rutas, idiomas, anclas, descargas sin red, recomendación de sistema, navegación por teclado y el relato de la portada según el scroll.`)
+console.log(`Comprobadas ${checked} páginas: rutas, idiomas, anclas, descargas sin red, recomendación de sistema, navegación por teclado y la portada de un solo mensaje.`)

@@ -1,4 +1,4 @@
-<section class="hero hero-v2 hero-centro">
+<section class="hero hero-v2 hero-centro hero-cuna">
   <div class="wrap">
     <div class="hero-copy">
       {{releaseBadge}}
@@ -14,19 +14,8 @@
     </div>
   </div>
 </section>
-<section class="logo-stage" id="logo-stage" aria-label="kywai">
-  <div class="logo-sticky">
-    <p class="eyebrow">{{home.orchestration}}</p>
-    <div class="logo-core">
-      <div class="logo-zoom">
-        <img src="{{base}}assets/kywai-simbolo.svg" alt="kywai" width="260" height="260">
-      </div>
-      <span class="logo-rings" aria-hidden="true"><i></i><i></i><i></i></span>
-    </div>
-  </div>
-</section>
-{{relato}}
-<script src="{{base}}assets/relato.js" defer></script>
+{{cunaDolor}}
+{{cunaPasos}}
 <section class="section agentes-section">
   {{agentRibbon}}
   <div class="wrap">
@@ -38,13 +27,9 @@
     <a class="inception-strip" href="https://www.nvidia.com/en-us/startups/" rel="noopener"><img src="{{base}}assets/marcas/nvidia-inception.svg" alt="NVIDIA Inception Program" width="93" height="40" loading="lazy"><span>{{home.inception}}</span></a>
   </div>
 </section>
-<section class="section producto-section">
-  <div class="wrap">
-    <div class="section-head"><h2>{{home.product}}</h2></div>
-    {{tour}}
-    <p class="producto-nota">{{home.productNote}}</p>
-  </div>
-</section>
+{{porque}}
+{{testimonios}}
+{{cunaPrueba}}
 <section class="section objeciones-section" id="objeciones">
   <div class="wrap">
     <div class="section-head"><p class="eyebrow">{{home.objEyebrow}}</p><h2>{{home.objTitle}}</h2></div>
@@ -52,49 +37,21 @@
       <article><h3>{{home.obj1q}}</h3><p>{{home.obj1a}}</p><a class="text-link" href="#video">{{home.objMore}} <span aria-hidden="true">→</span></a></article>
       <article><h3>{{home.obj2q}}</h3><p>{{home.obj2a}}</p><a class="text-link" href="#video">{{home.objMore}} <span aria-hidden="true">→</span></a></article>
       <article><h3>{{home.obj3q}}</h3><p>{{home.obj3a}}</p><a class="text-link" href="#video">{{home.objMore}} <span aria-hidden="true">→</span></a></article>
+      <article><h3>{{home.faq4q}}</h3><p>{{home.faq4a}}</p><a class="text-link" href="{{pricingUrl}}">{{home.faq4more}} <span aria-hidden="true">→</span></a></article>
     </div>
   </div>
 </section>
-<section class="section advantage-section">
+<section class="section producto-section">
   <div class="wrap">
-    <div class="section-head"><p class="eyebrow">{{home.advantage}}</p><h2>{{home.advantageTitle}}</h2><p class="lede">{{home.advantageIntro}}</p></div>
-    <div class="advantage-grid">
-      <article><span class="card-index">01 /</span><img class="rob ventaja-rob" src="{{base}}assets/peluche/hermes.webp" alt="" width="56" height="56" loading="lazy"><div class="mini-plan" aria-hidden="true"><i></i><i></i><i></i></div><h3>{{home.cardOne}}</h3><p>{{home.cardOneBody}}</p></article>
-      <article><span class="card-index">02 /</span><img class="rob ventaja-rob" src="{{base}}assets/peluche/codex.webp" alt="" width="56" height="56" loading="lazy"><div class="mini-review" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="m32 5 21 9v17c0 14-21 25-21 25S11 45 11 31V14L32 5Z"/><path d="m22 30 7 7 14-15"/></svg></div><h3>{{home.cardTwo}}</h3><p>{{home.cardTwoBody}}</p></article>
-      <article><span class="card-index">03 /</span><img class="rob ventaja-rob" src="{{base}}assets/peluche/gemini.webp" alt="" width="56" height="56" loading="lazy"><div class="mini-control" aria-hidden="true"><i></i><i></i><i></i></div><h3>{{home.cardThree}}</h3><p>{{home.cardThreeBody}}</p></article>
-    </div>
-    <a class="text-link" href="#how">{{home.learn}} <span aria-hidden="true">→</span></a>
+    <div class="section-head"><h2>{{home.product}}</h2></div>
+    {{tour}}
+    <p class="producto-nota">{{home.productNote}}</p>
   </div>
 </section>
-<section class="section story-section">
-  <div class="wrap">
-    <div class="section-head"><p class="eyebrow">{{home.cases}}</p><h2>{{home.casesTitle}}</h2></div>
-    <div class="story-layout">
-      <div class="story-tabs" role="tablist" aria-label="{{home.casesTitle}}" aria-orientation="vertical">
-        <button type="button" id="story-tab-one" role="tab" aria-controls="story-one" aria-selected="true" tabindex="0">{{home.caseOne}}<span aria-hidden="true">→</span></button>
-        <button type="button" id="story-tab-two" role="tab" aria-controls="story-two" aria-selected="false" tabindex="-1">{{home.caseTwo}}<span aria-hidden="true">→</span></button>
-        <button type="button" id="story-tab-three" role="tab" aria-controls="story-three" aria-selected="false" tabindex="-1">{{home.caseThree}}<span aria-hidden="true">→</span></button>
-      </div>
-      <div class="story-panels">
-        <article id="story-one" role="tabpanel" aria-labelledby="story-tab-one" tabindex="0"><p class="eyebrow">{{home.example}}</p><h3>“{{home.promptOne}}”</h3><p>{{home.caseOneBody}}</p><div class="story-output"><span>{{home.output}}</span><p>{{home.resultOne}}</p></div></article>
-        <article id="story-two" role="tabpanel" aria-labelledby="story-tab-two" tabindex="0" hidden><p class="eyebrow">{{home.example}}</p><h3>“{{home.promptTwo}}”</h3><p>{{home.caseTwoBody}}</p><div class="story-output"><span>{{home.output}}</span><p>{{home.resultTwo}}</p></div></article>
-        <article id="story-three" role="tabpanel" aria-labelledby="story-tab-three" tabindex="0" hidden><p class="eyebrow">{{home.example}}</p><h3>“{{home.promptThree}}”</h3><p>{{home.caseThreeBody}}</p><div class="story-output"><span>{{home.output}}</span><p>{{home.resultThree}}</p></div></article>
-      </div>
-    </div>
-    <p class="story-note">{{home.casesNote}}</p>
-  </div>
-</section>
-{{porque}}
-{{testimonios}}
+{{cunaAdemas}}
 
-<section class="section vision-section">
-  <div class="wrap vision-layout">
-    <div class="vision-mark"><button type="button" class="site-mascota" data-mascota data-direcciones="{{base}}assets/mascota/direcciones.webp" data-caras="{{base}}assets/mascota/reacciones.webp" aria-label="{{home.mascot}}" title="{{home.mascot}}"></button></div>
-    <div><p class="eyebrow">{{home.vision}}</p><h2>{{home.visionTitle}}</h2><p class="lede">{{home.visionBody}}</p><ul class="product-status"><li>{{home.desktopStatus}}</li><li>{{home.cloudStatus}}</li><li>{{home.connectorsStatus}}</li></ul></div>
-  </div>
-</section>
 <section class="closing-section">
-  <div class="wrap"><div class="closing-card"><p class="eyebrow">kywai</p><h2>{{home.closing}}</h2><p class="lede">{{home.closingBody}}</p><div class="ctas"><a class="btn btn-primary" href="{{pricingUrl}}">{{home.pricing}} <span aria-hidden="true">→</span></a><a class="text-link" href="mailto:Yilsander@kywai.app">{{home.contact}} <span aria-hidden="true">→</span></a></div></div></div>
+  <div class="wrap"><div class="closing-card"><p class="eyebrow">kywai</p><h2>{{home.closing}}</h2><p class="lede">{{home.closingBody}}</p><div class="ctas"><a class="btn btn-primary" href="#download">{{home.closingCta}} <span aria-hidden="true">→</span></a><a class="text-link" href="{{pricingUrl}}">{{home.pricing}} <span aria-hidden="true">→</span></a><a class="text-link" href="mailto:Yilsander@kywai.app">{{home.contact}} <span aria-hidden="true">→</span></a></div></div></div>
 </section>
 <dialog id="product-video" aria-label="{{video.title}}">
   <form method="dialog"><button class="video-close" aria-label="{{home.close}}">×</button></form>

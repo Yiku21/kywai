@@ -653,3 +653,24 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
  .pricing-card a:not(.btn),.cloud-page a:not(.btn),.pricing-grid ~ p a{display:inline-block;padding:14px 4px;margin:-14px -4px}
 }
 .footer-more{display:flex;flex-wrap:wrap;gap:14px 24px;margin-top:6px}.site-footer .footer-more a{color:var(--fg);font-weight:600;font-size:14px}.site-footer .footer-more a:hover{color:var(--blue);text-decoration:underline}
+/* Portada de un solo mensaje (portada.mjs): titular largo, dolor, pasos, prueba y «Y además». */
+.hero-centro.hero-cuna h1{font-size:clamp(38px,5vw,70px);max-width:18ch;margin-inline:auto;text-wrap:balance}
+.hero-cuna .hero-gradient{display:block}
+.cuna-dolores,.cuna-lista,.cuna-ademas-lista{list-style:none;margin:0;padding:0;display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cuna-dolores li{display:grid;grid-template-columns:42px 1fr;gap:14px;align-items:start;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.cuna-dolores p{margin:0;font-size:18px;line-height:1.45;font-weight:600}
+.cuna-lista li{position:relative;padding:26px;border:1px solid var(--line);border-radius:20px;background:var(--surface);display:grid;gap:10px;align-content:start}
+.cuna-lista h3{margin:0;font-size:21px;line-height:1.25;letter-spacing:-.02em}.cuna-lista p{margin:0;color:var(--muted);line-height:1.6}
+.cuna-num{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:15px}
+.cuna-compara{margin:26px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px;color:var(--muted)}
+.cuna-compara a{font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}.cuna-compara a:hover{color:var(--blue)}
+.cuna-prueba-card{padding:clamp(26px,4vw,48px);border:1px solid var(--line);border-radius:24px;background:var(--surface);display:grid;gap:14px}
+.cuna-prueba-card h2{margin:0;font-size:clamp(26px,3.4vw,40px);letter-spacing:-.03em;max-width:24ch}.cuna-prueba-card .lede{margin:0;max-width:62ch}
+.cuna-prueba-links{display:flex;flex-wrap:wrap;gap:12px 30px;margin:8px 0 0}
+.cuna-ademas-lista{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px 28px;margin-bottom:28px}
+.cuna-ademas-lista li{display:grid;gap:4px;padding:16px 0;border-top:1px solid var(--line)}
+.cuna-ademas-lista b{font-size:16px}.cuna-ademas-lista span{color:var(--muted);font-size:15px;line-height:1.5}
+@media(max-width:900px){.cuna-dolores,.cuna-lista{grid-template-columns:1fr}}
+.cuna-prueba-card{text-align:center;justify-items:center}.cuna-prueba-links{justify-content:center}
+.objeciones-section .obj-list:has(>article:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.objeciones-section .obj-list:has(>article:nth-child(4)){grid-template-columns:1fr}}

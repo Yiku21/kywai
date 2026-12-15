@@ -7,7 +7,7 @@
 
 export const SEO = {
   en: {
-    inicio: ['kywai · One task. Your whole AI team: Claude Code & Codex', 'A Claude Code, Codex and Gemini orchestrator: run parallel agents from one workspace and review every diff. Free desktop app, Cloud from $10 a month.'],
+    inicio: ['kywai · When one agent hits its limit, another keeps going', 'Run Claude Code, Codex and Gemini with your own subscriptions: if one runs out of quota another takes over, and a second agent reviews every diff. Free app.'],
     como: ['How kywai works: from your idea to teamwork', 'Give kywai one task. A coordinator splits it between your agents, they work in parallel, another agent reviews the work and you see every change.'],
     funciones: ['Features: everything your team can do', 'Coordinate agents, create video, documents and designs, talk to your team by voice and automate recurring work, all inside one kywai project.'],
     agentes: ['Agents: choose who works with you', 'Use Claude Code, Codex, Gemini, Cursor, Ollama and dozens more agents with your own accounts, keys or local models. You choose who coordinates.'],
@@ -27,7 +27,7 @@ export const SEO = {
     acerca: ['Who is behind kywai: the person and the project', 'Who builds kywai, why it exists and how often it ships: the person behind the project, with links to the source code and the release notes.'],
   },
   es: {
-    inicio: ['kywai · Una tarea. Todo tu equipo de IA: Claude Code y Codex', 'Orquestador de Claude Code, Codex y Gemini: agentes en paralelo desde un espacio y cada diff a tu revisión. App de escritorio gratis, Cloud desde 10 $ al mes.'],
+    inicio: ['kywai · Si un agente se queda sin cuota, otro sigue', 'Usa Claude Code, Codex y Gemini con tus suscripciones: si uno se queda sin cuota, otro sigue, y otro agente revisa cada diff. App de escritorio gratis.'],
     como: ['Cómo funciona kywai: de tu idea al trabajo en equipo', 'Das una tarea a kywai. Un coordinador la reparte entre tus agentes, que trabajan en paralelo; otro agente revisa el trabajo y tú ves cada cambio.'],
     funciones: ['Funciones: todo lo que tu equipo puede hacer', 'Coordina agentes, crea vídeo, documentos y diseños, habla con tu equipo por voz y automatiza el trabajo repetido, todo dentro de un mismo proyecto de kywai.'],
     agentes: ['Agentes: elige quién trabaja contigo', 'Usa Claude Code, Codex, Gemini, Cursor, Ollama y decenas de agentes más con tus propias cuentas, claves o modelos locales. Tú eliges quién coordina.'],
@@ -47,7 +47,7 @@ export const SEO = {
     acerca: ['Quién está detrás de kywai: la persona y el proyecto', 'Quién construye kywai, por qué existe y cada cuánto publica: la persona detrás del proyecto, con enlaces al código fuente y a las notas de cada versión.'],
   },
   pt: {
-    inicio: ['kywai · Uma tarefa. Toda a sua equipe de IA: Claude Code', 'Orquestrador de Claude Code, Codex e Gemini: agentes em paralelo num espaço e cada diff para revisar. App de desktop grátis, Cloud desde US$ 10 por mês.'],
+    inicio: ['kywai · Se um agente fica sem cota, outro continua', 'Use Claude Code, Codex e Gemini com suas assinaturas: se um fica sem cota, outro continua, e outro agente revisa cada diff. App de desktop grátis.'],
     como: ['Como funciona: da sua ideia ao trabalho em equipe', 'Você dá uma tarefa ao kywai. Um coordenador a divide entre seus agentes, que trabalham em paralelo; outro agente revisa o trabalho e você vê cada mudança.'],
     funciones: ['Funcionalidades: tudo o que sua equipe pode fazer', 'Coordene agentes, crie vídeo, documentos e designs, fale com sua equipe por voz e automatize o trabalho repetido, tudo dentro de um mesmo projeto do kywai.'],
     agentes: ['Agentes: escolha quem trabalha com você', 'Use Claude Code, Codex, Gemini, Cursor, Ollama e dezenas de outros agentes com suas próprias contas, chaves ou modelos locais. Você escolhe quem coordena.'],
@@ -67,7 +67,7 @@ export const SEO = {
     acerca: ['Quem está por trás do kywai: a pessoa e o projeto', 'Quem constrói o kywai, por que ele existe e com que frequência é atualizado: a pessoa por trás do projeto, com links para o código-fonte e as notas de versão.'],
   },
   fr: {
-    inicio: ['kywai · Une tâche. Toute votre équipe IA : Claude Code', 'Orchestrateur de Claude Code, Codex et Gemini : agents en parallèle depuis un espace, chaque diff relu. App de bureau gratuite, Cloud dès 10 $ par mois.'],
+    inicio: ['kywai · Quand un agent atteint sa limite, un autre continue', 'Claude Code, Codex et Gemini avec vos abonnements : si l’un n’a plus de quota, un autre continue, et un autre agent relit chaque diff. App gratuite.'],
     como: ['Fonctionnement : de votre idée au travail en équipe', 'Confiez une tâche à kywai. Un coordinateur la répartit entre vos agents, qui travaillent en parallèle ; un autre relit et vous voyez chaque changement.'],
     funciones: ['Fonctionnalités : tout ce que fait votre équipe', 'Coordonnez des agents, créez vidéos, documents et designs, parlez à votre équipe à la voix et automatisez le travail répétitif, dans un même projet kywai.'],
     agentes: ['Agents : choisissez qui travaille avec vous', 'Utilisez Claude Code, Codex, Gemini, Cursor, Ollama et des dizaines d’autres agents avec vos comptes, clés ou modèles locaux. Vous choisissez qui coordonne.'],
@@ -87,7 +87,7 @@ export const SEO = {
     acerca: ['Qui est derrière kywai : la personne et le projet', 'Qui construit kywai, pourquoi il existe et à quel rythme il évolue : la personne derrière le projet, avec des liens vers le code source et les notes de version.'],
   },
   zh: {
-    inicio: ['kywai · 一个任务。整个 AI 团队：Claude Code 与 Codex 编排器', 'Claude Code、Codex 和 Gemini 的编排器：在一个工作空间里并行运行多个智能体，并审查每一处 diff。桌面版免费，Cloud 每月 10 美元起。支持 Windows、macOS、Linux，另有 Android 配套应用。'],
+    inicio: ['kywai · 一个智能体额度用完，另一个接着干：Claude Code 与 Codex', '用你自己的订阅运行 Claude Code、Codex 和 Gemini：一个额度用完，另一个接着干；另一个智能体审查每一处 diff。桌面版免费，Cloud 每月 10 美元起。支持 Windows、macOS 和 Linux。'],
     como: ['工作原理：从想法到团队协作，一个任务交给整个 AI 团队', '把一个任务交给 kywai，由协调者把它拆分给你的各个智能体并行完成，再由另一个智能体审查成果。你可以看到每一处改动，并决定撤销或继续推进，也可以随时只用一个智能体。整个过程都在同一个聊天和项目里完成，不需要在多个终端窗口之间来回切换，进度一目了然。'],
     funciones: ['功能：一眼了解团队的能力，从协调智能体到自动化', '在同一个 kywai 项目里协调多个智能体，创作视频、文档和设计，用语音与团队交流，并把重复的工作交给例行任务自动完成。所有这些都集中在同一个工作空间里，不必来回切换工具。无论是写代码、做视频还是整理文档，都可以在同一个地方完成，团队的进度也一目了然。'],
     agentes: ['智能体：选择与你协作的伙伴，Claude Code、Codex、Gemini', '使用你自己的账户、密钥或本地模型，运行 Claude Code、Codex、Gemini、Cursor、Ollama 以及数十个其他智能体，并由你决定使用哪些、使用多少，以及由谁来协调整个团队的工作。免费的本地模型也可以使用。'],
@@ -107,7 +107,7 @@ export const SEO = {
     acerca: ['kywai 背后的人：认识做这个项目的人和它的故事', '谁在打造 kywai、它为什么存在、多久发布一次更新：认识项目背后的人，并附有源码和每个版本更新说明的链接，方便你判断这个项目是否仍在持续维护，值得长期使用。你也可以在这里找到支持这个项目的方式，以及联系项目负责人的渠道。'],
   },
   hi: {
-    inicio: ['kywai · एक काम। आपकी पूरी AI टीम: Claude Code और Codex', 'Claude Code, Codex और Gemini का ऑर्केस्ट्रेटर: एक वर्कस्पेस से समानांतर एजेंट चलाएँ और हर diff देखें। डेस्कटॉप ऐप मुफ़्त, Cloud 10 $ प्रति माह से।'],
+    inicio: ['kywai · एक एजेंट की सीमा खत्म, आपकी टीम काम करती रहती है', 'अपनी सदस्यताओं से Claude Code, Codex और Gemini चलाएँ: एक का कोटा खत्म हो तो दूसरा काम जारी रखे, और दूसरा एजेंट हर diff जाँचे। डेस्कटॉप ऐप मुफ़्त।'],
     como: ['यह कैसे काम करता है: आपके विचार से टीमवर्क तक', 'kywai को एक काम दें। समन्वयक उसे आपके एजेंटों में बाँट देता है, वे समानांतर काम करते हैं, दूसरा एजेंट काम की समीक्षा करता है और आप हर बदलाव देख सकते हैं।'],
     funciones: ['सुविधाएँ: आपकी टीम जो कुछ कर सकती है, सब एक जगह', 'एजेंटों का समन्वय करें, वीडियो, दस्तावेज़ और डिज़ाइन बनाएँ, आवाज़ से अपनी टीम से बात करें और दोहराए जाने वाले काम ऑटोमेट करें, सब एक ही kywai प्रोजेक्ट में।'],
     agentes: ['एजेंट: चुनें कि आपके साथ कौन काम करे', 'अपने खातों, कुंजियों या लोकल मॉडल के साथ Claude Code, Codex, Gemini, Cursor, Ollama और दर्जनों दूसरे एजेंट इस्तेमाल करें। समन्वय कौन करे, यह आप चुनते हैं।'],
