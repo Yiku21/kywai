@@ -41,7 +41,7 @@ export function renderPreciosExtra({ lang, esc, base }) {
 
 export function renderPolitica({ lang, esc, urlTerminos, correo }) {
   const Q = AUDITORIA[lang].policy
-  return `<section class="policy-page"><div class="wrap"><div class="policy-grid">${Q.cards.map(([h, p], i) => `<article><span class="eyebrow">0${i + 1}</span><h2>${esc(h)}</h2><p>${esc(p)}</p></article>`).join('')}</div><div class="ctas"><a class="btn btn-primary" href="mailto:${correo}">${esc(Q.contact)}</a><a class="btn btn-ghost" href="${urlTerminos}">${esc(Q.terms)} →</a></div></div></section>`
+  return `<section class="policy-page"><div class="wrap"><div class="policy-grid">${Q.cards.map(([h, p], i) => `<article><span class="eyebrow">0${i + 1}</span><h2>${esc(h)}</h2><p>${esc(p)}</p></article>`).join('')}</div><div class="ctas"><a class="btn btn-primary" href="https://cuenta.kywai.app/cuenta/pagos?lang=${lang}">${esc(Q.contact)} ↗</a><a class="btn btn-ghost" href="mailto:${correo}">${esc(Q.help)}</a><a class="btn btn-ghost" href="${urlTerminos}">${esc(Q.terms)} →</a></div></div></section>`
 }
 
 const OTRAS = ['conductor', 'paradev', 'cursor']
@@ -105,7 +105,7 @@ kywai is built for solo developers and small teams. The desktop app (Windows, ma
 - [Agents](${l('agentes')}): the ${agentes} compatible agents.
 - [Connectors](${l('conectores')}): services and apps your agents can use.
 - [Pricing](${l('precios')}): the four plans side by side, with questions and answers.
-- [Cancellation and refunds](${l('reembolsos')}): how to cancel and what is refunded.
+- [Cancellation and refunds](${l('reembolsos')}): how to cancel yourself in My account and what is refunded.
 - [Download](${l('descargas')}): installers for Windows, macOS, Linux and Android.
 - [Updates](${l('actualizaciones')}): every release with its notes, newest first.
 - [Guides](${l('guias')}) and [Help](${l('ayuda')}).
