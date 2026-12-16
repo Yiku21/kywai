@@ -71,7 +71,7 @@ cpSync(join(AQUI,'raiz'),SALIDA,{recursive:true})
 const seoLegal=[]
 for(const pagina of ['terminos','privacidad']) {
   let html=readFileSync(join(AQUI,'legal',pagina+'.html'),'utf8').replace('{{legalBrand}}',logoDefs+`<a class="brand" href="../" aria-label="kywai"><svg class="logo" viewBox="${logoViewBox}" aria-hidden="true"><use href="#kywai-logo"/></svg></a>`)
-  html=html.replace(/(\.\.\/assets\/site\.(?:css|js))(?=")/g,ruta=>ruta+'?v='+huella(ruta.slice(3)))
+  html=html.replace(/(\.\.\/assets\/(?:site\.(?:css|js)|marca\.css))(?=")/g,ruta=>ruta+'?v='+huella(ruta.slice(3)))
   // Título, descripción, referrer y datos estructurados de la página legal (la auditoría los pedía en todas).
   const [tituloLegal,descLegal]=SEO_LEGAL[pagina]
   html=html.replace(/<title>.*?<\/title>/,`<title>${esc(tituloLegal)}</title>`).replace('</head>',`<meta name="description" content="${esc(descLegal)}">\n<meta name="referrer" content="strict-origin-when-cross-origin">\n<script type="application/ld+json">${json({'@context':'https://schema.org','@graph':[ORGANIZACION(SITIO),{'@type':'WebPage',name:tituloLegal,url:SITIO+pagina+'/',description:descLegal,isPartOf:{'@id':SITIO+'#organizacion'}}]})}</script>\n</head>`)

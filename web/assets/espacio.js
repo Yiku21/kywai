@@ -16,7 +16,7 @@ var FS='#version 300 es\nprecision highp float;uniform vec2 uRes;uniform float u
 'vec3 meteor(vec2 uv,float asp,float per,float seed,float t){float k=floor(t/per);float lt=t-k*per;float r1=h21(vec2(k,seed)),r2=h21(vec2(k+7.3,seed+1.7)),r3=h21(vec2(k+3.1,seed+5.9)),r4=h21(vec2(k+11.7,seed+9.3));if(r1<.58)return vec3(0.);float dur=1.5+.8*r3;float u=lt/dur;if(u>1.45)return vec3(0.);float ang=.3+.42*r2;vec2 dir=vec2(-cos(ang),-sin(ang));vec2 nrm=vec2(-dir.y,dir.x);vec2 st=vec2(asp*(.15+1.05*r4)+.35,.45+.8*r3);float L=1.8;float uu=min(u,1.);float ue=uu*(1.12-.12*uu);vec2 hd=st+dir*L*ue;vec2 pa=uv-hd;float al=dot(pa,-dir);float pp=dot(pa,nrm);float ln=.5+.22*r2;float t01=clamp(al/ln,0.,1.);float fd=smoothstep(0.,.07,uu)*(1.-smoothstep(.78,1.,uu))*step(u,1.);float ah=smoothstep(-.006,.012,al);float w=.0029*(1.-.7*t01);float core=exp(-pp*pp/(2.*w*w))*pow(max(1.-t01,.0001),1.5)*ah;float halo=exp(-pp*pp/(2.*w*w*30.))*pow(max(1.-t01,.0001),2.)*ah*.4;float rd=length(pa);float head=exp(-rd*rd/(2.*.0034*.0034))*3.+exp(-rd*20.)*.55+exp(-rd*70.)*.6;float fl=(exp(-abs(pa.x)*300.)*exp(-abs(pa.y)*50.)+exp(-abs(pa.y)*300.)*exp(-abs(pa.x)*50.))*.5;vec3 tc=mix(vec3(1.,.96,.88),vec3(.35,.7,1.),smoothstep(0.,.55,t01));tc=mix(tc,vec3(.2,.85,.6),smoothstep(.55,1.,t01)*.45);vec3 c=(tc*core*1.7+vec3(.3,.6,1.)*halo+vec3(1.,.97,.9)*(head+fl))*fd;for(int i=0;i<6;i++){float fi=float(i);float h1=h21(vec2(k+fi*3.7,seed+fi)),h2=h21(vec2(k+fi*5.1,seed+fi*2.3));float ui=.12+.7*h1;if(u>ui){vec2 pos=st+dir*L*(ui*(1.12-.12*ui))+nrm*(h2-.5)*.03;float dd=length(uv-pos);float life=exp(-(u-ui)*4.5);float tw=.6+.4*sin(t*14.+fi*9.);c+=mix(vec3(.6,.85,1.),vec3(1.,.9,.7),h2)*exp(-dd*dd/(2.*.0011*.0011))*life*tw*1.1;}}return c;}',
 'void main(){float asp=uRes.x/uRes.y;vec2 uv=(gl_FragCoord.xy*2.-uRes)/uRes.y;',
 ' float pz=clamp(uX.z,0.,1.);float ez=pz*pz*(3.-2.*pz);float dim=(1.-.58*ez)*(1.-.22*uX.y);float sw=uX.w;',
-' vec3 col=(vec3(.01,.016,.04)+vec3(.02,.04,.1)*smoothstep(-1.,1.,uv.y)*.6)*(1.-uLt);',
+' vec3 col=(vec3(.012,.013,.016)+vec3(.03,.032,.04)*smoothstep(-1.,1.,uv.y)*.6)*(1.-uLt);',
 ' float sb=(1.+.5*ez)*(1.-uLt);col+=(stars(uv+vec2(uX.x*.01,-pz*.25+sw*.06),22.,2.,uT)*1.1+stars(uv+vec2(0.,-pz*.8+sw*.16),11.,7.,uT)*1.5+stars(uv*1.7+vec2(3.,-pz*.45+sw*.1),34.,11.,uT)*.45)*sb;',
 ' col+=bigstar(uv+vec2(uX.x*.01,-pz*.25+sw*.06)-vec2(min(.92,asp*.64),.29),uT)*vec3(.88,.94,1.)*1.05*sb*(1.-.68*smoothstep(.0,.2,pz));',
 ' col+=(meteor(uv,asp,9.1,3.,uT)+meteor(uv,asp,13.7,8.,uT))*sb;',
@@ -42,7 +42,7 @@ var FS='#version 300 es\nprecision highp float;uniform vec2 uRes;uniform float u
 '  col+=vec3(.2,.45,1.)*exp(-d*34.)*(.25+.85*lim)*dim;col+=vec3(.12,.3,.85)*exp(-d*9.)*(.05+.3*lim)*dim;col+=vec3(.85,.93,1.)*exp(-d*170.)*.4*(.25+lim)*dim;}',
 ' vec2 sun=c+normalize(L.xy)*Rp;col+=vec3(1.,.8,.55)*exp(-length(uv-sun)*3.5)*.35*dim;',
 ' col*=1.-uV.w*smoothstep(.6,2.1,length(uv*vec2(.62,1.))*(1.-.8*uLt));col=1.-exp(-col*1.3);',
-' if(uLt>.001){vec3 sk=mix(vec3(.96,.975,1.),vec3(.72,.83,.97),smoothstep(-.6,1.5,uv.y));float ins=1.-smoothstep(Rp-.006,Rp+.006,r);vec3 lc=1.-(1.-sk)*(1.-col*.85);vec3 ce=min(col*1.35+vec3(.02,.05,.1),1.);col=mix(col,mix(lc,ce,ins),uLt);}',
+' if(uLt>.001){vec3 sk=mix(vec3(.966,.968,.972),vec3(.84,.85,.865),smoothstep(-.6,1.5,uv.y));float ins=1.-smoothstep(Rp-.006,Rp+.006,r);vec3 lc=1.-(1.-sk)*(1.-col*.85);vec3 ce=min(col*1.35+vec3(.02,.05,.1),1.);col=mix(col,mix(lc,ce,ins),uLt);}',
 ' o=vec4(col,1.);}'].join('\n');
 
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
