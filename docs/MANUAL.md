@@ -1,5 +1,10 @@
 # Manual de kywai
 
+> **15 dic 2026:** kywai es para desarrolladores y para llevar todos tus proyectos en un solo lugar. Ya no crea vídeos,
+> imágenes ni música, no publica en redes y no tiene «Clientes nuevos», «Tu negocio» ni el equipo de marketing. Las
+> partes de este manual que hablan de eso describen funciones retiradas (su código está guardado aparte). La voz
+> (leer en voz alta y hablar con kywai) sigue.
+
 Todo lo que hace kywai, en detalle. Para una presentación rápida, ver el [README](../README.md).
 
 El [vídeo de 30 segundos](https://kywai.app/es/#video) muestra un proyecto repartido entre varios agentes, cuatro escenarios y un prototipo funcionando dentro de la app, con música original y textos en inglés. Las tomas resumen distintas fases del trabajo. El MP4, la portada y los detalles de la grabación están en [docs/video](video/README.md).
@@ -3837,8 +3842,6 @@ Quién la lanza:
 - **Tú**, en ⚙ → Ajustes → **Avanzado → Pruebas → «Probar el estudio»**: «Probar ahora» y, al acabar, cómo salió cada
   pieza con lo que tardó (y el motivo de la que falle). Se prueba el equipo donde corre kywai: desde el móvil o el
   cliente, el servidor o tu espacio de la nube. Al volver a abrir Ajustes sigue ahí la última prueba.
-- **Cada PR y cada noche**, la prueba de pantalla `scripts/e2e/estudio.e2e.mjs` en el Mac mini (ver «Pruebas
-  automáticas»).
 - **Cada noche en kywai cloud**, el comprobador (`scripts/comprobar-nube.py` de kywai-cloud) se la pide al espacio de
   la cuenta robot, junto al chat, el archivo, la imagen y la voz.
 
@@ -13383,18 +13386,12 @@ las cinco escenas del 2D cargan todas sus imágenes, que cada agente tiene su pe
 que con el equipo trabajando (modo demo) cada personaje hace lo que dice su estado, alguien se levanta a llevar un
 encargo y la cotorra deja el reposo, que se puede volver al 3D, que la vista y la escena elegidas se recuerdan aunque
 se salga de kywai justo después de elegirlas (la prueba sale como una persona, con `salir()`, no cortando el proceso)
-y que en un equipo que no puede abrir el 3D sale el 2D con su aviso en vez de la ventana en blanco. Y la **prueba de
-pantalla del estudio** (`scripts/e2e/estudio.e2e.mjs`) abre la app y le pide la
-[autoprueba del estudio](#probar-el-estudio-lo-hace-de-verdad-sin-agentes): una grabación de muestra, su edición con
-subtítulos, un recorte, tres portadas y la demo de una web, hechos de verdad con el ffmpeg de la máquina (se le
-enlazan solo `ffmpeg` y `ffprobe`, buscados como los busca la app: primero `~/.local/bin`; el registro dice cuál es y
-si quema subtítulos). Si la máquina no tiene ffmpeg la prueba se salta, y si su ffmpeg no quema subtítulos no se le
-exige esa pieza; con `KYWAI_EXIGIR_ESTUDIO=1` (como cada noche) no se perdona nada. Para probar una pantalla de alta
-densidad en cualquier máquina: `KYWAI_E2E_ESCALA=2`.
+y que en un equipo que no puede abrir el 3D sale el 2D con su aviso en vez de la ventana en blanco. Para probar una pantalla de alta densidad en cualquier
+máquina: `KYWAI_E2E_ESCALA=2`.
 Si fallan, las capturas quedan en los artefactos del flujo. En local:
 `npx electron-vite build && npm i --no-save playwright@1.63.0 && node --test scripts/e2e/app.e2e.mjs` (y lo mismo con
-`scripts/e2e/vistas.e2e.mjs` y `scripts/e2e/estudio.e2e.mjs`; en Linux sin pantalla, con `xvfb-run -a` delante). Lo
-común de las tres está en `scripts/e2e/comun.mjs`.
+`scripts/e2e/vistas.e2e.mjs`; en Linux sin pantalla, con `xvfb-run -a` delante). Lo
+común de las dos está en `scripts/e2e/comun.mjs`.
 Las pruebas **no dejan ventanas abiertas**: `comun.mjs` cierra siempre la app (y la corta si en 20 s no se cierra),
 también si falla al arrancar, y al salir la prueba por lo que sea (acaba, falla, GitHub la cancela o se pasa de tiempo)
 corta las que queden. Además la app de la prueba recibe `KYWAI_PRUEBA_PADRE` (el proceso de la prueba) y, si ese
