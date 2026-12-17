@@ -4268,6 +4268,13 @@ Bajo el mensaje de cada tarea terminada sale **«N archivos cambiados +a −b»*
   <commit>:refs/heads/<rama>`. Usa el acceso que ya tiene tu git (no hace falta `gh` ni ninguna clave). Si el remoto
   no es de GitHub, deja la rama subida y te dice que crees el PR en su web. Código: `src/main/gitPr.ts`
   (`taskPullRequest` en el orquestador), pruebas con un repositorio de verdad en `gitPr.test.ts`.
+- **Seguir en el terminal** (17 dic 2026, idea de Orca): en una tarea terminada de Claude Code o Codex, al desplegar
+  sus pasos, abre una ventana de terminal en la carpeta del proyecto con el programa del agente retomando **la misma
+  sesión** (`claude --resume <id>` o `codex resume <id>`), para que sigas tú a mano con todo lo que ya leyó e hizo.
+  Al volver al chat, la siguiente tarea de ese agente en el proyecto retoma esa sesión, con lo que hiciste en el
+  terminal (marca de vuelta en `src/main/terminalAgente.ts`, que se gasta al usarla). Windows abre `cmd`, Mac la app
+  Terminal y Linux la terminal que haya (`linuxDesktop.ts`). Solo desde la app de este equipo (no por la web ni el
+  móvil) y no en kywai Cloud. Código: `openAgentTerminal` en el orquestador; pruebas en `terminalAgente.test.ts`.
 
 **Dos tareas a la vez nunca se pisan.** La primera tarea que empieza trabaja en la carpeta del proyecto; si otra
 empieza mientras tanto (de la misma petición o de otra), trabaja en una **copia aparte** de la carpeta tal como
@@ -5505,6 +5512,13 @@ capturas de una página nueva. Se presenta como Chrome (sin «Electron» en el a
 dejen iniciar sesión; las ventanitas de «Entrar con Google» se abren aparte en la misma sesión. Los scripts de lectura
 van en un mundo aislado en la página principal; los clics son de ratón de verdad (`sendInputEvent`) en la página y
 simulados dentro de marcos. Los permisos usan `askPermission` con la clave `Navegador:<sitio>`.
+
+**Modo diseño** (17 dic 2026, idea del Design Mode de Orca): el botón del puntero con clic de la barra del navegador.
+Lo pulsas, pasas el ratón por la página (se marca el elemento de debajo) y al hacer clic **la página no recibe el clic**:
+el elemento se pega en el cuadro del chat con la web, un selector CSS, su tamaño, sus estilos principales y su HTML
+(hasta 3000 caracteres), para pedir al equipo «haz este botón como…». Esc lo cancela y a los 2 minutos se cancela
+solo. Los campos de contraseña y tarjeta salen sin valor. Script `PICK_SCRIPT` en `src/main/browser.ts` (también lo usa
+`browserNode.ts` en kywai 2.0), método `browserPickElement`; el texto lo arma `src/renderer/src/lib/designPick.ts`.
 
 ### Extensión de kywai para el navegador: tu Chrome o Edge para los agentes (1.155.0)
 
@@ -10027,6 +10041,20 @@ agente, igual que cualquier petición. También valen órdenes como `/video …`
 Se guarda en `tablero.json` de la carpeta de datos (todos los proyectos en un archivo) y se borra con el proyecto.
 Funciona en el escritorio, el cliente y el navegador (`getBoard` y `boardCommand`, evento `board.updated`); en
 Órbita todavía no.
+
+**GitHub y Linear** (17 dic 2026, ideas de Orca): bajo la caja de añadir, un bloque plegado que al abrirlo lee (nunca
+escribe) el repositorio de la carpeta del proyecto con el programa `gh` y tu sesión:
+- **Pull requests abiertos** con sus comprobaciones (fallan, en marcha o en verde) y sus comentarios de revisión (por
+  línea y de las revisiones que piden cambios). Si algo falla o hay comentarios, **«Arreglar el CI»** deja en «Por
+  hacer» el encargo completo: qué comprobaciones fallan con su enlace, los comentarios con `archivo:línea`, y los pasos
+  (traer la rama, `gh pr checks`, `gh run view --log-failed`, arreglar, probar y subir un commit nuevo a la misma
+  rama, nunca `--force` ni fusionar). El equipo lo coge solo, con su plan y su verificación.
+- **Incidencias abiertas** de GitHub y las de **Linear** asignadas a ti (sin completar ni canceladas): «Al tablero» las
+  deja en «Por hacer» con su título y su enlace. Linear necesita tu clave personal de API (Linear → Ajustes → Seguridad
+  y acceso → Claves de API personales, empieza por `lin_api_`): se escribe solo desde la app de este equipo y se
+  guarda cifrada como las de los agentes (`linear-api` en `agent-keys.json`).
+Sin `gh` o sin remoto de github.com lo dice en el bloque. Código: `src/main/repoTareas.ts` (métodos `repoTareas` y
+`setLinearKey`), interfaz `src/renderer/src/ui/left/RepoPanel.tsx`; pruebas en `repoTareas.test.ts`.
 
 ### Rutinas: peticiones que se lanzan solas
 
