@@ -1,0 +1,338 @@
+<!-- Plantilla de la página nueva. Textos en rediseno/textos/<idioma>.json (ver rediseno.mjs). -->
+<style>
+.planes { margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: stretch; perspective: 1400px; }
+.plan { padding: 24px 22px; display: flex; flex-direction: column; opacity: 0; transform: translateY(30px) rotateX(12deg); transition: opacity .7s, transform .9s cubic-bezier(.2,.7,.2,1); }
+.planes.on .plan { opacity: 1; transform: none; }
+.planes.on .plan:nth-child(2) { transition-delay: .08s; } .planes.on .plan:nth-child(3) { transition-delay: .16s; } .planes.on .plan:nth-child(4) { transition-delay: .24s; }
+.plan.destacado { border-color: rgba(227,154,98,.5); background: linear-gradient(180deg, rgba(227,154,98,.10), rgba(19,20,24,.85) 40%); box-shadow: 0 30px 80px -30px rgba(227,154,98,.45); }
+.plan .k { font-size: 13px; color: var(--dim); display: flex; justify-content: space-between; align-items: center; min-height: 24px; }
+.plan .k em { font-style: normal; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--claro); color: #1a1008; }
+.plan h3 { font: 400 34px/1.1 var(--serif); margin-top: 8px; }
+.plan .precio { margin: 14px 0 4px; font-size: 44px; font-weight: 600; letter-spacing: -.03em; }
+.plan .precio small { font-size: 15px; font-weight: 400; color: var(--dim); letter-spacing: 0; }
+.plan .desc { color: var(--muted); font-size: 14.5px; margin: 0 0 18px; min-height: 4.4em; }
+.plan ul { list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+.plan li { display: flex; gap: 8px; } .plan li::before { content: "✓"; color: var(--ok); flex: none; }
+.plan .btn { margin-top: auto; }
+.tabla { margin-top: 52px; overflow-x: auto; border-radius: 20px; }
+.tabla table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 14.5px; }
+.tabla th, .tabla td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--line); }
+.tabla thead th { font-weight: 600; color: var(--fg); position: sticky; top: 0; background: #131418; }
+.tabla tbody th { font-weight: 500; color: var(--muted); }
+.tabla td { color: var(--fg); font-variant-numeric: tabular-nums; }
+.tabla tr:hover td, .tabla tr:hover th { background: rgba(255,255,255,.02); }
+.tabla .col-pro { background: rgba(227,154,98,.05); }
+.faq-grupos { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 34px 28px; }
+.faq-g h3 { margin: 0 0 12px; font: 400 26px/1.1 var(--serif); color: var(--fg); }
+.faq { display: grid; gap: 8px; }
+.faq summary { font-size: 15px; padding: 14px 18px !important; }
+.faq p { font-size: 14.5px; padding: 0 18px 16px !important; }
+@media (max-width: 960px) { .faq-grupos { grid-template-columns: 1fr; } }
+.faq details { padding: 0; border-radius: 16px; overflow: hidden; }
+.faq summary { list-style: none; cursor: pointer; padding: 18px 22px; font-weight: 600; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--dim); font-weight: 400; font-size: 22px; line-height: 1; transition: transform .3s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq p { margin: 0; padding: 0 22px 20px; color: var(--muted); }
+.cuenta-cred { margin-top: 52px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: center; }
+.cuenta-cred .card { padding: 26px; }
+.calc label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.calc input[type=range] { width: 100%; accent-color: #f6c79f; }
+.calc .res { margin-top: 14px; font-size: 15px; color: var(--muted); }
+.calc .res b { font-size: 30px; color: var(--fg); font-weight: 600; display: block; }
+@media (max-width: 1000px) { .planes { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .planes, .cuenta-cred { grid-template-columns: 1fr; } }
+
+/* Cabecera: dónde vive tu kywai, en 3D */
+.vive { position: relative; margin: 34px auto 0; max-width: 1080px; }
+.vive-sel { display: inline-flex; gap: 4px; padding: 4px; border-radius: 99px; border: 1px solid var(--line-2); background: rgba(14,15,18,.8); }
+.vive-sel button { border: 0; background: none; color: var(--dim); font: 600 14px Inter, sans-serif; padding: 9px 16px; border-radius: 99px; cursor: pointer; transition: color .3s, background .3s; }
+.vive-sel button[aria-pressed="true"] { background: var(--claro); color: #1a1008; }
+.vive-sel button small { font-weight: 500; opacity: .75; margin-left: 4px; }
+.esc3d { position: relative; height: 440px; perspective: 1300px; perspective-origin: 50% 0%; }
+.mundo3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* tu espacio, que viaja */
+.espacio { position: absolute; left: 0; top: 0; width: 236px; padding: 10px; border-radius: 12px; background: rgba(20,21,25,.96); border: 1px solid rgba(227,154,98,.45); box-shadow: 0 24px 60px -16px rgba(0,0,0,.8), 0 0 40px -10px rgba(227,154,98,.45); font-size: 11.5px; color: var(--muted); will-change: transform; z-index: 3; }
+.espacio header { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--fg); font-size: 12px; margin-bottom: 7px; }
+.espacio header img { width: 16px; }
+.espacio header small { margin-left: auto; font-weight: 500; color: var(--ok); font-size: 10.5px; }
+.espacio .ln { display: grid; grid-template-columns: 16px 1fr 34px; gap: 6px; align-items: center; margin-top: 5px; }
+.espacio .ln img { width: 16px; height: 16px; border-radius: 4px; background: #fff; padding: 2px; }
+.espacio .ln span { height: 4px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+.espacio .ln span b { display: block; height: 100%; width: 40%; background: var(--c); border-radius: 4px; }
+.espacio .ln em { font-style: normal; text-align: right; color: var(--dim); font-size: 10.5px; }
+.estado3d { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+.estado3d b { color: var(--fg); font-weight: 600; }
+.vive-pies { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; text-align: left; }
+.vive-pie { padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: rgba(14,15,18,.6); transition: border-color .5s, background .5s, opacity .5s; opacity: .6; }
+.vive-pie.on { opacity: 1; border-color: rgba(227,154,98,.45); background: rgba(227,154,98,.06); }
+.vive-pie h4 { margin: 0; display: flex; align-items: baseline; gap: 10px; font: 400 24px/1.1 var(--serif); }
+.vive-pie h4 span { margin-left: auto; font: 600 18px Inter, sans-serif; }
+.vive-pie p { margin: 6px 0 0; color: var(--dim); font-size: 14px; }
+@media (max-width: 860px) { .esc3d { width: 900px; left: 50%; margin-left: -450px; transform: scale(.42); transform-origin: top center; margin-bottom: -244px; } .estado3d { font-size: 26px; } .vive-pies { grid-template-columns: 1fr; } }
+.vive-sel { position: relative; z-index: 5; }
+.vive-sel button { white-space: nowrap; }
+@media (max-width: 420px) { .vive-sel button { font-size: 12.5px; padding: 8px 11px; } .vive-sel button small { display: none; } }
+.tabla tr.sub th { padding-top: 26px; font: 400 22px/1.1 var(--serif); color: var(--acento); border-bottom-color: rgba(227,154,98,.3); }
+.tabla td:has(+ td), .tabla td { white-space: normal; }
+.solo-nube { margin-top: 28px; padding: 22px 24px; }
+.solo-nube header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.solo-nube h3 { margin: 0; font: 400 28px/1.1 var(--serif); }
+.solo-nube header p { margin: 0; color: var(--dim); font-size: 14px; }
+.solo-nube ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.solo-nube li { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px; background: rgba(227,154,98,.05); border: 1px solid rgba(227,154,98,.18); font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+.solo-nube li svg { flex: none; width: 18px; height: 18px; color: var(--acento); margin-top: 1px; }
+.solo-nube li b { color: var(--fg); font-weight: 600; display: block; }
+@media (max-width: 960px) { .solo-nube ul { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .solo-nube ul { grid-template-columns: 1fr; } }
+html.diapos .tabla th, html.diapos .tabla td { padding: 8px 14px; }
+html.diapos .tabla table { font-size: 13.5px; }
+</style>
+<main>
+<section class="pag-head" data-fondo="curvas"><div class="wrap">
+  <span class="pill entra" style="--d:0s"><i></i>{{t:precios.e8}}</span>
+  <h1 class="palabras">{{t:precios.e9}}</h1>
+  <p class="lead entra" style="--d:.5s">{{t:precios.ea}}</p>
+  <div class="vive" id="vive">
+    <div class="vive-sel entra" style="--d:.7s" role="group" aria-label="{{t:precios.eb}}"><button type="button" aria-pressed="true" data-v="local">{{t:precios.ec}}</button><button type="button" aria-pressed="false" data-v="cloud">{{t:precios.ed}}</button></div>
+    <div class="esc3d" id="esc3d" aria-hidden="true">
+      <canvas class="mundo3d" id="mundo3d"></canvas>
+      <div class="espacio" id="espacio">
+        <header><img src="{{assets}}kywai-simbolo.svg" alt="">{{t:precios.ee}}<small id="esp-e">{{t:precios.ef}}</small></header>
+        <div class="ln" style="--c:var(--claude)"><img src="{{assets}}agentes/claude.svg" alt=""><span><b></b></span><em>{{t:precios.eg}}</em></div>
+        <div class="ln" style="--c:var(--codex)"><img src="{{assets}}agentes/codex.svg" alt=""><span><b></b></span><em>{{t:precios.eh}}</em></div>
+        <div class="ln" style="--c:var(--gemini)"><img src="{{assets}}agentes/gemini.png" alt=""><span><b></b></span><em>{{t:precios.ei}}</em></div>
+      </div>
+      <p class="estado3d" id="estado3d"></p>
+    </div>
+    <div class="vive-pies">
+      <div class="vive-pie on" data-v="local"><h4>{{t:precios.ec}}</h4><p>{{t:precios.ej}}</p></div>
+      <div class="vive-pie" data-v="cloud"><h4>{{t:precios.ed}}</h4><p>{{t:precios.ek}}</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section data-fondo="curvas"><div class="wrap">
+  <div class="planes" id="planes">
+    <article class="plan card"><p class="k">{{t:precios.el}}</p><h3>{{t:precios.em}}</h3><p class="precio">{{t:precios.en}}</p><p class="desc">{{t:precios.eo}}</p>
+      <ul><li>{{t:precios.ep}}</li><li>{{t:precios.eq}}</li><li>{{t:precios.er}}</li><li>{{t:precios.es}}</li></ul><a class="btn" href="descargas.html">{{t:precios.et}}</a></article>
+    <article class="plan card"><p class="k">{{t:precios.eu}}</p><h3>{{t:precios.ev}}</h3><p class="precio">{{t:precios.ew}}</p><p class="desc">{{t:precios.ex}}</p>
+      <ul><li>{{t:precios.ey}}</li><li>{{t:precios.ez}}</li><li>{{t:precios.f0}}</li><li>{{t:precios.f1}}</li><li>{{t:precios.f2}}</li></ul><a class="btn" href="{{registro}}">{{t:precios.f3}}</a></article>
+    <article class="plan card destacado"><p class="k">{{t:precios.f4}}</p><h3>{{t:precios.f5}}</h3><p class="precio">{{t:precios.f6}}</p><p class="desc">{{t:precios.f7}}</p>
+      <ul><li>{{t:precios.f8}}</li><li>{{t:precios.f9}}</li><li>{{t:precios.fa}}</li><li>{{t:precios.fb}}</li><li>{{t:precios.fc}}</li></ul><a class="btn btn-pri" href="{{registro}}">{{t:precios.fd}}</a></article>
+    <article class="plan card"><p class="k">{{t:precios.fe}}</p><h3>{{t:precios.ff}}</h3><p class="precio">{{t:precios.fg}}</p><p class="desc">{{t:precios.fh}}</p>
+      <ul><li>{{t:precios.fi}}</li><li>{{t:precios.fj}}</li><li>{{t:precios.fk}}</li><li>{{t:precios.fl}}</li><li>{{t:precios.fm}}</li></ul><a class="btn" href="{{registro}}">{{t:precios.fd}}</a></article>
+  </div>
+  <div class="solo-nube card"><header><h3>{{t:precios.fn}}</h3><p>{{t:precios.fo}}</p></header><ul>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg><span><b>{{t:precios.fp}}</b>{{t:precios.fq}}</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></svg><span><b>{{t:precios.fr}}</b>{{t:precios.fs}}</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><span><b>{{t:precios.ft}}</b>{{t:precios.fu}}</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/></svg><span><b>{{t:precios.fv}}</b>{{t:precios.fw}}</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b>{{t:precios.fx}}</b>{{t:precios.fy}}</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span><b>{{t:precios.fz}}</b>{{t:precios.g0}}</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="11" height="8" rx="1.5"/><rect x="10" y="12" width="11" height="8" rx="1.5"/></svg><span><b>{{t:precios.g1}}</b>{{t:precios.g2}}</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.4a4.5 4.5 0 0 1 5 4.6"/></svg><span><b>{{t:precios.g3}}</b>{{t:precios.g4}}</span></li>
+  </ul></div>
+  <p class="nota">{{t:precios.g5}}</p>
+</div></section>
+
+<section class="block" data-fondo="corriente"><div class="wrap">
+  <div class="head"><h2>{{t:precios.g6}}</h2><p class="lead">{{t:precios.g7}}</p></div>
+  <div class="cuenta-cred">
+    <div class="card calc"><label for="min">{{t:precios.g8}}</label><input id="min" type="range" min="0" max="300" step="10" value="30"><label for="resp" style="margin-top:18px">{{t:precios.g9}}</label><input id="resp" type="range" min="0" max="20000" step="500" value="2000"><p class="res">{{t:precios.ga}}</p></div>
+    <div class="card"><p style="margin:0;color:var(--muted)">{{t:precios.gb}}</p></div>
+  </div>
+</div></section>
+
+<section class="block" data-fondo="calma"><div class="wrap">
+  <div class="head"><h2>{{t:precios.gc}}</h2></div>
+  <div class="tabla card"><table>
+    <thead><tr><th></th><th>{{t:precios.em}}</th><th>{{t:precios.ev}}</th><th class="col-pro">{{t:precios.f5}}</th><th>{{t:precios.ff}}</th></tr></thead>
+    <tbody>
+      <tr><th>{{t:precios.gd}}</th><td>0 $</td><td>{{t:precios.ge}}</td><td class="col-pro">{{t:precios.gf}}</td><td>{{t:precios.gg}}</td></tr>
+      <tr><th>{{t:precios.gh}}</th><td>{{t:precios.gi}}</td><td>400 + 100</td><td class="col-pro">2.000</td><td>5.000</td></tr>
+      <tr><th>{{t:precios.gj}}</th><td>{{t:precios.gk}}</td><td>3</td><td class="col-pro">6</td><td>10</td></tr>
+      <tr><th>{{t:precios.gl}}</th><td>—</td><td>300</td><td class="col-pro">1.000</td><td>3.000</td></tr>
+      <tr><th>{{t:precios.gm}}</th><td>—</td><td>{{t:precios.gn}}</td><td class="col-pro">{{t:precios.go}}</td><td>{{t:precios.gp}}</td></tr>
+      <tr><th>{{t:precios.gq}}</th><td>{{t:precios.gr}}</td><td>{{t:precios.gs}}</td><td class="col-pro">{{t:precios.gt}}</td><td>{{t:precios.gu}}</td></tr>
+      <tr><th>{{t:precios.gv}}</th><td>{{t:precios.gw}}</td><td>{{t:precios.gx}}</td><td class="col-pro">{{t:precios.gy}}</td><td>{{t:precios.gz}}</td></tr>
+      <tr><th>{{t:precios.h0}}</th><td>—</td><td>5</td><td class="col-pro">25</td><td>100</td></tr>
+      <tr><th>{{t:precios.h1}}</th><td>—</td><td>—</td><td class="col-pro">{{t:precios.h2}}</td><td>{{t:precios.h3}}</td></tr>
+      <tr><th>{{t:precios.h4}}</th><td>—</td><td>{{t:precios.h5}}</td><td class="col-pro">{{t:precios.h6}}</td><td>{{t:precios.h7}}</td></tr>
+      <tr class="sub"><th colspan="5">{{t:precios.h8}}</th></tr>
+      <tr><th>{{t:precios.h9}}</th><td>—</td><td>✓</td><td class="col-pro">✓</td><td>✓</td></tr>
+      <tr><th>{{t:precios.ha}}</th><td>{{t:precios.hb}}</td><td>✓</td><td class="col-pro">✓</td><td>✓</td></tr>
+      <tr><th>{{t:precios.hc}}</th><td>—</td><td>✓</td><td class="col-pro">✓</td><td>✓</td></tr>
+      <tr><th>{{t:precios.hd}}</th><td>—</td><td>✓</td><td class="col-pro">✓</td><td>✓</td></tr>
+      <tr><th>{{t:precios.he}}</th><td>—</td><td>✓</td><td class="col-pro">✓</td><td>✓</td></tr>
+      <tr><th>{{t:precios.hf}}</th><td>—</td><td>✓</td><td class="col-pro">✓</td><td>✓</td></tr>
+      <tr><th>{{t:precios.hg}}</th><td>{{t:precios.hh}}</td><td>✓</td><td class="col-pro">✓</td><td>✓</td></tr>
+      <tr><th>{{t:precios.hi}}</th><td>—</td><td>✓</td><td class="col-pro">✓</td><td>✓</td></tr>
+      <tr><th>{{t:precios.hj}}</th><td>—</td><td>✓</td><td class="col-pro">✓</td><td>✓</td></tr>
+      <tr><th>{{t:precios.hk}}</th><td>—</td><td>✓</td><td class="col-pro">✓</td><td>{{t:precios.hl}}</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="block" data-fondo="ondas"><div class="wrap">
+  <div class="head"><h2>{{t:precios.hm}}</h2></div>
+  <div class="faq-grupos">
+    <div class="faq-g"><h3>{{t:precios.hn}}</h3><div class="faq">
+      <details class="card"><summary>{{t:precios.ho}}</summary><p>{{t:precios.hp}}</p></details>
+      <details class="card"><summary>{{t:precios.hq}}</summary><p>{{t:precios.hr}}</p></details>
+      <details class="card"><summary>{{t:precios.hs}}</summary><p>{{t:precios.ht}}</p></details>
+      <details class="card"><summary>{{t:precios.hu}}</summary><p>{{t:precios.hv}}</p></details>
+      <details class="card"><summary>{{t:precios.hw}}</summary><p>{{t:precios.hx}}</p></details>
+    </div></div>
+    <div class="faq-g"><h3>{{t:precios.hy}}</h3><div class="faq">
+      <details class="card"><summary>{{t:precios.hz}}</summary><p>{{t:precios.i0}}</p></details>
+      <details class="card"><summary>{{t:precios.i1}}</summary><p>{{t:precios.i2}}</p></details>
+      <details class="card"><summary>{{t:precios.i3}}</summary><p>{{t:precios.i4}}</p></details>
+      <details class="card"><summary>{{t:precios.i5}}</summary><p>{{t:precios.i6}}</p></details>
+    </div></div>
+    <div class="faq-g"><h3>{{t:precios.i7}}</h3><div class="faq">
+      <details class="card"><summary>{{t:precios.i8}}</summary><p>{{t:precios.i9}}</p></details>
+      <details class="card"><summary>{{t:precios.ia}}</summary><p>{{t:precios.ib}}</p></details>
+      <details class="card"><summary>{{t:precios.ic}}</summary><p>{{t:precios.id}}</p></details>
+      <details class="card"><summary>{{t:precios.ie}}</summary><p>{{t:precios.if}}</p></details>
+      <details class="card"><summary>{{t:precios.ig}}</summary><p>{{t:precios.ih}}</p></details>
+    </div></div>
+    <div class="faq-g"><h3>{{t:precios.ii}}</h3><div class="faq">
+      <details class="card"><summary>{{t:precios.ij}}</summary><p>{{t:precios.ik}}</p></details>
+      <details class="card"><summary>{{t:precios.il}}</summary><p>{{t:precios.im}}</p></details>
+      <details class="card"><summary>{{t:precios.in}}</summary><p>{{t:precios.io}}</p></details>
+    </div></div>
+  </div>
+  <p class="nota">{{t:precios.ip}}</p>
+</div></section>
+
+<section class="final" data-fondo="curvas"><div class="halo"></div><div class="wrap">
+  <h2>{{t:precios.iq}}</h2>
+  <div class="ctas">{{t:precios.ir}}</div>
+</div></section>
+</main>
+<script>
+(() => {
+const { $ } = window.kywai;
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { $('#planes').classList.add('on'); o.disconnect(); } }, { threshold: .15 }).observe($('#planes'));
+const min = $('#min'), resp = $('#resp'), fmt = n => n.toLocaleString(document.documentElement.lang === 'es' ? 'es-ES' : document.documentElement.lang);
+const calcula = () => {
+  const c = +min.value * 5 + Math.ceil(+resp.value / 20);
+  $('#min-v').textContent = min.value; $('#resp-v').textContent = fmt(+resp.value); $('#total').textContent = fmt(c) + __T("precios.is");
+  $('#plan-ok').textContent = c <= 400 ? __T("precios.it") : c <= 2000 ? __T("precios.iu") : c <= 5000 ? __T("precios.iv") : __T("precios.iw");
+};
+min.oninput = resp.oninput = calcula; calcula();
+})();
+</script>
+
+<script>
+/* Cabecera de precios: tu kywai viaja de tu portátil a un servidor de kywai Cloud (escena WebGL). */
+(() => {
+const { $, $$, mix, cl, QUIETO, DPR, escena } = window.kywai;
+const T = window.THREE;
+const vive = $('#vive'), esc = $('#esc3d'), cv = $('#mundo3d'), esp = $('#espacio'), est = $('#estado3d'), btns = $$(__T("precios.ix"), vive), pies = $$('.vive-pie', vive), barras = $$(__T("precios.iy"), vive);
+let modo = 'local', desde = 0, mano = -1e9, ahora = 0;
+const pon = (m, t) => { if (m === modo) return; modo = m; desde = t;
+  vive.classList.toggle('cloud', m === 'cloud'); btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.v === m)); pies.forEach(p => p.classList.toggle('on', p.dataset.v === m)); };
+btns.forEach(b => b.addEventListener('click', () => { mano = ahora; pon(b.dataset.v, ahora); }));
+
+const r3 = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+r3.setPixelRatio(DPR); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.1;
+r3.shadowMap.enabled = true; r3.shadowMap.type = T.PCFSoftShadowMap;
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(26, 2, .1, 100);
+scene.environment = new T.PMREMGenerator(r3).fromScene(new T.RoomEnvironment(), .04).texture;
+const sol = new T.DirectionalLight(0xffffff, 1.4); sol.position.set(-3, 8, 6); sol.castShadow = true; sol.shadow.mapSize.width = sol.shadow.mapSize.height = 1024;
+Object.assign(sol.shadow.camera, { left: -7, right: 7, top: 6, bottom: -4, near: 1, far: 30 }); sol.shadow.radius = 6; scene.add(sol);
+const cobre = new T.DirectionalLight(0xe39a62, 1.2); cobre.position.set(5, 2, -4); scene.add(cobre);
+scene.add(new T.AmbientLight(0xffffff, .18));
+
+const lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); f && f(g, w, h); const tx = new T.CanvasTexture(c); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 8; return { c, g, tx }; };
+// caja redondeada de verdad: perfil con esquinas redondas extruido y biselado
+const caja = (w, h, d, r, bv = .03) => { const s = new T.Shape(), x = -w / 2 + bv, y = -h / 2 + bv, W = w - 2 * bv, H = h - 2 * bv, R = Math.max(.001, r - bv);
+  s.moveTo(x + R, y); s.lineTo(x + W - R, y); s.quadraticCurveTo(x + W, y, x + W, y + R); s.lineTo(x + W, y + H - R); s.quadraticCurveTo(x + W, y + H, x + W - R, y + H); s.lineTo(x + R, y + H); s.quadraticCurveTo(x, y + H, x, y + H - R); s.lineTo(x, y + R); s.quadraticCurveTo(x, y, x + R, y);
+  const g = new T.ExtrudeGeometry(s, { depth: d - 2 * bv, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 6, curveSegments: 16 }); g.translate(0, 0, -(d - 2 * bv) / 2); return g; };
+const aluminio = new T.MeshPhysicalMaterial({ color: 0x9a9ea6, metalness: .85, roughness: .32, clearcoat: .3 });
+const grafito = new T.MeshPhysicalMaterial({ color: 0x2a2d33, metalness: .7, roughness: .38, clearcoat: .4 });
+const negro = new T.MeshStandardMaterial({ color: 0x0b0c0f, roughness: .5, metalness: .2 });
+
+/* ---------- Portátil ---------- */
+const lap = new T.Group(); lap.position.set(-2.35, 0, .2); lap.rotation.y = .38; scene.add(lap);
+const LW = 3.1, LD = 2.1, LT = .11;
+const base = new T.Mesh(caja(LW, LD, LT, .16, .035), aluminio); base.rotation.x = -Math.PI / 2; base.position.y = LT / 2; base.castShadow = true; lap.add(base);
+const teclado = lienzo(512, 340, (g, w, h) => { g.fillStyle = '#1b1d21'; g.fillRect(0, 0, w, h);
+  for (let f = 0; f < 5; f++) for (let k = 0; k < 13; k++) { g.fillStyle = '#0c0d10'; g.beginPath(); g.roundRect(18 + k * 37.5, 16 + f * 38, 32, 32, 5); g.fill(); g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(20 + k * 37.5, 17 + f * 38, 28, 2); }
+  g.fillStyle = '#26292e'; g.beginPath(); g.roundRect(160, 220, 192, 104, 10); g.fill(); });
+teclado.g.fillStyle = 'rgba(0,0,0,0)';
+const tec = new T.Mesh(new T.PlaneGeometry(LW * .88, LD * .8), new T.MeshStandardMaterial({ map: teclado.tx, roughness: .6, metalness: .3 })); tec.rotation.x = -Math.PI / 2; tec.position.set(0, LT + .002, .05); lap.add(tec);
+const bisagra = new T.Group(); bisagra.position.set(0, LT, -LD / 2 + .02); lap.add(bisagra);
+const tapa = new T.Mesh(caja(LW, LD, .07, .16, .025), aluminio); tapa.position.set(0, LD / 2, 0); tapa.castShadow = true; bisagra.add(tapa);
+const pantalla = lienzo(640, 420, null);
+const dibPant = (t, luz) => { const g = pantalla.g, w = 640, h = 420; g.fillStyle = '#07080a'; g.fillRect(0, 0, w, h); if (luz < .02) { pantalla.tx.needsUpdate = true; return; }
+  g.globalAlpha = luz; g.fillStyle = '#0f1014'; g.fillRect(0, 0, w, h); g.fillStyle = '#16171c'; g.fillRect(0, 0, 150, h);
+  g.fillStyle = '#e39a62'; g.beginPath(); g.arc(30, 30, 10, 0, 7); g.fill(); g.fillStyle = '#efece7'; g.font = __T("precios.iz"); g.fillText('kywai', 48, 36);
+  [__T("precios.j0"), __T("precios.j1"), __T("precios.j2"), __T("precios.j3"), __T("precios.j4")].forEach((n, i) => { g.fillStyle = i === 2 ? 'rgba(227,154,98,.18)' : 'transparent'; g.fillRect(12, 64 + i * 40, 126, 32); g.fillStyle = i === 2 ? '#f6c79f' : '#8b8f98'; g.font = __T("precios.j5"); g.fillText(n, 26, 86 + i * 40); });
+  g.fillStyle = '#efece7'; g.font = __T("precios.j6"); g.fillText(__T("precios.j7"), 176, 40);
+  const cols = ['#d97757', '#10a37f', '#4f8df7']; [__T("precios.j8"), __T("precios.j9"), __T("precios.ja")].forEach((n, i) => { const y = 70 + i * 104; g.fillStyle = '#16171c'; g.beginPath(); g.roundRect(176, y, 432, 88, 12); g.fill(); g.fillStyle = cols[i]; g.beginPath(); g.arc(204, y + 30, 10, 0, 7); g.fill(); g.fillStyle = '#efece7'; g.font = __T("precios.jb"); g.fillText(n, 224, y + 36);
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(196, y + 58, 392, 8); g.fillStyle = cols[i]; g.fillRect(196, y + 58, 392 * (.3 + ((t * (.07 + i * .03) + i * .3) % .7)), 8); });
+  g.globalAlpha = 1; pantalla.tx.needsUpdate = true; };
+const pant = new T.Mesh(new T.PlaneGeometry(LW * .9, LD * .86), new T.MeshBasicMaterial({ map: pantalla.tx, toneMapped: false })); pant.position.set(0, LD / 2, .037); bisagra.add(pant);
+const marcoLogo = lienzo(256, 256, null);
+const img = new Image(); img.onload = () => { const g = marcoLogo.g; g.drawImage(img, 16, 16, 224, 224); marcoLogo.tx.needsUpdate = true; }; img.src = __T("precios.jc") + encodeURIComponent(window.KYWAI_SVG);
+const logoTapa = new T.Mesh(new T.PlaneGeometry(.75, .75), new T.MeshStandardMaterial({ map: marcoLogo.tx, transparent: true, metalness: .3, roughness: .3, emissive: 0xffffff, emissiveMap: marcoLogo.tx, emissiveIntensity: .35 })); logoTapa.position.set(0, LD / 2, -.038); logoTapa.rotation.y = Math.PI; bisagra.add(logoTapa);
+
+/* ---------- Servidor de kywai Cloud ---------- */
+const srv = new T.Group(); srv.position.set(2.45, 0, -.2); srv.rotation.y = -.42; scene.add(srv);
+const SW = 1.7, SH = 2.7, SD = 1.7;
+const cuerpo = new T.Mesh(caja(SW, SH, SD, .12, .04), grafito); cuerpo.position.y = SH / 2 + .08; cuerpo.castShadow = true; srv.add(cuerpo);
+for (const x of [-1, 1]) for (const z of [-1, 1]) { const pie = new T.Mesh(new T.BoxGeometry(.18, .08, .18), negro); pie.position.set(x * (SW / 2 - .2), .04, z * (SD / 2 - .2)); srv.add(pie); }
+const frente = lienzo(256, 420, null);
+const dibFrente = (t, on) => { const g = frente.g; g.fillStyle = '#16181c'; g.fillRect(0, 0, 256, 420);
+  for (let i = 0; i < 6; i++) { const y = 18 + i * 66; g.fillStyle = '#0c0d10'; g.beginPath(); g.roundRect(14, y, 228, 54, 8); g.fill(); g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 2; g.stroke();
+    for (let k = 0; k < 9; k++) { g.fillStyle = '#1e2126'; g.fillRect(60 + k * 14, y + 14, 8, 26); }
+    const v = on * (.55 + .45 * (Math.sin(t * (5 + i) + i * 2) > -.2 ? 1 : .2)); g.fillStyle = `${__T("precios.jd")}${.15 + .85 * v})`; g.shadowColor = '#5fcf97'; g.shadowBlur = 14 * v; g.beginPath(); g.arc(34, y + 27, 6, 0, 7); g.fill();
+    const a = on * (Math.sin(t * 9 + i * 3) > .3 ? 1 : .15); g.fillStyle = `${__T("precios.je")}${.12 + .88 * a})`; g.shadowColor = '#e39a62'; g.shadowBlur = 12 * a; g.beginPath(); g.arc(218, y + 27, 5, 0, 7); g.fill(); g.shadowBlur = 0; }
+  frente.tx.needsUpdate = true; };
+const panel = new T.Mesh(new T.PlaneGeometry(SW * .84, SH * .9), new T.MeshStandardMaterial({ map: frente.tx, emissive: 0xffffff, emissiveMap: frente.tx, emissiveIntensity: .55, roughness: .45, metalness: .4 })); panel.position.set(0, SH / 2 + .08, SD / 2 + .003); srv.add(panel);
+const logoSrv = new T.Mesh(new T.PlaneGeometry(.8, .8), new T.MeshStandardMaterial({ map: marcoLogo.tx, transparent: true, metalness: .3, roughness: .3, emissive: 0xffffff, emissiveMap: marcoLogo.tx, emissiveIntensity: .35 })); logoSrv.position.set(SW / 2 + .004, SH / 2 + .25, 0); logoSrv.rotation.y = Math.PI / 2; srv.add(logoSrv);
+
+/* ---------- La nube: un icono de nube (línea cobre), plano y DETRÁS del servidor ---------- */
+const icono = lienzo(512, 320, g => {
+  const traza = () => { g.beginPath(); g.moveTo(140, 250); g.lineTo(380, 250); g.bezierCurveTo(440, 250, 470, 205, 462, 165); g.bezierCurveTo(454, 125, 418, 102, 380, 108);
+    g.bezierCurveTo(366, 52, 314, 26, 262, 34); g.bezierCurveTo(212, 42, 180, 80, 174, 120); g.bezierCurveTo(118, 112, 70, 150, 72, 196); g.bezierCurveTo(74, 228, 102, 250, 140, 250); g.closePath(); };
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  traza(); g.fillStyle = 'rgba(227,154,98,.10)'; g.fill();
+  g.shadowColor = 'rgba(227,154,98,.9)'; g.shadowBlur = 26; const gr = g.createLinearGradient(70, 30, 460, 250); gr.addColorStop(0, '#f6c79f'); gr.addColorStop(.5, '#e39a62'); gr.addColorStop(1, '#eab48b');
+  g.strokeStyle = gr; g.lineWidth = 14; traza(); g.stroke(); g.shadowBlur = 0; });
+const nubeMat = new T.MeshBasicMaterial({ map: icono.tx, transparent: true, depthWrite: false, toneMapped: false, opacity: .7 });
+const nube = new T.Mesh(new T.PlaneGeometry(2.4, 1.5), nubeMat); nube.position.set(2.9, 3.3, -2.6); scene.add(nube);
+
+/* ---------- Suelo con sombras y brillo cobre ---------- */
+const suelo = new T.Mesh(new T.PlaneGeometry(30, 30), new T.ShadowMaterial({ opacity: .45 })); suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; scene.add(suelo);
+const halo = lienzo(256, 256, g => { const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(227,154,98,.28)'); gr.addColorStop(1, 'rgba(227,154,98,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); });
+const brillo = new T.Mesh(new T.PlaneGeometry(13, 6), new T.MeshBasicMaterial({ map: halo.tx, transparent: true, depthWrite: false, toneMapped: false })); brillo.rotation.x = -Math.PI / 2; brillo.position.y = .002; scene.add(brillo);
+
+const tam = () => { const w = esc.offsetWidth, h = esc.offsetHeight; r3.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+new ResizeObserver(tam).observe(esc); tam();
+const P = new T.Group().position.constructor;
+const aPantalla = obj => { const v = obj.getWorldPosition(new P()); v.project(cam); return { x: (v.x + 1) / 2 * esc.offsetWidth, y: (1 - v.y) / 2 * esc.offsetHeight }; };
+let luzPant = 1;
+escena(esc, t => {
+  ahora = t;
+  if (t - mano > 9 && t - desde > 5.2) pon(modo === 'local' ? 'cloud' : 'local', t);
+  const k = QUIETO ? 1 : Math.min(1, (t - desde) / 1.6), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const ang = Math.sin(t * .3) * .12; cam.position.set(Math.sin(ang) * 11.5, 3.6, Math.cos(ang) * 11.5); cam.lookAt(.2, 1.45, 0);
+  const cierre = modo === 'cloud' ? cl((t - desde - 1.1) / 1) : 1 - cl((t - desde) / .8), ce = cierre * cierre * (3 - 2 * cierre);
+  bisagra.rotation.x = mix(-.28, Math.PI / 2 - .035, ce);
+  luzPant += ((cierre > .05 ? 0 : 1) - luzPant) * .12; dibPant(t, luzPant * (modo === 'local' ? 1 : .4));
+  dibFrente(t, modo === 'cloud' ? cl(e * 1.3) : 1 - e * .8);
+  nube.position.y = 3.3 + Math.sin(t * .6) * .06; nube.quaternion.copy(cam.quaternion); nubeMat.opacity += ((modo === 'cloud' ? 1 : .55) - nubeMat.opacity) * .05;
+  r3.render(scene, cam);
+  const pl = aPantalla(pant), ps = aPantalla(panel);
+  const a = modo === 'cloud' ? pl : { x: ps.x, y: ps.y - 40 }, b = modo === 'cloud' ? { x: ps.x, y: ps.y - 40 } : pl;
+  const x = mix(a.x, b.x, e), y = mix(a.y, b.y, e) - Math.sin(Math.PI * e) * 90, s1 = modo === 'local' ? mix(.92, 1, e) : mix(1, .92, e);
+  esp.style.transform = `${__T("precios.jf")}${(x - 118).toFixed(1)}px, ${(y - 52).toFixed(1)}${__T("precios.jg")}${s1.toFixed(3)})`;
+  barras.forEach((bb, i) => { bb.style.width = (30 + ((t * (9 + i * 4) + i * 30) % 70)).toFixed(1) + '%'; });
+  const texto = modo === 'cloud' ? (cierre > .9 ? __T("precios.jh") : __T("precios.ji")) : (k > .9 ? __T("precios.jj") : __T("precios.jk"));
+  if (est.innerHTML !== texto) est.innerHTML = texto;
+});
+})();
+</script>

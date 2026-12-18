@@ -9,6 +9,7 @@ import { PAGINAS } from './secciones.mjs'
 import { IDIOMAS } from './textos.mjs'
 import { CONEXIONES } from './escaparate.mjs'
 import { CONFIG_GUIAS } from './guias.mjs'
+import { REDISENO } from './rediseno.mjs'
 const root = dirname(fileURLToPath(import.meta.url))
 // El código de la app vive en un repositorio privado: para las comprobaciones que lo comparan con la web, pon su carpeta en KYWAI_CODIGO.
 const CODIGO = process.env.KYWAI_CODIGO || join(root, '..')
@@ -58,7 +59,23 @@ for (const preview of [false, true]) {
         assert.equal(document.querySelectorAll('.agent-portrait img.agent-official-logo').length, visual.agents.length + 2)
         assert(!/Hermes, (the coordinator|el coordinador)/.test(document.body.textContent))
       }
-      if (page.id === 'inicio') {
+      // Las 6 páginas rediseñadas (rediseno.mjs) tienen sus propias pruebas; las de abajo son de las páginas con plantilla.html.
+      const nueva = REDISENO.includes(page.id)
+      if (nueva) {
+        assert(document.querySelector('header.top .btn-acceder'), route + ': cabecera con «Mi kywai»')
+        assert(document.querySelector('script[src*="rediseno/comun.js"]'), route + ': fondo y escenas de las páginas nuevas')
+        assert(document.getElementById('ui-textos'), route + ': textos de la interfaz')
+        if (page.id === 'inicio') assert(document.getElementById('demo') && document.getElementById('relevo'), route + ': demo y relevo en la portada')
+        if (page.id === 'funciones') assert.equal(['equipo', 'asistente', 'rutinas', 'proyecto', 'herramientas', 'control'].filter(id => document.getElementById(id)).length, 6, route + ': 6 capítulos')
+        if (page.id === 'precios') assert.equal(document.querySelectorAll('.planes .plan').length, 4, route + ': 4 planes')
+        if (page.id === 'actualizaciones') assert(JSON.parse(document.getElementById('dias').textContent).length > 0, route + ': días de cambios reales')
+        if (page.id === 'descargas') {
+          const dl = [...document.querySelectorAll('[data-artifact]')]
+          assert.equal(dl.length, 6, route + ': 6 descargas')
+          for (const a of dl) assert(a.href.startsWith('https://github.com/Yiku21/kywai/releases/download/'), route + ': descarga de la Release ' + a.href)
+        }
+      }
+      if (!nueva && page.id === 'inicio') {
         // Portada de un solo mensaje (portada.mjs): titular de la cuña, 3 dolores, 3 pasos, comparativas, 4 preguntas y «Y además».
         assert.equal(document.querySelectorAll('h1').length, 1, route + ': un solo H1')
         assert.equal(document.querySelectorAll('#problema .cuna-dolores li').length, 3, route + ': 3 dolores')
@@ -84,12 +101,12 @@ for (const preview of [false, true]) {
         const e = document.querySelector('[data-escena=tabs]')
         assert(e && e.dataset.pasos === '5' && e.querySelector('.walkthrough-layout'), route + ': escena de Cómo funciona con sus 5 pestañas')
       }
-      if (page.id === 'actualizaciones') {
+      if (!nueva && page.id === 'actualizaciones') {
         const l = document.querySelector('.upd-milestones[data-escena=linea]')
         assert(l && l.querySelectorAll(':scope > li').length >= 3, route + ': línea del tiempo con hitos')
       }
       if (document.querySelector('[data-escena]')) assert(document.querySelector('script[src*="escenas.js"]'), route + ': script de las escenas')
-      if (page.id === 'funciones') {
+      if (!nueva && page.id === 'funciones') {
         assert.equal(document.querySelectorAll('.feature-tile').length, 6)
         assert(document.querySelector('.feature-full-details:not([open])'))
       }
@@ -101,7 +118,7 @@ for (const preview of [false, true]) {
         assert.equal(JSON.parse(document.querySelector('#composio-data').textContent).items.length, 1743)
         assert.equal(document.querySelectorAll('.composio-card').length, 36)
       }
-      if (page.id === 'descargas') {
+      if (nueva) {} else if (page.id === 'descargas') {
         assert.equal(document.querySelectorAll('[data-artifact]').length, 3)
         // kywai 2.0 en Rust: Windows, Mac Apple silicon y Linux x64 de la Release fija «kywai-2».
         assert.equal(document.querySelectorAll('[data-artifact2]').length, 3)
@@ -115,7 +132,7 @@ for (const preview of [false, true]) {
         for (const [id] of CONFIG_GUIAS) assert(document.getElementById(id))
         assert(document.querySelector('.guide-before'))
       }
-      if (page.id === 'precios') {
+      if (!nueva && page.id === 'precios') {
         assert.equal(document.querySelectorAll('[data-plan]').length, 4)
         assert.equal(document.querySelector('[data-plan=free] .plan-price strong').textContent, '$0')
         assert.equal(document.querySelector('[data-plan=cloud] .plan-price strong').textContent, '$10')
@@ -138,61 +155,8 @@ async function client(route, { platform = 'MacIntel', ua = 'Macintosh', touch = 
   await new Promise(resolve => setTimeout(resolve, 0))
   return { dom, w, document: w.document, fetches }
 }
-for (const offline of [false, true]) {
-  const c = await client('es/descargas/', { reject: offline })
-  assert.equal(c.fetches, 2)
-  assert.equal(c.document.querySelector('.recommended').id, 'mac')
-  assert.equal(c.document.querySelectorAll('#mac [data-artifact], #mac [data-artifact2]').length, 2, 'Mac conserva ambas arquitecturas')
-  c.document.querySelector('.theme-toggle').click()
-  assert.equal(c.w.localStorage.getItem('kywai-theme'), 'light')
-  const tabs = c.document.querySelectorAll('.os-tabs button')
-  tabs[0].dispatchEvent(new c.w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
-  assert.equal(tabs[1].getAttribute('aria-selected'), 'true')
-  for (const a of c.document.querySelectorAll('[data-artifact]')) assert(release.assets.some(r => r.browser_download_url === a.href))
-  c.dom.window.close()
-}
-const ipad = await client('es/descargas/', { platform: 'MacIntel', touch: 5, ua: 'iPad' })
-assert.equal(ipad.document.querySelectorAll('.recommended').length, 0, 'iPad no recomienda instaladores de Mac')
-ipad.w.close()
-const poisoned = await client('es/descargas/', { response: { tag_name: 'v999', assets: release.assets.map(a => ({ ...a, browser_download_url: 'https://example.com/' + a.name })) } })
-assert.equal(poisoned.document.querySelector('#dl-version').textContent, release.tag_name.slice(1))
-assert([...poisoned.document.querySelectorAll('[data-artifact]')].every(a => a.href.startsWith('https://github.com/Yiku21/kywai/')))
-poisoned.w.close()
-const home = await client('es/')
-assert.equal(home.fetches, 0, 'las páginas de contenido no consultan las releases')
-assert.equal(new URL(home.document.querySelector('#hero-dl').href).pathname, '/es/descargas/')
-assert.equal(home.document.querySelectorAll('.orbit-trigger').length, 0, 'el logo de la portada ya no tiene etiquetas que orbiten')
-home.w.close()
-// El relato (relato.mjs/relato.js) salió de la portada con la portada de un solo mensaje; su prueba de scroll se fue con él.
-// Portada cinemática: el scroll mueve el hero (--hp) y el logo (--lp); con movimiento reducido no hay nada animado.
-const cineJs = readFileSync(join(root, 'assets/cine.js'), 'utf8')
-async function cine(route, { reducido = false } = {}) {
-  const dom = new JSDOM(readFileSync(join(root, 'dist', route, 'index.html'), 'utf8'), { url: origin + '/' + route, runScripts: 'outside-only', pretendToBeVisual: true })
-  const w = dom.window, st = w.document.getElementById('logo-stage'), hero = w.document.querySelector('.hero-centro')
-  const ALTO = 1900, SPAN = ALTO - w.innerHeight
-  let y = 0
-  Object.defineProperty(w, 'scrollY', { get: () => y, configurable: true })
-  if (st) st.getBoundingClientRect = () => ({ top: -y + 800, height: ALTO })
-  if (reducido) w.matchMedia = () => ({ matches: true })
-  w.eval(cineJs)
-  const ir = async n => { y = n; w.dispatchEvent(new w.Event('scroll')); await new Promise(r => w.requestAnimationFrame(() => r())) }
-  return { w, st, hero, ir, SPAN }
-}
-{
-  const c = await cine('es/')
-  assert(c.w.document.documentElement.classList.contains('cine'), 'con movimiento normal la portada se anima')
-  assert.equal(c.st, null, 'la portada de un solo mensaje ya no tiene el logo que se acerca')
-  assert.equal(c.hero.style.getPropertyValue('--hp'), '0.0000', 'arriba del todo el hero está entero')
-  await c.ir(0.375 * c.w.innerHeight); assert(Math.abs(parseFloat(c.hero.style.getPropertyValue('--hp')) - 0.5) < 0.001, 'a media salida el hero va por la mitad')
-  await c.ir(2 * c.w.innerHeight); assert.equal(c.hero.style.getPropertyValue('--hp'), '1.0000', 'pasado el hero, ya se fue')
-  await new Promise(r => c.w.requestAnimationFrame(() => c.w.requestAnimationFrame(() => r())))
-  assert(c.w.document.documentElement.classList.contains('cine-lista'), 'la inercia se activa tras el primer fotograma')
-  c.w.close()
-  const q = await cine('es/', { reducido: true })
-  assert(!q.w.document.documentElement.classList.contains('cine'), 'con movimiento reducido no hay animación')
-  assert.equal(q.hero.style.getPropertyValue('--hp'), '')
-  q.w.close()
-}
+// Descargas, portada y actualizaciones son páginas rediseñadas (rediseno.mjs): no usan site.js, cine.js ni escenas.js.
+// Sus descargas se comprueban arriba (enlaces de la Release); el tema oscuro y el fondo los ponen ellas mismas.
 // Escenas de scroll del resto de la web (escenas.js): el scroll elige pestaña, diapositiva o hito; con movimiento reducido o pantalla baja no se anima.
 const escenasJs = readFileSync(join(root, 'assets/escenas.js'), 'utf8')
 async function escenas(route, { reducido = false, baja = true } = {}) {
@@ -232,16 +196,8 @@ async function escenas(route, { reducido = false, baja = true } = {}) {
   d.w.close()
 
 
-  const u = await escenas('es/actualizaciones/'), ue = u.els[0], hitos = [...ue.querySelectorAll(':scope > li')]
-  await u.ir(ue, 0); assert.equal(hitos.filter(h => h.classList.contains('ya')).length, 0, 'actualizaciones: al principio no hay hitos encendidos')
-  await u.ir(ue, 0.5); const medio = hitos.filter(h => h.classList.contains('ya')).length
-  assert(medio > 0 && medio < hitos.length, 'actualizaciones: a mitad hay hitos encendidos y apagados')
-  assert(hitos.slice(0, medio).every(h => h.classList.contains('ya')), 'actualizaciones: se encienden en orden')
-  await u.ir(ue, 1); assert.equal(hitos.filter(h => h.classList.contains('ya')).length, hitos.length, 'actualizaciones: al final están todos')
-  u.w.close()
-
   // Movimiento reducido y pantallas bajas: nada de sticky ni animación; la página queda como siempre.
-  for (const ruta of ['es/como-funciona/', 'es/dispositivos/', 'es/actualizaciones/']) {
+  for (const ruta of ['es/como-funciona/', 'es/dispositivos/']) {
     const q = await escenas(ruta, { reducido: true })
     assert(q.els.every(x => !x.classList.contains('escena-anim') && x.style.getPropertyValue('--p') === ''), ruta + ': con movimiento reducido no hay animación')
     q.w.close()

@@ -1,0 +1,181 @@
+<!-- Plantilla de la página nueva. Textos en rediseno/textos/<idioma>.json (ver rediseno.mjs). -->
+<style>
+/* Centro de ayuda: buscador grande, casos, temas, errores frecuentes y contacto. Scroll normal. */
+.ay-head { padding: 70px 0 40px; text-align: center; }
+.ay-head h1 { margin-top: 20px; font-size: clamp(44px, 6vw, 76px); }
+.ay-head .lead { margin: 16px auto 0; }
+.ay-busca { position: relative; z-index: 20; max-width: 680px; margin: 34px auto 0; text-align: left; }
+.ay-busca label { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 12px 0 20px; border-radius: 18px; background: rgba(19,20,24,.95); border: 1px solid var(--line-2); box-shadow: 0 30px 80px -30px rgba(227,154,98,.35); }
+.ay-busca label:focus-within { border-color: rgba(227,154,98,.6); }
+.ay-busca svg { width: 20px; height: 20px; color: var(--dim); flex: none; }
+.ay-busca input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: var(--fg); font: inherit; font-size: 17px; }
+.ay-busca kbd { font: 500 12px ui-monospace, Menlo, monospace; color: var(--dim); border: 1px solid var(--line-2); border-radius: 6px; padding: 3px 7px; }
+.resultados { position: absolute; left: 0; right: 0; top: 68px; z-index: 10; padding: 8px; border-radius: 16px; background: #15171b; border: 1px solid var(--line-2); box-shadow: 0 30px 80px -20px #000; display: none; max-height: 380px; overflow: auto; }
+.resultados.on { display: block; }
+.resultados a { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; }
+.resultados a:hover, .resultados a.sel { background: rgba(227,154,98,.08); }
+.resultados b { font-size: 14.5px; font-weight: 600; }
+.resultados span { font-size: 13px; color: var(--dim); }
+.resultados small { font-size: 11.5px; color: var(--acento); }
+.resultados p { margin: 8px 12px; color: var(--dim); font-size: 14px; }
+.ay-pop { margin-top: 16px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: 13.5px; color: var(--dim); }
+.ay-pop button { border: 1px solid var(--line-2); background: rgba(19,20,24,.7); color: var(--muted); font: inherit; padding: 6px 12px; border-radius: 99px; cursor: pointer; }
+.ay-pop button:hover { border-color: rgba(227,154,98,.5); color: var(--fg); }
+
+.ay-sec { padding: 40px 0; }
+.ay-sec > .wrap > h2 { font-size: clamp(32px, 3.6vw, 44px); }
+.ay-sec > .wrap > .lead { margin-top: 10px; }
+.casos { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.caso { padding: 24px; display: grid; grid-template-columns: 56px 1fr; gap: 18px; align-items: start; }
+.caso .ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: rgba(227,154,98,.1); border: 1px solid rgba(227,154,98,.3); color: var(--acento); }
+.caso .ico svg { width: 28px; height: 28px; }
+.caso h3 { margin: 0; font: 400 28px/1.1 var(--serif); }
+.caso p { margin: 8px 0 14px; color: var(--muted); font-size: 15px; }
+.caso .enl { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
+.caso .enl a { color: var(--acento); }
+
+.temas { margin-top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.tema { padding: 22px; }
+.tema header { display: flex; align-items: center; gap: 12px; }
+.tema header svg { width: 22px; height: 22px; color: var(--acento); }
+.tema h3 { margin: 0; font-size: 17px; }
+.tema ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 2px; }
+.tema li a { display: block; padding: 7px 0; color: var(--muted); font-size: 14.5px; border-bottom: 1px solid var(--line); }
+.tema li:last-child a { border-bottom: 0; }
+.tema li a:hover { color: var(--fg); }
+
+.errores { margin-top: 26px; display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+.err-lista { display: grid; gap: 8px; align-content: start; }
+.err-lista button { text-align: left; border: 1px solid var(--line); background: rgba(19,20,24,.7); color: var(--muted); font: inherit; font-size: 14.5px; padding: 14px 16px; border-radius: 14px; cursor: pointer; transition: border-color .25s, background .25s, color .25s; }
+.err-lista button[aria-selected="true"] { border-color: rgba(227,154,98,.5); background: rgba(227,154,98,.08); color: var(--fg); }
+.err-panel { padding: 26px 28px; }
+.err-panel .dice { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 9px; background: rgba(255,107,107,.08); border: 1px solid rgba(255,107,107,.3); color: #ff9b9b; font: 13px ui-monospace, Menlo, monospace; }
+.err-panel h3 { margin: 16px 0 10px; font: 400 30px/1.1 var(--serif); }
+.err-panel ol { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 8px; font-size: 15.5px; line-height: 1.55; }
+.err-panel .ok { margin-top: 18px; display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--ok); }
+
+.contacto { margin-top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.contacto .card { padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+.contacto h3 { margin: 0; font-size: 17px; }
+.contacto p { margin: 0 0 8px; color: var(--muted); font-size: 14.5px; flex: 1; }
+.contacto .etq { align-self: flex-start; font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 99px; border: 1px solid rgba(227,154,98,.45); color: var(--acento); }
+.apoya { margin-top: 16px; padding: 22px 26px; display: flex; align-items: center; gap: 20px; justify-content: space-between; flex-wrap: wrap; }
+.apoya h3 { margin: 0; font: 400 26px/1.1 var(--serif); }
+.apoya p { margin: 6px 0 0; color: var(--muted); font-size: 14.5px; }
+.apoya .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 960px) { .casos, .errores { grid-template-columns: 1fr; } .temas, .contacto { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .temas, .contacto { grid-template-columns: 1fr; } }
+</style>
+<main>
+<section class="ay-head" data-fondo="curvas"><div class="wrap">
+  <span class="pill entra" style="--d:0s"><i></i>{{t:ayuda.os}}</span>
+  <h1 class="palabras">{{t:ayuda.ot}}</h1>
+  <p class="lead entra" style="--d:.4s">{{t:ayuda.ou}}</p>
+  <div class="ay-busca entra" style="--d:.6s">
+    <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="ay-q" type="search" placeholder="{{t:ayuda.ov}}" aria-label="{{t:ayuda.ow}}" autocomplete="off" aria-controls="resultados"><kbd>/</kbd></label>
+    <div class="resultados" id="resultados" role="listbox"></div>
+  </div>
+  <div class="ay-pop entra" style="--d:.8s"><span>{{t:ayuda.ox}}</span><button type="button">{{t:ayuda.oy}}</button><button type="button">{{t:ayuda.oz}}</button><button type="button">{{t:ayuda.p0}}</button><button type="button">{{t:ayuda.p1}}</button><button type="button">{{t:ayuda.p2}}</button></div>
+</div></section>
+
+<section class="ay-sec" data-fondo="calma"><div class="wrap">
+  <h2>{{t:ayuda.p3}}</h2>
+  <div class="casos">
+    <article class="caso card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><div><h3>{{t:ayuda.p4}}</h3><p>{{t:ayuda.p5}}</p><div class="enl">{{t:ayuda.p6}}</div></div></article>
+    <article class="caso card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5-1.5A4.5 4.5 0 0 0 7 18z"/></svg></div><div><h3>{{t:ayuda.p7}}</h3><p>{{t:ayuda.p8}}</p><div class="enl">{{t:ayuda.p9}}</div></div></article>
+  </div>
+</div></section>
+
+<section class="ay-sec" id="temas" data-fondo="corriente"><div class="wrap">
+  <h2>{{t:ayuda.pa}}</h2>
+  <div class="temas" id="temas-g"></div>
+</div></section>
+
+<section class="ay-sec" data-fondo="ondas"><div class="wrap">
+  <h2>{{t:ayuda.pb}}</h2>
+  <p class="lead">{{t:ayuda.pc}}</p>
+  <div class="errores">
+    <div class="err-lista" role="tablist" aria-label="{{t:ayuda.pd}}" id="err-lista"></div>
+    <div class="err-panel card" role="tabpanel" id="err-panel"></div>
+  </div>
+</div></section>
+
+<section class="ay-sec" data-fondo="calma"><div class="wrap">
+  <h2>{{t:ayuda.pe}}</h2>
+  <div class="contacto">
+    <div class="card"><span class="etq">{{t:ayuda.p7}}</span><h3>{{t:ayuda.pf}}</h3><p>{{t:ayuda.pg}}</p><a class="btn" href="precios.html">{{t:ayuda.ph}}</a></div>
+    <div class="card"><h3>{{t:ayuda.pi}}</h3><p>{{t:ayuda.pj}}</p><a class="btn" href="{{url:guias}}">{{t:ayuda.pk}}</a></div>
+    <div class="card"><h3>{{t:ayuda.pl}}</h3><p>{{t:ayuda.pm}}</p><a class="btn" href="actualizaciones.html">{{t:ayuda.pn}}</a></div>
+  </div>
+  <div class="apoya card"><div><h3>{{t:ayuda.po}}</h3><p>{{t:ayuda.pp}}</p></div><div class="btns">{{t:ayuda.pq}}</div></div>
+</div></section>
+</main>
+<script>
+(() => {
+const { $, $$ } = window.kywai;
+const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+/* Artículos de ejemplo. Cada uno: tema, título y respuesta corta. */
+const TEMAS = [
+  [__T("ayuda.pr"), I('<path d="M5 12h14M13 6l6 6-6 6"/>'), [
+    [__T("ayuda.oy"), __T("ayuda.ps")],
+    [__T("ayuda.pt"), __T("ayuda.pu")],
+    [__T("ayuda.pv"), __T("ayuda.pw")]]],
+  [__T("ayuda.px"), I('<circle cx="12" cy="6" r="2.6"/><circle cx="5" cy="17" r="2.6"/><circle cx="19" cy="17" r="2.6"/><path d="M10.6 8.2L6.4 14.6M13.4 8.2l4.2 6.4"/>'), [
+    [__T("ayuda.oz"), __T("ayuda.py")],
+    [__T("ayuda.pz"), __T("ayuda.q0")],
+    [__T("ayuda.q1"), __T("ayuda.q2")]]],
+  [__T("ayuda.q3"), I('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2.5h6.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>'), [
+    [__T("ayuda.q4"), __T("ayuda.q5")],
+    [__T("ayuda.q6"), __T("ayuda.q7")],
+    [__T("ayuda.q8"), __T("ayuda.q9")]]],
+  [__T("ayuda.qa"), I('<path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/>'), [
+    [__T("ayuda.qb"), __T("ayuda.qc")],
+    [__T("ayuda.qd"), __T("ayuda.qe")],
+    [__T("ayuda.qf"), __T("ayuda.qg")]]],
+  [__T("ayuda.qh"), I('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'), [
+    [__T("ayuda.qi"), __T("ayuda.qj")],
+    [__T("ayuda.qk"), __T("ayuda.ql")],
+    [__T("ayuda.qm"), __T("ayuda.qn")]]],
+  [__T("ayuda.qo"), I('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>'), [
+    [__T("ayuda.qp"), __T("ayuda.qq")],
+    [__T("ayuda.qr"), __T("ayuda.qs")],
+    [__T("ayuda.qt"), __T("ayuda.qu")]]],
+];
+const ERRORES = [
+  [__T("ayuda.qv"), __T("ayuda.qw"), __T("ayuda.qx"), [__T("ayuda.qy"), __T("ayuda.qz"), __T("ayuda.r0")]],
+  [__T("ayuda.r1"), __T("ayuda.r2"), __T("ayuda.r3"), [__T("ayuda.r4"), __T("ayuda.r5"), __T("ayuda.r6")]],
+  [__T("ayuda.r7"), __T("ayuda.r8"), __T("ayuda.r9"), [__T("ayuda.ra"), __T("ayuda.rb"), __T("ayuda.rc")]],
+  [__T("ayuda.rd"), __T("ayuda.re"), __T("ayuda.rf"), [__T("ayuda.rg"), __T("ayuda.rh"), __T("ayuda.ri")]],
+];
+const todos = TEMAS.flatMap(([t, , a]) => a.map(([h, p]) => ({ t, h, p })));
+$('#temas-g').innerHTML = TEMAS.map(([t, ico, a]) => `<article class="tema card"><header>${ico}<h3>${t}</h3></header><ul>${a.map(([h]) => `<li><a href="#temas" data-h="${h}">${h}</a></li>`).join('')}</ul></article>`).join('');
+
+/* Buscador con resultados al momento; ↑ ↓ para moverte, Intro para abrir. */
+const q = $('#ay-q'), res = $('#resultados'); let sel = 0, vistos = [];
+const busca = () => {
+  const v = q.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (!v) { res.classList.remove('on'); return; }
+  const n = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  vistos = todos.filter(a => n(a.h + ' ' + a.p + ' ' + a.t).includes(v)).slice(0, 6); sel = 0;
+  res.innerHTML = vistos.length ? vistos.map((a, i) => `<a href="#temas" role="option" class="${i ? '' : 'sel'}"><small>${a.t}</small><b>${a.h}</b><span>${a.p}</span></a>`).join('') : __T("ayuda.rj");
+  res.classList.add('on');
+};
+q.addEventListener('input', busca);
+q.addEventListener('keydown', e => { const as = $$('a', res); if (!as.length) return;
+  if (e.key === __T("ayuda.rk") || e.key === __T("ayuda.rl")) { e.preventDefault(); sel = (sel + (e.key === __T("ayuda.rk") ? 1 : -1) + as.length) % as.length; as.forEach((a, i) => a.classList.toggle('sel', i === sel)); }
+  if (e.key === __T("ayuda.rm")) { e.preventDefault(); as[sel].click(); } if (e.key === __T("ayuda.rn")) res.classList.remove('on'); });
+document.addEventListener('click', e => { if (!e.target.closest('.ay-busca')) res.classList.remove('on'); });
+addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+$$(__T("ayuda.ro")).forEach(b => b.addEventListener('click', () => { q.value = b.textContent.replace(__T("ayuda.oy"), __T("ayuda.rp")); q.focus(); busca(); }));
+
+/* Errores frecuentes: eliges uno y sale cómo arreglarlo. */
+const lista = $('#err-lista'), panel = $('#err-panel');
+lista.innerHTML = ERRORES.map(([t], i) => `<button type="button" role="tab" aria-selected="${!i}">${t}</button>`).join('');
+const ve = i => { const [, dice, h, pasos] = ERRORES[i]; $$('button', lista).forEach((b, k) => b.setAttribute('aria-selected', k === i));
+  panel.innerHTML = `<span class="dice">${dice}</span><h3>${h}</h3><ol>${pasos.map(p => `<li>${p}</li>`).join('')}</ol><p class="ok">${I('<path d="M5 12.5l4.5 4.5L19 7.5"/>').replace(__T("ayuda.rq"), __T("ayuda.rr"))}${__T("ayuda.rs")}</p>`;
+  panel.animate([{ opacity: 0, transform: __T("ayuda.rt") }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' }); };
+$$('button', lista).forEach((b, i) => b.addEventListener('click', () => ve(i)));
+ve(0);
+})();
+</script>

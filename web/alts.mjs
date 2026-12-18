@@ -38,7 +38,7 @@ export function crearAlts({ peluches, agentes, composio, modeloLocal }) {
   return function rellenarAlts(html, lang) {
     const P = PLANTILLAS[lang], E = ESCENAS[lang]
     return html.replace(/<img\b[^>]*\balt=""[^>]*>/g, etiqueta => {
-      const src = (etiqueta.match(/\bsrc="([^"]+)"/)?.[1] || '').replace(/\?.*$/, '').replace(/^(\.\.\/)+/, '')
+      const src = (etiqueta.match(/\bsrc="([^"]+)"/)?.[1] || '').replace(/\?.*$/, '').replace(/^(\.\.\/)+/, '').replace(/^assets\/rediseno\//, 'assets/')
       const [, carpeta, id] = src.match(/^assets\/([^/]+)\/([^/]+?)\.\w+$/) || []
       let alt = ''
       if (src === 'assets/kywai-simbolo.svg') alt = P.logo.replace('%n', 'kywai')
