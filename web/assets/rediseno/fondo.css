@@ -1,0 +1,14 @@
+/* Fondo de curvas de nivel (campo.js) en las páginas que aún usan site.css. En el tema claro se queda el fondo liso. */
+#campo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; display: block; pointer-events: none; }
+#luz { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: radial-gradient(900px 520px at 50% -10%, rgba(227,154,98,.12), transparent 70%); }
+html:not([data-theme="light"]) { background: #0a0b0d; }
+html:not([data-theme="light"]) body { background: transparent; }
+html[data-theme="light"] #campo, html[data-theme="light"] #luz { display: none; }
+#luz::before, #luz::after { content: ""; position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(40px); }
+#luz::before { left: -20vmax; top: -30vmax; background: radial-gradient(closest-side, rgba(227,154,98,.16), transparent); animation: deriva1 38s ease-in-out infinite alternate; }
+#luz::after { right: -25vmax; top: 10vmax; background: radial-gradient(closest-side, rgba(196,110,58,.12), transparent); animation: deriva2 46s ease-in-out infinite alternate; }
+@keyframes deriva1 { to { transform: translate(30vmax, 25vmax); } }
+@keyframes deriva2 { to { transform: translate(-28vmax, 30vmax); } }
+@media (prefers-reduced-motion: reduce) { #luz::before, #luz::after { animation: none; } }
+/* Las órbitas de conectores se salían por la derecha en el móvil. */
+main { overflow-x: clip; }

@@ -1,0 +1,478 @@
+<!-- Plantilla de la página nueva. Textos en rediseno/textos/<idioma>.json (ver rediseno.mjs). -->
+<style>
+/* Cabecera: titular y los seis capítulos */
+.f-head { text-align: center; }
+.f-head h1 { max-width: 980px; margin: 22px auto 0; }
+.f-head .lead { margin: 20px auto 0; }
+.capitulos { margin: 48px auto 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; max-width: 1060px; }
+.capitulos a { display: grid; gap: 10px; justify-items: center; padding: 18px 10px 16px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,.02); font-size: 14px; color: var(--muted); line-height: 1.3; transition: border-color .25s, background .25s, transform .25s, color .25s; }
+.capitulos a:hover { border-color: var(--line-2); background: rgba(255,255,255,.05); color: var(--fg); transform: translateY(-3px); }
+.capitulos svg { width: 26px; height: 26px; color: var(--acento); }
+
+/* Cada capítulo: texto a un lado, escena viva al otro */
+.cap { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+.cap.al-reves { grid-template-columns: 7fr 5fr; }
+.cap.al-reves .texto { order: 2; }
+.mas { grid-column: 1 / -1; order: 3; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: -10px; }
+.mas-i { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: rgba(14,15,18,.55); transition: border-color .25s, background .25s; }
+.mas-i:hover { border-color: var(--acento-borde); background: rgba(227,154,98,.05); }
+.mas-i svg { flex: none; width: 34px; height: 34px; padding: 7px; border-radius: 10px; color: var(--acento); background: var(--acento-suave); }
+.mas-i b { display: block; font-size: 14.5px; font-weight: 600; color: var(--fg); }
+.mas-i span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--dim); }
+@media (max-width: 1000px) { .mas { grid-template-columns: 1fr 1fr; margin-top: 0; } }
+@media (max-width: 560px) { .mas { grid-template-columns: 1fr; } }
+
+.texto h2 { font-size: clamp(38px, 4.4vw, 58px); }
+.texto .lead { margin-top: 18px; }
+.texto ul { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 12px; }
+.texto li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; color: var(--muted); font-size: 15.5px; line-height: 1.45; }
+.texto li::before { content: ""; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; background: var(--acento-suave); -webkit-mask: none; box-shadow: inset 0 0 0 1px var(--acento-borde); }
+.texto li b { color: var(--fg); font-weight: 600; }
+.escena { position: relative; height: 470px; border-radius: 24px; border: 1px solid var(--line-2); background: linear-gradient(180deg, rgba(22,24,29,.92), rgba(13,14,17,.92)); box-shadow: 0 50px 120px -50px var(--acento-sombra), 0 30px 80px -30px #000; overflow: hidden; }
+.escena .barra { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+.escena .barra i { width: 10px; height: 10px; border-radius: 50%; background: #2a2c31; }
+.escena .barra span { margin-left: 8px; }
+.ag-ico { width: 26px; height: 26px; border-radius: 7px; background: #fff; padding: 4px; flex: none; }
+.ag-ico.k { background: #0d0e11; padding: 3px; border: 1px solid var(--line-2); }
+
+/* 1 · Equipo: el encargo se parte en piezas */
+.eq-pide { position: absolute; left: 50%; top: 62px; transform: translateX(-50%); width: 78%; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-radius: 14px; background: #0d0e11; border: 1px solid var(--line-2); font-size: 14.5px; }
+.eq-pide .txt { flex: 1; min-height: 1.4em; }
+.eq-pide .txt::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--acento); animation: cursor 1s steps(1) infinite; }
+@keyframes cursor { 50% { opacity: 0; } }
+.eq-pide .env { padding: 6px 12px; border-radius: 9px; background: var(--claro); color: #1a1008; font-size: 13px; font-weight: 600; }
+.eq-coord { position: absolute; left: 50%; top: 136px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; border-radius: 99px; background: rgba(30,31,36,.95); border: 1px solid var(--line-2); font-size: 13.5px; color: var(--muted); opacity: 0; transition: opacity .4s; white-space: nowrap; }
+.eq-coord.on { opacity: 1; }
+.eq-cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.eq-cables path { fill: none; stroke: rgba(255,255,255,.1); stroke-width: 1.5; }
+.eq-cables .viaje { stroke: var(--c); stroke-width: 2; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset .9s ease; }
+.eq-cables .viaje.on { stroke-dashoffset: 0; }
+.eq-cols { position: absolute; left: 4%; right: 4%; bottom: 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.eq-col { padding: 12px; border-radius: 16px; background: rgba(10,11,13,.8); border: 1px solid var(--line); transition: border-color .4s, box-shadow .4s; min-height: 130px; }
+.eq-col.on { border-color: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 25%, transparent), 0 18px 40px -20px var(--c); }
+.eq-col header { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.eq-col header small { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--dim); }
+.eq-col.on header small { color: var(--c); }
+.pieza { margin-top: 10px; padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,.04); font-size: 12.5px; color: var(--muted); line-height: 1.35; opacity: 0; transform: translateY(-8px); transition: opacity .4s, transform .4s; }
+.pieza.on { opacity: 1; transform: none; }
+.pieza .bar { height: 4px; margin-top: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+.pieza .bar b { display: block; height: 100%; width: 0; background: var(--c); border-radius: 4px; }
+.pieza .ok { color: var(--ok); font-weight: 600; }
+
+/* 2 · Asistente: tu día */
+.dia { position: absolute; inset: 40px 0 0; padding: 22px 28px; display: grid; grid-template-columns: 54px 1fr; gap: 0 18px; align-content: start; }
+.dia .hora { font: 500 13px/1 ui-monospace, "SF Mono", Menlo, monospace; color: var(--dim); padding-top: 20px; text-align: right; }
+.dia .evento { position: relative; margin: 6px 0; padding: 12px 14px 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.025); opacity: .4; transition: opacity .5s, border-color .5s, background .5s; }
+.dia .evento b { display: block; font-size: 14.5px; }
+.dia .evento span { font-size: 13.5px; color: var(--dim); }
+.dia .evento.pasa { opacity: .7; }
+.dia .evento.ahora { opacity: 1; border-color: var(--acento-borde); background: var(--acento-suave); }
+.dia .dice { display: none; margin-top: 8px; padding: 8px 11px; border-radius: 12px; background: rgba(30,31,36,.96); border: 1px solid var(--line-2); font-size: 13.5px; color: var(--fg); gap: 8px; align-items: flex-start; }
+.dia .evento.ahora .dice { display: flex; animation: entra-d .45s cubic-bezier(.2,.8,.2,1); }
+.dia .dice::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: #000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='5.5' y='6' width='3' height='5' rx='1.5' fill='white'/%3E%3Crect x='11.5' y='6' width='3' height='5' rx='1.5' fill='white'/%3E%3Cpath d='M8 13.5q2 1.6 4 0' stroke='white' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / 100%; box-shadow: 0 0 0 1.5px #86b4ea; }
+@keyframes entra-d { from { opacity: 0; transform: translateY(6px); } }
+.dia .donde { margin-left: 6px; font-size: 11.5px; font-weight: 500; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line-2); color: var(--dim); vertical-align: 1px; }
+
+/* 3 · Rutinas: semana con disparos */
+.semana { position: absolute; left: 24px; right: 24px; top: 58px; height: 290px; display: grid; grid-template-columns: 44px repeat(7, 1fr); grid-template-rows: 26px repeat(6, 1fr); gap: 4px; }
+.semana .dl { font-size: 12px; color: var(--dim); text-align: center; align-self: center; }
+.semana .hl { font: 11px ui-monospace, Menlo, monospace; color: #555a63; align-self: start; }
+.semana .celda { border-radius: 6px; background: rgba(255,255,255,.025); }
+.rut { position: absolute; padding: 6px 8px; border-radius: 8px; font-size: 11.5px; line-height: 1.25; color: #1a1008; font-weight: 600; background: var(--c); opacity: .7; transition: opacity .3s, transform .3s, box-shadow .3s; overflow: hidden; }
+.rut.dispara { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent), 0 12px 30px -8px var(--c); }
+.ahora-l { position: absolute; top: 84px; height: 264px; width: 2px; background: #fff; box-shadow: 0 0 12px rgba(255,255,255,.6); opacity: .85; }
+.disparos { position: absolute; left: 24px; right: 24px; bottom: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.disparo { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(10,11,13,.8); font-size: 12.5px; color: var(--dim); transition: border-color .4s, color .4s; }
+.disparo b { display: block; color: var(--muted); font-size: 13px; margin-bottom: 2px; }
+.disparo.on { border-color: rgba(95,207,151,.5); color: var(--muted); }
+.disparo.on b { color: var(--ok); }
+
+/* 4 · Proyecto: una ventana con pestañas que cambian solas */
+.pr-tabs { display: flex; gap: 4px; padding: 6px 14px 0; border-bottom: 1px solid var(--line); }
+.pr-tabs button { border: 0; background: none; padding: 8px 12px 10px; font-size: 13.5px; color: var(--dim); cursor: pointer; border-bottom: 2px solid transparent; transition: color .25s, border-color .25s; }
+.pr-tabs button[aria-selected="true"] { color: var(--fg); border-color: var(--acento); }
+.pr-vista { position: absolute; inset: 92px 0 0; padding: 18px 20px; }
+.pr-vista > div { display: none; height: 100%; }
+.pr-vista > div.on { display: block; animation: entra-d .45s cubic-bezier(.2,.8,.2,1); }
+.pr-vista > .v-chat.on { display: grid; align-content: end; gap: 10px; }
+.v-chat p { margin: 0; max-width: 78%; padding: 9px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; }
+.v-chat .yo { justify-self: end; background: var(--claro); color: #1a1008; }
+.v-chat .ia { background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--muted); display: flex; gap: 9px; }
+.v-chat .ia img { width: 20px; height: 20px; border-radius: 5px; background: #fff; padding: 2px; flex: none; }
+.pr-vista > .tablero.on { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.tablero .col { border-radius: 14px; background: rgba(255,255,255,.025); padding: 10px; }
+.tablero h4 { margin: 0 0 8px; font-size: 12.5px; color: var(--dim); font-weight: 600; }
+.tablero .t { margin-bottom: 8px; padding: 9px 10px; border-radius: 10px; background: #17191d; border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.tablero .t small { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--dim); font-size: 11.5px; }
+.tablero .t small i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.tablero .t.mueve { animation: mueve 1.2s cubic-bezier(.3,.7,.2,1) both; }
+@keyframes mueve { from { opacity: 0; transform: translateX(-40px) rotate(-3deg); } }
+.lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.lista li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.lista li small { margin-left: auto; color: var(--dim); font-size: 12px; }
+.lista .ic { width: 30px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--acento-suave); color: var(--acento); font: 600 10.5px ui-monospace, Menlo, monospace; flex: none; }
+.lista .hecha { text-decoration: line-through; color: var(--dim); }
+.lista .chk { width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid var(--line-2); flex: none; }
+.lista .chk.si { background: var(--ok); border-color: var(--ok); }
+.mem { margin-top: 4px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--acento-borde); font-size: 13px; color: var(--muted); }
+.mem b { color: var(--acento); font-weight: 600; }
+
+/* 5 · Herramientas: kywai en el centro, servicios alrededor */
+.hub { position: absolute; inset: 40px 0 56px; }
+.hub svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hub svg line { stroke: rgba(255,255,255,.07); stroke-width: 1.5; transition: stroke .35s, stroke-width .35s; }
+.hub svg line.on { stroke: var(--acento); stroke-width: 2.2; }
+.hub .centro { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; transform: translate(-50%, -50%); border-radius: 26px; display: grid; place-items: center; background: #0d0e11; border: 1px solid var(--line-2); box-shadow: 0 0 0 10px var(--acento-suave), 0 0 60px var(--acento-sombra); }
+.hub .centro img { width: 50px; }
+.srv { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 12px; background: #15171b; border: 1px solid var(--line); font-size: 13px; color: var(--muted); white-space: nowrap; transition: border-color .35s, color .35s, box-shadow .35s, transform .35s; }
+.srv i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font: 700 11px Inter, sans-serif; font-style: normal; color: #1a1008; background: var(--c); }
+.srv.on { color: var(--fg); border-color: var(--acento-borde); box-shadow: 0 0 0 4px var(--acento-suave); transform: translate(-50%, -50%) scale(1.08); }
+.hub-tarea { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 99px; background: rgba(10,11,13,.92); border: 1px solid var(--line-2); font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+.hub-tarea b { color: var(--fg); font-weight: 600; }
+.ampl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.ampl span { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line-2); font-size: 13.5px; color: var(--muted); }
+
+/* 6 · Control: permisos, gasto y deshacer */
+.ctl { position: absolute; inset: 40px 0 0; padding: 20px; display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto 1fr; gap: 14px; }
+.permiso { padding: 16px; border-radius: 16px; background: rgba(10,11,13,.85); border: 1px solid rgba(245,194,107,.4); }
+.permiso header { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.permiso code { display: block; margin: 12px 0 8px; padding: 9px 11px; border-radius: 10px; background: #17191d; font: 12.5px ui-monospace, Menlo, monospace; color: #f5c26b; }
+.permiso p { margin: 0 0 12px; font-size: 13px; color: var(--dim); }
+.permiso .ops { display: flex; flex-wrap: wrap; gap: 6px; }
+.permiso .ops span { padding: 7px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; border: 1px solid var(--line-2); color: var(--muted); transition: background .3s, color .3s, border-color .3s; }
+.permiso .ops span.elige { background: var(--claro); color: #1a1008; border-color: transparent; }
+.permiso .res { margin: 10px 0 0; min-height: 1.4em; font-size: 13px; color: var(--ok); }
+.gasto { padding: 16px; border-radius: 16px; background: rgba(10,11,13,.85); border: 1px solid var(--line); }
+.gasto h4, .cambios h4 { margin: 0 0 12px; font-size: 13px; color: var(--dim); font-weight: 600; }
+.gasto .num { font: 400 40px/1 var(--serif); }
+.gasto .num small { font: 400 14px Inter, sans-serif; color: var(--dim); }
+.gasto .tope { height: 8px; margin: 14px 0 12px; border-radius: 8px; background: rgba(255,255,255,.07); overflow: hidden; }
+.gasto .tope b { display: block; height: 100%; width: 0; border-radius: 8px; background: var(--acento-barra); }
+.gasto .reparto { display: grid; gap: 6px; font-size: 12.5px; color: var(--dim); }
+.gasto .reparto div { display: flex; align-items: center; gap: 8px; }
+.gasto .reparto i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.gasto .reparto span { margin-left: auto; color: var(--muted); }
+.cambios { grid-column: 1 / -1; padding: 16px; border-radius: 16px; background: rgba(10,11,13,.85); border: 1px solid var(--line); }
+.cambios ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cambios li { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.03); font-size: 13px; color: var(--muted); transition: opacity .4s; }
+.cambios li small { color: var(--dim); font: 12px ui-monospace, Menlo, monospace; }
+.cambios li .d { margin-left: auto; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line-2); font-size: 12px; font-weight: 600; transition: background .3s, color .3s; }
+.cambios li.deshecho { opacity: .5; }
+.cambios li.deshecho .t { text-decoration: line-through; }
+.cambios li.deshecho .d { background: var(--claro); color: #1a1008; }
+
+/* Pronto y final */
+.pronto { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; text-align: left; }
+.pronto .card { padding: 24px; }
+.pronto h3 { margin: 12px 0 6px; font: 400 30px/1.1 var(--serif); }
+.pronto p { margin: 0; color: var(--muted); font-size: 15px; }
+.etq { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--acento-borde); color: var(--acento); }
+.final-f .ctas { margin-top: 30px; }
+
+@media (max-width: 960px) {
+  .capitulos { grid-template-columns: repeat(3, 1fr); }
+  .cap, .cap.al-reves { grid-template-columns: 1fr; gap: 28px; }
+  .cap.al-reves .texto { order: 0; }
+  .escena { height: 440px; }
+  .pronto { grid-template-columns: 1fr; }
+  .semana { grid-template-columns: 34px repeat(7, 1fr); }
+  .srv { font-size: 11px; padding: 5px 8px 5px 5px; }
+  .srv i { width: 20px; height: 20px; }
+  .ctl { grid-template-columns: 1fr; overflow: auto; }
+  .gasto { display: none; }
+  .eq-cols { left: 3%; right: 3%; gap: 6px; } .eq-col { padding: 8px; min-width: 0; } .eq-col header { font-size: 12px; gap: 5px; } .eq-col header small { display: none; } .eq-col .ag-ico { width: 20px; height: 20px; padding: 3px; } .pieza { font-size: 11px; padding: 7px; }
+  .eq-pide { width: 92%; font-size: 13px; }
+  .escena { min-width: 0; }
+}
+</style>
+<main>
+<section class="pag-head f-head" data-fondo="curvas"><div class="wrap">
+  <span class="pill entra" style="--d:0s"><i></i>{{t:funciones.8q}}</span>
+  <h1 class="palabras">{{t:funciones.8r}}</h1>
+  <p class="lead entra" style="--d:.5s">{{t:funciones.8s}}</p>
+  <nav class="capitulos entra" style="--d:.8s" aria-label="{{t:funciones.8t}}">
+    <a href="#equipo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="6" r="2.6"/><circle cx="5" cy="17" r="2.6"/><circle cx="19" cy="17" r="2.6"/><path d="M10.6 8.2L6.4 14.6M13.4 8.2l4.2 6.4M7.6 17h8.8"/></svg>{{t:funciones.8u}}</a>
+    <a href="#asistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="4"/><circle cx="12" cy="10" r="4.2"/><path d="M10 17.5h4"/></svg>{{t:funciones.8v}}</a>
+    <a href="#rutinas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>{{t:funciones.8w}}</a>
+    <a href="#proyecto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H10l2 2.5h6.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>{{t:funciones.8x}}</a>
+    <a href="#herramientas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 7V3M15 7V3M6 7h12v4a6 6 0 0 1-12 0zM12 17v4"/></svg>{{t:funciones.8y}}</a>
+    <a href="#control"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>{{t:funciones.8z}}</a>
+  </nav>
+</div></section>
+
+<section id="equipo" data-fondo="corriente"><div class="wrap cap">
+  <div class="texto">
+    <h2>{{t:funciones.90}}</h2>
+    <p class="lead">{{t:funciones.91}}</p>
+    <ul>
+      <li>{{t:funciones.92}}</li>
+      <li>{{t:funciones.93}}</li>
+      <li>{{t:funciones.94}}</li>
+    </ul>
+  </div>
+  <div class="escena" id="esc-equipo">
+    <div class="barra">{{t:funciones.95}}</div>
+    <div class="eq-pide">{{t:funciones.96}}</div>
+    <div class="eq-coord" id="eq-coord"><img class="ag-ico k" src="{{assets}}kywai-simbolo.svg" alt=""><span id="eq-plan">{{t:funciones.97}}</span></div>
+    <svg class="eq-cables" id="eq-cables" aria-hidden="true"></svg>
+    <div class="eq-cols" id="eq-cols">
+      <div class="eq-col" style="--c:var(--claude)"><header><img class="ag-ico" src="{{assets}}agentes/claude.svg" alt="">{{t:funciones.98}}<small>{{t:funciones.99}}</small></header><div class="pieza"><span></span><div class="bar"><b></b></div></div></div>
+      <div class="eq-col" style="--c:var(--codex)"><header><img class="ag-ico" src="{{assets}}agentes/codex.svg" alt="">{{t:funciones.9a}}<small>{{t:funciones.99}}</small></header><div class="pieza"><span></span><div class="bar"><b></b></div></div></div>
+      <div class="eq-col" style="--c:var(--gemini)"><header><img class="ag-ico" src="{{assets}}agentes/gemini.png" alt="">{{t:funciones.9b}}<small>{{t:funciones.99}}</small></header><div class="pieza"><span></span><div class="bar"><b></b></div></div></div>
+    </div>
+  </div>
+  <div class="mas"><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M4 6v12"/></svg><div>{{t:funciones.9c}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M6 8c6 0 8 2 8 6v6"/><circle cx="14" cy="20" r="1"/></svg><div>{{t:funciones.9d}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="4"/></svg><div>{{t:funciones.9e}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg><div>{{t:funciones.9f}}</div></div></div>
+</div></section>
+
+<section id="asistente" data-fondo="ondas"><div class="wrap cap al-reves">
+  <div class="texto">
+    <h2>{{t:funciones.9g}}</h2>
+    <p class="lead">{{t:funciones.9h}}</p>
+    <ul>
+      <li>{{t:funciones.9i}}</li>
+      <li>{{t:funciones.9j}}</li>
+      <li>{{t:funciones.9k}}</li>
+    </ul>
+  </div>
+  <div class="escena" id="esc-dia">
+    <div class="barra">{{t:funciones.9l}}</div>
+    <div class="dia" id="dia">
+      <span class="hora">08:30</span><div class="evento"><b>{{t:funciones.9m}}</b><span>{{t:funciones.9n}}</span><div class="dice">{{t:funciones.9o}}</div></div>
+      <span class="hora">10:50</span><div class="evento"><b>{{t:funciones.9p}} <span class="donde">{{t:funciones.9q}}</span></b><span>{{t:funciones.9r}}</span><div class="dice">{{t:funciones.9s}}</div></div>
+      <span class="hora">14:20</span><div class="evento"><b>{{t:funciones.9t}}</b><span>{{t:funciones.9u}}</span><div class="dice">{{t:funciones.9v}}</div></div>
+      <span class="hora">17:00</span><div class="evento"><b>{{t:funciones.9w}} <span class="donde">{{t:funciones.9x}}</span></b><span>{{t:funciones.9y}}</span><div class="dice">{{t:funciones.9z}}</div></div>
+    </div>
+  </div>
+  <div class="mas"><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><div>{{t:funciones.a0}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><div>{{t:funciones.a1}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><div>{{t:funciones.a2}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6l1-3h4l1 3M9 18l1 3h4l1-3M12 10v2l1.5 1"/></svg><div>{{t:funciones.a3}}</div></div></div>
+</div></section>
+
+<section id="rutinas" data-fondo="curvas"><div class="wrap cap">
+  <div class="texto">
+    <h2>{{t:funciones.a4}}</h2>
+    <p class="lead">{{t:funciones.a5}}</p>
+    <ul>
+      <li>{{t:funciones.a6}}</li>
+      <li>{{t:funciones.a7}}</li>
+      <li>{{t:funciones.a8}}</li>
+    </ul>
+  </div>
+  <div class="escena" id="esc-semana">
+    <div class="barra">{{t:funciones.a9}}</div>
+    <div class="semana" id="semana"></div>
+    <div class="ahora-l" id="ahora-l"></div>
+    <div class="disparos">
+      <div class="disparo">{{t:funciones.aa}}</div>
+      <div class="disparo">{{t:funciones.ab}}</div>
+      <div class="disparo">{{t:funciones.ac}}</div>
+    </div>
+  </div>
+  <div class="mas"><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 11l8-4M8 13l8 4"/></svg><div>{{t:funciones.ad}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-12 7"/></svg><div>{{t:funciones.ae}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c4 2 6 6 5 11l-3 3h-4l-3-3c-1-5 1-9 5-11z"/><circle cx="12" cy="10" r="1.6"/><path d="M9 17l-2 4M15 17l2 4"/></svg><div>{{t:funciones.af}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-5 8 5-8 5z"/><path d="M8 12.5V16c2 2 6 2 8 0v-3.5"/></svg><div>{{t:funciones.ag}}</div></div></div>
+</div></section>
+
+<section id="proyecto" data-fondo="calma"><div class="wrap cap al-reves">
+  <div class="texto">
+    <h2>{{t:funciones.ah}}</h2>
+    <p class="lead">{{t:funciones.ai}}</p>
+    <ul>
+      <li>{{t:funciones.aj}}</li>
+      <li>{{t:funciones.ak}}</li>
+      <li>{{t:funciones.al}}</li>
+    </ul>
+  </div>
+  <div class="escena" id="esc-proy">
+    <div class="barra">{{t:funciones.am}}</div>
+    <div class="pr-tabs" role="tablist" aria-label="{{t:funciones.an}}" id="pr-tabs">
+      <button type="button" role="tab" aria-selected="true">{{t:funciones.ao}}</button><button type="button" role="tab" aria-selected="false">{{t:funciones.ap}}</button><button type="button" role="tab" aria-selected="false">{{t:funciones.aq}}</button><button type="button" role="tab" aria-selected="false">{{t:funciones.ar}}</button>
+    </div>
+    <div class="pr-vista" id="pr-vista">
+      <div class="v-chat on">
+        <p class="yo">{{t:funciones.as}}</p>
+        <p class="ia"><img src="{{assets}}agentes/claude.svg" alt=""><span>{{t:funciones.at}}</span></p>
+        <p class="yo">{{t:funciones.au}}</p>
+        <div class="mem">{{t:funciones.av}}</div>
+      </div>
+      <div class="tablero">
+        <div class="col"><h4>{{t:funciones.aw}}</h4><div class="t">{{t:funciones.ax}}</div><div class="t">{{t:funciones.ay}}</div></div>
+        <div class="col"><h4>{{t:funciones.az}}</h4><div class="t mueve">{{t:funciones.b0}}</div></div>
+        <div class="col"><h4>{{t:funciones.b1}}</h4><div class="t">{{t:funciones.b2}}</div><div class="t">{{t:funciones.b3}}</div></div>
+      </div>
+      <div><ul class="lista">
+        <li>{{t:funciones.b4}}</li>
+        <li>{{t:funciones.b5}}</li>
+        <li>{{t:funciones.b6}}</li>
+        <li>{{t:funciones.b7}}</li>
+        <li>{{t:funciones.b8}}</li>
+      </ul></div>
+      <div><ul class="lista">
+        <li>{{t:funciones.b9}}</li>
+        <li>{{t:funciones.ba}}</li>
+        <li>{{t:funciones.bb}}</li>
+        <li>{{t:funciones.bc}}</li>
+        <li>{{t:funciones.bd}}</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="mas"><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><div>{{t:funciones.be}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><div>{{t:funciones.bf}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><div>{{t:funciones.bg}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/></svg><div>{{t:funciones.bh}}</div></div></div>
+</div></section>
+
+<section id="herramientas" data-fondo="corriente"><div class="wrap cap">
+  <div class="texto">
+    <h2>{{t:funciones.bi}}</h2>
+    <p class="lead">{{t:funciones.bj}}</p>
+    <ul>
+      <li>{{t:funciones.bk}}</li>
+      <li>{{t:funciones.bl}}</li>
+    </ul>
+    <div class="ampl">{{t:funciones.bm}}</div>
+  </div>
+  <div class="escena" id="esc-hub">
+    <div class="barra">{{t:funciones.bn}}</div>
+    <div class="hub" id="hub"><svg id="hub-svg" aria-hidden="true"></svg><div class="centro"><img src="{{assets}}kywai-simbolo.svg" alt="{{t:funciones.bo}}"></div></div>
+    <div class="hub-tarea" id="hub-tarea"><img class="ag-ico" src="{{assets}}agentes/codex.svg" alt="" style="width:22px;height:22px"><span>{{t:funciones.bp}} <b>{{t:funciones.bq}}</b></span></div>
+  </div>
+  <div class="mas"><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><div>{{t:funciones.br}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><div>{{t:funciones.bs}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16"/><path d="M10 14h4"/></svg><div>{{t:funciones.bt}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="12" r="2"/><path d="M6 17v3M18 17v3"/></svg><div>{{t:funciones.bu}}</div></div></div>
+</div></section>
+
+<section id="control" data-fondo="ondas"><div class="wrap cap al-reves">
+  <div class="texto">
+    <h2>{{t:funciones.bv}}</h2>
+    <p class="lead">{{t:funciones.bw}}</p>
+    <ul>
+      <li>{{t:funciones.bx}}</li>
+      <li>{{t:funciones.by}}</li>
+      <li>{{t:funciones.bz}}</li>
+    </ul>
+  </div>
+  <div class="escena" id="esc-ctl">
+    <div class="barra">{{t:funciones.c0}}</div>
+    <div class="ctl">
+      <div class="permiso"><header><img class="ag-ico" src="{{assets}}agentes/codex.svg" alt="">{{t:funciones.c1}}</header><code>{{t:funciones.c2}}</code><p>{{t:funciones.c3}}</p>
+        <div class="ops" id="ctl-ops">{{t:funciones.c4}}</div><p class="res" id="ctl-res"></p></div>
+      <div class="gasto"><h4>{{t:funciones.c5}}</h4><div class="num" id="ctl-num">{{t:funciones.c6}}</div><div class="tope"><b id="ctl-tope"></b></div>
+        <div class="reparto"><div>{{t:funciones.c7}}</div><div>{{t:funciones.c8}}</div><div>{{t:funciones.c9}}</div></div></div>
+      <div class="cambios"><h4>{{t:funciones.ca}}</h4><ul id="ctl-cambios">
+        <li>{{t:funciones.cb}}</li>
+        <li>{{t:funciones.cc}}</li>
+        <li>{{t:funciones.cd}}</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="mas"><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><div>{{t:funciones.ce}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="14" r="4"/><path d="M11 11l8-8M16 6l2 2"/></svg><div>{{t:funciones.cf}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div>{{t:funciones.cg}}</div></div><div class="mas-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg><div>{{t:funciones.ch}}</div></div></div>
+</div></section>
+
+<section class="final final-f" data-fondo="curvas"><div class="halo"></div><div class="wrap">
+  <h2>{{t:funciones.ci}}</h2>
+  <p>{{t:funciones.cj}}</p>
+  <div class="ctas">{{t:funciones.ck}}</div>
+  <div class="pronto">
+    <div class="card"><h3>{{t:funciones.cl}}</h3><p>{{t:funciones.cm}}</p></div>
+    <div class="card"><span class="etq">{{t:funciones.cn}}</span><h3>{{t:funciones.co}}</h3><p>{{t:funciones.cp}}</p></div>
+  </div>
+</div></section>
+</main>
+<script>
+(() => {
+const { $, $$, QUIETO, espera, escena } = window.kywai;
+/* Cada escena empieza al verse y se repite mientras sigue a la vista. */
+const enBucle = (el, fn) => { let vis = false, corre = false; new IntersectionObserver(async ([e]) => { vis = e.isIntersecting; if (!vis || corre) return; corre = true; while (vis) await fn(); corre = false; }, { threshold: .35 }).observe(el); };
+
+/* 1 · Equipo */
+{
+  const esc = $('#esc-equipo'), txt = $('#eq-txt'), coord = $('#eq-coord'), plan = $('#eq-plan'), svg = $('#eq-cables'), cols = $$('.eq-col', esc);
+  const ENC = [
+    { pide: __T("funciones.cq"), piezas: [__T("funciones.cr"), __T("funciones.cs"), __T("funciones.ct")] },
+    { pide: __T("funciones.cu"), piezas: [__T("funciones.cv"), __T("funciones.cw"), __T("funciones.cx")] },
+    { pide: __T("funciones.cy"), piezas: [__T("funciones.cz"), __T("funciones.d0"), __T("funciones.d1")] },
+  ];
+  const cables = () => { const a = esc.getBoundingClientRect(), c = coord.getBoundingClientRect(), x0 = c.left - a.left + c.width / 2, y0 = c.bottom - a.top;
+    svg.innerHTML = cols.map(col => { const r = col.getBoundingClientRect(), x = r.left - a.left + r.width / 2, y = r.top - a.top; const d = `M${x0} ${y0} C${x0} ${y0 + 40} ${x} ${y - 40} ${x} ${y}`; return `<path d="${d}${__T("funciones.d2")}${d}" pathLength="1" style="--c:${getComputedStyle(col).getPropertyValue('--c')}"/>`; }).join(''); };
+  new ResizeObserver(cables).observe(esc);
+  let n = 0;
+  enBucle(esc, async () => {
+    const e = ENC[n++ % ENC.length];
+    cols.forEach(c => { c.classList.remove('on'); $('small', c).textContent = __T("funciones.99"); const pz = $('.pieza', c); pz.classList.remove('on'); $('b', pz).style.width = '0'; });
+    coord.classList.remove('on'); $$('.viaje', svg).forEach(v => v.classList.remove('on')); txt.textContent = '';
+    for (let i = 1; i <= e.pide.length; i++) { txt.textContent = e.pide.slice(0, i); await espera(QUIETO ? 0 : 38); }
+    await espera(500); plan.textContent = __T("funciones.d3"); coord.classList.add('on'); cables(); await espera(700);
+    const vs = $$('.viaje', svg);
+    for (let i = 0; i < 3; i++) { vs[i].classList.add('on'); await espera(260); const c = cols[i], pz = $('.pieza', c); $('span', pz).textContent = e.piezas[i]; pz.classList.add('on'); c.classList.add('on'); $('small', c).textContent = __T("funciones.d4"); }
+    const vel = [.9, 1.25, .75], v = [0, 0, 0];
+    while (v.some(x => x < 100)) { await espera(60); v.forEach((x, i) => { if (x >= 100) return; v[i] = Math.min(100, x + vel[i] * 2.2); const c = cols[i]; $(__T("funciones.d5"), c).style.width = v[i] + '%'; if (v[i] >= 100) { $('small', c).textContent = __T("funciones.b1"); $('span', $('.pieza', c)).innerHTML = e.piezas[i] + __T("funciones.d6"); } }); }
+    plan.textContent = __T("funciones.d7"); await espera(3200);
+  });
+}
+
+/* 2 · El día del asistente */
+{
+  const esc = $('#esc-dia'), ev = $$('.evento', esc);
+  enBucle(esc, async () => {
+    for (let i = 0; i < ev.length; i++) { ev.forEach((e, k) => { e.classList.toggle('pasa', k < i); e.classList.toggle('ahora', k === i); }); await espera(3000); }
+    ev.forEach(e => e.classList.remove('ahora', 'pasa')); await espera(500);
+  });
+}
+
+/* 3 · Rutinas: una línea de «ahora» recorre la semana y las rutinas se disparan al pasar */
+{
+  const esc = $('#esc-semana'), sem = $('#semana'), linea = $('#ahora-l'), disp = $$('.disparo', esc);
+  const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'], HORAS = ['08', '10', '12', '14', '16', '18'];
+  sem.innerHTML = '<span></span>' + DIAS.map(d => `<span class="dl">${d}</span>`).join('') + HORAS.map(h => `<span class="hl">${h}:00</span>` + DIAS.map(() => '<span class="celda"></span>').join('')).join('');
+  const RUT = [
+    [0, .5, .9, __T("funciones.d8"), __T("funciones.d9"), 0], [1, 2, .8, __T("funciones.da"), __T("funciones.db"), 1], [2, 3.2, .8, __T("funciones.dc"), __T("funciones.dd"), 2],
+    [3, .5, .9, __T("funciones.de"), __T("funciones.d9"), 0], [4, 1.6, .8, __T("funciones.da"), __T("funciones.db"), 1], [4, 4.2, .8, __T("funciones.df"), __T("funciones.d9"), 0], [5, 2.5, .8, __T("funciones.dc"), __T("funciones.dd"), 2], [6, 1, .9, __T("funciones.dg"), __T("funciones.d9"), 0],
+  ];
+  const bloques = RUT.map(r => { const b = document.createElement('div'); b.className = 'rut'; b.style.setProperty('--c', r[4]); b.textContent = r[3]; esc.append(b); return { b, r }; });
+  const coloca = () => { const a = esc.getBoundingClientRect(), s = sem.getBoundingClientRect(), x0 = s.left - a.left + 48, w = (s.width - 48) / 7, y0 = s.top - a.top + 30, h = (s.height - 30) / 6;
+    bloques.forEach(({ b, r }) => { b.style.left = (x0 + r[0] * w + 2) + 'px'; b.style.width = (w - 8) + 'px'; b.style.top = (y0 + r[1] * h) + 'px'; b.style.height = (r[2] * h) + 'px'; });
+    return { x0, w }; };
+  let geo = coloca(); new ResizeObserver(() => { geo = coloca(); }).observe(esc);
+  escena(esc, t => {
+    const f = (t * .055) % 1; linea.style.left = (geo.x0 + f * geo.w * 7) + 'px';
+    const dia = f * 7, vivos = new Set();
+    bloques.forEach(({ b, r }) => { const on = dia >= r[0] && dia < r[0] + .55; b.classList.toggle('dispara', on); if (on) vivos.add(r[5]); });
+    disp.forEach((d, i) => d.classList.toggle('on', vivos.has(i)));
+  });
+}
+
+/* 4 · Proyecto: pestañas que pasan solas (y se pueden pulsar) */
+{
+  const esc = $('#esc-proy'), tabs = $$(__T("funciones.dh")), vistas = [...$('#pr-vista').children];
+  let i = 0, mano = 0;
+  const ve = k => { i = k; tabs.forEach((t, j) => t.setAttribute('aria-selected', j === k)); vistas.forEach((v, j) => v.classList.toggle('on', j === k)); if (k === 1) { const m = $('.t:nth-child(2)', vistas[1].children[1]); if (m) { m.classList.remove('mueve'); void m.offsetWidth; m.classList.add('mueve'); } } };
+  tabs.forEach((t, k) => t.addEventListener('click', () => { mano = performance.now(); ve(k); }));
+  enBucle(esc, async () => { await espera(3400); if (performance.now() - mano > 8000) ve((i + 1) % tabs.length); });
+}
+
+/* 5 · Herramientas: los servicios se encienden cuando un agente los usa */
+{
+  const esc = $('#esc-hub'), hub = $('#hub'), svg = $('#hub-svg'), tarea = $('#hub-tarea');
+  const SRV = [[__T("funciones.bq"), 'G', '#e6e6e6'], [__T("funciones.di"), 'S', '#e9a8d8'], [__T("funciones.dj"), 'N', '#f0f0f0'], [__T("funciones.9q"), 'C', '#8fb0ff'], [__T("funciones.dk"), 'M', '#ff9b8a'], [__T("funciones.dl"), 'L', '#b7b2ff'], [__T("funciones.dm"), 'F', '#ff9f7a'], [__T("funciones.dn"), 'S', '#a99bff'], [__T("funciones.do"), 'S', '#6fd3a6'], [__T("funciones.dp"), 'P', '#7fd28a'], [__T("funciones.dq"), 'D', '#ffd36b'], [__T("funciones.dr"), 'T', '#7fc8ff']];
+  const TAREAS = [[0, 'codex', __T("funciones.ds")], [3, 'claude', __T("funciones.dt")], [9, 'gemini', __T("funciones.du")], [7, 'codex', __T("funciones.dv")], [2, 'claude', __T("funciones.dw")], [1, 'gemini', __T("funciones.dx")]];
+  const ICO = { claude: __T("funciones.dy"), codex: __T("funciones.dz"), gemini: __T("funciones.e0") };
+  const els = SRV.map(([nom, l, c]) => { const d = document.createElement('div'); d.className = 'srv'; d.innerHTML = `<i style="--c:${c}">${l}</i>${nom}`; hub.append(d); return d; });
+  let lineas = [];
+  const coloca = () => { const w = hub.clientWidth, h = hub.clientHeight, cx = w / 2, cy = h / 2;
+    svg.innerHTML = els.map((d, i) => { const a = i / els.length * Math.PI * 2 - Math.PI / 2, x = cx + Math.cos(a) * w * .36, y = cy + Math.sin(a) * h * .4; d.style.left = x + 'px'; d.style.top = y + 'px'; return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`; }).join('');
+    lineas = $$('line', svg); };
+  coloca(); new ResizeObserver(coloca).observe(hub);
+  let n = 0;
+  enBucle(esc, async () => {
+    const [k, ag, t] = TAREAS[n++ % TAREAS.length];
+    els.forEach((e, i) => e.classList.toggle('on', i === k)); lineas.forEach((l, i) => l.classList.toggle('on', i === k));
+    tarea.innerHTML = `<img class="ag-ico" src="${ICO[ag]}" alt="${ag}" style="width:22px;height:22px"><span>${t}</span>`;
+    tarea.animate([{ opacity: 0, transform: __T("funciones.e1") }, { opacity: 1, transform: __T("funciones.e2") }], { duration: 350, easing: 'ease-out' });
+    await espera(2300);
+  });
+}
+
+/* 6 · Control */
+{
+  const esc = $('#esc-ctl'), ops = $$(__T("funciones.e3")), res = $('#ctl-res'), num = $('#ctl-num'), tope = $('#ctl-tope'), cambios = $$(__T("funciones.e4"));
+  enBucle(esc, async () => {
+    ops.forEach(o => o.classList.remove('elige')); res.textContent = ''; cambios.forEach(c => c.classList.remove('deshecho')); tope.style.width = '0';
+    for (let v = 0; v <= 18.4; v += .4) { num.innerHTML = __T("funciones.din").replace('%n', v.toLocaleString(document.documentElement.lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + __T("funciones.e5"); tope.style.width = (v / 25 * 100) + '%'; await espera(QUIETO ? 0 : 28); }
+    await espera(900); ops[1].classList.add('elige'); res.textContent = __T("funciones.e6");
+    await espera(1800); cambios[0].classList.add('deshecho'); await espera(3200);
+  });
+}
+})();
+</script>

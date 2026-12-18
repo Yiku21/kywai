@@ -1,0 +1,189 @@
+<!-- Plantilla de la página nueva. Textos en rediseno/textos/<idioma>.json (ver rediseno.mjs). -->
+<style>
+.tuyo { margin: 48px auto 0; max-width: 760px; padding: 28px; display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; }
+.tuyo .ico { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: rgba(227,154,98,.1); border: 1px solid rgba(227,154,98,.3); }
+.tuyo .ico svg { width: 32px; height: 32px; }
+.tuyo h3 { font: 400 32px/1.1 var(--serif); }
+.tuyo p { margin: 4px 0 0; color: var(--dim); font-size: 14px; }
+.so { margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.so .card { padding: 22px; display: flex; flex-direction: column; gap: 12px; transition: border-color .3s, transform .3s; }
+.so .card.es-tuyo { border-color: rgba(227,154,98,.5); }
+.so .card:hover { transform: translateY(-3px); }
+.so h3 { font: 400 30px/1.1 var(--serif); }
+.so .sub { color: var(--dim); font-size: 13.5px; margin: -6px 0 0; }
+.so .archivo { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-2); font-size: 14px; transition: border-color .2s, background .2s; }
+.so .archivo:hover { border-color: rgba(255,255,255,.3); background: rgba(255,255,255,.04); }
+.so .archivo small { color: var(--dim); }
+.so ol { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; display: grid; gap: 4px; }
+.pasos { margin-top: 52px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: paso; }
+.pasos .card { padding: 24px; position: relative; }
+.pasos .card::before { counter-increment: paso; content: counter(paso); font: 400 54px/1 var(--serif); color: rgba(227,154,98,.5); display: block; margin-bottom: 10px; }
+.pasos h3 { font-size: 18px; }
+.pasos p { color: var(--muted); font-size: 15px; margin: 6px 0 0; }
+
+/* Cabecera en dos columnas con el instalador en 3D */
+.d-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; text-align: left; }
+.d-hero h1 { margin: 22px 0 0; max-width: none; }
+.d-hero .lead { margin: 18px 0 0; }
+.d-hero .tuyo { margin: 32px 0 0; max-width: none; padding: 20px; }
+.otros { margin-top: 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--dim); }
+.otros a.so-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--line-2); color: var(--muted); font-size: 13.5px; transition: border-color .2s, color .2s; }
+.otros a.so-chip:hover { border-color: rgba(227,154,98,.5); color: var(--fg); }
+.otros a.so-chip svg { width: 15px; height: 15px; }
+.abajo { display: inline-flex; align-items: center; gap: 8px; color: var(--acento); font-weight: 600; }
+.abajo svg { width: 18px; height: 18px; animation: baja 1.6s ease-in-out infinite; }
+@keyframes baja { 50% { transform: translateY(5px); } }
+.inst { position: relative; height: 470px; perspective: 1400px; }
+.inst-gl { position: absolute; inset: -40px -70px -40px -20px; width: calc(100% + 90px); height: calc(100% + 80px); display: block; pointer-events: none; }
+.so-sec { scroll-margin-top: 80px; }
+.pasos .mini { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+.pasos .mini span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line-2); font-size: 12.5px; color: var(--muted); }
+.pasos .mini img { width: 16px; height: 16px; border-radius: 4px; background: #fff; padding: 2px; }
+@media (max-width: 1000px) { .d-hero { grid-template-columns: 1fr; text-align: center; } .d-hero .lead { margin-inline: auto; } .otros { justify-content: center; } .inst { height: 400px; } .inst-gl { inset: 0; width: 100%; height: 100%; } }
+@media (prefers-reduced-motion: reduce) { .inst-ven, .icono3d, .abajo svg { animation: none; } }
+@media (max-width: 1000px) { .so { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .so, .pasos { grid-template-columns: 1fr; } .tuyo { grid-template-columns: 1fr; text-align: center; justify-items: center; } }
+.nube-cta { margin-top: 22px; padding: 22px 26px; display: flex; align-items: center; gap: 20px; justify-content: space-between; background: linear-gradient(90deg, rgba(227,154,98,.10), rgba(19,20,24,.8) 60%); border-color: rgba(227,154,98,.3); }
+.nube-cta h3 { margin: 0; font: 400 30px/1.1 var(--serif); }
+.nube-cta p { margin: 6px 0 0; color: var(--muted); }
+@media (max-width: 620px) { .nube-cta { flex-direction: column; align-items: flex-start; } }
+</style>
+<main>
+<section class="pag-head" data-fondo="curvas"><div class="wrap d-hero">
+  <div>
+
+  <span class="pill entra" style="--d:0s"><i></i>{{t:descargas.jm}}</span>
+  <h1 class="palabras">{{t:descargas.jn}}</h1>
+  <p class="lead entra" style="--d:.4s">{{t:descargas.jo}}</p>
+  <div class="tuyo card entra" style="--d:.6s" id="tuyo"><div class="ico" id="tuyo-ico"></div><div style="text-align:left"><h3 id="tuyo-t">{{t:descargas.jp}}</h3><p id="tuyo-p">{{t:descargas.jq}}</p></div><a class="btn btn-pri" id="tuyo-a" href="{{dl:win}}">{{t:descargas.jr}}</a></div>
+  <div class="otros entra" style="--d:.8s"><span>{{t:descargas.js}}</span><a class="so-chip" href="#sistemas"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1.1 3 1.1.1 2.3-.5 3-1.3z"/></svg>{{t:descargas.jt}}</a><a class="so-chip" href="#sistemas"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5l7.5-1v7H3zM11.5 4.4L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.4z"/></svg>{{t:descargas.ju}}</a><a class="so-chip" href="#sistemas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg>{{t:descargas.jv}}</a><a class="so-chip" href="#sistemas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>{{t:descargas.jw}}</a><a class="abajo" href="#sistemas">{{t:descargas.jx}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></a></div>
+  </div>
+  <div class="inst" id="inst" aria-hidden="true"><canvas class="inst-gl" id="inst-gl"></canvas></div>
+</div></section>
+
+<section class="so-sec" id="sistemas" data-fondo="corriente"><div class="wrap">
+  <div class="head"><h2>{{t:descargas.jy}}</h2><p class="lead">{{t:descargas.jz}}</p></div>
+  <div class="so">
+    <div class="card" data-so="mac"><h3>{{t:descargas.jt}}</h3><p class="sub">{{t:descargas.k0}}</p><a class="archivo" data-artifact="mac-arm" href="{{dl:mac-arm}}">{{t:descargas.k1}}<small>{{t:descargas.k2}}</small></a><a class="archivo" data-artifact="mac-intel" href="{{dl:mac-intel}}">{{t:descargas.k3}}<small>{{t:descargas.k2}}</small></a><ol><li>{{t:descargas.k4}}</li><li>{{t:descargas.k5}}</li></ol></div>
+    <div class="card" data-so="win"><h3>{{t:descargas.ju}}</h3><p class="sub">{{t:descargas.k6}}</p><a class="archivo" data-artifact="win" href="{{dl:win}}">{{t:descargas.k7}}<small>{{t:descargas.k8}}</small></a><ol><li>{{t:descargas.k9}}</li><li>{{t:descargas.ka}}</li></ol></div>
+    <div class="card" data-so="linux"><h3>{{t:descargas.jv}}</h3><p class="sub">{{t:descargas.kb}}</p><a class="archivo" data-artifact="linux-x64" href="{{dl:linux-x64}}">x64<small>{{t:descargas.kc}}</small></a><a class="archivo" data-artifact="linux-arm" href="{{dl:linux-arm}}">{{t:descargas.kd}}<small>{{t:descargas.kc}}</small></a><ol><li>{{t:descargas.ke}}</li><li>{{t:descargas.kf}}</li></ol></div>
+    <div class="card" data-so="android"><h3>{{t:descargas.kg}}</h3><p class="sub">{{t:descargas.jw}}</p><a class="archivo" data-artifact="android" href="{{dl:android}}">{{t:descargas.kg}}<small>{{t:descargas.kh}}</small></a><ol><li>{{t:descargas.ki}}</li><li>{{t:descargas.kj}}</li></ol></div>
+  </div>
+  <p class="nota">{{t:descargas.kk}} <b>{{version}}</b> · <a href="{{releases}}">{{t:descargas.notas}}</a></p>
+</div></section>
+
+<section class="block" data-fondo="ondas"><div class="wrap">
+  <div class="head"><h2>{{t:descargas.kl}}</h2><p class="lead">{{t:descargas.km}}</p></div>
+  <div class="pasos">
+    <div class="card"><h3>{{t:descargas.kn}}</h3><p>{{t:descargas.ko}}</p><div class="mini"><span><img src="{{assets}}agentes/claude.svg" alt="">{{t:descargas.kp}}</span><span><img src="{{assets}}agentes/codex.svg" alt="">{{t:descargas.kq}}</span><span><img src="{{assets}}agentes/gemini.png" alt="">{{t:descargas.kr}}</span><span>{{t:descargas.ks}}</span></div></div>
+    <div class="card"><h3>{{t:descargas.kt}}</h3><p>{{t:descargas.ku}}</p><div class="mini">{{t:descargas.kv}}</div></div>
+    <div class="card"><h3>{{t:descargas.kw}}</h3><p>{{t:descargas.kx}}</p><div class="mini">{{t:descargas.ky}}</div></div>
+  </div>
+  <div class="nube-cta card"><div><h3>{{t:descargas.kz}}</h3><p>{{t:descargas.l0}}</p></div><a class="btn btn-pri" href="precios.html">{{t:descargas.l1}}</a></div>
+</div></section>
+</main>
+<script>
+(() => {
+const { $, $$ } = window.kywai;
+const ua = navigator.userAgent, so = /Android/i.test(ua) ? 'android' : /Mac/i.test(ua) ? 'mac' : /Win/i.test(ua) ? 'win' : 'linux';
+const DATOS = { mac: ['macOS', __T("descargas.l2"), '<svg viewBox="0 0 24 24" fill="#e7ecf5"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 .1-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>'],
+  win: [__T("descargas.ju"), __T("descargas.l3"), '<svg viewBox="0 0 24 24" fill="#e7ecf5"><path d="M3 5.5l7.5-1v7H3zM11.5 4.4L21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.4z"/></svg>'],
+  linux: [__T("descargas.jv"), __T("descargas.l4"), '<svg viewBox="0 0 24 24" fill="none" stroke="#e7ecf5" stroke-width="2"><path d="M4 17l6-6-6-6M12 19h8"/></svg>'],
+  android: [__T("descargas.l5"), __T("descargas.l6"), '<svg viewBox="0 0 24 24" fill="none" stroke="#e7ecf5" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>'] };
+const [t, d, ico] = DATOS[so]; $('#tuyo-t').textContent = __T("descargas.l7") + t; $('#tuyo-p').textContent = d; $('#tuyo-ico').innerHTML = ico; $('#tuyo-a').href = {{dlJson}}[so === 'mac' ? 'mac-arm' : so === 'linux' ? 'linux-x64' : so];
+$$(__T("descargas.l8")).forEach(c => c.classList.toggle('es-tuyo', c.dataset.so === so));
+/* El instalador en 3D (WebGL): una ventana de verdad con grosor y, delante, el símbolo de kywai en relieve metálico. */
+{
+  const { espera, QUIETO, DPR, escena, cl, mix } = window.kywai, T = window.THREE;
+  const inst = $('#inst'), cv = $('#inst-gl');
+  const r3 = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  r3.setPixelRatio(DPR); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
+  r3.shadowMap.enabled = true; r3.shadowMap.type = T.PCFSoftShadowMap;
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(28, 1.2, .1, 100); cam.position.set(0, .4, 12);
+  scene.environment = new T.PMREMGenerator(r3).fromScene(new T.RoomEnvironment(), .04).texture;
+  const sol = new T.DirectionalLight(0xffffff, 1.5); sol.position.set(-3, 7, 7); sol.castShadow = true; sol.shadow.mapSize.width = sol.shadow.mapSize.height = 1024; sol.shadow.radius = 8;
+  Object.assign(sol.shadow.camera, { left: -6, right: 6, top: 5, bottom: -5, near: 1, far: 30 }); scene.add(sol);
+  const cobre = new T.DirectionalLight(0xe39a62, 1.4); cobre.position.set(6, -1, 3); scene.add(cobre);
+  scene.add(new T.AmbientLight(0xffffff, .15));
+  const caja = (w, h, d, r, bv) => { const s = new T.Shape(), x = -w / 2 + bv, y = -h / 2 + bv, W = w - 2 * bv, H = h - 2 * bv, R = r - bv;
+    s.moveTo(x + R, y); s.lineTo(x + W - R, y); s.quadraticCurveTo(x + W, y, x + W, y + R); s.lineTo(x + W, y + H - R); s.quadraticCurveTo(x + W, y + H, x + W - R, y + H); s.lineTo(x + R, y + H); s.quadraticCurveTo(x, y + H, x, y + H - R); s.lineTo(x, y + R); s.quadraticCurveTo(x, y, x + R, y);
+    const g = new T.ExtrudeGeometry(s, { depth: d - 2 * bv, bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 8, curveSegments: 18 }); g.translate(0, 0, -(d - 2 * bv) / 2); return g; };
+
+  /* ---- la ventana ---- */
+  const VW = 5.6, VH = 3.9;
+  const ven = new T.Group(); ven.position.set(-.05, .3, 0); ven.scale.setScalar(.9); scene.add(ven);
+  const marco = new T.Mesh(caja(VW, VH, .22, .28, .06), new T.MeshPhysicalMaterial({ color: 0x23252b, metalness: .75, roughness: .3, clearcoat: .6, clearcoatRoughness: .2 })); marco.castShadow = true; ven.add(marco);
+  const C = document.createElement('canvas'); C.width = 1024; C.height = 700; const g = C.getContext('2d');
+  const tex = new T.CanvasTexture(C); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
+  const pant = new T.Mesh(new T.PlaneGeometry(VW - .16, VH - .16), new T.MeshBasicMaterial({ map: tex, toneMapped: false })); pant.position.z = .111; ven.add(pant);
+  const brillo = new T.Mesh(new T.PlaneGeometry(VW - .16, VH - .16), new T.MeshPhysicalMaterial({ transparent: true, opacity: .08, roughness: .05, metalness: 0, clearcoat: 1, envMapIntensity: 2 })); brillo.position.z = .114; ven.add(brillo);
+
+  const logoImg = new Image(); logoImg.src = __T("descargas.l9") + encodeURIComponent(window.KYWAI_SVG);
+  const AG = [[__T("descargas.la"), '#d97757'], [__T("descargas.kq"), '#10a37f'], [__T("descargas.kr"), '#4f8df7'], [__T("descargas.lb"), '#c9a14a'], [__T("descargas.lc"), '#e39a62'], [__T("descargas.ld"), '#9aa3b2'], [__T("descargas.le"), '#8b5cf6'], [__T("descargas.lf"), '#615ced'], [__T("descargas.lg"), '#3b82f6'], [__T("descargas.lh"), '#f2f2f2'], [__T("descargas.li"), '#22c55e'], [__T("descargas.lj"), '#e5e7eb']];
+  const st = { paso: 0, prog: 0, marcados: 0, fade: 1 };
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  const pinta = t => {
+    g.globalAlpha = 1; g.fillStyle = '#0f1013'; g.fillRect(0, 0, 1024, 700);
+    g.fillStyle = '#15171b'; g.fillRect(0, 0, 1024, 56); g.fillStyle = '#26282d'; g.fillRect(0, 56, 1024, 2);
+    ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { g.fillStyle = c; g.globalAlpha = .55; g.beginPath(); g.arc(30 + i * 26, 28, 8, 0, 7); g.fill(); }); g.globalAlpha = 1;
+    g.fillStyle = '#8b8f98'; g.font = __T("descargas.lk"); g.fillText(__T("descargas.ll"), 116, 35);
+    g.globalAlpha = st.fade; g.textAlign = 'center';
+    if (st.paso === 0) {
+      if (logoImg.complete) g.drawImage(logoImg, 452, 150, 120, 120);
+      g.fillStyle = '#efece7'; g.font = __T("descargas.lm"); g.fillText(__T("descargas.ln"), 512, 350);
+      g.fillStyle = 'rgba(255,255,255,.08)'; rr(262, 400, 500, 14, 7); g.fill();
+      const gr = g.createLinearGradient(262, 0, 762, 0); gr.addColorStop(0, '#b8693a'); gr.addColorStop(1, '#f6c79f'); g.fillStyle = gr; rr(262, 400, 500 * st.prog, 14, 7); g.fill();
+      g.fillStyle = '#a9adb6'; g.font = __T("descargas.lo"); g.fillText(Math.round(st.prog * 100) + ' %', 512, 460);
+    } else if (st.paso === 1) {
+      g.fillStyle = '#efece7'; g.font = __T("descargas.lp"); g.fillText(__T("descargas.kn"), 512, 128);
+      g.fillStyle = '#8b8f98'; g.font = __T("descargas.lq"); g.fillText(__T("descargas.lr"), 512, 166);
+      g.textAlign = 'left';
+      AG.forEach(([n, c], i) => { const x = 78 + (i % 3) * 296, y = 200 + Math.floor(i / 3) * 92, on = i < st.marcados;
+        g.fillStyle = on ? 'rgba(95,207,151,.07)' : '#15171b'; rr(x, y, 276, 74, 14); g.fill(); g.strokeStyle = on ? 'rgba(95,207,151,.55)' : '#2a2c31'; g.lineWidth = 2; g.stroke();
+        g.fillStyle = c; rr(x + 16, y + 17, 40, 40, 10); g.fill(); g.fillStyle = '#0f1013'; g.font = __T("descargas.ls"); g.textAlign = 'center'; g.fillText(n[0], x + 36, y + 44); g.textAlign = 'left';
+        g.fillStyle = on ? '#efece7' : '#a9adb6'; g.font = __T("descargas.lt"); g.fillText(n, x + 70, y + 45);
+        if (on) { g.strokeStyle = '#5fcf97'; g.lineWidth = 4; g.beginPath(); g.moveTo(x + 236, y + 38); g.lineTo(x + 245, y + 47); g.lineTo(x + 260, y + 29); g.stroke(); } });
+      g.textAlign = 'center'; g.fillStyle = '#1a1c21'; rr(332, 580, 360, 50, 25); g.fill(); g.strokeStyle = 'rgba(227,154,98,.5)'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#f6c79f'; g.font = __T("descargas.lu"); g.fillText(__T("descargas.lv"), 512, 612);
+    } else {
+      g.fillStyle = '#efece7'; g.font = __T("descargas.lw"); g.fillText(__T("descargas.lx"), 512, 190);
+      g.textAlign = 'right'; const gr = g.createLinearGradient(560, 0, 880, 0); gr.addColorStop(0, '#f6c79f'); gr.addColorStop(1, '#e39a62'); g.fillStyle = gr; rr(520, 250, 400, 64, 22); g.fill(); g.fillStyle = '#1a1008'; g.font = __T("descargas.ly"); g.fillText(__T("descargas.lz"), 896, 290);
+      g.textAlign = 'left'; g.fillStyle = '#17191d'; rr(104, 340, 640, 104, 22); g.fill(); g.strokeStyle = '#2a2c31'; g.stroke(); g.fillStyle = '#c4c7ce'; g.font = __T("descargas.m0");
+      g.fillText(__T("descargas.m1"), 132, 382); g.fillText(__T("descargas.m2"), 132, 416);
+    }
+    g.textAlign = 'start'; g.globalAlpha = 1; tex.needsUpdate = true;
+  };
+
+  /* ---- el símbolo de kywai en relieve, de metal ---- */
+  const sim = new T.Group(); scene.add(sim);
+  const datos = new T.SVGLoader().parse(window.KYWAI_SVG), piezas = new T.Group();
+  for (const p of datos.paths) { const col = p.userData.style.fill || p.color;
+    const mat = new T.MeshPhysicalMaterial({ color: new T.Color(col), metalness: .55, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, iridescence: .15 });
+    for (const sh of T.SVGLoader.createShapes(p)) { const m = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: 70, bevelEnabled: true, bevelThickness: 16, bevelSize: 10, bevelSegments: 6, curveSegments: 24 }), mat); m.castShadow = true; piezas.add(m); } }
+  // centrar y poner del derecho (el SVG va con la y hacia abajo)
+  piezas.scale.set(1, -1, 1); const k = 1.5 / 940; const contenedor = new T.Group(); contenedor.add(piezas); contenedor.scale.setScalar(k);
+  piezas.position.set(-(11 + 944 / 2), (8 + 936 / 2), -35); sim.add(contenedor); sim.position.set(1.85, -1.5, 1.6);
+  const suelo = new T.Mesh(new T.PlaneGeometry(30, 30), new T.ShadowMaterial({ opacity: .35 })); suelo.rotation.x = -Math.PI / 2; suelo.position.y = -2.35; suelo.receiveShadow = true; scene.add(suelo);
+
+  const tam = () => { const w = cv.clientWidth, h = cv.clientHeight; r3.setSize(w, h, false); cam.aspect = w / h; cam.position.z = w / h < 1 ? 13.5 : 11.2; cam.updateProjectionMatrix(); };
+  new ResizeObserver(tam).observe(inst); tam();
+  escena(inst, t => {
+    ven.rotation.set(.08 + Math.sin(t * .5) * .03, -.22 + Math.sin(t * .35) * .06, 0); ven.position.y = .3 + Math.sin(t * .7) * .06;
+    sim.rotation.set(Math.sin(t * .6) * .1, QUIETO ? .4 : -.3 + Math.sin(t * .55) * .6, 0); sim.position.y = -1.45 + Math.sin(t * 1.1) * .1;
+    cam.lookAt(0, 0, 0); pinta(t); r3.render(scene, cam);
+  });
+  let vis = false, corre = false;
+  const fundido = async p => { for (let a = 1; a >= 0; a -= .1) { st.fade = a; await espera(16); } st.paso = p; for (let a = 0; a <= 1; a += .1) { st.fade = a; await espera(16); } st.fade = 1; };
+  new IntersectionObserver(async ([e]) => { vis = e.isIntersecting; if (!vis || corre) return; corre = true;
+    while (vis) {
+      st.marcados = 0; await fundido(0);
+      for (let v = 0; v <= 100; v += 2) { st.prog = v / 100; await espera(QUIETO ? 0 : 34); }
+      await espera(400); await fundido(1);
+      for (let i = 0; i < AG.length; i++) { await espera(QUIETO ? 0 : 260); st.marcados = i + 1; }
+      await espera(1600); await fundido(2); await espera(3400);
+    }
+    corre = false; }, { threshold: .3 }).observe(inst);
+}
+
+})();
+</script>

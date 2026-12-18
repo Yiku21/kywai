@@ -1,0 +1,45 @@
+/* Piezas de las páginas nuevas que la maqueta no tenía: saltar al contenido, idioma, menú del móvil y el pie completo. */
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; padding: 10px 14px; border-radius: 10px; background: var(--fg); color: #0a0b0d; font-weight: 600; }
+.skip:focus { top: 10px; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 6px; }
+
+.top .wrap { gap: 22px; }
+.top details { position: relative; }
+.top summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px; border-radius: 10px; color: var(--dim); font-size: 14px; }
+.top summary::-webkit-details-marker { display: none; }
+.top summary:hover, .top details[open] summary { color: var(--fg); background: rgba(255,255,255,.05); }
+.top summary svg { width: 18px; height: 18px; }
+.top details > ul, .top details > nav { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; min-width: 190px; margin: 0; padding: 6px; list-style: none; display: grid; gap: 2px;
+  background: rgba(17,18,21,.97); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+.top details a { display: block; padding: 9px 12px; border-radius: 9px; color: var(--muted, var(--dim)); font-size: 14.5px; }
+.top details a:hover, .top details a[aria-current] { background: rgba(255,255,255,.06); color: var(--fg); }
+.idioma { margin-left: auto; }
+.idioma + .btn-acceder { margin-left: 0; }
+.menu-movil { display: none; order: -1; margin-left: -8px; }
+.menu-movil > nav { left: 0; right: auto; min-width: 230px; }
+@media (max-width: 900px) {
+  .menu-movil { display: block; }
+  .top .wrap { gap: 10px; }
+}
+@media (max-width: 560px) {
+  .idioma summary span { display: none; }
+  .top .btn-pri { padding-inline: 12px; }
+  .brand { font-size: 17px; }
+}
+
+footer .wrap { grid-template-columns: 1.4fr repeat(3, 1fr); }
+footer .brand { color: var(--fg); }
+.pie-lema { margin: 12px 0 14px; max-width: 260px; }
+.pie-nvidia img { opacity: .75; }
+.pie-nvidia:hover img { opacity: 1; }
+footer .fine { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 18px; }
+footer .fine p { margin: 0; }
+.pie-legal { display: flex !important; flex-wrap: wrap; gap: 6px 18px; }
+.pie-marca { font-size: 12px; opacity: .7; }
+@media (max-width: 600px) { footer .wrap { grid-template-columns: 1fr; } }
+
+.viejo { color: var(--dim); font-size: 13.5px; margin-top: 18px; }
+/* Textos largos en otros idiomas: los botones y etiquetas no se salen. */
+.btn { white-space: nowrap; }
+body:lang(hi), body:lang(zh) { word-break: normal; overflow-wrap: anywhere; }
+.footer-legal { display: contents; }
