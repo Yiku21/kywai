@@ -10,7 +10,10 @@
      pose(t, dt) → { rx, ry, rz, x, y, z, esc, capaZ(el, i) }  (radianes; x/y/z y capaZ en píxeles de la raiz). */
 (() => {
   const T = window.THREE, K = window.kywai;
-  if (!T || !K) return;
+  if (!K) return;
+  // Carpeta de las imágenes prehechas de los cuerpos 3D (junto a este archivo).
+  const BASE = (document.currentScript && document.currentScript.src || '').replace(/marco3d\.js.*$/, 'cuerpos/');
+  const CAPTURA = /[?&]captura3d/.test(location.search);
   // Normales suaves: ExtrudeGeometry repite los vértices por cara y se ve facetado («cuadraditos» en esquinas y bisel).
   // Se promedian las normales de las caras que comparten punto si su ángulo es menor que «pliegue».
   const suaviza = (g, pliegue = 70) => {
@@ -53,7 +56,7 @@
     return `matrix3d(${[a, d, 0, g, b, e, 0, hh, 0, 0, 1, 0, c, f, 0, 1].map(n => +n.toFixed(9)).join(',')})`;
   };
   // Un halo suave (sombra o brillo) como textura de degradado radial.
-  const halo = (col, a) => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  const halo = (col, a) => { if (!T) return null; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(.55, `rgba(${col},${a * .45})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
 
@@ -62,11 +65,11 @@
      página no hay que crear contextos, compilar sombreadores ni calcular entornos: nada de tirones. */
   let G = null, hayGL;
   const comun = () => {
-    if (G || hayGL === false) return G;
+    if (G || hayGL === false || !T) return G;
     try {
       const cv = document.createElement('canvas'), r3 = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
       if (!r3.getContext()) throw 0;
-      r3.setPixelRatio(Math.min(Math.max(K.DPR || 1, 1.25), 2)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
+      r3.setPixelRatio(CAPTURA ? +(new URLSearchParams(location.search).get('captura3d') || 1) : Math.min(Math.max(K.DPR || 1, 1.25), 2)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
       r3.setClearColor(0x000000, 0); r3.autoClear = false;
       const env = new T.PMREMGenerator(r3).fromScene(new T.RoomEnvironment(), .04).texture;
       const mat = {
@@ -92,12 +95,20 @@
     scene.add(new T.AmbientLight(0xffffff, .12)); return scene;
   };
   // Prepararlo en un rato libre, antes de que haga falta.
-  (window.requestIdleCallback || (f => setTimeout(f, 300)))(() => comun(), { timeout: 1500 });
+  // (solo hace falta si alguna pantalla no tiene su imagen prehecha)
 
   /* Cada pantalla monta su escena al acercarse a la vista y la suelta al quedar lejos (solo geometría: barato). */
+  let numero = 0;
+  K.marco3dCaptura = [];
   K.marco3d = (raiz, op = {}) => {
+    const id = `${document.body.dataset.pagina || 'web'}-${numero++}`;
+    // 1) Lo normal: el cuerpo 3D ya renderizado como imagen (sin WebGL, rápido al bajar).
+    const lote = !CAPTURA && window.KYWAI_CUERPOS && window.KYWAI_CUERPOS[id], d = lote && (lote[innerWidth < 700 ? 'm' : 'a'] || lote.a || lote.m);
+    if (d) return conImagen(raiz, op, d);
+    // 2) Sin imagen (o al prepararlas): WebGL de verdad.
     if (!comun()) return null;
     let vivo = null;
+    if (CAPTURA) K.marco3dCaptura.push({ id, op, vivo: () => vivo || (vivo = crea(raiz, op)) });
     const cerca = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !vivo) vivo = crea(raiz, op); }, { rootMargin: '80% 0px' });
     const lejos = new IntersectionObserver(es => { if (vivo && es.every(e => !e.isIntersecting)) { vivo.suelta(); vivo = null; } }, { rootMargin: '160% 0px' });
     cerca.observe(raiz); lejos.observe(raiz);
@@ -151,9 +162,9 @@
       const P = [[cx - w / 2, cy + h / 2], [cx + w / 2, cy + h / 2], [cx + w / 2, cy - h / 2], [cx - w / 2, cy - h / 2]].map(([x, y]) => { const q = aPx(x, y, z, m); return [q[0] - ox, q[1] - oy]; });
       el.style.transform = homografia(el.offsetWidth || 1, el.offsetHeight || 1, P);
     };
-    const pinta = (t, dt) => {
+    const pinta = (t, dt, forzada) => {
       if (!W) { tam(); if (!W) return; }
-      const ps = op.pose ? op.pose(t, dt) : {}, k = SW / W;
+      const ps = forzada || (op.pose ? op.pose(t, dt) : {}), k = SW / W;
       grupo.rotation.set(ps.rx || 0, ps.ry || 0, ps.rz || 0); grupo.position.set((ps.x || 0) * k, -(ps.y || 0) * k, (ps.z || 0) * k); grupo.scale.setScalar(ps.esc || 1);
       grupo.updateMatrixWorld(true); const m = grupo.matrixWorld;
       // sombra en el «suelo» detrás y debajo, que se aleja con el giro
@@ -181,6 +192,69 @@
       ro.disconnect(); cv.remove(); brillo.remove(); raiz.classList.remove('m3d');
       for (const el of [pant, ...capas]) el.style.transform = '';
     };
-    return { pinta, tam, suelta };
+    // Para preparar las imágenes: dibuja una pose concreta y devuelve el cuerpo como WebP.
+    // sin halo ni sombra (van en CSS: pesan mucho en imagen)
+    const foto = ps => { sombra.visible = glow.visible = false; tam(); losas.forEach(l => { l.visible = false; }); pinta(0, 0, ps); return { url: cv.toDataURL('image/webp', .8), W, H, M }; };
+    return { pinta, tam, suelta, foto };
+  };
+
+  /* Pantalla con el cuerpo como imagen prehecha: la cara (HTML) se proyecta con la misma cámara y la misma pose con
+     que se hizo la imagen, calculada aquí a mano (sin three.js). La entrada al bajar mueve y escala imagen y cara juntas.
+     La portada trae fotogramas de su giro al bajar y se funden de dos en dos. */
+  const conImagen = (raiz, op, d) => {
+    const pant = op.pantalla, capas = op.capas || [], M = d.M, fot = op.fotogramas && d.f.length > 1 ? op.fotogramas : null;
+    const caja = document.createElement('div'); caja.className = 'm3d-gl'; caja.setAttribute('aria-hidden', 'true');
+    Object.assign(caja.style, { position: 'absolute', left: `${-M * 100}%`, top: `${-M * 100}%`, width: `${(1 + 2 * M) * 100}%`, height: `${(1 + 2 * M) * 100}%`, pointerEvents: 'none', zIndex: 0, transformOrigin: '50% 50%' });
+    const imgs = d.f.map((f, i) => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = BASE + f;
+      Object.assign(im.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: i ? 0 : 1 }); caja.append(im); return im; });
+    // sombra debajo y brillo de cobre detrás, en CSS
+    caja.style.background = 'radial-gradient(closest-side at 50% 60%, rgba(0,0,0,.55), rgba(0,0,0,.22) 55%, transparent), radial-gradient(closest-side, rgba(227,154,98,.13), rgba(227,154,98,.05) 55%, transparent)';
+    raiz.prepend(caja); raiz.classList.add('m3d');
+    for (const el of [pant, ...capas]) { el.style.transformOrigin = '0 0'; el.style.position = el === pant ? 'relative' : el.style.position || 'absolute'; el.style.zIndex = el === pant ? 1 : 2; el.style.backfaceVisibility = 'hidden'; }
+    const brillo = document.createElement('div'); brillo.className = 'm3d-brillo'; brillo.setAttribute('aria-hidden', 'true');
+    Object.assign(brillo.style, { position: 'absolute', left: 0, top: 0, pointerEvents: 'none', zIndex: 1, transformOrigin: '0 0', borderRadius: getComputedStyle(pant).borderRadius, mixBlendMode: 'screen' });
+    pant.after(brillo);
+    const SW = 10, TF = Math.tan(15 * Math.PI / 180);
+    let ultimo = '';
+    const pinta = (t, dt) => {
+      const W = raiz.clientWidth, H = raiz.clientHeight; if (!W || !H) return;
+      const SH = SW * H / W, Wc = W * (1 + 2 * M), Hc = H * (1 + 2 * M), asp = Wc / Hc, dist = (SH * (1 + 2 * M) / 2) / TF, k = SW / W;
+      let ps, dy = 0, es = 1;
+      if (fot) {
+        const q = fot.q(), n = imgs.length, f = Math.max(0, Math.min(1, q)) * (n - 1), i0 = Math.min(n - 2, Math.floor(f)), a = Math.max(0, Math.min(1, (f - i0 - .3) / .4));
+        // fundido corto en medio de cada paso: dos fotogramas a la vez se ven dobles
+        imgs.forEach((im, i) => { const o = i === i0 ? 1 : i === i0 + 1 ? a : 0; if (im.style.opacity !== String(o)) im.style.opacity = o; });
+        ps = fot.en(q); dy = fot.desplaza ? fot.desplaza() : 0;
+      } else {
+        const vivo = op.pose ? op.pose(t, dt) : {};
+        ps = { ...d.reposo, capaZ: vivo.capaZ }; dy = (vivo.y || 0) - (d.reposo.y || 0); es = (vivo.esc || 1) / (d.reposo.esc || 1);
+      }
+      const tr = `translate3d(0,${dy.toFixed(1)}px,0) scale(${es.toFixed(4)})`; if (tr !== ultimo) { caja.style.transform = tr; ultimo = tr; }
+      // rotación XYZ como three.js (R = Rx·Ry·Rz)
+      const cx = Math.cos(ps.rx || 0), sx = Math.sin(ps.rx || 0), cy = Math.cos(ps.ry || 0), sy = Math.sin(ps.ry || 0), cz = Math.cos(ps.rz || 0), sz = Math.sin(ps.rz || 0);
+      const R = [cy * cz, -cy * sz, sy, sx * sy * cz + cx * sz, -sx * sy * sz + cx * cz, -sx * cy, -cx * sy * cz + sx * sz, cx * sy * sz + sx * cz, cx * cy];
+      const e = ps.esc || 1, gx = (ps.x || 0) * k, gy = -(ps.y || 0) * k, gz = (ps.z || 0) * k;
+      const aPx = (x, y, z) => {
+        const X = gx + e * (R[0] * x + R[1] * y + R[2] * z), Y = gy + e * (R[3] * x + R[4] * y + R[5] * z), Z = gz + e * (R[6] * x + R[7] * y + R[8] * z) - dist;
+        const u = (X / -Z / (TF * asp) + 1) / 2 * Wc - M * W, v = (1 - Y / -Z / TF) / 2 * Hc - M * H;
+        return [W / 2 + (u - W / 2) * es, H / 2 + (v - H / 2) * es + dy];
+      };
+      const proyecta = (el, w, h, ccx, ccy, z, ox, oy) => {
+        const P = [[ccx - w / 2, ccy + h / 2], [ccx + w / 2, ccy + h / 2], [ccx + w / 2, ccy - h / 2], [ccx - w / 2, ccy - h / 2]].map(([x, y]) => { const q = aPx(x, y, z); return [q[0] - ox, q[1] - oy]; });
+        el.style.transform = homografia(el.offsetWidth || 1, el.offsetHeight || 1, P);
+      };
+      const pw = pant.offsetWidth * k, ph = pant.offsetHeight * k, pcx = (pant.offsetLeft + pant.offsetWidth / 2) * k - SW / 2, pcy = SH / 2 - (pant.offsetTop + pant.offsetHeight / 2) * k;
+      proyecta(pant, pw, ph, pcx, pcy, 0, pant.offsetLeft, pant.offsetTop);
+      brillo.style.width = pant.offsetWidth + 'px'; brillo.style.height = pant.offsetHeight + 'px';
+      proyecta(brillo, pw, ph, pcx, pcy, .001, brillo.offsetLeft, brillo.offsetTop);
+      const ang = ((ps.ry || 0) * 60 + (ps.rx || 0) * 40).toFixed(1);
+      brillo.style.background = `linear-gradient(${115 + +ang}deg, rgba(255,255,255,${(.07 + Math.abs(ps.ry || 0) * .12).toFixed(3)}), transparent 32%, transparent 68%, rgba(227,154,98,.07))`;
+      capas.forEach((el, i) => {
+        const w = el.offsetWidth * k, h = el.offsetHeight * k, ccx = (el.offsetLeft + el.offsetWidth / 2) * k - SW / 2, ccy = SH / 2 - (el.offsetTop + el.offsetHeight / 2) * k;
+        proyecta(el, w, h, ccx, ccy, (ps.capaZ ? ps.capaZ(el, i) : 40) * k, el.offsetLeft, el.offsetTop);
+      });
+    };
+    const s = K.escena(raiz, pinta);
+    return { pinta, escena: s, tam: () => {} };
   };
 })();
