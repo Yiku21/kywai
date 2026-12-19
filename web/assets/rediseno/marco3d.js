@@ -55,6 +55,13 @@
     const s = B.map((b, i) => b / (A[i][i] || 1e-9)), [a, b, c, d, e, f, g, hh] = s;
     return `matrix3d(${[a, d, 0, g, b, e, 0, hh, 0, 0, 1, 0, c, f, 0, 1].map(n => +n.toFixed(9)).join(',')})`;
   };
+  // Matriz 3×3 que lleva el cuadrado unidad (0,0)(1,0)(1,1)(0,1) a un cuadrilátero; su inversa y su producto.
+  const cuadro = P => { const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = P, dx1 = x1 - x2, dx2 = x3 - x2, dy1 = y1 - y2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3, dn = dx1 * dy2 - dx2 * dy1 || 1e-9;
+    const g = (sx * dy2 - dx2 * sy) / dn, h = (dx1 * sy - sx * dy1) / dn; return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h, 1]; };
+  const inv3 = m => { const [a, b, c, d, e, f, g, h, i] = m, A = e * i - f * h, B = f * g - d * i, C = d * h - e * g, det = a * A + b * B + c * C || 1e-9;
+    return [A, c * h - b * i, b * f - c * e, B, a * i - c * g, c * d - a * f, C, b * g - a * h, a * e - b * d].map(v => v / det); };
+  const mul3 = (m, n) => [0, 1, 2].flatMap(r => [0, 1, 2].map(c => m[r * 3] * n[c] + m[r * 3 + 1] * n[3 + c] + m[r * 3 + 2] * n[6 + c]));
+  const ap3 = (m, [x, y]) => { const w = m[6] * x + m[7] * y + m[8]; return [(m[0] * x + m[1] * y + m[2]) / w, (m[3] * x + m[4] * y + m[5]) / w]; };
   // Un halo suave (sombra o brillo) como textura de degradado radial.
   const halo = (col, a) => { if (!T) return null; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
     gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(.55, `rgba(${col},${a * .45})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
@@ -205,12 +212,12 @@
     const pant = op.pantalla, capas = op.capas || [], M = d.M, fot = op.fotogramas && d.f.length > 1 ? op.fotogramas : null;
     const caja = document.createElement('div'); caja.className = 'm3d-gl'; caja.setAttribute('aria-hidden', 'true');
     Object.assign(caja.style, { position: 'absolute', left: `${-M * 100}%`, top: `${-M * 100}%`, width: `${(1 + 2 * M) * 100}%`, height: `${(1 + 2 * M) * 100}%`, pointerEvents: 'none', zIndex: 0, transformOrigin: '50% 50%' });
-    const imgs = d.f.map((f, i) => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = BASE + f;
+    const imgs = d.f.map((f, i) => { const im = new Image(); im.alt = ''; im.decoding = 'async'; if (fot) im.fetchPriority = i === d.f.length - 1 || !i ? 'high' : 'auto'; else im.loading = 'lazy'; im.src = BASE + f;
       Object.assign(im.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', visibility: i ? 'hidden' : 'visible' }); caja.append(im); return im; });
-    imgs.forEach(im => { if (im.decode) im.decode().catch(() => {}); });
+    if (fot) imgs.forEach(im => { if (im.decode) im.decode().catch(() => {}); });
     // sombra debajo y brillo de cobre detrás, en CSS
     caja.style.background = 'radial-gradient(closest-side at 50% 60%, rgba(0,0,0,.55), rgba(0,0,0,.22) 55%, transparent), radial-gradient(closest-side, rgba(227,154,98,.13), rgba(227,154,98,.05) 55%, transparent)';
-    raiz.prepend(caja); raiz.classList.add('m3d');
+    raiz.prepend(caja); raiz.classList.add('m3d'); if (fot) caja.style.transformOrigin = '0 0';
     for (const el of [pant, ...capas]) { el.style.transformOrigin = '0 0'; el.style.position = el === pant ? 'relative' : el.style.position || 'absolute'; el.style.zIndex = el === pant ? 1 : 2; el.style.backfaceVisibility = 'hidden'; }
     const brillo = document.createElement('div'); brillo.className = 'm3d-brillo'; brillo.setAttribute('aria-hidden', 'true');
     Object.assign(brillo.style, { position: 'absolute', left: 0, top: 0, pointerEvents: 'none', zIndex: 1, transformOrigin: '0 0', borderRadius: getComputedStyle(pant).borderRadius, mixBlendMode: 'screen' });
@@ -220,26 +227,38 @@
     const pinta = (t, dt) => {
       const W = raiz.clientWidth, H = raiz.clientHeight; if (!W || !H) return;
       const SH = SW * H / W, Wc = W * (1 + 2 * M), Hc = H * (1 + 2 * M), asp = Wc / Hc, dist = (SH * (1 + 2 * M) / 2) / TF, k = SW / W;
-      let ps, dy = 0, es = 1;
+      let ps, psF = null, dy = 0, es = 1;
       if (fot) {
-        // Un solo fotograma a la vez (nunca dos fundidos: se veían dobles) y la cara con la pose exacta de ese fotograma.
-        const n = imgs.length, i0 = Math.round(Math.max(0, Math.min(1, fot.q())) * (n - 1)), q = i0 / (n - 1);
+        // Un solo fotograma a la vez (nunca dos fundidos: se veían dobles), el más cercano; la pequeña diferencia hasta la
+        // pose de verdad se cubre deformando la imagen (ver más abajo), así el giro es continuo y la cara va siempre encima.
+        const qv = Math.max(0, Math.min(1, fot.q())), n = imgs.length, i0 = Math.round(qv * (n - 1));
         if (i0 !== visto) { imgs.forEach((im, i) => { im.style.visibility = i === i0 ? 'visible' : 'hidden'; }); visto = i0; }
-        ps = fot.en(q); dy = fot.desplaza ? fot.desplaza() : 0;
+        ps = fot.en(qv); psF = fot.en(i0 / (n - 1)); dy = fot.desplaza ? fot.desplaza() : 0;
       } else {
         const vivo = op.pose ? op.pose(t, dt) : {};
         ps = { ...d.reposo, capaZ: vivo.capaZ }; dy = (vivo.y || 0) - (d.reposo.y || 0); es = (vivo.esc || 1) / (d.reposo.esc || 1);
       }
-      const tr = `translate3d(0,${dy.toFixed(1)}px,0) scale(${es.toFixed(4)})`; if (tr !== ultimo) { caja.style.transform = tr; ultimo = tr; }
       // rotación XYZ como three.js (R = Rx·Ry·Rz)
-      const cx = Math.cos(ps.rx || 0), sx = Math.sin(ps.rx || 0), cy = Math.cos(ps.ry || 0), sy = Math.sin(ps.ry || 0), cz = Math.cos(ps.rz || 0), sz = Math.sin(ps.rz || 0);
-      const R = [cy * cz, -cy * sz, sy, sx * sy * cz + cx * sz, -sx * sy * sz + cx * cz, -sx * cy, -cx * sy * cz + sx * sz, cx * sy * sz + sx * cz, cx * cy];
-      const e = ps.esc || 1, gx = (ps.x || 0) * k, gy = -(ps.y || 0) * k, gz = (ps.z || 0) * k;
-      const aPx = (x, y, z) => {
-        const X = gx + e * (R[0] * x + R[1] * y + R[2] * z), Y = gy + e * (R[3] * x + R[4] * y + R[5] * z), Z = gz + e * (R[6] * x + R[7] * y + R[8] * z) - dist;
-        const u = (X / -Z / (TF * asp) + 1) / 2 * Wc - M * W, v = (1 - Y / -Z / TF) / 2 * Hc - M * H;
-        return [W / 2 + (u - W / 2) * es, H / 2 + (v - H / 2) * es + dy];
+      const proyector = (ps, dy, es) => {
+        const cx = Math.cos(ps.rx || 0), sx = Math.sin(ps.rx || 0), cy = Math.cos(ps.ry || 0), sy = Math.sin(ps.ry || 0), cz = Math.cos(ps.rz || 0), sz = Math.sin(ps.rz || 0);
+        const R = [cy * cz, -cy * sz, sy, sx * sy * cz + cx * sz, -sx * sy * sz + cx * cz, -sx * cy, -cx * sy * cz + sx * sz, cx * sy * sz + sx * cz, cx * cy];
+        const e = ps.esc || 1, gx = (ps.x || 0) * k, gy = -(ps.y || 0) * k, gz = (ps.z || 0) * k;
+        return (x, y, z) => {
+          const X = gx + e * (R[0] * x + R[1] * y + R[2] * z), Y = gy + e * (R[3] * x + R[4] * y + R[5] * z), Z = gz + e * (R[6] * x + R[7] * y + R[8] * z) - dist;
+          const u = (X / -Z / (TF * asp) + 1) / 2 * Wc - M * W, v = (1 - Y / -Z / TF) / 2 * Hc - M * H;
+          return [W / 2 + (u - W / 2) * es, H / 2 + (v - H / 2) * es + dy];
+        };
       };
+      const aPx = proyector(ps, dy, es);
+      let tr;
+      if (psF) {
+        // El fotograma se hizo con la pose psF y sin desplazar; se lleva a la pose de ahora con una homografía del plano del cuerpo.
+        const aF = proyector(psF, 0, 1), esq = [[-SW / 2, SH / 2], [SW / 2, SH / 2], [SW / 2, -SH / 2], [-SW / 2, -SH / 2]];
+        const T = mul3(cuadro(esq.map(([x, y]) => aPx(x, y, 0))), inv3(cuadro(esq.map(([x, y]) => aF(x, y, 0)))));
+        const x0 = -M * W, y0 = -M * H, x1 = (1 + M) * W, y1 = (1 + M) * H;
+        tr = homografia(Wc, Hc, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => { const q = ap3(T, p); return [q[0] - x0, q[1] - y0]; }));
+      } else tr = `translate3d(0,${dy.toFixed(1)}px,0) scale(${es.toFixed(4)})`;
+      if (tr !== ultimo) { caja.style.transform = tr; ultimo = tr; }
       const proyecta = (el, w, h, ccx, ccy, z, ox, oy) => {
         const P = [[ccx - w / 2, ccy + h / 2], [ccx + w / 2, ccy + h / 2], [ccx + w / 2, ccy - h / 2], [ccx - w / 2, ccy - h / 2]].map(([x, y]) => { const q = aPx(x, y, z); return [q[0] - ox, q[1] - oy]; });
         el.style.transform = homografia(el.offsetWidth || 1, el.offsetHeight || 1, P);
