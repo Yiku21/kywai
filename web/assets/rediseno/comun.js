@@ -94,13 +94,13 @@ if (DIAPOS) {
     out.push(max);
     paradas = out.map(v => Math.round(cl(v, 0, max))).sort((a, b) => a - b).filter((v, i, a) => !i || v - a[i - 1] > 40);
   };
-  let animando = false, ultimoIgnorado = 0, fin = 0;
+  let animando = false, ultimoIgnorado = 0, fin = 0, pendiente = 0, tIni = 0, tDur = 1;
   const pinta = () => { const secs = secciones(), y = scrollY + innerHeight * .5; let i = 0; secs.forEach((s, k) => { if (s.getBoundingClientRect().top + scrollY <= y) i = k; }); marcas.forEach((b, k) => b.classList.toggle('on', k === i)); };
   const ve = (y, dur) => {
     calcula(); const y0 = scrollY, d = y - y0; if (!d) return;
     if (QUIETO) { scrollTo(0, y); pinta(); return; }
-    animando = true; const t0 = performance.now(), D = dur || cl(650 + Math.abs(d) * .25, 750, 1100);
-    const paso = ahora => { const x = cl((ahora - t0) / D); scrollTo(0, y0 + d * io(x)); if (x < 1) requestAnimationFrame(paso); else { animando = false; fin = performance.now(); pinta(); } };
+    animando = true; const t0 = performance.now(), D = dur || cl(420 + Math.abs(d) * .15, 480, 700); tIni = t0; tDur = D;
+    const paso = ahora => { const x = cl((ahora - t0) / D); scrollTo(0, y0 + d * io(x)); if (x < 1) requestAnimationFrame(paso); else { animando = false; fin = performance.now(); pinta(); if (pendiente) { const p = pendiente; pendiente = 0; mueve(p); } } };
     requestAnimationFrame(paso);
   };
   const mueve = dir => {
@@ -114,7 +114,11 @@ if (DIAPOS) {
     e.preventDefault();
     const ahora = performance.now();
     /* Un gesto = un paso: lo que siga llegando del mismo gesto (inercia del trackpad) se ignora. */
-    if (animando || ahora - ultimoIgnorado < 180 || ahora - fin < 120) { ultimoIgnorado = ahora; return; }
+    /* Pero si se sigue girando la rueda (un golpe claro, no la cola de la inercia) en la segunda mitad del paso,
+       el siguiente paso sale nada más acabar: así no hay que esperar a soltar la rueda. */
+    if (animando) { if (Math.abs(e.deltaY) >= 40 && ahora - tIni > tDur * .45) pendiente = Math.sign(e.deltaY); ultimoIgnorado = ahora; return; }
+    if (ahora - ultimoIgnorado < 140 && Math.abs(e.deltaY) < 40) { ultimoIgnorado = ahora; return; }
+    if (ahora - fin < 60) { ultimoIgnorado = ahora; return; }
     if (Math.abs(e.deltaY) < 3) return;
     ultimoIgnorado = ahora; mueve(Math.sign(e.deltaY));
   }, { passive: false });
