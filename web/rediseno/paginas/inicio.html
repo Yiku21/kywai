@@ -25,6 +25,9 @@ html.diapos .escena { width: min(1560px, calc((100vh - 120px) * 1.66), 86vw); ma
 .cuota-chip svg { width: 1.6em; height: 1.6em; }
 
 /* demo en vivo */
+.esc-3d { position: relative; min-width: 0; }
+.esc-3d > .card { box-shadow: none; }
+.esc-3d > .arbol { padding: 22px 18px; border-radius: 22px; }
 .demo { margin-top: 52px; padding: clamp(18px, 3vw, 30px); }
 .d-pide { display: flex; gap: 10px; align-items: center; padding: 8px 8px 8px 18px; border-radius: 16px; background: rgba(10,11,13,.75); border: 1px solid var(--line-2); }
 .d-pide label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -511,6 +514,26 @@ html.diapos .ag ol { height: 100px; }
 (() => {
 const { $, $$, cl, mix, p, io, QUIETO, DPR, espera, escena } = window.kywai;
 
+/* Caja de un elemento respecto a otro sin contar transformaciones: los paneles giran en 3D. */
+const pos = e => { let x = 0, y = 0; for (; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
+const rel = (el, ref) => { const [a, b] = pos(el), [c, d] = pos(ref), left = a - c, top = b - d; return { left, top, width: el.offsetWidth, height: el.offsetHeight, right: left + el.offsetWidth, bottom: top + el.offsetHeight }; };
+/* Paneles en 3D de verdad (WebGL): cuerpo de grafito con canto de cobre; se enderezan al llegar al centro de la pantalla. */
+const en3d = (el, lado = 0, f = 1) => {
+  if (!el || !window.kywai.marco3d) return;
+  if (innerWidth < 700) f *= .5; // en el móvil, menos giro: se lee mejor
+  const caja = document.createElement('div'); caja.className = 'esc-3d'; el.before(caja); caja.append(el); caja.style.marginTop = getComputedStyle(el).marginTop; el.style.marginTop = 0; let ent = QUIETO ? 1 : 0;
+  const m = window.kywai.marco3d(caja, { pantalla: el, pose: (t, dt) => {
+    const r = caja.getBoundingClientRect(), meta = QUIETO ? 1 : cl(1 - Math.abs((r.top + r.height / 2) / innerHeight - .5) * 1.6);
+    ent += (meta - ent) * Math.min(1, dt * 4); const q = io(ent), s = QUIETO ? 0 : 1;
+    return { rx: f * (mix(.34, .08, q) + s * Math.sin(t * .4 + lado) * .02), ry: f * (lado * mix(.4, .18, q) + s * Math.sin(t * .27 + lado) * .035), rz: f * lado * mix(-.04, 0, q), y: mix(40, 0, q), esc: mix(.93, 1, q) };
+  } });
+  if (!m) caja.replaceWith(el);
+};
+en3d($('#demo-caja'), 0, .55);
+$$('#medidores .med').forEach((m, i) => en3d(m, i - 1));
+en3d($('#revisa .r-diff'), -.6, .8); en3d($('#revisa .r-fallo'), 1, .8);
+en3d($('#arbol'), -1, .7); en3d($('.mem-lado .libreta'), 1, .8);
+
 /* Portada: la pantalla baja en 3D hasta quedar plana, con los agentes flotando encima. */
 {
   const esc = $('#escena'), plano = $('#plano'), flotas = $$('.flota', plano), vivos = flotas.filter(f => $('[data-bar]', f));
@@ -581,9 +604,9 @@ const { $, $$, cl, mix, p, io, QUIETO, DPR, espera, escena } = window.kywai;
   const prog = (a, v) => { AG[a].p.style.width = v + '%'; };
   const ponCuota = a => { AG[a].q.style.width = Math.max(0, cuota[a]) + '%'; AG[a].qt.textContent = Math.max(0, Math.round(cuota[a])) + ' %'; };
   function cables() {
-    const m = mesa.getBoundingClientRect(), c = coord.getBoundingClientRect(), sx = c.left + c.width / 2 - m.left, sy = c.bottom - m.top; let html = '';
+    const m = { left: 0, top: 0 }, c = rel(coord, mesa), sx = c.left + c.width / 2 - m.left, sy = c.bottom - m.top; let html = '';
     for (const [k, o] of Object.entries(AG)) {
-      const r = o.el.getBoundingClientRect(), ex = r.left + r.width / 2 - m.left, ey = r.top - m.top, d = `M${sx} ${sy} C${sx} ${sy + 40} ${ex} ${ey - 40} ${ex} ${ey}`;
+      const r = rel(o.el, mesa), ex = r.left + r.width / 2 - m.left, ey = r.top - m.top, d = `M${sx} ${sy} C${sx} ${sy + 40} ${ex} ${ey - 40} ${ex} ${ey}`;
       const col = getComputedStyle(o.el).getPropertyValue('--c').trim(), on = activos[k];
       html += `<path d="${d}${__T("index.5n")}${d}" stroke="${col}" style="opacity:${on ? .9 : 0}${__T("index.5o")}`;
       if (on && !QUIETO) html += `<circle r="3.5" fill="${col}${__T("index.5p")}${(1.6 + Math.random()).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`;
@@ -593,7 +616,7 @@ const { $, $$, cl, mix, p, io, QUIETO, DPR, espera, escena } = window.kywai;
   new ResizeObserver(cables).observe(mesa);
   async function escribe(html, r) { coord.classList.add('piensa'); const plano = html.replace(/<[^>]+>/g, ''); for (let i = 0; i <= plano.length; i += 3) { if (r !== ronda) return; ctxt.textContent = plano.slice(0, i); await espera(QUIETO ? 0 : 18); } ctxt.innerHTML = html; coord.classList.remove('piensa'); }
   async function vuela(de, a, txt) {
-    const m = mesa.getBoundingClientRect(), r1 = de.getBoundingClientRect(), r2 = a.getBoundingClientRect(), f = document.createElement('div');
+    const m = { left: 0, top: 0 }, r1 = rel(de, mesa), r2 = rel(a, mesa), f = document.createElement('div');
     f.className = 'relevo-ficha'; f.textContent = txt; mesa.append(f);
     const w = f.offsetWidth, x1 = r1.left - m.left + r1.width / 2 - w / 2, y1 = r1.top - m.top + 60, x2 = r2.left - m.left + r2.width / 2 - w / 2, y2 = r2.top - m.top + 60;
     f.style.transform = `${__T("index.5q")}${x1}px,${y1}${__T("index.3p")}`; f.getBoundingClientRect(); f.style.transform = `${__T("index.5q")}${x2}px,${y2}${__T("index.3p")}`;
@@ -685,7 +708,7 @@ $$('.decide:not(.r-fallo)').forEach(d => $$('[data-r]', d).forEach(b => b.addEve
     pone(1, 62 - sigue * 14, salta < .5 ? __T("index.18") : sigue < 1 ? __T("index.6g") : __T("index.47"));
     pone(2, 79 - p(q, .85, 1) * 6, q < .85 ? __T("index.19") : __T("index.6h"));
     meds[0].style.opacity = gasta >= 1 ? .55 : 1;
-    const c = cont.getBoundingClientRect(), a = meds[0].getBoundingClientRect(), b = meds[1].getBoundingClientRect(), w = ficha.offsetWidth;
+    const c = { left: 0, width: cont.offsetWidth }, a = rel(meds[0], cont), b = rel(meds[1], cont), w = ficha.offsetWidth;
     const x = cl(mix(a.left + a.width / 2, b.left + b.width / 2, salta) - c.left - w / 2, 0, c.width - w), y = -Math.sin(salta * Math.PI) * 60;
     ficha.style.transform = `${__T("index.5q")}${x.toFixed(1)}px,${y.toFixed(1)}${__T("index.6i")}${Math.sin(salta * Math.PI) * -4}${__T("index.6j")}`;
     const t = gasta < 1 ? __T("index.6k") : salta < 1 ? __T("index.6l") : sigue < 1 ? __T("index.6m") : __T("index.6n");
@@ -698,7 +721,7 @@ $$('.decide:not(.r-fallo)').forEach(d => $$('[data-r]', d).forEach(b => b.addEve
   const memN = $('#mem-nueva'), arbol = $('#arbol'), svg = $('svg', arbol), txt = $('#arbol-txt'), dice = $('.dice', arbol), hub = $('#hub'), nodos = $$('.nodo', arbol), TEXTO = txt.dataset.texto;
   let lineas = [];
   const traza = () => {
-    const at = e => { const a = arbol.getBoundingClientRect(), r = e.getBoundingClientRect(); return { x: r.left - a.left + r.width / 2, t: r.top - a.top, b: r.bottom - a.top }; };
+    const at = e => { const a = { left: 0, top: 0 }, r = rel(e, arbol); return { x: r.left - a.left + r.width / 2, t: r.top - a.top, b: r.bottom - a.top }; };
     const s = at(dice), h = at(hub), d = [`M${s.x} ${s.b} V${h.t}`, ...nodos.map(n => { const o = at(n); return `M${h.x} ${h.b} C${h.x} ${h.b + 40} ${o.x} ${o.t - 40} ${o.x} ${o.t}`; })];
     svg.innerHTML = d.map(x => `<path d="${x}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>`).join('') + d.map(x => `<path class="l" d="${x}" fill="none" stroke="#f6c79f" stroke-width="2" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>`).join('');
     lineas = $$('.l', svg);
