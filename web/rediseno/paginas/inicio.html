@@ -524,7 +524,7 @@ const { $, $$, cl, mix, p, io, QUIETO, DPR, espera, escena } = window.kywai;
   let pose = { q: QUIETO ? 1 : 0, ent: 1, t: 0 };
   const m3d = window.kywai.marco3d && window.kywai.marco3d(plano, { pantalla: $('.pantalla', plano), capas: flotas, pose: () => {
     const { q, ent, t } = pose, s = QUIETO ? 0 : 1;
-    return { rx: mix(.95, .1, q) + s * Math.sin(t * .45) * .025, ry: mix(.28, -.1, q) + s * Math.sin(t * .3) * .07, rz: mix(-.14, 0, q), y: mix(-30, 0, q) + (1 - ent) * 140, esc: mix(.9, 1, q),
+    return { rx: mix(-.8, -.03, q) + s * Math.sin(t * .45) * .025, ry: mix(0, -.06, q) + s * Math.sin(t * .3) * .06, rz: mix(.28, 0, q), y: mix(-30, 0, q) + (1 - ent) * 140, esc: mix(.9, 1, q),
       capaZ: el => { const k = +el.dataset.z; return (mix(150, 60, q) + 12 * Math.sin(t * 1.2 + k * 3) * s) * k * ent; } };
   } });
   if (m3d) { esc.classList.add('con-3d'); const r = $('.reflejo', plano); if (r) r.remove(); }
@@ -730,7 +730,7 @@ $$('.decide:not(.r-fallo)').forEach(d => $$('[data-r]', d).forEach(b => b.addEve
     let r3; try { r3 = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch { return false; }
     if (!r3.getContext()) return false;
     c.replaceWith(gl);
-    r3.setPixelRatio(Math.min(DPR, 1.75)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
+    r3.setPixelRatio(Math.min(Math.max(DPR, 1.5), 2)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 2000);
     scene.environment = new T.PMREMGenerator(r3).fromScene(new T.RoomEnvironment(), .04).texture;
     const sol = new T.DirectionalLight(0xffffff, 1.3); sol.position.set(-5, 8, 10); scene.add(sol);
@@ -754,11 +754,11 @@ $$('.decide:not(.r-fallo)').forEach(d => $$('[data-r]', d).forEach(b => b.addEve
       g.fillStyle = '#fff'; g.font = __T("index.7q"); g.textBaseline = 'alphabetic'; g.fillText(d ? NOMBRES[i % NOMBRES.length] : __T("index.6q"), x + 22, y + 244);
       g.fillStyle = '#8c9099'; g.font = __T("index.7r"); g.fillText(d ? ESTADO[i % 5] : __T("index.7s"), x + 22, y + 270);
       for (let j = 0; j < 3; j++) { g.fillStyle = AGC[(i + j) % 3]; g.beginPath(); g.arc(x + TW - 82 + j * 22, y + 252, 8, 0, 7); g.fill(); g.strokeStyle = '#131418'; g.lineWidth = 3; g.stroke(); }
-      if (!d) { g.strokeStyle = 'rgba(227,154,98,.9)'; g.lineWidth = 3; caja(g, x + 1.5, y + 1.5, TW - 3, TH - 3, 22); g.stroke(); }
+      if (!d) { g.strokeStyle = 'rgba(227,154,98,.9)'; g.lineWidth = 3; caja(g, x + 2.5, y + 2.5, TW - 5, TH - 5, 15); g.stroke(); }
     };
-    const pintaCaras = t => {
+    const pintaCaras = (t, ez = 0) => {
       for (let v = 0; v < AC * AF; v++) cara(ga, v + 1, (v % AC) * FW, Math.floor(v / AC) * FH, t, false);
-      gc.setTransform(3, 0, 0, 3, 0, 0); cara(gc, 0, 0, 0, t, true);
+      gc.setTransform(3, 0, 0, 3, 0, 0); cara(gc, 0, 0, 0, t, ez < .3); // de lejos, una más
       texA.needsUpdate = true; texC.needsUpdate = true;
     };
     const texA = new T.CanvasTexture(atlas), texC = new T.CanvasTexture(centro);
@@ -766,11 +766,14 @@ $$('.decide:not(.r-fallo)').forEach(d => $$('[data-r]', d).forEach(b => b.addEve
     // La losa: caja redondeada de 4 × 3 con grosor; la cara delantera lleva la textura (uv de 0 a 1).
     const LW = 4, LH = 3, LD = .34, BV = .06, R = .22;
     const sh = new T.Shape(), x0 = -LW / 2 + BV, y0 = -LH / 2 + BV, w0 = LW - 2 * BV, h0 = LH - 2 * BV, r0 = R - BV;
-    sh.moveTo(x0 + r0, y0); sh.lineTo(x0 + w0 - r0, y0); sh.quadraticCurveTo(x0 + w0, y0, x0 + w0, y0 + r0); sh.lineTo(x0 + w0, y0 + h0 - r0); sh.quadraticCurveTo(x0 + w0, y0 + h0, x0 + w0 - r0, y0 + h0);
-    sh.lineTo(x0 + r0, y0 + h0); sh.quadraticCurveTo(x0, y0 + h0, x0, y0 + h0 - r0); sh.lineTo(x0, y0 + r0); sh.quadraticCurveTo(x0, y0, x0 + r0, y0);
-    const geo = new T.ExtrudeGeometry(sh, { depth: LD - 2 * BV, bevelEnabled: true, bevelThickness: BV, bevelSize: BV, bevelSegments: 2, curveSegments: 5 });
-    geo.translate(0, 0, -(LD - 2 * BV) - BV);
-    { const P = geo.attributes.position, U = geo.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + LW / 2) / LW, (P.getY(i) + LH / 2) / LH); U.needsUpdate = true; }
+    const PI = Math.PI; sh.moveTo(x0 + r0, y0); sh.lineTo(x0 + w0 - r0, y0); sh.absarc(x0 + w0 - r0, y0 + r0, r0, -PI / 2, 0, false); sh.lineTo(x0 + w0, y0 + h0 - r0); sh.absarc(x0 + w0 - r0, y0 + h0 - r0, r0, 0, PI / 2, false);
+    sh.lineTo(x0 + r0, y0 + h0); sh.absarc(x0 + r0, y0 + h0 - r0, r0, PI / 2, PI, false); sh.lineTo(x0, y0 + r0); sh.absarc(x0 + r0, y0 + r0, r0, PI, PI * 1.5, false);
+    // La cara usa la textura entera (de canto a canto de la cara, no de la losa con bisel): no se comen las esquinas.
+    const losa = seg => { const g = new T.ExtrudeGeometry(sh, { depth: LD - 2 * BV, bevelEnabled: true, bevelThickness: BV, bevelSize: BV, bevelSegments: seg[0], curveSegments: seg[1] });
+      g.translate(0, 0, -(LD - 2 * BV) - BV);
+      const P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) - x0) / w0, (P.getY(i) - y0) / h0); U.needsUpdate = true;
+      return window.kywai.suaviza3d ? window.kywai.suaviza3d(g) : g; };
+    const geo = losa([4, 10]), geoC = losa([10, 28]);
     const SX = LW + .3, SY = LH + .3, N = COLS * FIL;
     // Todas las losas en una sola geometría (caras y cantos aparte); la posición y la aparición de cada una se calculan en la GPU.
     const junta = grupo => {
@@ -787,14 +790,15 @@ $$('.decide:not(.r-fallo)').forEach(d => $$('[data-r]', d).forEach(b => b.addEve
         .replace('#include <begin_vertex>', `#include <begin_vertex>
  float dd = length(aCel), a0 = .02 + dd * .012, a1 = .1 + dd * .02, kk = dd < .5 ? 0.0 : smoothstep(0.0, 1.0, clamp((uEz - a0) / (a1 - a0), 0.0, 1.0));
  transformed = transformed * max(kk, 1e-4) + vec3(aCel.x * ${SX.toFixed(3)}, -aCel.y * ${SY.toFixed(3)}, (1.0 - kk) * -6.0);`)
-        .replace('#include <uv_vertex>', conUv ? `#include <uv_vertex>\n vec2 cel = vec2(mod(aVar, ${AC}.0), floor(aVar / ${AC}.0));\n vMapUv = vec2((cel.x + uv.x) / ${AC}.0, 1.0 - (cel.y + 1.0 - uv.y) / ${AF}.0);\n vEmissiveMapUv = vMapUv;` : '#include <uv_vertex>');
+        .replace('#include <uv_vertex>', conUv ? `#include <uv_vertex>\n vec2 cel = vec2(mod(aVar, ${AC}.0), floor(aVar / ${AC}.0));\n vMapUv = vec2((cel.x + uv.x) / ${AC}.0, 1.0 - (cel.y + 1.0 - uv.y) / ${AF}.0);` : '#include <uv_vertex>');
     }; };
     const lado = new T.MeshPhysicalMaterial({ color: 0x1c1e23, metalness: .85, roughness: .3, clearcoat: .6, clearcoatRoughness: .2 });
     const ladoM = lado.clone(); mueve(ladoM, false);
-    const caraMat = new T.MeshStandardMaterial({ color: 0x202020, map: texA, roughness: .7, metalness: 0, envMapIntensity: .04, emissive: 0xffffff, emissiveMap: texA, emissiveIntensity: .92 }); mueve(caraMat, true);
+    // Las caras son pantallas: color tal cual (sin luz ni tono de cámara), para que no se vean lavadas.
+    const caraMat = new T.MeshBasicMaterial({ map: texA, toneMapped: false }); mueve(caraMat, true);
     const muro = new T.Group(); scene.add(muro);
     muro.add(new T.Mesh(junta(0), caraMat)); muro.add(new T.Mesh(junta(1), ladoM));
-    const central = new T.Mesh(geo, [new T.MeshStandardMaterial({ color: 0x202020, map: texC, roughness: .7, metalness: 0, envMapIntensity: .04, emissive: 0xffffff, emissiveMap: texC, emissiveIntensity: .92 }), lado]); muro.add(central);
+    const central = new T.Mesh(geoC, [new T.MeshBasicMaterial({ map: texC, toneMapped: false }), lado]); muro.add(central);
     for (const m of muro.children) m.frustumCulled = false;
     const vp = new T.Vector3();
     const tam = () => { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return; r3.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
@@ -804,11 +808,11 @@ $$('.decide:not(.r-fallo)').forEach(d => $$('[data-r]', d).forEach(b => b.addEve
       const r = sec.getBoundingClientRect(), viaje = r.height - (innerHeight - 62), q = QUIETO ? 1 : cl((62 - r.top) / viaje);
       const zq = p(q, .08, .92), ez = zq * zq * (3 - 2 * zq);
       a.style.opacity = ez < .12 ? 1 : 0; b.style.opacity = ez < .12 ? 0 : 1; tp.style.opacity = ez < .12 ? 1 : 0; cuenta.style.opacity = ez < .12 ? 0 : 1;
-      if (t - ultima > .05 || ultima < 0) { pintaCaras(t); ultima = t; }
+      if (t - ultima > .05 || ultima < 0) { pintaCaras(t, ez); ultima = t; }
       const th = Math.tan(T.MathUtils.degToRad(15)), asp = cam.aspect;
       const cerca = Math.max(LW / .82 / (2 * th * asp), LH / .6 / (2 * th)), lejos = Math.max(COLS * SX / (2 * th * asp), FIL * SY / (2 * th)) * 1.02;
       const dist = Math.exp(mix(Math.log(cerca), Math.log(lejos), ez)), s = QUIETO ? 0 : 1;
-      muro.rotation.set(mix(-.14, -.32, ez) + s * Math.sin(t * .3) * .02, mix(.14, .1, ez) + s * Math.sin(t * .2) * .05, mix(-.02, -.06, ez));
+      muro.rotation.set(mix(-.14, -.32, ez) + s * Math.sin(t * .3) * .015, 0, 0);
       cam.position.set(0, 0, dist); cam.lookAt(0, mix(.5, .6, ez), 0);
       uEz.value = ez; muro.updateMatrixWorld(true);
       let vistos = 0;
