@@ -798,5 +798,9 @@
  "ui.demo": "The scenes on this website are demos with sample data.",
  "ui.apoyar": "Support the project",
  "funciones.din": "$%n",
- "index.pct": "%"
+ "index.pct": "%",
+ "index.x1": "Prices include VAT starting in January.",
+ "index.x2": "of quota",
+ "index.x3": "project on screen",
+ "index.x4": "projects on screen"
 }

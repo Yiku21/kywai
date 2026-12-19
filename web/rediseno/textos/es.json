@@ -238,7 +238,6 @@
  "index.6m": "Codex sigue desde el mismo punto, con el mismo plan y los mismos archivos.",
  "index.6n": "Hecho. Gemini revisa el cambio antes de que llegue a ti.",
  "index.6o": "13 notas",
- "index.6p": "assets/img/inicio.webp",
  "index.6q": "Tienda online",
  "index.6r": "App de reservas",
  "index.6s": "Web del estudio",
@@ -947,5 +946,9 @@
  "ui.demo": "Las escenas de esta web son demostraciones con datos de ejemplo.",
  "ui.apoyar": "Apoyar el proyecto",
  "funciones.din": "%n $",
- "index.pct": " %"
+ "index.pct": " %",
+ "index.x1": "Desde enero, los precios van con el IVA incluido.",
+ "index.x2": "de cuota",
+ "index.x3": "proyecto en pantalla",
+ "index.x4": "proyectos en pantalla"
 }
