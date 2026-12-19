@@ -798,5 +798,9 @@
  "ui.demo": "Les scènes de ce site sont des démonstrations avec des données d’exemple.",
  "ui.apoyar": "Soutenir le projet",
  "funciones.din": "%n $",
- "index.pct": " %"
+ "index.pct": " %",
+ "index.x1": "À partir de janvier, les prix incluent la TVA.",
+ "index.x2": "du quota",
+ "index.x3": "projet à l’écran",
+ "index.x4": "projets à l’écran"
 }

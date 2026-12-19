@@ -10,6 +10,10 @@ html.diapos .escena { width: min(1560px, calc((100vh - 120px) * 1.66), 86vw); ma
 .plano { position: relative; transform-style: preserve-3d; transform-origin: 50% 30%; will-change: transform; }
 .plano .pantalla { border-radius: 18px; border: 1px solid var(--line-2); overflow: hidden; box-shadow: 0 60px 140px -40px rgba(227,154,98,.35), 0 40px 90px -30px #000; background: #111; }
 .plano .pantalla img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.escena.con-3d { perspective: none; }
+.escena.con-3d .plano { transform: none !important; transform-style: flat; }
+.escena.con-3d .pantalla { box-shadow: none; border-color: rgba(255,255,255,.06); }
+.escena.con-3d .vivo, .escena.con-3d .cuota-chip { box-shadow: 0 18px 40px -16px rgba(0,0,0,.75); }
 .plano .reflejo { position: absolute; inset: 0; border-radius: 18px; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.10), transparent 30%, transparent 70%, rgba(227,154,98,.08)); mix-blend-mode: screen; }
 .flota { position: absolute; transform-style: preserve-3d; will-change: transform; }
 .vivo { width: 100%; padding: 12px 14px; border-radius: 14px; background: rgba(18,19,22,.93); border: 1px solid var(--line-2); box-shadow: 0 24px 50px -12px rgba(0,0,0,.8); text-align: left; font-size: clamp(9px, 1.05vw, 13px); line-height: 1.4; }
@@ -205,6 +209,9 @@ html.diapos .ag ol { height: 100px; }
 .flujo-3d { perspective: 1200px; position: absolute; inset: 0; pointer-events: none; }
 .telefono { position: absolute; right: 4%; top: 50%; width: min(260px, 46%); transform: translateY(-50%) rotateY(-14deg) rotateX(4deg); border-radius: 34px; padding: 8px; background: linear-gradient(160deg, #2a2b30, #121316); box-shadow: 0 50px 90px -30px #000, 0 0 0 1px rgba(255,255,255,.1), inset 0 1px 0 rgba(255,255,255,.12); animation: flota 7s ease-in-out infinite; }
 @keyframes flota { 50% { transform: translateY(calc(-50% - 10px)) rotateY(-10deg) rotateX(6deg); } }
+.tel-pant { position: relative; border-radius: 27px; overflow: hidden; }
+.flujo-3d.con-3d { perspective: none; }
+.flujo-3d.con-3d .telefono { padding: 0; background: none; box-shadow: none; transform: translateY(-50%); animation: none; border-radius: 27px; }
 .telefono img { border-radius: 27px; width: 100%; aspect-ratio: 460 / 727; object-fit: cover; }
 .avisos { position: absolute; left: 50%; top: 8px; width: 97%; padding: 10px 8px 60px; border-radius: 26px 26px 0 0; background: linear-gradient(180deg, rgba(10,11,13,.9) 55%, transparent); min-height: 40%; transform: translateX(-50%); display: grid; align-content: start; gap: 8px; }
 .aviso-t { padding: 9px 11px; border-radius: 14px; background: rgba(30,31,36,.94); border: 1px solid rgba(255,255,255,.12); font-size: 11.5px; line-height: 1.35; color: var(--muted); box-shadow: 0 14px 30px -10px #000; animation: aviso .6s cubic-bezier(.2,.8,.2,1) both; }
@@ -318,7 +325,7 @@ html.diapos .ag ol { height: 100px; }
   </div>
   <div class="escena" id="escena" data-parada>
     <div class="plano" id="plano">
-      <div class="pantalla"><img src="{{assets}}img/chat.webp" alt="{{t:index.7}}" width="1600" height="900"></div>
+      <div class="pantalla"><img src="{{assets}}img/{{lang}}/chat.webp" alt="{{t:index.7}}" width="1600" height="900"></div>
       <div class="reflejo"></div>
       <div class="flota f1" style="left:-4%;top:30%;width:25%" data-z="1"><div class="vivo" style="--c:var(--claude)"><header><img src="{{assets}}agentes/claude.svg" alt="">{{t:index.8}}<small data-pct>0 %</small></header><p data-txt>{{t:index.9}}</p><div class="barra"><b data-bar></b></div></div></div>
       <div class="flota f2" style="left:78%;top:24%;width:25%" data-z="1.4"><div class="vivo" style="--c:var(--codex)"><header><img src="{{assets}}agentes/codex.svg" alt="">{{t:index.a}}<small data-pct>0 %</small></header><p data-txt>{{t:index.b}}</p><div class="barra"><b data-bar></b></div></div></div>
@@ -334,7 +341,7 @@ html.diapos .ag ol { height: 100px; }
     <p class="lead">{{t:index.g}}</p>
   </div>
   <div class="demo card" id="demo-caja">
-    <form class="d-pide" id="d-form"><label for="d-input">{{t:index.h}}</label><input id="d-input" value="Arregla el inicio de sesión y añade pruebas" autocomplete="off"><button class="btn btn-pri" type="submit">{{t:index.i}}</button></form>
+    <form class="d-pide" id="d-form"><label for="d-input">{{t:index.h}}</label><input id="d-input" value="{{t:index.j}}" autocomplete="off"><button class="btn btn-pri" type="submit">{{t:index.i}}</button></form>
     <div class="d-chips" id="d-chips"><button type="button">{{t:index.j}}</button><button type="button">{{t:index.k}}</button><button type="button">{{t:index.l}}</button></div>
     <div class="d-mesa" id="d-mesa">
       <svg class="d-cables" id="d-cables" aria-hidden="true"></svg>
@@ -346,7 +353,7 @@ html.diapos .ag ol { height: 100px; }
     <div class="d-fin" id="d-fin">
       <div class="diff"><p class="h" id="d-archivo">{{t:index.s}}</p><div class="del" id="d-del">{{t:index.t}}</div><div class="add" id="d-add">{{t:index.u}}</div><div>  {{t:index.v}}</div></div>
       <div class="decide"><p class="rev"><img src="{{assets}}agentes/gemini.png" alt=""><span id="d-rev"><b>{{t:index.w}}</b> {{t:index.x}}</span></p>
-        <div class="botones"><button class="btn btn-pri" data-r="Aprobado. El cambio se guarda en tu proyecto.">{{t:index.y}}</button><button class="btn" data-r="Pedido. Codex añade el caso que falta.">{{t:index.z}}</button><button class="btn" data-r="Deshecho. Todo vuelve a como estaba.">{{t:index.10}}</button></div>
+        <div class="botones"><button class="btn btn-pri" data-r="{{t:index.69}}">{{t:index.y}}</button><button class="btn" data-r="{{t:index.6b}}">{{t:index.z}}</button><button class="btn" data-r="{{t:index.6a}}">{{t:index.10}}</button></div>
         <p class="res" id="d-res" role="status" aria-live="polite"></p></div>
     </div>
     <div class="d-ctrl"><button class="btn" id="d-agota" type="button">{{t:index.11}}</button><button class="btn" id="d-otra" type="button">{{t:index.12}}</button></div>
@@ -361,9 +368,9 @@ html.diapos .ag ol { height: 100px; }
   </div>
   <div class="medidores" id="medidores">
     <div class="trabajo" id="trabajo">{{t:index.16}}</div>
-    <div class="med card" style="--c:var(--claude)"><svg viewBox="0 0 120 120"><circle class="pista" cx="60" cy="60" r="50"/><circle class="arco" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="40 100" transform="rotate(-90 60 60)" data-arco/><text class="num" x="60" y="52" data-num>40 %</text><text class="lbl" x="60" y="80">de cuota</text></svg><h3><img src="{{assets}}agentes/claude.svg" alt="">{{t:index.8}}</h3><p class="que" data-que>{{t:index.17}}</p></div>
-    <div class="med card" style="--c:var(--codex)"><svg viewBox="0 0 120 120"><circle class="pista" cx="60" cy="60" r="50"/><circle class="arco" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="62 100" transform="rotate(-90 60 60)" data-arco/><text class="num" x="60" y="52" data-num>62 %</text><text class="lbl" x="60" y="80">de cuota</text></svg><h3><img src="{{assets}}agentes/codex.svg" alt="">{{t:index.a}}</h3><p class="que" data-que>{{t:index.18}}</p></div>
-    <div class="med card" style="--c:var(--gemini)"><svg viewBox="0 0 120 120"><circle class="pista" cx="60" cy="60" r="50"/><circle class="arco" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="79 100" transform="rotate(-90 60 60)" data-arco/><text class="num" x="60" y="52" data-num>79 %</text><text class="lbl" x="60" y="80">de cuota</text></svg><h3><img src="{{assets}}agentes/gemini.png" alt="">{{t:index.c}}</h3><p class="que" data-que>{{t:index.19}}</p></div>
+    <div class="med card" style="--c:var(--claude)"><svg viewBox="0 0 120 120"><circle class="pista" cx="60" cy="60" r="50"/><circle class="arco" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="40 100" transform="rotate(-90 60 60)" data-arco/><text class="num" x="60" y="52" data-num>40 %</text><text class="lbl" x="60" y="80">{{t:index.x2}}</text></svg><h3><img src="{{assets}}agentes/claude.svg" alt="">{{t:index.8}}</h3><p class="que" data-que>{{t:index.17}}</p></div>
+    <div class="med card" style="--c:var(--codex)"><svg viewBox="0 0 120 120"><circle class="pista" cx="60" cy="60" r="50"/><circle class="arco" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="62 100" transform="rotate(-90 60 60)" data-arco/><text class="num" x="60" y="52" data-num>62 %</text><text class="lbl" x="60" y="80">{{t:index.x2}}</text></svg><h3><img src="{{assets}}agentes/codex.svg" alt="">{{t:index.a}}</h3><p class="que" data-que>{{t:index.18}}</p></div>
+    <div class="med card" style="--c:var(--gemini)"><svg viewBox="0 0 120 120"><circle class="pista" cx="60" cy="60" r="50"/><circle class="arco" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="79 100" transform="rotate(-90 60 60)" data-arco/><text class="num" x="60" y="52" data-num>79 %</text><text class="lbl" x="60" y="80">{{t:index.x2}}</text></svg><h3><img src="{{assets}}agentes/gemini.png" alt="">{{t:index.c}}</h3><p class="que" data-que>{{t:index.19}}</p></div>
   </div>
   <p class="pie" id="relevo-pie">{{t:index.1a}}</p>
 </div></div></section>
@@ -418,7 +425,7 @@ html.diapos .ag ol { height: 100px; }
   <div class="mem-lado">
 <div class="arbol" id="arbol">
     <svg aria-hidden="true"></svg>
-    <div class="dice card"><span class="yo">{{t:index.22}}</span><div><small>{{t:index.23}}</small><p id="arbol-txt" data-texto="Desde enero, los precios van con el IVA incluido."></p></div></div>
+    <div class="dice card"><span class="yo">{{t:index.22}}</span><div><small>{{t:index.23}}</small><p id="arbol-txt" data-texto="{{t:index.x1}}"></p></div></div>
     <div class="hub card" id="hub"><img src="{{assets}}kywai-simbolo.svg" alt=""><div>{{t:index.24}}</div></div>
     <div class="salidas">
       <div class="nodo card" style="--c:var(--codex)"><header><img src="{{assets}}agentes/codex.svg" alt="">{{t:index.a}}</header><p>{{t:index.25}}</p></div>
@@ -467,7 +474,7 @@ html.diapos .ag ol { height: 100px; }
       <div class="fuente card" style="top:31%"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l8 7 8-7"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg></i>{{t:index.2z}}</div>
       <div class="fuente card" style="top:54%"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8.5 6.5c5 0 7 2 7.5 3.5"/></svg></i>{{t:index.30}}</div>
       <div class="fuente card" style="top:77%"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i>{{t:index.31}}</div>
-      <div class="flujo-3d"><div class="telefono" id="telefono"><img src="{{assets}}img/movil-chat.jpg" alt="{{t:index.32}}" width="460" height="727"><div class="avisos" id="avisos"></div></div></div>
+      <div class="flujo-3d"><div class="telefono" id="telefono"><div class="tel-pant"><img src="{{assets}}img/{{lang}}/movil.webp" alt="{{t:index.32}}" width="460" height="727"><div class="avisos" id="avisos"></div></div></div></div>
     </div>
   </div>
 </div></section>
@@ -513,12 +520,23 @@ const { $, $$, cl, mix, p, io, QUIETO, DPR, espera, escena } = window.kywai;
   const TXT = [[__T("index.9"), __T("index.3e"), __T("index.3f")], [__T("index.b"), __T("index.3g"), __T("index.3h")], [__T("index.d"), __T("index.3i"), __T("index.3j")]];
   const est = vivos.map((f, i) => ({ i, bar: $('[data-bar]', f), pct: $('[data-pct]', f), txt: $('[data-txt]', f), v: [18, 46, 70][i] }));
   const anillo = $('#anillo'), ctxt = $('#cuota-txt');
+  // La pantalla es un objeto 3D de verdad (WebGL): se levanta al bajar y luego se mece despacio. Sin WebGL, sigue en CSS.
+  let pose = { q: QUIETO ? 1 : 0, ent: 1, t: 0 };
+  const m3d = window.kywai.marco3d && window.kywai.marco3d(plano, { pantalla: $('.pantalla', plano), capas: flotas, pose: () => {
+    const { q, ent, t } = pose, s = QUIETO ? 0 : 1;
+    return { rx: mix(.95, .1, q) + s * Math.sin(t * .45) * .025, ry: mix(.28, -.1, q) + s * Math.sin(t * .3) * .07, rz: mix(-.14, 0, q), y: mix(-30, 0, q) + (1 - ent) * 140, esc: mix(.9, 1, q),
+      capaZ: el => { const k = +el.dataset.z; return (mix(150, 60, q) + 12 * Math.sin(t * 1.2 + k * 3) * s) * k * ent; } };
+  } });
+  if (m3d) { esc.classList.add('con-3d'); const r = $('.reflejo', plano); if (r) r.remove(); }
   escena(esc, (t, dt) => {
     const r = esc.getBoundingClientRect(), meta = QUIETO ? 1 : cl((innerHeight * .92 - r.top) / (innerHeight * .75));
     vis += (meta - vis) * Math.min(1, dt * 6); if (nacio < 0) nacio = t;
     const q = io(vis), ent = QUIETO ? 1 : io(p(t - nacio, .4, 2));
-    plano.style.transform = `${__T("index.3k")}${mix(-40, 0, q) + (1 - ent) * 120}${__T("index.3l")}${mix(46, 0, q)}${__T("index.3m")}${mix(-16, 0, q)}${__T("index.3n")}${mix(.94, 1, q)})`;
-    for (const f of flotas) { const k = +f.dataset.z, z = (mix(170, 46, q) + 14 * Math.sin(t * 1.2 + k * 3)) * k * ent; f.style.transform = `${__T("index.3o")}${z.toFixed(1)}${__T("index.3p")}`; }
+    pose = { q, ent, t };
+    if (!m3d) {
+      plano.style.transform = `${__T("index.3k")}${mix(-40, 0, q) + (1 - ent) * 120}${__T("index.3l")}${mix(46, 0, q)}${__T("index.3m")}${mix(-16, 0, q)}${__T("index.3n")}${mix(.94, 1, q)})`;
+      for (const f of flotas) { const k = +f.dataset.z, z = (mix(170, 46, q) + 14 * Math.sin(t * 1.2 + k * 3)) * k * ent; f.style.transform = `${__T("index.3o")}${z.toFixed(1)}${__T("index.3p")}`; }
+    }
     for (const e of est) {
       e.v += dt * (6 + e.i * 2.5); if (e.v >= 100) e.v = 4;
       const f = Math.min(2, Math.floor(e.v / 34)); if (e.txt.textContent !== TXT[e.i][f]) e.txt.textContent = TXT[e.i][f];
@@ -699,12 +717,112 @@ $$('.decide:not(.r-fallo)').forEach(d => $$('[data-r]', d).forEach(b => b.addEve
 
 /* Proyectos: de uno a cientos. */
 {
-  const sec = $('#proyectos'), c = $('#proy'), a = $('#rot-a'), b = $('#rot-b'), tp = $('#rot-p'), cuenta = $('#cuenta'), im = new Image(); im.src = __T("index.6p");
+  const sec = $('#proyectos'), c = $('#proy'), a = $('#rot-a'), b = $('#rot-b'), tp = $('#rot-p'), cuenta = $('#cuenta'), im = new Image(); im.src = "{{assets}}img/{{lang}}/inicio.webp";
   const NOMBRES = [__T("index.6q"), __T("index.6r"), __T("index.6s"), __T("index.6t"), __T("index.6u"), __T("index.6v"), __T("index.6w"), __T("index.6x"), __T("index.6y"), __T("index.6z"), __T("index.70"), __T("index.71"), __T("index.72"), __T("index.73"), __T("index.74"), __T("index.75"), __T("index.76"), __T("index.77"), __T("index.78"), __T("index.79"), __T("index.7a"), __T("index.7b"), __T("index.7c"), __T("index.7d"), __T("index.7e"), __T("index.7f"), __T("index.7g"), __T("index.7h"), __T("index.7i"), __T("index.7j"), __T("index.7k"), __T("index.7l"), __T("index.7m"), __T("index.7n"), __T("index.7o")];
   const AGC = ['#e8a374', '#6fd3a6', '#8fb0ff'], ESTADO = [__T("index.17"), __T("index.6h"), __T("index.5w"), __T("index.17"), __T("index.7p")];
   const COLS = 29, FIL = 19, TW = 400, TH = 300, GAP = 28, MC = (COLS - 1) / 2, MF = (FIL - 1) / 2;
   const caja = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
-  escena(c, t => {
+  /* El muro de proyectos en 3D de verdad (WebGL): cada proyecto es una losa de grafito con grosor y canto, la cámara
+     se aleja desde «tu tienda» hasta ver los 551, con el muro algo inclinado. Sin WebGL se dibuja plano (más abajo). */
+  const muro3d = () => {
+    const T = window.THREE; if (!T) return false;
+    const gl = document.createElement('canvas'); gl.setAttribute('aria-hidden', 'true');
+    let r3; try { r3 = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch { return false; }
+    if (!r3.getContext()) return false;
+    c.replaceWith(gl);
+    r3.setPixelRatio(Math.min(DPR, 1.75)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 2000);
+    scene.environment = new T.PMREMGenerator(r3).fromScene(new T.RoomEnvironment(), .04).texture;
+    const sol = new T.DirectionalLight(0xffffff, 1.3); sol.position.set(-5, 8, 10); scene.add(sol);
+    const cob = new T.DirectionalLight(0xe39a62, 1.8); cob.position.set(8, -4, 3); scene.add(cob);
+    scene.add(new T.AmbientLight(0xffffff, .15));
+    // Caras de las losas: 24 variantes en un atlas (se repinta para que las barras avancen) y la del centro, en grande.
+    const AC = 6, AF = 4, FW = 400, FH = 300;
+    const atlas = document.createElement('canvas'); atlas.width = AC * FW; atlas.height = AF * FH; const ga = atlas.getContext('2d');
+    const centro = document.createElement('canvas'); centro.width = FW * 3; centro.height = FH * 3; const gc = centro.getContext('2d');
+    const cara = (g, i, x, y, t, grande) => {
+      const d = !grande, sem = i * 7.3, pr = Math.sin(t * .4 + sem) * .5 + .5, col = AGC[i % 3];
+      g.fillStyle = '#131418'; g.fillRect(x, y, TW, TH);
+      g.save(); caja(g, x + 10, y + 10, TW - 20, 196, 14); g.clip(); g.fillStyle = '#0d0e11'; g.fillRect(x + 10, y + 10, TW - 20, 196);
+      if (!d && im.complete && im.naturalWidth) { const s = Math.max((TW - 20) / im.naturalWidth, 196 / im.naturalHeight); g.drawImage(im, x + 10 + (TW - 20 - im.naturalWidth * s) / 2, y + 10 + (196 - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s); }
+      else if (d) {
+        g.fillStyle = '#1b1c21'; g.fillRect(x + 10, y + 10, TW - 20, 26);
+        for (let l = 0; l < 5; l++) { const lw = (0.35 + 0.5 * Math.abs(Math.sin(sem + l))) * (TW - 70); g.fillStyle = l === 0 ? '#2a2c32' : '#1f2126'; caja(g, x + 30, y + 54 + l * 26, lw, 11, 5); g.fill(); }
+        g.fillStyle = '#23252a'; caja(g, x + 30, y + 186, TW - 80, 6, 3); g.fill(); g.fillStyle = col; caja(g, x + 30, y + 186, (TW - 80) * (.15 + .85 * pr), 6, 3); g.fill();
+      }
+      g.restore();
+      g.fillStyle = '#fff'; g.font = __T("index.7q"); g.textBaseline = 'alphabetic'; g.fillText(d ? NOMBRES[i % NOMBRES.length] : __T("index.6q"), x + 22, y + 244);
+      g.fillStyle = '#8c9099'; g.font = __T("index.7r"); g.fillText(d ? ESTADO[i % 5] : __T("index.7s"), x + 22, y + 270);
+      for (let j = 0; j < 3; j++) { g.fillStyle = AGC[(i + j) % 3]; g.beginPath(); g.arc(x + TW - 82 + j * 22, y + 252, 8, 0, 7); g.fill(); g.strokeStyle = '#131418'; g.lineWidth = 3; g.stroke(); }
+      if (!d) { g.strokeStyle = 'rgba(227,154,98,.9)'; g.lineWidth = 3; caja(g, x + 1.5, y + 1.5, TW - 3, TH - 3, 22); g.stroke(); }
+    };
+    const pintaCaras = t => {
+      for (let v = 0; v < AC * AF; v++) cara(ga, v + 1, (v % AC) * FW, Math.floor(v / AC) * FH, t, false);
+      gc.setTransform(3, 0, 0, 3, 0, 0); cara(gc, 0, 0, 0, t, true);
+      texA.needsUpdate = true; texC.needsUpdate = true;
+    };
+    const texA = new T.CanvasTexture(atlas), texC = new T.CanvasTexture(centro);
+    for (const x of [texA, texC]) { x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8; }
+    // La losa: caja redondeada de 4 × 3 con grosor; la cara delantera lleva la textura (uv de 0 a 1).
+    const LW = 4, LH = 3, LD = .34, BV = .06, R = .22;
+    const sh = new T.Shape(), x0 = -LW / 2 + BV, y0 = -LH / 2 + BV, w0 = LW - 2 * BV, h0 = LH - 2 * BV, r0 = R - BV;
+    sh.moveTo(x0 + r0, y0); sh.lineTo(x0 + w0 - r0, y0); sh.quadraticCurveTo(x0 + w0, y0, x0 + w0, y0 + r0); sh.lineTo(x0 + w0, y0 + h0 - r0); sh.quadraticCurveTo(x0 + w0, y0 + h0, x0 + w0 - r0, y0 + h0);
+    sh.lineTo(x0 + r0, y0 + h0); sh.quadraticCurveTo(x0, y0 + h0, x0, y0 + h0 - r0); sh.lineTo(x0, y0 + r0); sh.quadraticCurveTo(x0, y0, x0 + r0, y0);
+    const geo = new T.ExtrudeGeometry(sh, { depth: LD - 2 * BV, bevelEnabled: true, bevelThickness: BV, bevelSize: BV, bevelSegments: 2, curveSegments: 5 });
+    geo.translate(0, 0, -(LD - 2 * BV) - BV);
+    { const P = geo.attributes.position, U = geo.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + LW / 2) / LW, (P.getY(i) + LH / 2) / LH); U.needsUpdate = true; }
+    const SX = LW + .3, SY = LH + .3, N = COLS * FIL;
+    // Todas las losas en una sola geometría (caras y cantos aparte); la posición y la aparición de cada una se calculan en la GPU.
+    const junta = grupo => {
+      const g0 = geo.groups[grupo], n = g0.count, P = geo.attributes.position.array, No = geo.attributes.normal.array, U = geo.attributes.uv.array;
+      const pos = new Float32Array(N * n * 3), nor = new Float32Array(N * n * 3), uv = new Float32Array(N * n * 2), cel = new Float32Array(N * n * 2), vr = new Float32Array(N * n);
+      for (let i = 0, o = 0; i < N; i++) { const cx = i % COLS - MC, cy = Math.floor(i / COLS) - MF, v = (i * 5 + Math.floor(i / COLS) * 3) % (AC * AF);
+        for (let j = g0.start; j < g0.start + n; j++, o++) { pos.set(P.subarray(j * 3, j * 3 + 3), o * 3); nor.set(No.subarray(j * 3, j * 3 + 3), o * 3); uv.set(U.subarray(j * 2, j * 2 + 2), o * 2); cel[o * 2] = cx; cel[o * 2 + 1] = cy; vr[o] = v; } }
+      const BA = geo.attributes.position.constructor, b = new T.BufferGeometry(); b.setAttribute('position', new BA(pos, 3)); b.setAttribute('normal', new BA(nor, 3)); b.setAttribute('uv', new BA(uv, 2));
+      b.setAttribute('aCel', new BA(cel, 2)); b.setAttribute('aVar', new BA(vr, 1)); return b;
+    };
+    const uEz = { value: 0 };
+    const mueve = (mat, conUv) => { mat.onBeforeCompile = s => { s.uniforms.uEz = uEz;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCel;\nattribute float aVar;\nuniform float uEz;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+ float dd = length(aCel), a0 = .02 + dd * .012, a1 = .1 + dd * .02, kk = dd < .5 ? 0.0 : smoothstep(0.0, 1.0, clamp((uEz - a0) / (a1 - a0), 0.0, 1.0));
+ transformed = transformed * max(kk, 1e-4) + vec3(aCel.x * ${SX.toFixed(3)}, -aCel.y * ${SY.toFixed(3)}, (1.0 - kk) * -6.0);`)
+        .replace('#include <uv_vertex>', conUv ? `#include <uv_vertex>\n vec2 cel = vec2(mod(aVar, ${AC}.0), floor(aVar / ${AC}.0));\n vMapUv = vec2((cel.x + uv.x) / ${AC}.0, 1.0 - (cel.y + 1.0 - uv.y) / ${AF}.0);\n vEmissiveMapUv = vMapUv;` : '#include <uv_vertex>');
+    }; };
+    const lado = new T.MeshPhysicalMaterial({ color: 0x1c1e23, metalness: .85, roughness: .3, clearcoat: .6, clearcoatRoughness: .2 });
+    const ladoM = lado.clone(); mueve(ladoM, false);
+    const caraMat = new T.MeshStandardMaterial({ color: 0x202020, map: texA, roughness: .7, metalness: 0, envMapIntensity: .04, emissive: 0xffffff, emissiveMap: texA, emissiveIntensity: .92 }); mueve(caraMat, true);
+    const muro = new T.Group(); scene.add(muro);
+    muro.add(new T.Mesh(junta(0), caraMat)); muro.add(new T.Mesh(junta(1), ladoM));
+    const central = new T.Mesh(geo, [new T.MeshStandardMaterial({ color: 0x202020, map: texC, roughness: .7, metalness: 0, envMapIntensity: .04, emissive: 0xffffff, emissiveMap: texC, emissiveIntensity: .92 }), lado]); muro.add(central);
+    for (const m of muro.children) m.frustumCulled = false;
+    const vp = new T.Vector3();
+    const tam = () => { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return; r3.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+    new ResizeObserver(tam).observe(gl); tam();
+    let ultima = -1;
+    escena(gl, t => {
+      const r = sec.getBoundingClientRect(), viaje = r.height - (innerHeight - 62), q = QUIETO ? 1 : cl((62 - r.top) / viaje);
+      const zq = p(q, .08, .92), ez = zq * zq * (3 - 2 * zq);
+      a.style.opacity = ez < .12 ? 1 : 0; b.style.opacity = ez < .12 ? 0 : 1; tp.style.opacity = ez < .12 ? 1 : 0; cuenta.style.opacity = ez < .12 ? 0 : 1;
+      if (t - ultima > .05 || ultima < 0) { pintaCaras(t); ultima = t; }
+      const th = Math.tan(T.MathUtils.degToRad(15)), asp = cam.aspect;
+      const cerca = Math.max(LW / .82 / (2 * th * asp), LH / .6 / (2 * th)), lejos = Math.max(COLS * SX / (2 * th * asp), FIL * SY / (2 * th)) * 1.02;
+      const dist = Math.exp(mix(Math.log(cerca), Math.log(lejos), ez)), s = QUIETO ? 0 : 1;
+      muro.rotation.set(mix(-.14, -.32, ez) + s * Math.sin(t * .3) * .02, mix(.14, .1, ez) + s * Math.sin(t * .2) * .05, mix(-.02, -.06, ez));
+      cam.position.set(0, 0, dist); cam.lookAt(0, mix(.5, .6, ez), 0);
+      uEz.value = ez; muro.updateMatrixWorld(true);
+      let vistos = 0;
+      for (let i = 0; i < N; i++) {
+        const cx = i % COLS - MC, cy = Math.floor(i / COLS) - MF, d = Math.hypot(cx, cy);
+        if (d && p(ez, .02 + d * .012, .1 + d * .02) <= 0) continue;
+        vp.set(cx * SX, -cy * SY, 0).applyMatrix4(muro.matrixWorld).project(cam); if (Math.abs(vp.x) < 1.02 && Math.abs(vp.y) < 1.02) vistos++;
+      }
+      r3.render(scene, cam);
+      const txt = `<b>${vistos}</b> ${vistos === 1 ? __T("index.x3") : __T("index.x4")}`; if (cuenta.innerHTML !== txt) cuenta.innerHTML = txt;
+    });
+    return true;
+  };
+  if (!muro3d()) escena(c, t => {
     const r = sec.getBoundingClientRect(), viaje = r.height - (innerHeight - 62), q = QUIETO ? 1 : cl((62 - r.top) / viaje);
     const w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); }
     const g = c.getContext('2d'); g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, w, h);
@@ -735,13 +853,18 @@ $$('.decide:not(.r-fallo)').forEach(d => $$('[data-r]', d).forEach(b => b.addEve
       g.strokeStyle = !d ? 'rgba(227,154,98,.75)' : 'rgba(255,255,255,.12)'; g.lineWidth = Math.max(1 / k, 1.2); caja(g, x, y, TW, TH, 22); g.stroke();
     }
     g.globalAlpha = 1;
-    const txt = `<b>${vistos}</b> ${vistos === 1 ? 'proyecto' : 'proyectos'} en pantalla`; if (cuenta.innerHTML !== txt) cuenta.innerHTML = txt;
+    const txt = `<b>${vistos}</b> ${vistos === 1 ? __T("index.x3") : __T("index.x4")}`; if (cuenta.innerHTML !== txt) cuenta.innerHTML = txt;
   });
 }
 
 /* Asistente: lo que llega de cada sitio viaja hasta el móvil. */
 {
   const fl = $('#flujo'), svg = $('#flujo-svg'), tel = $('#telefono'), avisos = $('#avisos'), fuentes = $$('.fuente', fl);
+  // El móvil es un objeto 3D de verdad (WebGL): cuerpo de grafito con canto de cobre y botones, girado hacia las fuentes.
+  const telM = window.kywai.marco3d && window.kywai.marco3d(tel, { tipo: 'telefono', pantalla: $('.tel-pant', tel), pose: t => {
+    const s = QUIETO ? 0 : 1; return { rx: .08 + s * Math.sin(t * .5) * .04, ry: .36 + s * Math.sin(t * .33) * .08, rz: -.03, y: s * Math.sin(t * .7) * 8 };
+  } });
+  if (telM) tel.parentElement.classList.add('con-3d');
   const AVISOS = [[__T("index.2y"), __T("index.7t")], [__T("index.30"), __T("index.7u")], [__T("index.2z"), __T("index.7v")], [__T("index.31"), __T("index.7w")]];
   const traza = () => {
     const f = fl.getBoundingClientRect(), t = tel.getBoundingClientRect(), ex = t.left - f.left + 6;

@@ -801,5 +801,9 @@
  "ui.demo": "本网站上的场景是使用示例数据的演示。",
  "ui.apoyar": "支持这个项目",
  "funciones.din": "$%n",
- "index.pct": "%"
+ "index.pct": "%",
+ "index.x1": "从一月起，价格含增值税。",
+ "index.x2": "配额",
+ "index.x3": "个项目在屏幕上",
+ "index.x4": "个项目在屏幕上"
 }

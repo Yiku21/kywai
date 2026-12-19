@@ -798,5 +798,9 @@
  "ui.demo": "As cenas deste site são demonstrações com dados de exemplo.",
  "ui.apoyar": "Apoiar o projeto",
  "funciones.din": "US$ %n",
- "index.pct": "%"
+ "index.pct": "%",
+ "index.x1": "A partir de janeiro, os preços incluem IVA.",
+ "index.x2": "da cota",
+ "index.x3": "projeto na tela",
+ "index.x4": "projetos na tela"
 }

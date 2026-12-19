@@ -457,3 +457,14 @@
     })
     .catch(function () { /* Los enlaces verificados incluidos en el HTML siguen funcionando. */ });
 })();
+
+/* Plegables (idioma, menú y cualquier <details>): solo siguen abiertos mientras el último clic fue dentro de ellos.
+   Un clic o toque fuera, o Escape, los cierra. Al abrir uno se cierran los demás. */
+if (!window.kywaiPlegables) {
+  window.kywaiPlegables = true;
+  const cierra = (salvo) => document.querySelectorAll('details[open]').forEach(d => { if (!salvo || !d.contains(salvo)) d.removeAttribute('open'); });
+  document.addEventListener('pointerdown', e => cierra(e.target), true);
+  document.addEventListener('focusin', e => { if (!e.target.closest('details')) cierra(e.target); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const d = document.activeElement && document.activeElement.closest('details[open]'); cierra(null); if (d) d.querySelector('summary')?.focus(); });
+  document.addEventListener('toggle', e => { const d = e.target; if (d.open) document.querySelectorAll('details[open]').forEach(o => { if (o !== d && !o.contains(d) && !d.contains(o)) o.removeAttribute('open'); }); }, true);
+}
