@@ -558,7 +558,10 @@ en3d($('#arbol'), -1, .7); en3d($('.mem-lado .libreta'), 1, .8);
     const { q, ent, t } = pose, s = QUIETO ? 0 : 1;
     return { rx: mix(-.8, -.03, q) + s * Math.sin(t * .45) * .025, ry: mix(0, -.06, q) + s * Math.sin(t * .3) * .06, rz: mix(.28, 0, q), y: mix(-30, 0, q) + (1 - ent) * 140, esc: mix(.9, 1, q),
       capaZ: el => { const k = +el.dataset.z; return (mix(150, 60, q) + 12 * Math.sin(t * 1.2 + k * 3) * s) * k * ent; } };
-  } });
+  },
+  // Con imagen prehecha: fotogramas del giro al bajar (q de 0 a 1); la entrada solo desliza.
+  fotogramas: { n: 16, q: () => pose.q, desplaza: () => (1 - pose.ent) * 140,
+    en: q => ({ rx: mix(-.8, -.03, q), ry: mix(0, -.06, q), rz: mix(.28, 0, q), y: mix(-30, 0, q), esc: mix(.9, 1, q), capaZ: el => mix(150, 60, q) * +el.dataset.z }) } });
   if (m3d) { esc.classList.add('con-3d'); const r = $('.reflejo', plano); if (r) r.remove(); }
   escena(esc, (t, dt) => {
     const r = esc.getBoundingClientRect(), meta = QUIETO ? 1 : cl((innerHeight * .92 - r.top) / (innerHeight * .75));

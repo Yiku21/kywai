@@ -13,7 +13,7 @@ const PLANTILLAS = Object.fromEntries(REDISENO.map(id => [id, leer(`./rediseno/p
 const IDIOMAS = ['en', 'es', 'pt', 'fr', 'zh', 'hi']
 export const TEXTOS_REDISENO = Object.fromEntries(IDIOMAS.map(l => [l, JSON.parse(leer(`./rediseno/textos/${l}.json`))]))
 // Scripts que cada página necesita antes del suyo propio (comun.js va siempre primero).
-const SCRIPTS = { inicio: ['three-kywai.js', 'marco3d.js'], funciones: ['three-kywai.js', 'marco3d.js'], precios: ['three-kywai.js', 'logo-svg.js'], descargas: ['three-kywai.js', 'logo-svg.js'] }
+const SCRIPTS = { inicio: ['three-kywai.js', 'cuerpos.js', 'marco3d.js'], funciones: ['cuerpos.js', 'marco3d.js'], precios: ['three-kywai.js', 'logo-svg.js'], descargas: ['three-kywai.js', 'logo-svg.js'] }
 const LIBRE = new Set(['actualizaciones', 'ayuda']) // scroll normal, como documentación (sin diapositivas)
 const DIAS = JSON.parse(leer('./actualizaciones.json')).dias
 
