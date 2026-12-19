@@ -25,6 +25,8 @@ html.diapos .escena { width: min(1560px, calc((100vh - 120px) * 1.66), 86vw); ma
 .cuota-chip svg { width: 1.6em; height: 1.6em; }
 
 /* demo en vivo */
+#demo .esc-3d { margin-top: 30px !important; }
+#demo .nota { position: relative; z-index: 3; margin-top: 30px; }
 .esc-3d { position: relative; min-width: 0; }
 .esc-3d > .card { box-shadow: none; }
 /* el panel llena siempre su caja 3D: si la fila de la rejilla crece, no se proyecta estirado */
@@ -532,12 +534,13 @@ const en3d = (el, lado = 0, f = 1) => {
   if (!m) caja.replaceWith(el);
 };
 /* Lo pesado (muro de proyectos, pocket) se monta al acercarse, no al cargar la página. */
-/* Se montan poco después de cargar (mientras se lee la portada), uno tras otro, y no a mitad de un desplazamiento:
+/* Se montan poco después de cargar (mientras se lee la portada), uno tras otro, y solo con la página quieta:
    montar a la vez que se baja daba un parón. Si alguien llega antes, se monta en cuanto se acerca. */
 let colaPesada = Promise.resolve();
 const cuandoCerca = (el, fn) => { if (!el) return; let hecho = false; const va = () => { if (hecho) return; hecho = true; o.disconnect(); fn(); };
   const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) va(); }, { rootMargin: '120% 0px' }); o.observe(el);
-  colaPesada = colaPesada.then(() => new Promise(r => setTimeout(() => { va(); r(); }, 500))); };
+  colaPesada = colaPesada.then(() => new Promise(r => { const prueba = () => (performance.now() - ultimoGiro < 700 ? setTimeout(prueba, 300) : (window.requestIdleCallback || setTimeout)(() => { va(); r(); }, { timeout: 1500 })); setTimeout(prueba, 500); })); };
+let ultimoGiro = 0; addEventListener('scroll', () => { ultimoGiro = performance.now(); }, { passive: true });
 en3d($('#demo-caja'), 0, .55);
 $$('#medidores .med').forEach((m, i) => en3d(m, i - 1));
 en3d($('#revisa .r-diff'), -.6, .8); en3d($('#revisa .r-fallo'), 1, .8);
@@ -765,7 +768,7 @@ cuandoCerca($('#proyectos'), () => {
     let r3; try { r3 = new T.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch { return false; }
     if (!r3.getContext()) return false;
     c.replaceWith(gl);
-    r3.setPixelRatio(Math.min(Math.max(DPR, 1.5), 2)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
+    r3.setPixelRatio(Math.min(DPR, 1.5)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 2000);
     scene.environment = new T.PMREMGenerator(r3).fromScene(new T.RoomEnvironment(), .04).texture;
     const sol = new T.DirectionalLight(0xffffff, 1.3); sol.position.set(-5, 8, 10); scene.add(sol);
@@ -791,10 +794,12 @@ cuandoCerca($('#proyectos'), () => {
       for (let j = 0; j < 3; j++) { g.fillStyle = AGC[(i + j) % 3]; g.beginPath(); g.arc(x + TW - 82 + j * 22, y + 252, 8, 0, 7); g.fill(); g.strokeStyle = '#131418'; g.lineWidth = 3; g.stroke(); }
       if (!d) { g.strokeStyle = 'rgba(227,154,98,.9)'; g.lineWidth = 3; caja(g, x + 2.5, y + 2.5, TW - 5, TH - 5, 15); g.stroke(); }
     };
+    // El atlas de las 550 losas se pinta una vez (subirlo a la GPU cada poco daba tirones); solo la central se repinta.
+    let atlasHecho = false;
     const pintaCaras = (t, ez = 0) => {
-      for (let v = 0; v < AC * AF; v++) cara(ga, v + 1, (v % AC) * FW, Math.floor(v / AC) * FH, t, false);
+      if (!atlasHecho) { for (let v = 0; v < AC * AF; v++) cara(ga, v + 1, (v % AC) * FW, Math.floor(v / AC) * FH, t, false); texA.needsUpdate = true; atlasHecho = true; }
       gc.setTransform(3, 0, 0, 3, 0, 0); cara(gc, 0, 0, 0, t, ez < .3); // de lejos, una más
-      texA.needsUpdate = true; texC.needsUpdate = true;
+      texC.needsUpdate = true;
     };
     const texA = new T.CanvasTexture(atlas), texC = new T.CanvasTexture(centro);
     for (const x of [texA, texC]) { x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8; }
@@ -808,7 +813,7 @@ cuandoCerca($('#proyectos'), () => {
       g.translate(0, 0, -(LD - 2 * BV) - BV);
       const P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) - x0) / w0, (P.getY(i) - y0) / h0); U.needsUpdate = true;
       return window.kywai.suaviza3d ? window.kywai.suaviza3d(g) : g; };
-    const geo = losa([4, 10]), geoC = losa([10, 28]);
+    const geo = losa([2, 5]), geoC = losa([10, 28]); // las 550 pequeñas con menos vértices; la central, fina
     const SX = LW + .3, SY = LH + .3, N = COLS * FIL;
     // Todas las losas en una sola geometría (caras y cantos aparte); la posición y la aparición de cada una se calculan en la GPU.
     const junta = grupo => {
@@ -836,18 +841,21 @@ cuandoCerca($('#proyectos'), () => {
     const central = new T.Mesh(geoC, [new T.MeshBasicMaterial({ map: texC, toneMapped: false }), lado]); muro.add(central);
     for (const m of muro.children) m.frustumCulled = false;
     const vp = new T.Vector3();
-    const tam = () => { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return; r3.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+    let ultima = -1, ezAnt = -1;
+    const tam = () => { const w = gl.clientWidth, h = gl.clientHeight; if (!w || !h) return; r3.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); ezAnt = -1; };
     new ResizeObserver(tam).observe(gl); tam();
-    let ultima = -1;
+    // Shaders y texturas listos al montar (no al llegar con la rueda); luego solo se pinta cuando algo cambia.
+    try { pintaCaras(0, 0); r3.compile(scene, cam); r3.render(scene, cam); } catch {}
     escena(gl, t => {
       const r = sec.getBoundingClientRect(), viaje = r.height - (innerHeight - 62), q = QUIETO ? 1 : cl((62 - r.top) / viaje);
       const zq = p(q, .08, .92), ez = zq * zq * (3 - 2 * zq);
       a.style.opacity = ez < .12 ? 1 : 0; b.style.opacity = ez < .12 ? 0 : 1; tp.style.opacity = ez < .12 ? 1 : 0; cuenta.style.opacity = ez < .12 ? 0 : 1;
-      if (t - ultima > .05 || ultima < 0) { pintaCaras(t, ez); ultima = t; }
+      let cambia = Math.abs(ez - ezAnt) > 1e-4; if (t - ultima > .5 || ultima < 0) { pintaCaras(t, ez); ultima = t; cambia = true; }
+      if (!cambia) return; ezAnt = ez;
       const th = Math.tan(T.MathUtils.degToRad(15)), asp = cam.aspect;
       const cerca = Math.max(LW / .82 / (2 * th * asp), LH / .6 / (2 * th)), lejos = Math.max(COLS * SX / (2 * th * asp), FIL * SY / (2 * th)) * 1.02;
       const dist = Math.exp(mix(Math.log(cerca), Math.log(lejos), ez)), s = QUIETO ? 0 : 1;
-      muro.rotation.set(mix(-.14, -.32, ez) + s * Math.sin(t * .3) * .015, 0, 0);
+      muro.rotation.set(mix(-.14, -.32, ez), 0, 0);
       cam.position.set(0, 0, dist); cam.lookAt(0, mix(.5, .6, ez), 0);
       uEz.value = ez; muro.updateMatrixWorld(true);
       let vistos = 0;
@@ -1019,7 +1027,7 @@ cuandoCerca($('#pocket-bloque'), () => {
   let r3;
   try { r3 = new T.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { r3 = null; }
   if (r3) {
-    r3.setPixelRatio(DPR); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
+    r3.setPixelRatio(Math.min(DPR, 1.5)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 100); cam.position.set(0, 0, 11.5);
     const pm = new T.PMREMGenerator(r3); scene.environment = pm.fromScene(new T.RoomEnvironment(), .04).texture;
     const luz = new T.DirectionalLight(0xffffff, 1.6); luz.position.set(3, 5, 6); scene.add(luz); scene.add(new T.AmbientLight(0xffffff, .25));
@@ -1075,7 +1083,10 @@ cuandoCerca($('#pocket-bloque'), () => {
     const suelta = () => { if (!arr) return; arr = null; quieto = performance.now(); esc.classList.remove('arrastra'); };
     esc.addEventListener('pointerup', suelta); esc.addEventListener('pointercancel', suelta);
     let tAnt = 0;
+    try { dibujaCara(0, .016); caraTex.needsUpdate = true; r3.compile(scene, cam); r3.render(scene, cam); } catch {}
     escena(esc, t => {
+      // a 30 imágenes por segundo: la cara se sube a la GPU en cada una
+      if (tAnt && !arr && t - tAnt < 1 / 32) return;
       const dt = Math.min(.05, tAnt ? t - tAnt : .016); tAnt = t;
       if (!arr) { const v = cl((performance.now() - quieto - 1500) / 2500); if (v > 0) { ry += (-.42 + Math.sin(t * .45) * .3 - ry) * .04 * v; rx += (.16 + Math.sin(t * .33) * .08 - rx) * .04 * v; } }
       pieza.rotation.set(rx, ry, Math.sin(t * .5) * .03); pieza.position.y = Math.sin(t * .7) * .08;

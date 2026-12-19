@@ -200,13 +200,14 @@
 
   /* Pantalla con el cuerpo como imagen prehecha: la cara (HTML) se proyecta con la misma cámara y la misma pose con
      que se hizo la imagen, calculada aquí a mano (sin three.js). La entrada al bajar mueve y escala imagen y cara juntas.
-     La portada trae fotogramas de su giro al bajar y se funden de dos en dos. */
+     La portada trae fotogramas de su giro al bajar: se ve uno solo cada vez, ya decodificado. */
   const conImagen = (raiz, op, d) => {
     const pant = op.pantalla, capas = op.capas || [], M = d.M, fot = op.fotogramas && d.f.length > 1 ? op.fotogramas : null;
     const caja = document.createElement('div'); caja.className = 'm3d-gl'; caja.setAttribute('aria-hidden', 'true');
     Object.assign(caja.style, { position: 'absolute', left: `${-M * 100}%`, top: `${-M * 100}%`, width: `${(1 + 2 * M) * 100}%`, height: `${(1 + 2 * M) * 100}%`, pointerEvents: 'none', zIndex: 0, transformOrigin: '50% 50%' });
     const imgs = d.f.map((f, i) => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = BASE + f;
-      Object.assign(im.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: i ? 0 : 1 }); caja.append(im); return im; });
+      Object.assign(im.style, { position: 'absolute', inset: 0, width: '100%', height: '100%', visibility: i ? 'hidden' : 'visible' }); caja.append(im); return im; });
+    imgs.forEach(im => { if (im.decode) im.decode().catch(() => {}); });
     // sombra debajo y brillo de cobre detrás, en CSS
     caja.style.background = 'radial-gradient(closest-side at 50% 60%, rgba(0,0,0,.55), rgba(0,0,0,.22) 55%, transparent), radial-gradient(closest-side, rgba(227,154,98,.13), rgba(227,154,98,.05) 55%, transparent)';
     raiz.prepend(caja); raiz.classList.add('m3d');
@@ -215,15 +216,15 @@
     Object.assign(brillo.style, { position: 'absolute', left: 0, top: 0, pointerEvents: 'none', zIndex: 1, transformOrigin: '0 0', borderRadius: getComputedStyle(pant).borderRadius, mixBlendMode: 'screen' });
     pant.after(brillo);
     const SW = 10, TF = Math.tan(15 * Math.PI / 180);
-    let ultimo = '';
+    let ultimo = '', visto = 0;
     const pinta = (t, dt) => {
       const W = raiz.clientWidth, H = raiz.clientHeight; if (!W || !H) return;
       const SH = SW * H / W, Wc = W * (1 + 2 * M), Hc = H * (1 + 2 * M), asp = Wc / Hc, dist = (SH * (1 + 2 * M) / 2) / TF, k = SW / W;
       let ps, dy = 0, es = 1;
       if (fot) {
-        const q = fot.q(), n = imgs.length, f = Math.max(0, Math.min(1, q)) * (n - 1), i0 = Math.min(n - 2, Math.floor(f)), a = Math.max(0, Math.min(1, (f - i0 - .3) / .4));
-        // fundido corto en medio de cada paso: dos fotogramas a la vez se ven dobles
-        imgs.forEach((im, i) => { const o = i === i0 ? 1 : i === i0 + 1 ? a : 0; if (im.style.opacity !== String(o)) im.style.opacity = o; });
+        // Un solo fotograma a la vez (nunca dos fundidos: se veían dobles) y la cara con la pose exacta de ese fotograma.
+        const n = imgs.length, i0 = Math.round(Math.max(0, Math.min(1, fot.q())) * (n - 1)), q = i0 / (n - 1);
+        if (i0 !== visto) { imgs.forEach((im, i) => { im.style.visibility = i === i0 ? 'visible' : 'hidden'; }); visto = i0; }
         ps = fot.en(q); dy = fot.desplaza ? fot.desplaza() : 0;
       } else {
         const vivo = op.pose ? op.pose(t, dt) : {};
