@@ -11,12 +11,32 @@
 (() => {
   const T = window.THREE, K = window.kywai;
   if (!T || !K) return;
+  // Normales suaves: ExtrudeGeometry repite los vértices por cara y se ve facetado («cuadraditos» en esquinas y bisel).
+  // Se promedian las normales de las caras que comparten punto si su ángulo es menor que «pliegue».
+  const suaviza = (g, pliegue = 70) => {
+    const P = g.attributes.position.array, n = P.length / 3, F = new Float32Array(P.length), N = new Float32Array(P.length), lim = Math.cos(pliegue * Math.PI / 180);
+    for (let t = 0; t < n; t += 3) {
+      const a = t * 3, b = a + 3, c = a + 6, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+      for (let k = 0; k < 3; k++) { F[a + k * 3] = x; F[a + k * 3 + 1] = y; F[a + k * 3 + 2] = z; }
+    }
+    const grupos = new Map(), clave = i => `${Math.round(P[i * 3] * 1e4)},${Math.round(P[i * 3 + 1] * 1e4)},${Math.round(P[i * 3 + 2] * 1e4)}`;
+    for (let i = 0; i < n; i++) { const k = clave(i); let l = grupos.get(k); if (!l) grupos.set(k, l = []); l.push(i); }
+    const largo = i => Math.hypot(F[i * 3], F[i * 3 + 1], F[i * 3 + 2]) || 1;
+    for (const l of grupos.values()) for (const i of l) {
+      const li = largo(i); let x = 0, y = 0, z = 0;
+      for (const j of l) { const lj = largo(j), d = (F[i * 3] * F[j * 3] + F[i * 3 + 1] * F[j * 3 + 1] + F[i * 3 + 2] * F[j * 3 + 2]) / (li * lj); if (d >= lim) { x += F[j * 3]; y += F[j * 3 + 1]; z += F[j * 3 + 2]; } }
+      const m = Math.hypot(x, y, z) || 1; N[i * 3] = x / m; N[i * 3 + 1] = y / m; N[i * 3 + 2] = z / m;
+    }
+    g.attributes.normal.array.set(N); g.attributes.normal.needsUpdate = true; return g;
+  };
+  K.suaviza3d = suaviza;
   const caja = (w, h, d, r, bv) => {
-    const s = new T.Shape(), x = -w / 2 + bv, y = -h / 2 + bv, W = w - 2 * bv, H = h - 2 * bv, R = Math.max(.001, Math.min(r - bv, W / 2, H / 2));
-    s.moveTo(x + R, y); s.lineTo(x + W - R, y); s.quadraticCurveTo(x + W, y, x + W, y + R); s.lineTo(x + W, y + H - R); s.quadraticCurveTo(x + W, y + H, x + W - R, y + H);
-    s.lineTo(x + R, y + H); s.quadraticCurveTo(x, y + H, x, y + H - R); s.lineTo(x, y + R); s.quadraticCurveTo(x, y, x + R, y);
-    const g = new T.ExtrudeGeometry(s, { depth: Math.max(.001, d - 2 * bv), bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 6, curveSegments: 14 });
-    g.translate(0, 0, -(d - 2 * bv) / 2); return g;
+    const s = new T.Shape(), x = -w / 2 + bv, y = -h / 2 + bv, W = w - 2 * bv, H = h - 2 * bv, R = Math.max(.001, Math.min(r - bv, W / 2, H / 2)), PI = Math.PI;
+    s.moveTo(x + R, y); s.lineTo(x + W - R, y); s.absarc(x + W - R, y + R, R, -PI / 2, 0, false); s.lineTo(x + W, y + H - R); s.absarc(x + W - R, y + H - R, R, 0, PI / 2, false);
+    s.lineTo(x + R, y + H); s.absarc(x + R, y + H - R, R, PI / 2, PI, false); s.lineTo(x, y + R); s.absarc(x + R, y + R, R, PI, PI * 1.5, false);
+    const g = new T.ExtrudeGeometry(s, { depth: Math.max(.001, d - 2 * bv), bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 12, curveSegments: 40 });
+    g.translate(0, 0, -(d - 2 * bv) / 2); return suaviza(g);
   };
   // Homografía: lleva el rectángulo (0,0)-(w,h) del elemento a los cuatro puntos proyectados → matrix3d de CSS.
   const homografia = (w, h, P) => {
@@ -47,7 +67,7 @@
     Object.assign(brillo.style, { position: 'absolute', left: 0, top: 0, pointerEvents: 'none', zIndex: 1, transformOrigin: '0 0', borderRadius: getComputedStyle(pant).borderRadius, mixBlendMode: 'screen' });
     pant.after(brillo);
 
-    r3.setPixelRatio(Math.min(K.DPR || 1, 1.75)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
+    r3.setPixelRatio(Math.min(Math.max(K.DPR || 1, 1.5), 2)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 400);
     scene.environment = new T.PMREMGenerator(r3).fromScene(new T.RoomEnvironment(), .04).texture;
     const luz = new T.DirectionalLight(0xffffff, 1.5); luz.position.set(-4, 7, 9); scene.add(luz);
