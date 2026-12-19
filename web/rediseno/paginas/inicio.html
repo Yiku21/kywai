@@ -532,7 +532,12 @@ const en3d = (el, lado = 0, f = 1) => {
   if (!m) caja.replaceWith(el);
 };
 /* Lo pesado (muro de proyectos, pocket) se monta al acercarse, no al cargar la página. */
-const cuandoCerca = (el, fn) => { if (!el) return; const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); fn(); } }, { rootMargin: '120% 0px' }); o.observe(el); };
+/* Se montan poco después de cargar (mientras se lee la portada), uno tras otro, y no a mitad de un desplazamiento:
+   montar a la vez que se baja daba un parón. Si alguien llega antes, se monta en cuanto se acerca. */
+let colaPesada = Promise.resolve();
+const cuandoCerca = (el, fn) => { if (!el) return; let hecho = false; const va = () => { if (hecho) return; hecho = true; o.disconnect(); fn(); };
+  const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) va(); }, { rootMargin: '120% 0px' }); o.observe(el);
+  colaPesada = colaPesada.then(() => new Promise(r => setTimeout(() => { va(); r(); }, 500))); };
 en3d($('#demo-caja'), 0, .55);
 $$('#medidores .med').forEach((m, i) => en3d(m, i - 1));
 en3d($('#revisa .r-diff'), -.6, .8); en3d($('#revisa .r-fallo'), 1, .8);
