@@ -6265,6 +6265,40 @@ huella y se sirven en `/api/pizarras/<id>/imagenes/<sha>`. Los agentes no se inv
 les emite un token con el uid del usuario al que sirven más su id (usuario~agente) y el permiso de ese usuario, y escriben en el ydoc por la API REST, así que
 su trabajo se ve en directo y queda distinguido por su uid en cada objeto.
 
+### Inicia sesión al abrir la app por primera vez (1.377.0)
+
+La app de escritorio recién instalada (la de Tauri) ya no entra directa en kywai de este equipo: lo primero que enseña es
+**«Te damos la bienvenida a kywai»**, como ChatGPT o Claude, con **Continuar con Google**, **Continuar con Microsoft** o
+tu correo y **Continuar con correo**. Al entrar, la app se enlaza sola con tu cuenta de kywai Cloud y la ventana pasa a
+tu espacio (y lo recuerda al volver a abrirse). No hay código de enlace que confirmar.
+
+- **Con el correo (como Claude)**: la app pide a Mi cuenta (`POST /api/equipo/enviar-correo`, atado a una petición de
+  `/api/conectar` de la app) que mande el **correo de acceso**, con un enlace y un código, y enseña **«Revisa tu
+  correo»**. Dos formas de entrar: abrir el enlace en este mismo ordenador (inicia sesión en el navegador y vuelve solo a
+  la app, con la vuelta de abajo; abierto en otro equipo no le da nada a nadie) o escribir el código en la app
+  (`POST /api/equipo/entrar-con-codigo`). Se puede **reenviar** al pasar un minuto o **usar otro correo**. Si no hay
+  cuenta con ese correo, la app no lo dice (para no descubrir qué correos tienen cuenta): no llega nada.
+  El código solo sale en el correo cuando la plantilla **Magic Link** de Supabase es la nueva `nube/portal/correos/acceso.html`
+  (hay que pegarla en el panel de Supabase; ver `correos/README.md`). Sin ella, el enlace funciona igual.
+- **Iniciar sesión con contraseña** despliega el campo de contraseña en la pantalla inicial (también desde «Revisa tu
+  correo», que vuelve a ella). Por seguridad la contraseña no basta: si vale (`POST /api/equipo/entrar-con-correo`, con
+  el mismo límite de intentos que la web) y la cuenta tiene su espacio listo, Mi cuenta manda también el correo de
+  acceso y la app pide su código (o el enlace abierto en este ordenador), como arriba. Si falta algo que solo se hace en
+  la web (crear la cuenta, confirmar el correo, aceptar términos nuevos, preparar el espacio), lo dice y ofrece **Abrir
+  Mi cuenta**. **Crear cuenta** abre Mi cuenta en el navegador.
+- **Google y Microsoft** no dejan iniciar sesión dentro de otra app, así que se abre el navegador directo en su página
+  (`/conectar?c=…&con=google|azure`). Al terminar, Mi cuenta devuelve un permiso de un solo uso a la propia app en
+  `http://127.0.0.1:<puerto>/__kywai/vuelta-nube` (como las apps de escritorio con OAuth, RFC 8252) y la app entra sola.
+  El permiso solo llega a un programa de ese mismo equipo, así que un enlace enviado por otra persona no le da nada.
+  «Usar kywai Cloud en esta app» de Ajustes usa la misma vuelta.
+- Abajo, en gris y subrayado, **«Prefiero alojar kywai en mi propio ordenador»** cierra la pantalla y sigue como hasta
+  ahora, con kywai en este equipo. Para pasar a la nube más tarde, el botón de Ajustes sigue ahí.
+- Solo sale una vez y solo en una instalación nueva (como mucho «Mi primer proyecto», sin mensajes ni tareas): quien ya
+  usaba kywai en ese ordenador y se actualiza no la ve. Lo elegido se guarda en la ventana (`kywai.entrada`).
+- Código: `src/renderer/src/ui/setup/EntradaPantalla.tsx` (+ `entrada.ts`), `src/main/nubeCliente.ts` (`signIn`,
+  `sendEmail`, `signInCode`, `vuelta`), la ruta `/__kywai/vuelta-nube` de `src/main/webServer.ts` y `nube/portal/conectar.py`. Mismo estilo que
+  kywai.app: Instrument Serif en el título, Inter, botones de 48 px y el principal en el acento cobre.
+
 ### Pasar de tu self host a kywai Cloud sin perder nada
 
 Si usas kywai en tu propio equipo y te pasas a kywai Cloud, **⚙ → Ajustes → General → Tus datos → Pasar a kywai cloud → Empezar…**
