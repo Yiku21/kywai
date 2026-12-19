@@ -1673,6 +1673,18 @@ Lo que se habla en el chat: `saveLiveTranscript` en `src/main/orchestrator.ts` (
 voz: `LiveVoice.sample` en `src/main/liveVoice.ts` (caché en `voz-muestras/` de los datos de la app; portal
 `/api/voz/muestra`). El aviso de configuración: `LiveSetupPanel` en `LiveVoice.tsx`.
 
+**Cara animada (1.379.0).** Al hablar con kywai, en vez del logo girando sale un avatar (la biblioteca visi, MIT):
+escucha y asiente mientras le hablas, piensa, se mueve con el volumen de su voz y marca los golpes de voz, pone cara según
+lo que dice (alegría, curiosidad, duda) y se recoge en una bola mientras el equipo trabaja. Cambia de color con cada
+emoción (los colores propios de visi). Viene encendida (Yil, 19 dic 2026); en Ajustes → Sonido y voz → «Hablar con kywai»
+→ **Cara animada** se apaga para volver al logo (se guarda en el dispositivo, `kywai.voz.avatar.v1` = `0`). Necesita
+WebGL; con «Menos efectos» queda quieta. Código: `src/renderer/src/lib/vozAvatar.ts` (preferencia y `sentimientoDe`) y
+`src/renderer/src/ui/left/LiveAvatar.tsx`.
+En kywai pocket es la cara de serie desde la misma versión (`avatar.h`, `KYWAI_CARA_AVATAR` = 1): figura con cuello que
+nunca se separa de la cabeza, que se mueve todo el rato al hablar y cambia de color según el estado y el tono de lo que
+dice kywai (`cara::tonoDe` con el texto «dice» de la charla). Dibujo sigue en `estilos.h` y se compila con el flujo
+«kywai pocket» lanzado a mano con cara=dibujo (no se publica como actualización).
+
 ### Bienvenida: para tu negocio o para ti, e iconos de las redes (1.218.0)
 
 Desde el 3 dic 2026 (v1.218.0; Yil) la entrevista empieza preguntando si la cuenta es para un negocio o para uso
@@ -2630,6 +2642,19 @@ como consulta rápida (que solo lee) y el agente te mandaba a «Mis agentes». A
 - `kywai_agente`: quitar, encender, apagar o poner a coordinar un agente. **Quitar siempre lo confirmas tú.**
 - `kywai_ajustes`: lee o cambia idioma, tema, agentes a la vez, permisos de los agentes y visto bueno a los planes.
   Los dos últimos (de seguridad) **siempre los confirmas tú**.
+
+**Manos libres** (botón de la mano junto al micrófono). En la app de escritorio, activa el micrófono y, si
+usas kywai Cloud, conecta «Este PC» con ratón y teclado. El núcleo de tu espacio transcribe y el ordenador ejecuta.
+Puedes decir «Pestaña nueva», «Abre una pestaña nueva y busca montañas de Asturias», «Pulsa Calendario» o
+«Enséñame los números» y luego «Clic en el cinco». La búsqueda directa usa Google. La orden combinada de abrir
+el correo y su primer mensaje usa Gmail. Para otros proveedores, abre primero la bandeja correspondiente.
+La lectura de accesibilidad empieza mientras hablas. La app usa controles visibles de la ventana activa y, si la
+extensión 0.2.1 está conectada, también puede consultar la pestaña activa en sitios permitidos. Si la lista sigue
+igual, «no, el de abajo» elige la fila siguiente. Las etiquetas caducan en 12 segundos. Una acción delicada sobre un
+control identificado requiere una confirmación independiente. Revisa el nombre en la pantalla antes de confirmar.
+Las órdenes que necesitan interpretar la pantalla pueden tardar más. «Para», «detente» o Escape dos veces cortan
+la petición. El reconocimiento por voz puede equivocarse, especialmente con ruido o palabras sueltas. La voz
+no identifica a una persona. Apaga la mano al terminar para cerrar la sesión.
 
 **Usar tu ordenador** (`src/main/computerControl.ts` y `src/main/cuaDriver.ts`, desde la 1.21.0):
 
