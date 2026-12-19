@@ -536,7 +536,8 @@ const en3d = (el, lado = 0, f = 1) => {
 /* Lo pesado (muro de proyectos, pocket) se monta al acercarse, no al cargar la página. */
 /* Se montan poco después de cargar (mientras se lee la portada), uno tras otro, y solo con la página quieta:
    montar a la vez que se baja daba un parón. Si alguien llega antes, se monta en cuanto se acerca. */
-let colaPesada = Promise.resolve();
+// La portada es lo primero: nada pesado hasta que acabe su entrada (unos 3,5 s tras cargar).
+let colaPesada = new Promise(r => { const va = () => setTimeout(r, 3500); if (document.readyState === 'complete') va(); else addEventListener('load', va, { once: true }); });
 const cuandoCerca = (el, fn) => { if (!el) return; let hecho = false; const va = () => { if (hecho) return; hecho = true; o.disconnect(); fn(); };
   const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) va(); }, { rootMargin: '120% 0px' }); o.observe(el);
   colaPesada = colaPesada.then(() => new Promise(r => { const prueba = () => (performance.now() - ultimoGiro < 700 ? setTimeout(prueba, 300) : (window.requestIdleCallback || setTimeout)(() => { va(); r(); }, { timeout: 1500 })); setTimeout(prueba, 500); })); };
@@ -756,6 +757,12 @@ $$('.decide:not(.r-fallo)').forEach(d => $$('[data-r]', d).forEach(b => b.addEve
 /* Proyectos: de uno a cientos. */
 cuandoCerca($('#proyectos'), () => {
   const sec = $('#proyectos'), c = $('#proy'), a = $('#rot-a'), b = $('#rot-b'), tp = $('#rot-p'), cuenta = $('#cuenta'), im = new Image(); im.src = "{{assets}}img/{{lang}}/inicio.webp";
+  // La captura de la losa central, pegada arriba (se ve la barra de la app entera) y sin el selector Claro/Oscuro de la app.
+  const pegaCaptura = (g, x, y) => {
+    const W = im.naturalWidth, H = im.naturalHeight, s = Math.max((TW - 20) / W, 196 / H), ix = x + 10 + (TW - 20 - W * s) / 2, iy = y + 10;
+    g.drawImage(im, ix, iy, W * s, H * s);
+    g.fillStyle = '#17191a'; g.fillRect(ix + W * s * 1366 / 1600, iy + H * s * 80 / 900, W * s * 204 / 1600, H * s * 58 / 900);
+  };
   const NOMBRES = [__T("index.6q"), __T("index.6r"), __T("index.6s"), __T("index.6t"), __T("index.6u"), __T("index.6v"), __T("index.6w"), __T("index.6x"), __T("index.6y"), __T("index.6z"), __T("index.70"), __T("index.71"), __T("index.72"), __T("index.73"), __T("index.74"), __T("index.75"), __T("index.76"), __T("index.77"), __T("index.78"), __T("index.79"), __T("index.7a"), __T("index.7b"), __T("index.7c"), __T("index.7d"), __T("index.7e"), __T("index.7f"), __T("index.7g"), __T("index.7h"), __T("index.7i"), __T("index.7j"), __T("index.7k"), __T("index.7l"), __T("index.7m"), __T("index.7n"), __T("index.7o")];
   const AGC = ['#e8a374', '#6fd3a6', '#8fb0ff'], ESTADO = [__T("index.17"), __T("index.6h"), __T("index.5w"), __T("index.17"), __T("index.7p")];
   const COLS = 29, FIL = 19, TW = 400, TH = 300, GAP = 28, MC = (COLS - 1) / 2, MF = (FIL - 1) / 2;
@@ -782,7 +789,7 @@ cuandoCerca($('#proyectos'), () => {
       const d = !grande, sem = i * 7.3, pr = Math.sin(t * .4 + sem) * .5 + .5, col = AGC[i % 3];
       g.fillStyle = '#131418'; g.fillRect(x, y, TW, TH);
       g.save(); caja(g, x + 10, y + 10, TW - 20, 196, 14); g.clip(); g.fillStyle = '#0d0e11'; g.fillRect(x + 10, y + 10, TW - 20, 196);
-      if (!d && im.complete && im.naturalWidth) { const s = Math.max((TW - 20) / im.naturalWidth, 196 / im.naturalHeight); g.drawImage(im, x + 10 + (TW - 20 - im.naturalWidth * s) / 2, y + 10 + (196 - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s); }
+      if (!d && im.complete && im.naturalWidth) pegaCaptura(g, x, y);
       else if (d) {
         g.fillStyle = '#1b1c21'; g.fillRect(x + 10, y + 10, TW - 20, 26);
         for (let l = 0; l < 5; l++) { const lw = (0.35 + 0.5 * Math.abs(Math.sin(sem + l))) * (TW - 70); g.fillStyle = l === 0 ? '#2a2c32' : '#1f2126'; caja(g, x + 30, y + 54 + l * 26, lw, 11, 5); g.fill(); }
@@ -887,7 +894,7 @@ cuandoCerca($('#proyectos'), () => {
       if (!det) { g.fillStyle = '#16181c'; g.fillRect(x, y, TW, TH); g.fillStyle = col; g.fillRect(x + 30, y + 200, (TW - 60) * (.15 + .85 * pr), 22); if (!d) { g.strokeStyle = '#f6c79f'; g.lineWidth = 2 / k; g.strokeRect(x, y, TW, TH); } continue; }
       g.fillStyle = '#131418'; caja(g, x, y, TW, TH, 22); g.fill();
       g.save(); caja(g, x + 10, y + 10, TW - 20, 196, 14); g.clip(); g.fillStyle = '#0d0e11'; g.fillRect(x + 10, y + 10, TW - 20, 196);
-      if (!d && im.complete && im.naturalWidth) { const s = Math.max((TW - 20) / im.naturalWidth, 196 / im.naturalHeight); g.drawImage(im, x + 10 + (TW - 20 - im.naturalWidth * s) / 2, y + 10 + (196 - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s); }
+      if (!d && im.complete && im.naturalWidth) pegaCaptura(g, x, y);
       else {
         g.fillStyle = '#1b1c21'; g.fillRect(x + 10, y + 10, TW - 20, 26);
         for (let l = 0; l < 5; l++) { const lw = (0.35 + 0.5 * Math.abs(Math.sin(sem + l))) * (TW - 70); g.fillStyle = l === 0 ? '#2a2c32' : '#1f2126'; caja(g, x + 30, y + 54 + l * 26, lw, 11, 5); g.fill(); }
