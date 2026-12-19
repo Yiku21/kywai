@@ -73,6 +73,7 @@ certificado propio del Mac y el texto que firma las actualizaciones del cliente.
   - [Hablar directamente con un agente (@Agente)](#hablar-directamente-con-un-agente-agente)
   - [Responder a un agente (que revise o continúe su respuesta)](#responder-a-un-agente-que-revise-o-continúe-su-respuesta)
   - [Preguntas de los agentes con opciones](#preguntas-de-los-agentes-con-opciones)
+  - [Te necesito aquí, rutinas propuestas, preguntar a un agente concreto y memoria propia](#te-necesito-aquí-rutinas-propuestas-preguntar-a-un-agente-concreto-y-memoria-propia)
   - [Razonamiento (think) del modelo local](#razonamiento-think-del-modelo-local)
   - [El modelo de Hermes (/model)](#el-modelo-de-hermes-model)
   - [Muse (Meta)](#muse-meta)
@@ -4758,6 +4759,39 @@ y mensajes directos); Hermes, en el campo `"questions"` de su plan. `pushMessage
 `SendMessageInput` (`answerQuestions` en `src/main/orchestrator.ts`) y en POST `/chat/messages` de la API móvil
 (`capabilities.questions`; el texto lo arma el servidor). La tarjeta: `QuestionsBlock` en `Messages.tsx` y
 `QuestionsCard` en Órbita (`PanelsQuestions.kt`).
+
+### Te necesito aquí, rutinas propuestas, preguntar a un agente concreto y memoria propia
+
+Cuatro ideas traídas de SuperBot (proyecto abierto, MIT; escritas desde cero en 1.373.0, 18 dic 2026). Las llevan
+todas las tareas con herramientas de kywai: Claude en su servidor y Codex, Gemini y Hermes en el del navegador.
+
+- **«Te necesito aquí»** (`te_necesito_aqui`): cuando un agente llega a algo que solo puedes hacer tú (iniciar sesión,
+  un código de verificación en dos pasos, un captcha, aceptar un permiso en tu móvil), ya no se para al final: te avisa
+  en **«Te necesita»** (también en el móvil) con **«Listo»** y **«Ahora no puedo»**, y espera hasta 8 minutos. Si es en
+  el navegador de kywai, la página se abre sola en la pestaña «Navegador» y **el control pasa a ti**; al pulsar
+  «Listo», el agente lo recupera, comprueba que ha quedado y sigue. En el chat lo dice con una frase. Si no contestas a
+  tiempo, sigue con lo que pueda y, si sin eso no se puede, termina con «BLOQUEADA:» diciendo qué falta. Como mucho 3
+  veces por tarea; al acabar la tarea el aviso se cierra solo. Nunca te pide la contraseña ni el código en el chat
+  (para claves de API sigue `pedir_secreto`).
+- **El agente propone sus tareas programadas** (`proponer_rutina`): si algo de su trabajo conviene repetirlo («cada
+  lunes a las 9:00 revisa los cobros fallidos»), deja en el chat la misma tarjeta **«Crear rutina»** que propone el
+  coordinador. No se crea sin tu toque. Como mucho 2 por tarea, y nunca desde una tarea que lanzó una rutina.
+- **Preguntar a un agente concreto**: `consultar_agente` acepta ahora `agente`, por su nombre («Gemini») o su oficio
+  («Investigador», los especialistas): la pregunta va a ese y su respuesta vuelve al que preguntó, que sigue con su
+  tarea. Sin nombre, kywai elige uno de otra familia como antes. Si no existe o no está disponible, le dice a quién
+  puede preguntar.
+- **Memoria propia de cada agente** (`recordar_para_mi`, `mi_memoria`, `olvidar_de_mi_memoria`): además de la memoria
+  del proyecto, cada agente guarda lo que aprende trabajando contigo y le sigue en **todos los proyectos** (cómo te
+  gusta que trabaje, errores que no repetir). Le llega en cada encargo, así que si le preguntas «¿qué recuerdas de
+  mí?» contesta con ella. Es un archivo de texto normal por agente en la carpeta de trabajo de kywai,
+  `agentes/<id>/MEMORIA.md`, que puedes abrir, corregir o borrar a mano. Como mucho 60 entradas (se van las más
+  antiguas); lo secreto se tapa y no guarda teléfonos, correos ni direcciones. Una copia («Claude 2») o un becario usan
+  la de su agente.
+
+Para desarrolladores: `src/main/teNecesito.ts` (aviso, espera y botones `handoff-done`/`handoff-decline`; el navegador
+lo prepara `handoffTool` en `coworkMcp.ts`; `endHandoffsOf` al terminar la tarea), `src/main/agentMemory.ts` (archivo
+y sección del encargo en `buildTaskPrompt`), `proposeRoutineForTask` y `namedAdvisor` en `src/main/orchestrator.ts`
+(conectados con `setTaskChatHooks` y `setAdvisor`).
 
 ### Razonamiento (think) del modelo local
 
