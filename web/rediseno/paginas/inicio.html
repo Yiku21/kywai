@@ -25,8 +25,8 @@ html.diapos .escena { width: min(1560px, calc((100vh - 120px) * 1.66), 86vw); ma
 .cuota-chip svg { width: 1.6em; height: 1.6em; }
 
 /* demo en vivo */
-#demo .esc-3d { margin-top: 30px !important; }
-#demo .nota { position: relative; z-index: 3; margin-top: 30px; }
+#demo .esc-3d { margin-top: clamp(30px, calc(30.5vh - 175px), 120px) !important; }
+#demo .nota { position: relative; z-index: 3; margin-top: clamp(28px, calc(19vh - 100px), 90px); }
 .esc-3d { position: relative; min-width: 0; }
 .esc-3d > .card { box-shadow: none; }
 /* el panel llena siempre su caja 3D: si la fila de la rejilla crece, no se proyecta estirado */
