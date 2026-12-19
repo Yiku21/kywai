@@ -35,7 +35,7 @@
     const s = new T.Shape(), x = -w / 2 + bv, y = -h / 2 + bv, W = w - 2 * bv, H = h - 2 * bv, R = Math.max(.001, Math.min(r - bv, W / 2, H / 2)), PI = Math.PI;
     s.moveTo(x + R, y); s.lineTo(x + W - R, y); s.absarc(x + W - R, y + R, R, -PI / 2, 0, false); s.lineTo(x + W, y + H - R); s.absarc(x + W - R, y + H - R, R, 0, PI / 2, false);
     s.lineTo(x + R, y + H); s.absarc(x + R, y + H - R, R, PI / 2, PI, false); s.lineTo(x, y + R); s.absarc(x + R, y + R, R, PI, PI * 1.5, false);
-    const g = new T.ExtrudeGeometry(s, { depth: Math.max(.001, d - 2 * bv), bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 12, curveSegments: 40 });
+    const g = new T.ExtrudeGeometry(s, { depth: Math.max(.001, d - 2 * bv), bevelEnabled: true, bevelThickness: bv, bevelSize: bv, bevelSegments: 8, curveSegments: 20 });
     g.translate(0, 0, -(d - 2 * bv) / 2); return suaviza(g);
   };
   // Homografía: lleva el rectángulo (0,0)-(w,h) del elemento a los cuatro puntos proyectados → matrix3d de CSS.
@@ -52,7 +52,23 @@
     gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(.55, `rgba(${col},${a * .45})`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
 
+  // ¿Hay WebGL? Se prueba una vez con un lienzo suelto, sin crear nada pesado.
+  let hayGL;
+  const pruebaGL = () => { if (hayGL === undefined) { try { const c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); hayGL = !!g; const x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch { hayGL = false; } } return hayGL; };
+
+  /* Cada pantalla 3D se crea SOLO cuando se acerca a la vista y se suelta (libera su WebGL) cuando queda lejos:
+     así la página carga rápido y nunca hay más de unas pocas escenas WebGL vivas a la vez (los móviles admiten pocas). */
   K.marco3d = (raiz, op = {}) => {
+    if (!pruebaGL()) return null;
+    let vivo = null;
+    const cerca = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !vivo) vivo = crea(raiz, op); }, { rootMargin: '60% 0px' });
+    const lejos = new IntersectionObserver(es => { if (vivo && es.every(e => !e.isIntersecting)) { vivo.suelta(); vivo = null; } }, { rootMargin: '110% 0px' });
+    cerca.observe(raiz); lejos.observe(raiz);
+    const s = K.escena(raiz, (t, dt) => { if (vivo) vivo.pinta(t, dt); });
+    return { pinta: (t, dt) => vivo && vivo.pinta(t, dt), escena: s, tam: () => vivo && vivo.tam() };
+  };
+
+  const crea = (raiz, op) => {
     const cv = document.createElement('canvas');
     let r3;
     try { r3 = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch { return null; }
@@ -67,7 +83,7 @@
     Object.assign(brillo.style, { position: 'absolute', left: 0, top: 0, pointerEvents: 'none', zIndex: 1, transformOrigin: '0 0', borderRadius: getComputedStyle(pant).borderRadius, mixBlendMode: 'screen' });
     pant.after(brillo);
 
-    r3.setPixelRatio(Math.min(Math.max(K.DPR || 1, 1.5), 2)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
+    r3.setPixelRatio(Math.min(Math.max(K.DPR || 1, 1.25), 2)); r3.outputColorSpace = T.SRGBColorSpace; r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.05;
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 400);
     scene.environment = new T.PMREMGenerator(r3).fromScene(new T.RoomEnvironment(), .04).texture;
     const luz = new T.DirectionalLight(0xffffff, 1.5); luz.position.set(-4, 7, 9); scene.add(luz);
@@ -102,7 +118,7 @@
       cam.position.set(0, 0, (SH * (1 + 2 * M) / 2) / Math.tan(T.MathUtils.degToRad(15))); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix();
       brillo.style.width = W + 'px'; brillo.style.height = H + 'px'; construye();
     };
-    new ResizeObserver(tam).observe(raiz); tam();
+    const ro = new ResizeObserver(tam); ro.observe(raiz); ro.observe(pant); tam();
     // De un punto del mundo a píxeles de la raíz
     const aPx = (x, y, z, mat) => { v.set(x, y, z).applyMatrix4(mat).project(cam); return [(v.x + 1) / 2 * Wc - M * W, (1 - v.y) / 2 * Hc - M * H]; };
     const proyecta = (el, w, h, cx, cy, z, mat, ox = 0, oy = 0) => {
@@ -116,8 +132,11 @@
       grupo.updateMatrixWorld(true); const mat = grupo.matrixWorld;
       // sombra en el «suelo» detrás y debajo, que se aleja con el giro
       sombra.position.set(grupo.position.x + Math.sin(grupo.rotation.y) * 1.2, grupo.position.y - SH * .18, -D - 2.2); sombra.scale.set(SW * 1.55 * (ps.esc || 1), SH * 1.3 * (ps.esc || 1), 1);
-      proyecta(pant, SW, SH, 0, 0, 0, mat);
-      proyecta(brillo, SW, SH, 0, 0, .001, mat);
+      // la cara se proyecta con SU tamaño real (si no llena la raíz, no se estira)
+      const pw = pant.offsetWidth * k, ph = pant.offsetHeight * k, pcx = (pant.offsetLeft + pant.offsetWidth / 2) * k - SW / 2, pcy = SH / 2 - (pant.offsetTop + pant.offsetHeight / 2) * k;
+      proyecta(pant, pw, ph, pcx, pcy, 0, mat, pant.offsetLeft, pant.offsetTop);
+      brillo.style.width = pant.offsetWidth + 'px'; brillo.style.height = pant.offsetHeight + 'px';
+      proyecta(brillo, pw, ph, pcx, pcy, .001, mat, brillo.offsetLeft, brillo.offsetTop);
       const ang = (grupo.rotation.y * 60 + grupo.rotation.x * 40).toFixed(1);
       brillo.style.background = `linear-gradient(${115 + +ang}deg, rgba(255,255,255,${(.07 + Math.abs(grupo.rotation.y) * .12).toFixed(3)}), transparent 32%, transparent 68%, rgba(227,154,98,.07))`;
       capas.forEach((el, i) => {
@@ -127,7 +146,11 @@
       });
       r3.render(scene, cam);
     };
-    const s = K.escena(raiz, pinta);
-    return { pinta, escena: s, tam };
+    const suelta = () => {
+      ro.disconnect(); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); });
+      if (scene.environment) scene.environment.dispose(); r3.dispose(); r3.forceContextLoss(); cv.remove(); brillo.remove(); raiz.classList.remove('m3d');
+      for (const el of [pant, ...capas]) el.style.transform = '';
+    };
+    return { pinta, tam, suelta };
   };
 })();
