@@ -7860,6 +7860,25 @@ rellenes tú en la pestaña «Navegador». Lo que escribe con `{{secreto:NOMBRE}
 no se pudo hacer y no tiene capturas no sale en el documento. Hace falta tener la ventana de kywai abierta en el equipo
 de los agentes (aunque esté detrás de otras), como para todo el navegador de kywai.
 
+**«/manual yo [dirección]»** (o «graba lo que hago», «/manual lo hago yo»; 1.375.1, idea de Mimik, MIT, sin copiar
+código): lo haces **tú** en la pestaña «Navegador» y kywai solo graba (`src/main/manualYo.ts`). Cada clic tuyo es un
+paso con la captura de **justo antes** (recuadro en lo que pulsas): los dos navegadores avisan de tus clics antes de
+que lleguen a la página (`src/main/tapUsuario.ts`; en kywai 2.0 por `browserRemoteInput`, en Electron también con
+`before-mouse-event`). Si después escribes en ese campo, el paso pasa a «Escribe … en …» (contraseñas y tarjetas como
+••••) y las teclas Intro/Tab se apuntan. Abrir una dirección con la barra también es un paso. Lo que escribas en el chat
+mientras grabas se añade como explicación del último paso (como narrarlo). Ningún agente trabaja.
+
+En todos los manuales (con agente o «yo»):
+- **Datos personales difuminados** (`src/main/manualPrivado.ts`): justo antes de cada captura del navegador se buscan en
+  lo que se ve correos, teléfonos, tarjetas (Luhn), IP e IBAN, en el texto y en los campos, y se **queman** en la
+  imagen antes de guardarla (si no se puede, esa captura no se guarda). No cubre texto en imágenes, `<canvas>`,
+  iframes ni shadow DOM.
+- **Markdown** (`<título>.md`, `src/main/manualExport.ts`): «Pasos para reproducir» numerados con sus capturas, para el
+  repositorio o una issue.
+- **Prueba que lo repite** (`<título>.spec.ts`): Playwright con el localizador más estable de cada elemento
+  (data-testid, rol y nombre, id, name, placeholder o CSS), los mismos textos y teclas, y comprueba que acaba en la misma
+  dirección. Los secretos salen de `KYWAI_SECRETO_<paso>`. Se le pide a un agente «ejecuta la prueba …».
+
 ### Radar de temas (`/radar`)
 
 **«/radar [N días] [N temas] [nicho]»** busca qué temas están subiendo ahora para tu nicho y te deja una ficha de
