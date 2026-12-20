@@ -1673,17 +1673,19 @@ Lo que se habla en el chat: `saveLiveTranscript` en `src/main/orchestrator.ts` (
 voz: `LiveVoice.sample` en `src/main/liveVoice.ts` (caché en `voz-muestras/` de los datos de la app; portal
 `/api/voz/muestra`). El aviso de configuración: `LiveSetupPanel` en `LiveVoice.tsx`.
 
-**Cara animada (1.379.0).** Al hablar con kywai, en vez del logo girando sale un avatar (la biblioteca visi, MIT):
-escucha y asiente mientras le hablas, piensa, se mueve con el volumen de su voz y marca los golpes de voz, pone cara según
-lo que dice (alegría, curiosidad, duda) y se recoge en una bola mientras el equipo trabaja. Cambia de color con cada
-emoción (los colores propios de visi). Viene encendida (Yil, 19 dic 2026); en Ajustes → Sonido y voz → «Hablar con kywai»
-→ **Cara animada** se apaga para volver al logo (se guarda en el dispositivo, `kywai.voz.avatar.v1` = `0`). Necesita
-WebGL; con «Menos efectos» queda quieta. Código: `src/renderer/src/lib/vozAvatar.ts` (preferencia y `sentimientoDe`) y
-`src/renderer/src/ui/left/LiveAvatar.tsx`.
-En kywai pocket es la cara de serie desde la misma versión (`avatar.h`, `KYWAI_CARA_AVATAR` = 1): figura con cuello que
-nunca se separa de la cabeza, que se mueve todo el rato al hablar y cambia de color según el estado y el tono de lo que
-dice kywai (`cara::tonoDe` con el texto «dice» de la charla). Dibujo sigue en `estilos.h` y se compila con el flujo
-«kywai pocket» lanzado a mano con cara=dibujo (no se publica como actualización).
+**Cara animada (1.379.0; un solo avatar con boca desde 1.381.0).** Al hablar con kywai, en vez del logo girando sale
+el MISMO avatar que kywai pocket (Yil, 19 dic 2026: «Solo va a ser un avatar, el del estilo Pocket… ponlo en todos»):
+escucha y asiente mientras le hablas, piensa (se recoge en una bola), se mueve mientras habla y abre la boca con su voz,
+y cambia de color según el estado y lo que dice (alegría, curiosidad, duda). En reposo tiene la boca neutra y de vez en
+cuando se alegra un momento: ojos en arco, mofletes rosados y una sonrisa corta de trazo grueso (Yil: la sonrisa de
+línea fina y ancha «es creepy»; se copió de caras amistosas como el emoji 🙂 y las mascotas «kawaii»). Viene encendida;
+en Ajustes → Sonido y voz → «Hablar con kywai» → **Cara animada** se apaga para volver al logo (`kywai.voz.avatar.v1` =
+`0`). Con «Menos efectos» va a pocos fotogramas por segundo.
+Código: `dispositivos/kywai-pocket/kywai-pocket/avatar.h` (placa) y `src/renderer/src/lib/avatarPocket.ts`, su traducción
+a TypeScript línea a línea (canvas 2D, sin WebGL, ~3 ms por fotograma), que usa `src/renderer/src/ui/left/LiveAvatar.tsx`.
+**Si cambias uno, cambia el otro.** En la placa es la cara de serie (`KYWAI_CARA_AVATAR` = 1); Dibujo sigue en
+`estilos.h` y se compila con el flujo «kywai pocket» lanzado a mano con cara=dibujo (no se publica). Hasta 1.380.0 la
+app usaba la biblioteca visi (MIT), que ya no se usa.
 
 ### Bienvenida: para tu negocio o para ti, e iconos de las redes (1.218.0)
 
