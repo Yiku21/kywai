@@ -172,10 +172,13 @@ $$(__T("ayuda.ro")).forEach(b => b.addEventListener('click', () => { q.value = b
 /* Errores frecuentes: eliges uno y sale cómo arreglarlo. */
 const lista = $('#err-lista'), panel = $('#err-panel');
 lista.innerHTML = ERRORES.map(([t], i) => `<button type="button" role="tab" aria-selected="${!i}">${t}</button>`).join('');
-const ve = i => { const [, dice, h, pasos] = ERRORES[i]; $$('button', lista).forEach((b, k) => b.setAttribute('aria-selected', k === i));
-  panel.innerHTML = `<span class="dice">${dice}</span><h3>${h}</h3><ol>${pasos.map(p => `<li>${p}</li>`).join('')}</ol><p class="ok">${I('<path d="M5 12.5l4.5 4.5L19 7.5"/>').replace(__T("ayuda.rq"), __T("ayuda.rr"))}${__T("ayuda.rs")}</p>`;
-  panel.animate([{ opacity: 0, transform: __T("ayuda.rt") }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' }); };
-$$('button', lista).forEach((b, i) => b.addEventListener('click', () => ve(i)));
+/* Al elegir otro: el arreglo de antes se funde con el nuevo y el título sale de la tarjeta pulsada (no pierdes el hilo). */
+const pinta = i => { const [, dice, h, pasos] = ERRORES[i];
+  panel.innerHTML = `<span class="dice">${dice}</span><h3>${h}</h3><ol>${pasos.map(p => `<li>${p}</li>`).join('')}</ol><p class="ok">${I('<path d="M5 12.5l4.5 4.5L19 7.5"/>').replace(__T("ayuda.rq"), __T("ayuda.rr"))}${__T("ayuda.rs")}</p>`; };
+const ve = (i, desde) => { $$('button', lista).forEach((b, k) => b.setAttribute('aria-selected', k === i));
+  if (!desde || !window.kywaiMov) { pinta(i); return; }
+  const r = desde.getBoundingClientRect(); kywaiMov.fundir(panel, () => pinta(i)); kywaiMov.viaja(r, $('h3', panel)); };
+$$('button', lista).forEach((b, i) => b.addEventListener('click', () => ve(i, b)));
 ve(0);
 })();
 </script>

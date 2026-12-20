@@ -6,7 +6,7 @@
 .tuyo h3 { font: 400 32px/1.1 var(--serif); }
 .tuyo p { margin: 4px 0 0; color: var(--dim); font-size: 14px; }
 .so { margin-top: 64px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.so .card { padding: 22px; display: flex; flex-direction: column; gap: 12px; transition: border-color .3s, transform .3s; }
+.so .card { padding: 22px; display: flex; flex-direction: column; gap: 12px; transition: border-color .3s, transform .3s, opacity .3s, filter .3s; }
 .so .card.es-tuyo { border-color: rgba(227,154,98,.5); }
 .so .card:hover { transform: translateY(-3px); }
 .so h3 { font: 400 30px/1.1 var(--serif); }
@@ -63,7 +63,7 @@
 
 <section class="so-sec" id="sistemas" data-fondo="corriente"><div class="wrap">
   <div class="head"><h2>{{t:descargas.jy}}</h2><p class="lead">{{t:descargas.jz}}</p></div>
-  <div class="so">
+  <div class="so" data-focus-blur>
     <div class="card" data-so="mac"><h3>{{t:descargas.jt}}</h3><p class="sub">{{t:descargas.k0}}</p><a class="archivo" data-artifact="mac-arm" href="{{dl:mac-arm}}">{{t:descargas.k1}}<small>{{t:descargas.k2}}</small></a><a class="archivo" data-artifact="mac-intel" href="{{dl:mac-intel}}">{{t:descargas.k3}}<small>{{t:descargas.k2}}</small></a><ol><li>{{t:descargas.k4}}</li><li>{{t:descargas.k5}}</li></ol></div>
     <div class="card" data-so="win"><h3>{{t:descargas.ju}}</h3><p class="sub">{{t:descargas.k6}}</p><a class="archivo" data-artifact="win" href="{{dl:win}}">{{t:descargas.k7}}<small>{{t:descargas.k8}}</small></a><ol><li>{{t:descargas.k9}}</li><li>{{t:descargas.ka}}</li></ol></div>
     <div class="card" data-so="linux"><h3>{{t:descargas.jv}}</h3><p class="sub">{{t:descargas.kb}}</p><a class="archivo" data-artifact="linux-x64" href="{{dl:linux-x64}}">x64<small>{{t:descargas.kc}}</small></a><a class="archivo" data-artifact="linux-arm" href="{{dl:linux-arm}}">{{t:descargas.kd}}<small>{{t:descargas.kc}}</small></a><ol><li>{{t:descargas.ke}}</li><li>{{t:descargas.kf}}</li></ol></div>

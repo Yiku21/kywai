@@ -132,7 +132,7 @@ if (DIAPOS) {
   /* Enlaces a una parte de la misma página: con el mismo movimiento. */
   document.addEventListener('click', e => { const a = e.target.closest?.('a[href^="#"]'); if (!a || a.getAttribute('href').length < 2) return; const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); ve(Math.round(t.getBoundingClientRect().top + scrollY - cabecera())); });
   /* Puntos a la derecha: dónde estás y saltar a cualquier parte. */
-  const nav = document.createElement('nav'); nav.className = 'puntos'; nav.setAttribute('aria-label', UI.partes || '');
+  const nav = document.createElement('nav'); nav.className = 'puntos'; nav.dataset.magnify = ''; nav.setAttribute('aria-label', UI.partes || '');
   document.body.append(nav);
   const montaPuntos = () => {
     const secs = secciones(), esc = t => t.replace(/"/g, '&quot;');
@@ -174,4 +174,47 @@ if (!window.kywaiPlegables) {
   document.addEventListener('focusin', e => { if (!e.target.closest('details')) cierra(e.target); });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const d = document.activeElement && document.activeElement.closest('details[open]'); cierra(null); if (d) d.querySelector('summary')?.focus(); });
   document.addEventListener('toggle', e => { const d = e.target; if (d.open) document.querySelectorAll('details[open]').forEach(o => { if (o !== d && !o.contains(d) && !d.contains(o)) o.removeAttribute('open'); }); }, true);
+}
+
+/* Movimiento premium (20 dic 2026, el mismo reel que en la app: fundido cruzado, título que viaja, ampliación tipo dock
+   y desenfoque del entorno; este último es solo CSS, [data-focus-blur] en estilo.css).
+   - kywaiMov.fundir(caja, cambia): lo de antes se desvanece encima mientras lo nuevo aparece (a mitad, se ven los dos).
+   - kywaiMov.viaja(desde, el): `el` sale del rectángulo `desde` (lo que pulsaste) y llega a su sitio.
+   - [data-magnify]: el botón bajo el ratón crece y sus vecinos lo acompañan menos (campana por cercanía). */
+if (!window.kywaiMov) {
+  const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fundir = (caja, cambia) => {
+    if (QUIETO || !caja.animate) { cambia(); return; }
+    const cs = getComputedStyle(caja), fantasma = document.createElement('div');
+    fantasma.setAttribute('aria-hidden', 'true'); fantasma.inert = true;
+    for (const n of caja.childNodes) fantasma.append(n.cloneNode(true));
+    fantasma.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    if (cs.position === 'static') caja.style.position = 'relative';
+    Object.assign(fantasma.style, { position: 'absolute', left: cs.paddingLeft, top: cs.paddingTop, right: cs.paddingRight, pointerEvents: 'none', margin: 0 });
+    cambia();
+    caja.append(fantasma);
+    for (const n of caja.children) if (n !== fantasma) n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,0,0,1)', fill: 'backwards' });
+    fantasma.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished.then(() => fantasma.remove(), () => fantasma.remove());
+  };
+  const viaja = (desde, el) => {
+    if (QUIETO || !desde || !el || !el.animate) return;
+    const a = el.getBoundingClientRect(); if (!a.width || !a.height) return;
+    const s = Math.min(1, Math.max(.35, desde.height / a.height));
+    el.animate([{ transformOrigin: '0 0', transform: `translate(${desde.left - a.left}px, ${desde.top - a.top}px) scale(${s})`, opacity: .4 }, { transformOrigin: '0 0', transform: 'none', opacity: 1 }],
+      { duration: 460, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  };
+  window.kywaiMov = { fundir, viaja };
+  if (!QUIETO && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let host = null, items = [], marco = 0, punto = 0;
+    const suelta = () => { items.forEach(({ b }) => b.style.setProperty('--mag', '1')); host = null; items = []; };
+    const pinta = () => { marco = 0; for (const it of items) { const d = punto - it.c, sg = Math.max(8, it.t * 1.1); it.b.style.setProperty('--mag', (1 + .7 * Math.exp(-d * d / (2 * sg * sg))).toFixed(3)); } };
+    document.addEventListener('pointermove', e => {
+      const h = e.target.closest?.('[data-magnify]');
+      if (h !== host) { suelta(); if (!h) return; host = h; const r = h.getBoundingClientRect(), v = r.height > r.width;
+        items = [...h.querySelectorAll('button, a[href]')].map(b => { const q = b.getBoundingClientRect(); return { b, v, c: v ? q.top + q.height / 2 : q.left + q.width / 2, t: v ? q.height : q.width }; }); }
+      punto = items[0]?.v ? e.clientY : e.clientX; if (!marco) marco = requestAnimationFrame(pinta);
+    }, { passive: true });
+    document.addEventListener('pointerleave', suelta);
+    addEventListener('scroll', () => host && suelta(), { passive: true });
+  }
 }

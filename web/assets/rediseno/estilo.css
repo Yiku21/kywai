@@ -108,9 +108,10 @@ html.diapos main > section { min-height: calc(100vh - 62px); box-sizing: border-
 html.diapos main > section > .wrap { width: min(1160px, 100% - 40px); box-sizing: border-box; }
 .puntos { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 30; display: grid; gap: 4px; }
 .puntos button { all: unset; cursor: pointer; width: 22px; height: 22px; display: grid; place-items: center; }
-.puntos button::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(200,210,230,.28); transition: transform .3s, background .3s; }
+.puntos button::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: rgba(200,210,230,.28); transform: scale(var(--mag, 1)); transition: transform .3s, background .3s; }
+.puntos[data-magnify] button::before { transition: transform .12s cubic-bezier(.2,0,0,1), background .3s; }
 .puntos button:hover::before { background: rgba(220,228,245,.7); }
-.puntos button.on::before { background: #e9edf5; transform: scale(1.5); }
+.puntos button.on::before { background: #e9edf5; transform: scale(calc(1.5 * var(--mag, 1))); }
 .puntos button:focus-visible { outline: 2px solid var(--azul); border-radius: 50%; }
 @media (max-width: 1100px) { .puntos { right: 6px; } }
 html.diapos .relevo { height: auto; }
@@ -123,3 +124,10 @@ html.diapos main > section.flota-proy { display: block; padding-block: 0; }
 .top .btn-acceder svg { width: 17px; height: 17px; color: var(--acento); }
 .top .btn-acceder + .btn-pri { margin-left: -16px; }
 @media (max-width: 560px) { .top .btn-acceder span { display: none; } .top .btn-acceder { padding-inline: 11px; } }
+
+/* Desenfoque del entorno (movimiento premium): en una lista con data-focus-blur, al pasar el ratón por un elemento los
+   demás se apagan y se desenfocan; el elegido se queda nítido. Un solo foco, sin ruido. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-focus-blur] > :not([data-no-blur]) { transition: opacity .3s ease, filter .3s ease, transform .3s, border-color .3s; }
+  [data-focus-blur]:has(> :hover:not([data-no-blur])) > :not(:hover, [data-no-blur]) { opacity: .55; filter: blur(2px); }
+}
