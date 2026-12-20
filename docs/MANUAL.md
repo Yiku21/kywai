@@ -1673,6 +1673,35 @@ Lo que se habla en el chat: `saveLiveTranscript` en `src/main/orchestrator.ts` (
 voz: `LiveVoice.sample` en `src/main/liveVoice.ts` (caché en `voz-muestras/` de los datos de la app; portal
 `/api/voz/muestra`). El aviso de configuración: `LiveSetupPanel` en `LiveVoice.tsx`.
 
+**Actualizaciones de kywai Pocket y Órbita.** Si tienes USB 08 o 09, instala Nia 10 por cable una vez con
+el instalador que conserva la cuenta y el Wi-Fi. Las placas con el canal firmado buscan versiones por Wi-Fi
+a partir del primer minuto de arranque y luego cada seis horas. Nia 10 espera al menos 30 segundos de reposo,
+sin voz ni encargos en curso, y con un 25 % de batería si se conoce la carga o con alimentación externa.
+Si la descarga falla lo intenta de nuevo en media hora. Deja que la placa se reinicie sola.
+Órbita para Android puede descargar la versión de kywai al abrir la app en una red sin coste. Puedes desactivarlo
+en Ajustes. Android puede pedirte permiso para instalar la aplicación. Google Play gestiona su propia edición.
+
+**Configurar kywai Pocket desde Órbita en Android (USB 09 y Nia 10).** En Ajustes → General pulsa «Vincular dispositivo».
+También puedes hacerlo desde la bienvenida. Si la placa ya tiene cuenta, reiníciala y pulsa BOOT al ver el logo.
+Si está sin configurar, aparece directamente. Elige el nombre que coincide con la pantalla del Pocket y escribe en
+Android el código que pida. Selecciona una red de 2,4 GHz o introduce su nombre. Una placa nueva pide autorización
+en Mi cuenta. Al cambiar de red en una placa ya vinculada se conserva su cuenta. Espera a que el Pocket indique «Listo».
+Con el selector visible, un toque corto activa el puente clásico y una pulsación larga abre el QR.
+
+**Conversación con Nia en Wi-Fi directo (USB 09 y Nia 10).** Con kywai Cloud y el servicio de voz propia actualizados,
+Nia empieza a preparar una respuesta y la primera frase de audio mientras hablas. Si corriges la pregunta, se descarta
+el borrador anterior. Solo al soltar se confirma lo que has dicho y se permiten las acciones. Para interrumpir a Nia,
+vuelve a mantener el botón y habla. Una búsqueda o una petición que requiere datos nuevos puede tardar más.
+El servidor recuerda en memoria los seis últimos mensajes de la misma placa hasta cinco minutos tras desconectarse.
+Si queda un encargo pendiente, puede recuperar su seguimiento hasta quince minutos después, mientras el servidor
+siga activo. La pantalla indica «Sigo trabajando» cuando hay una operación pendiente.
+
+**Botón de voz de kywai Pocket (USB 08).** En Wi-Fi directo, la placa vinculada puede mantener preparada la voz
+propia entre preguntas. Mantén pulsado el botón para abrir el micrófono. El aro cian recorre todo el borde y se
+apaga al soltarlo. Nia recibe audio durante la pulsación y puede mostrar palabras provisionales mientras hablas.
+Al soltar, confirma la frase completa antes de actuar. La conversación en espera requiere una versión compatible
+de kywai Cloud y de Pipecat. La placa conserva el modo clásico al conectarse a versiones anteriores.
+
 **Cara animada (1.379.0; un solo avatar con boca desde 1.381.0).** Al hablar con kywai, en vez del logo girando sale
 el MISMO avatar que kywai pocket (Yil, 19 dic 2026: «Solo va a ser un avatar, el del estilo Pocket… ponlo en todos»):
 escucha y asiente mientras le hablas, piensa (se recoge en una bola), se mueve mientras habla y abre la boca con su voz,
