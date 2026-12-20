@@ -2243,6 +2243,19 @@ Añadido en noviembre de 2026:
   completo va con `--auto`. Probado con kilo 7.8. Los modelos gratuitos cambian cuando acaban sus promociones:
   `kilo models kilo` los lista (los que terminan en `:free`).
 
+Añadido en diciembre de 2026:
+
+- **Alter Zero** (`alter-zero -p`, github.com/linuztx/alter-zero, Apache-2.0): agente de terminal en Rust que da
+  **comandos, pruebas y compilaciones** a modelos que en kywai no los tienen (los modelos locales solo leen y escriben
+  archivos). Es una sola tarjeta con dos programas: **Ollama** (`alter-zero-ollama`: el Ollama de este equipo, gratis y
+  sin cuenta; empieza con `qwen3:14b`) y **Copilot, ChatGPT, OpenRouter…** (`alter-zero`: el modelo que conectes abriendo
+  `alter-zero` en una terminal con `/login` y `/model`; también LM Studio). El encargo entra por stdin y el modelo
+  elegido por `ALTER_ZERO_MODEL` (no tiene opción `--model`: el campo `modelEnv` de la ficha). Planifica con
+  `--permission-mode manual` (no cambia nada), trabaja con `auto` (su revisor aprueba los comandos) y con acceso
+  completo con `master`. Sin telemetría ni aviso de versión (`DO_NOT_TRACK=1`, `ALTER_ZERO_UPDATE_CHECK=0`). Claude
+  solo con clave de API, no con la suscripción; el inicio de sesión de Google Antigravity es no oficial y puede
+  bloquear la cuenta. Probado con alter-zero 0.23.0.
+
 Ninguno de los de catálogo retoma su sesión anterior en una continuación (eso solo lo hacen Claude y Codex): aunque
 sus programas tengan `--continue` o `--resume`, kywai les da cada encargo con el contexto completo. Un agente que
 ya estaba en tu equipo conserva la forma de lanzarlo de cuando lo añadiste: para coger una corrección del catálogo
@@ -3581,6 +3594,19 @@ cada una lleva además **sus archivos**: solo puede tocar esos, y si al terminar
 aparece un aviso en el chat («Codex cambió archivos que no eran de su tarea…») y en su registro de pasos. No se
 deshace nada: es para que lo revises. Ambos se ven en el «Encargo» de la ventana de la tarea; el contrato común
 del equipo, plegado bajo el plan en el chat.
+
+<!-- Cómo trabaja el equipo -->
+### Ficha del proyecto (ESPEC.md)
+
+Idea de Spec Kit de GitHub (18 dic 2026). Cuando el trabajo construye algo nuevo de varias partes (una app, un
+servicio, una función grande), quien coordina devuelve en `"spec"` del plan una **ficha** en markdown: objetivo,
+historias de usuario con prioridad y criterios «Dado… Cuando… Entonces…», requisitos (RF-1…), criterios de éxito,
+fuera de alcance y dudas abiertas. Dice QUÉ y PARA QUÉ, no cómo (eso va en las tareas y en el contrato común).
+kywai la guarda como `ESPEC.md` en la carpeta del proyecto antes de que empiece nada (también si el plan espera tu
+visto bueno), la adjunta al mensaje del plan y avisa de que puedes corregirla. Desde entonces la ficha (con tus
+correcciones) va en el encargo de quien planifica, de cada agente y de quien verifica: incumplirla en lo que toca a
+la tarea es un fallo. Si una petición nueva la amplía, el coordinador devuelve la ficha entera actualizada. Para
+preguntas, arreglos y cambios pequeños no se escribe. Código: `src/main/espec.ts`.
 
 ### A dos manos: dos agentes, dos opciones y un juez
 
@@ -4980,6 +5006,24 @@ Se guarda en el `project.json` del proyecto (también los interruptores de Códi
   Extensiones → Habilidades). Código: `parseTaskSkill`, `saveTaskSkill`, `learnedSkills`,
   `confirmLearnedSkill` y `removeLearnedSkill` en `src/main/skills.ts`; la pestaña, en `MemoryView.tsx`.
 
+
+**Memoria en Obsidian (19 dic 2026, 1.376.0; idea de un reel).** En la pestaña Memoria, la tarjeta **Obsidian** →
+**«Elegir carpeta de Obsidian»** abre el explorador del equipo de kywai para elegir tu bóveda (la carpeta que abres
+en Obsidian). Desde entonces, por proyecto:
+- kywai escribe `kywai/<proyecto>/Memoria.md` (una sección por tipo, lo confirmado primero, lo «provisional» marcado
+  y los pendientes como casillas `- [ ]`) y, si hay, `Instrucciones.md`, con propiedades (`proyecto`, `actualizado`,
+  `tags: [kywai, …]`). Se ponen al día solas segundo y medio después de cada cambio de la memoria; **«Guardar ahora»**
+  lo hace al momento. Son una copia: lo que edites ahí se pierde en la siguiente escritura (se cambia en kywai).
+- Cada encargo lleva una sección «Notas de Obsidian del usuario» con la ruta de la bóveda y las 20 notas tocadas
+  hace menos: los agentes las buscan y leen como documentos del proyecto, y no las cambian, mueven ni borran salvo
+  que lo pidas. La carpeta `kywai/` no se cuenta ni se nombra.
+- La tarjeta dice cuántas notas tuyas hay, cuándo se escribió y si la carpeta no tiene `.obsidian` (funciona igual).
+  **«Desconectar»** deja de escribir (las notas ya escritas se quedan).
+- Todo es local, sin conectores ni la sincronización de pago de Obsidian. Se guarda en `project.json`
+  (`obsidianVault`, `obsidianSyncedAt`). Código: `src/main/obsidian.ts` (`syncObsidian`, `syncObsidianSoon`,
+  `obsidianPromptSection`), llamado desde `changed()` y `memoryPromptSections()` de `memory.ts`; la tarjeta,
+  `ObsidianSection.tsx`; métodos `obsidianStatus`, `setObsidianVault` y `syncObsidian`. Solo en el escritorio, el
+  cliente y la web (no en Órbita ni iOS).
 
 **Lo que la memoria no guarda (24 nov 2026, v1.21.5; idea de AnyModelBot).** La memoria la leen todos los agentes y
 modelos en cada encargo, así que antes de guardar una entrada pasa por `src/main/memoryGuard.ts`:
@@ -6619,13 +6663,32 @@ servidores MCP (`--setting-sources project,local`, `--strict-mcp-config`).
   empezar (unos 14.000 tokens, medido el 1 dic 2026 con la 2.1.334) no cabe en los 16.384 de cada conversación con el
   modelo; con estas seis son unos 6.000. Cada respuesta escribe como mucho 4.096 tokens.
 - **Cuándo**: en cualquier tarea o mensaje directo, si el portal lo deja (`GET /api/modelo/estado` dice `messages: true`,
-  que en kywai-cloud enciende `KYWAI_MODELO_MENSAJES=1`) y `claude` está instalado (en kywai Cloud viene en el espacio).
-  Si no, sigue con su bucle de siempre, sin terminal. La respuesta rápida ⚡ va siempre por su bucle: una sola respuesta.
+  que en kywai-cloud enciende `KYWAI_MODELO_MENSAJES=1`) y `claude` está instalado (en kywai Cloud viene en el espacio),
+  y no está Alter Zero (que va primero, ver abajo). Si no, sigue con su bucle de siempre, sin terminal. La respuesta rápida ⚡ va siempre por su bucle: una sola respuesta.
 - **Precio**: el mismo, 1 crédito kywai cada 20 respuestas; cada paso de Claude Code es una respuesta. Contar tokens
   (`/v1/messages/count_tokens`) es gratis. Sin créditos (402) queda como sin cuota y la tarea pasa a otro agente.
 - **Por dentro**: llama-server entiende la API de Anthropic (`/v1/messages`) desde enero de 2026 (comprobado en la B el
   1 dic 2026). Código: `src/main/agents/kywaiClaude.ts` y `withTerminal` en `kywai.ts`; en kywai-cloud,
   `portal/modelo_local.py`.
+
+**Con terminal, por defecto: Alter Zero (1.376.0).** Si en el equipo está `alter-zero` (github.com/linuztx/alter-zero), el
+Agente kywai trabaja con Alter Zero y el modelo de kywai detrás, por la **misma ruta que su bucle**
+(`<portal>/api/modelo/v1/chat/completions`, API de OpenAI), sin necesitar el permiso `messages` del portal. Va **antes que
+Claude Code** (Yil, 18 dic 2026): manda menos al modelo antes de empezar (unos 4.000 tokens frente a 6.000). Sin Alter
+Zero, Claude Code como arriba; sin ninguno, su bucle de siempre.
+
+- **Cómo se lanza**: `alter-zero -p` con el encargo por stdin y un archivo de proveedores solo con el de kywai
+  (`ALTER_ZERO_PROVIDERS_FILE`, en la carpeta temporal `kywai-alter-zero`, sin el token); el token va solo en el entorno
+  del programa (`KYWAI_MODELO_TOKEN`). Su propia carpeta de ajustes (`ALTER_ZERO_CONFIG_DIR`): nada de tus ajustes,
+  ganchos ni servidores MCP. `ALTER_ZERO_CONTEXT_WINDOW` = el contexto que da el portal (16.384), para que resuma a
+  tiempo; lo que manda antes de empezar son unos 4.000 tokens.
+- **Créditos**: no cambia nada. El portal cobra cada `POST …/chat/completions` (1 crédito cada 20 respuestas) y pone el
+  tope por minuto venga de donde venga; ver la lista de modelos es gratis. Para no gastar respuestas de más: sin título
+  del hilo (`ALTER_ZERO_THREAD_TITLE=0`) y trabajando en modo `edit`, no `auto` (el revisor de `auto` sería una respuesta
+  más por orden); con acceso completo, `master`. Los «no» del portal dicen lo mismo que en el bucle: sin créditos (402)
+  queda como sin cuota y la tarea pasa a otro; el tope por minuto (429) se repite al rato (Alter Zero lo reintenta 3
+  veces, y un 429 no se cobra). Sin telemetría.
+- Código: `src/main/agents/kywaiAlterZero.ts` y `withTerminal`/`kywaiCliResult` en `kywai.ts`.
 
 **En la app de tu equipo (1.73.0).** Quien usa kywai instalado en su ordenador (sin kywai Cloud) también puede tener
 el Agente kywai. No viene puesto: se añade desde **«Añadir un agente»**, donde sale con la etiqueta «Con tu cuenta
