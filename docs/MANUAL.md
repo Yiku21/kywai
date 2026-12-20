@@ -2651,8 +2651,13 @@ Puedes decir «Pestaña nueva», «Abre una pestaña nueva y busca montañas de 
 «Enséñame los números» y luego «Clic en el cinco». La búsqueda directa usa Google. La orden combinada de abrir
 el correo y su primer mensaje usa Gmail. Para otros proveedores, abre primero la bandeja correspondiente.
 La lectura de accesibilidad empieza mientras hablas. La app usa controles visibles de la ventana activa y, si la
-extensión 0.2.1 está conectada, también puede consultar la pestaña activa en sitios permitidos. Si la lista sigue
-igual, «no, el de abajo» elige la fila siguiente. Las etiquetas caducan en 12 segundos. Una acción delicada sobre un
+extensión 0.2.2 está conectada, también puede consultar la pestaña activa en sitios permitidos. Si la lista sigue
+igual, «no, el de abajo» elige la fila siguiente. Desde la 1.382.0 también rellena campos por su nombre, sin
+coordenadas: «Escribe Nos vemos el lunes en asunto», «Rellena nombre con Ana», «Elige España en el desplegable
+país», «Marca recordarme» o «Desmarca recordarme». Sin nombre de campo, «Escribe hola» usa el campo activo. El texto
+se pone entero (sustituye lo que hubiera) y no pulsa Enter. Nunca lee lo que ya tiene escrito un campo y nunca toca
+contraseñas, códigos ni tarjetas. Si el campo no es inequívoco, lo resuelve el modelo como antes. En Windows y Mac usa
+la accesibilidad del sistema (agent-desktop); en el navegador, la extensión solo escribe si nada tapa el campo. Las etiquetas caducan en 12 segundos. Una acción delicada sobre un
 control identificado requiere una confirmación independiente. Revisa el nombre en la pantalla antes de confirmar.
 Las órdenes que necesitan interpretar la pantalla pueden tardar más. «Para», «detente» o Escape dos veces cortan
 la petición. El reconocimiento por voz puede equivocarse, especialmente con ruido o palabras sueltas. La voz
