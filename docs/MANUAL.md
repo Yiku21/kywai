@@ -1700,6 +1700,10 @@ El servidor recuerda en memoria los seis últimos mensajes de la misma placa has
 Si queda un encargo pendiente, puede recuperar su seguimiento hasta quince minutos después, mientras el servidor
 siga activo. La pantalla indica «Sigo trabajando» cuando hay una operación pendiente.
 
+**Bloquear kywai Pocket.** Pulsa y suelta PWR. El táctil se bloquea enseguida y el avatar se recoge antes de que
+la pantalla se apague. Pulsa PWR de nuevo para desbloquear. El avatar crece desde un punto y puedes deslizar
+desde arriba para abrir los ajustes rápidos. Si pulsas PWR a mitad de la animación, el movimiento se invierte.
+
 **Botón de voz de kywai Pocket (USB 08).** En Wi-Fi directo, la placa vinculada puede mantener preparada la voz
 propia entre preguntas. Mantén pulsado el botón para abrir el micrófono. El aro cian recorre todo el borde y se
 apaga al soltarlo. Nia recibe audio durante la pulsación y puede mostrar palabras provisionales mientras hablas.
