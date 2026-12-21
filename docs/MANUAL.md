@@ -1689,7 +1689,8 @@ en Mi cuenta. Al cambiar de red en una placa ya vinculada se conserva su cuenta.
 Con el selector visible, un toque corto activa el puente clásico y una pulsación larga abre el QR.
 
 **Conversación con Nia en Wi-Fi directo (USB 09 y Nia 10).** Con kywai Cloud y el servicio de voz propia actualizados,
-Nia empieza a preparar una respuesta y la primera frase de audio mientras hablas. Si corriges la pregunta, se descarta
+Nia puede empezar a preparar la respuesta y la primera frase de audio mientras hablas. También puede hacerlo
+si el Pocket vuelve al modo clásico y sigue enviando tu voz en directo. Si corriges la pregunta, se descarta
 el borrador anterior. Solo al soltar se confirma lo que has dicho y se permiten las acciones. Para interrumpir a Nia,
 vuelve a mantener el botón y habla. Una búsqueda o una petición que requiere datos nuevos puede tardar más.
 El servidor recuerda en memoria los seis últimos mensajes de la misma placa hasta cinco minutos tras desconectarse.
