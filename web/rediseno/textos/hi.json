@@ -379,7 +379,7 @@
  "funciones.bn": "<i></i><i></i><i></i><span>कनेक्टर</span>",
  "funciones.bp": "issue बना रहा है, यहाँ:",
  "funciones.br": "<b>आपके MCP, सीधे</b><span>अपने एजेंटों में पहले से सेट MCP ले आएँ।</span>",
- "funciones.bs": "<b>वेबसाइट को API की तरह</b><span>आपके एजेंट बिना API वाली साइटें पढ़ सकते हैं। kywai Cloud चाहिए।</span>",
+ "funciones.bs": "<b>वेब पढ़ते हैं</b><span>JavaScript से बने पेज भी, बिना कुछ चालू किए। kywai Cloud के साथ बिना API वाली साइटें भी।</span>",
  "funciones.bt": "<b>स्टोर</b><span>Skills, एक्सटेंशन, प्लगइन और Mods, एक क्लिक में इंस्टॉल।</span>",
  "funciones.bu": "<b>मुफ़्त मॉडल</b><span>Strata के साथ अपने ग्राफ़िक्स कार्ड पर लोकल मॉडल, या Google Colab के GPU।</span>",
  "funciones.bv": "शुरू से आखिर तक आपके नियंत्रण में।",

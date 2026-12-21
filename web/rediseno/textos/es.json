@@ -419,7 +419,7 @@
  "funciones.bp": "Abriendo un issue en",
  "funciones.bq": "GitHub",
  "funciones.br": "<b>Tus MCP, dentro</b><span>Trae los MCP que ya tienes configurados en tus agentes.</span>",
- "funciones.bs": "<b>Webs como API</b><span>Tus agentes leen webs que no tienen API. Con kywai Cloud.</span>",
+ "funciones.bs": "<b>Leen la web</b><span>También páginas hechas con JavaScript, sin encender nada. Con kywai Cloud, además, webs sin API.</span>",
  "funciones.bt": "<b>Tienda de habilidades</b><span>Habilidades, extensiones, plugins y mods con un clic.</span>",
  "funciones.bu": "<b>Modelos gratis</b><span>Modelos locales en tu tarjeta gráfica con Strata, o la GPU de Google Colab.</span>",
  "funciones.bv": "Control de principio a fin.",

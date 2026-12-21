@@ -379,7 +379,7 @@
  "funciones.bn": "<i></i><i></i><i></i><span>Connectors</span>",
  "funciones.bp": "Opening an issue in",
  "funciones.br": "<b>Your MCPs, inside</b><span>Bring in the MCPs you already set up in your agents.</span>",
- "funciones.bs": "<b>Websites as APIs</b><span>Your agents read websites that have no API. With kywai Cloud.</span>",
+ "funciones.bs": "<b>They read the web</b><span>Even pages built with JavaScript, with nothing to turn on. With kywai Cloud, websites without an API too.</span>",
  "funciones.bt": "<b>Skills store</b><span>Skills, extensions, plugins and mods in one click.</span>",
  "funciones.bu": "<b>Free models</b><span>Local models on your graphics card with Strata, or Google Colab's GPU.</span>",
  "funciones.bv": "Control from start to finish.",

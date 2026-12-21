@@ -379,7 +379,7 @@
  "funciones.bn": "<i></i><i></i><i></i><span>连接器</span>",
  "funciones.bp": "正在新建 issue，于",
  "funciones.br": "<b>你的 MCP，直接接入</b><span>把你在智能体里配好的 MCP 带进来。</span>",
- "funciones.bs": "<b>把网站当 API</b><span>你的智能体可以读取没有 API 的网站。需要 kywai Cloud。</span>",
+ "funciones.bs": "<b>会读网页</b><span>JavaScript 绘制的页面也能读，无需开启任何设置。使用 kywai Cloud，还能读取没有 API 的网站。</span>",
  "funciones.bt": "<b>技能商店</b><span>技能、扩展、插件和 Mods，一键安装。</span>",
  "funciones.bu": "<b>免费模型</b><span>用 Strata 在你的显卡上跑本地模型，或用 Google Colab 的 GPU。</span>",
  "funciones.bv": "从头到尾都在你掌控之中。",
