@@ -4,6 +4,8 @@
 # congelado). Una vez al día (9:17 UTC, las 3:17 de la
 # madrugada en México centro) este flujo mira si su master tiene algo nuevo; si lo tiene, sale UNA versión con todo lo
 # fusionado ese día (regla de Yil, 25 nov 2026: una versión al día). Para publicar antes, «Run workflow» a mano:
+# La opción manual «Solo Órbita» sincroniza el actualizador Android y deja la versión de escritorio para su ciclo habitual.
+# En el flujo completo:
 #   1. Copia aquí lo que es público de verdad: la APK de Órbita (android/release), el MANUAL, docs/mods, la LICENSE y
 #      los instaladores de una línea. Nada más del código entra en este repositorio.
 #   2. Si cambió algo de la app (no solo Órbita o documentos), añade un commit vacío por cada título de commit nuevo
@@ -32,6 +34,10 @@ on:
     - cron: '17 9 * * *'
   workflow_dispatch:
     inputs:
+      solo_orbita:
+        description: 'Solo Órbita · Sincronizar el actualizador Android y omitir la publicación de escritorio'
+        type: boolean
+        default: false
       forzar:
         description: 'Publicar una versión aunque no haya cambios de la app'
         type: boolean
@@ -77,7 +83,42 @@ jobs:
           GIT_SSH_COMMAND='ssh -i ~/.ssh/codigo -o IdentitiesOnly=yes' \
             git clone --quiet --branch "$CODIGO_RAMA" "$CODIGO_REPO" "$RUNNER_TEMP/codigo"
           rm -f ~/.ssh/codigo
+      - name: Sincronizar solo el actualizador de Órbita
+        if: inputs.solo_orbita == true
+        run: |
+          set -euo pipefail
+          # El actualizador necesita los dos archivos del mismo commit. No mover publicado/codigo.txt.
+          dir=android/release
+          for archivo in orbita.json orbita.apk; do
+            git -C "$RUNNER_TEMP/codigo" show "HEAD:$dir/$archivo" > "$RUNNER_TEMP/$archivo"
+          done
+          node <<'JS'
+          const fs = require('node:fs');
+          const { createHash } = require('node:crypto');
+          const nuevo = process.env.RUNNER_TEMP;
+          const leer = dir => JSON.parse(fs.readFileSync(dir + '/orbita.json', 'utf8'));
+          const anterior = leer('android/release');
+          const {versionCode, versionName, sha256, builtAt} = leer(nuevo);
+          const apk = fs.readFileSync(nuevo + '/orbita.apk');
+          if (!Number.isSafeInteger(versionCode) || versionName !== '1.' + versionCode ||
+              versionCode < anterior.versionCode ||
+              (versionCode === anterior.versionCode && sha256 !== anterior.sha256))
+            throw Error('Versión de Órbita inválida o anterior a la publicada');
+          if (typeof builtAt !== 'string' || new Date(builtAt).toISOString().replace('.000Z','Z') !== builtAt ||
+              apk.length === 0 || createHash('sha256').update(apk).digest('hex') !== sha256)
+            throw Error('La ficha de Órbita no coincide con la APK');
+          fs.writeFileSync('android/release/orbita.json', JSON.stringify({versionCode,versionName,sha256,builtAt}) + '\n');
+          fs.writeFileSync('android/release/orbita.apk', apk);
+          console.log('Órbita', versionName, sha256);
+          JS
+          git add -- "$dir/orbita.json" "$dir/orbita.apk"
+          if git diff --cached --quiet; then echo "Órbita ya está al día"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --quiet -m '[skip] Sincroniza el actualizador de Órbita' -- "$dir/orbita.json" "$dir/orbita.apk"
+          git push --quiet origin HEAD:master
       - id: mirar
+        if: inputs.solo_orbita != true
         name: ¿Hay versión nueva?
         env:
           FORZAR: ${{ inputs.forzar }}
@@ -163,6 +204,7 @@ jobs:
           echo "Código $sha, versión $version, nueva=$nueva"
       - name: Copiar lo público del código
         id: copiar
+        if: inputs.solo_orbita != true
         run: |
           C="$RUNNER_TEMP/codigo"
           antes_inst=$(cat scripts/instalar-kywai.sh scripts/instalar-kywai.ps1 2>/dev/null | sha256sum)
@@ -180,6 +222,7 @@ jobs:
           fi
           [ "$antes_inst" = "$despues_inst" ] && echo "instaladores=0" >> "$GITHUB_OUTPUT" || echo "instaladores=1" >> "$GITHUB_OUTPUT"
       - id: subir
+        if: inputs.solo_orbita != true
         name: Guardar en el escaparate
         env:
           NUEVA: ${{ steps.mirar.outputs.nueva }}
@@ -225,6 +268,7 @@ jobs:
         run: gh workflow run publicar-web.yml --repo "$GITHUB_REPOSITORY" --ref master
       # El «Historial completo» de la web se pone al día con cada publicación (y cada media hora por su cuenta).
       - name: Poner al día el historial de cambios de la web
+        if: inputs.solo_orbita != true
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -232,7 +276,7 @@ jobs:
 
   elegir-mac:
     # Corre a la vez que «revisar»: cuando hay que compilar, ya se sabe dónde va macOS.
-    if: github.repository == 'Yiku21/kywai' && github.ref == 'refs/heads/master'
+    if: github.repository == 'Yiku21/kywai' && github.ref == 'refs/heads/master' && inputs.solo_orbita != true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
