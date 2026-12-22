@@ -1700,6 +1700,37 @@ El servidor recuerda en memoria los seis últimos mensajes de la misma placa has
 Si queda un encargo pendiente, puede recuperar su seguimiento hasta quince minutos después, mientras el servidor
 siga activo. La pantalla indica «Sigo trabajando» cuando hay una operación pendiente.
 
+**Grabaciones (1.398.0, Nia 22).** Deja kywai Pocket grabando en una reunión o una charla y kywai guarda el audio, la
+transcripción completa y un resumen sencillo de Nia. En el Pocket desliza desde arriba, abre «Nia → Audio y consumo» y
+toca «Grabar» (hasta cuatro horas) o «Nota» (hasta cinco minutos). PWR apaga la pantalla y sigue grabando. Para terminar,
+pulsa el botón de voz y espera a «Guardada en kywai». Necesita Wi-Fi y kywai Cloud. Si la red se corta, sigue grabando y lo
+manda al volver (aguanta unos ocho minutos). Pide permiso a los participantes antes de grabar.
+En kywai, la sección «Grabaciones» del menú de arriba las ordena por días, con un nombre que pone Nia según lo que se
+habló. Dentro puedes oír el audio, saltar a un momento desde la transcripción, cambiar el nombre, bajar el audio, la
+transcripción o el resumen, y borrarla. Si falló la transcripción o el resumen, sale un botón para repetirlo. Al estar
+lista llega un aviso a «Te necesita». La sección solo sale en kywai Cloud, y todavía no está en Órbita.
+Por dentro: la placa manda trozos de 8 s (`POST /pocket/grabaciones/{id}/trozos/{n}` y `/fin`); `src/main/grabaciones.ts` los
+guarda en la carpeta del proyecto «kywai pocket» (`grabaciones/<fecha>-<id>/` con `audio.m4a`, `transcripcion.md` y
+`resumen.md`), transcribe con Whisper mientras se graba, en tramos de unos 40 s cortados en un silencio, y
+`src/main/grabacionResumen.ts` pide el nombre y el resumen al Agente kywai. Si la placa se apaga, a los 15 minutos se cierra
+con lo que llegó.
+
+**Audio y consumo en kywai Pocket (Nia 20).** Desliza desde arriba y abre «Nia → Audio y consumo».
+Sin Wi-Fi, «Grabar» (hasta dos horas) y «Nota» (hasta cinco minutos) se quedan en la placa. Con una
+microSD reconocida, se guardan archivos WAV locales sin cifrar en /kywai/, en partes de cinco minutos como máximo.
+Sin tarjeta se conserva una sola toma de hasta 30 segundos en RAM. Puedes escucharla o borrarla en el mismo
+menú. Se pierde al reiniciar. Pide permiso a los participantes antes de grabar.
+
+«Micro abierto» permite hablar con Nia por Wi-Fi directo sin mantener el botón pulsado. El audio de voz detectado
+se envía al servicio de conversación. Puedes interrumpir a Nia con la voz. El filtro de eco es experimental.
+La sesión termina a los 30 minutos o antes si el servicio la cierra. Para detener el micro abierto o una grabación
+local, pulsa el botón de voz o bloquea con PWR. La pulsación habitual para hablar se mantiene.
+
+En «Consumo», desconecta el USB para comparar la duración, la tensión y el porcentaje de batería de cada modo.
+El Pocket muestra el tramo continuo más largo desde el arranque y calcula puntos porcentuales por hora a partir
+de 15 minutos y una caída de tres puntos. Para conversaciones cortas elige «Uso mixto → Medir uso 30 min».
+Los datos se pierden al reiniciar.
+
 **Bloquear kywai Pocket.** Pulsa y suelta PWR. El táctil se bloquea enseguida y el avatar se recoge antes de que
 la pantalla se apague. Pulsa PWR de nuevo para desbloquear. El avatar crece desde un punto y puedes deslizar
 desde arriba para abrir los ajustes rápidos. Si pulsas PWR a mitad de la animación, el movimiento se invierte.
@@ -7016,6 +7047,15 @@ en Windows. Se añade desde el catálogo (orden `obscura mcp`, **sin** modo sigi
 programa falta, la prueba sale en rojo con el botón **«Instalar Obscura»**: baja su versión fija (`OBSCURA_VERSION`) sin
 contraseña, a `~/.local/bin` en Mac y Linux (con su ayudante `obscura-worker`) y a `%LOCALAPPDATA%\Programs\obscura` en
 Windows x64, que se añade al PATH del usuario.
+**De serie para leer webs** (desde la 1.394.0, 21 dic 2026). Ya no hace falta encenderlo en Extensiones: (1) kywai lo instala
+solo, 75 segundos después de abrir la app y como mucho una vez al día si falla (`autoInstallObscura` en `src/main/obscura.ts`;
+se apaga con `KYWAI_NO_OBSCURA=1`), comprobando la huella de la descarga (`OBSCURA_SHA256`); (2) «leer_pagina» y la lectura de
+webs de los modelos locales lo usan solas cuando una página con JavaScript sale vacía o con menos de 40 palabras
+(`cleanOrRender` en `src/main/cleanPage.ts`); (3) la habilidad de serie **«navegador-obscura»** enseña a los agentes sus
+órdenes. Va sin modo sigilo ni proxies y con el mismo nombre con el que kywai lee cualquier web; si una web rechaza la
+petición, no se reintenta con él. No recibe claves del entorno y no abre direcciones privadas. En kywai Cloud viene en la
+imagen. En Windows ARM no hay programa: ahí todo sigue como antes. La ficha de Extensiones queda para quien quiera sus
+herramientas MCP.
 **Quien tenía Lightpanda** pasa solo a Obscura al abrir kywai (`replaceLightpanda` en `src/main/extensions.ts`): se cambia
 el servidor, se instala Obscura si falta y se vuelve a encender para los mismos agentes tras probarlo.
 Al encenderlo para **Hermes**, kywai lo apunta también en la configuración propia de Hermes (`~/.hermes/config.yaml`, en un
