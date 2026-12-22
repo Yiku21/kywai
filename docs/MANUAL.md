@@ -1727,6 +1727,26 @@ El servidor recuerda en memoria los seis últimos mensajes de la misma placa has
 Si queda un encargo pendiente, puede recuperar su seguimiento hasta quince minutos después, mientras el servidor
 siga activo. La pantalla indica «Sigo trabajando» cuando hay una operación pendiente.
 
+**Más opciones de voz (1.414.0).** En «Hablar con kywai», debajo de «Cómo te escucha»; se recuerdan en cada equipo:
+
+- **Pulsar una vez, sin mantener** (con «Pulsar para hablar»): una pulsación abre el micrófono y otra envía. Si se te
+  olvida cerrarlo, se envía sola a los 3 minutos.
+- **Idioma en que le hablas**: el de kywai u otro. Vale desde la próxima llamada.
+- **Hablar bajito**: sube el micrófono y no filtra los susurros como ruido. Mejor con auriculares.
+- **Quitar muletillas** (encendido de serie): los «eh», «mmm» y los tropiezos («el el informe») no llegan al equipo. El
+  resto va con tus palabras exactas.
+- **Tus palabras**: nombres, marcas o proyectos que el oído debe reconocer. Con la voz de kywai llegan también a Whisper.
+- **Interpretar lo que digo** (apagado de serie): un filtro que no pega tus palabras tal cual. Quien coordina las reescribe
+  con una llamada corta (gasta algo de su cuota y añade unos segundos) y eso es lo que sale en el chat; él recibe también lo
+  que dijiste, por si se perdió algo. Las órdenes con «/», las respuestas de menos de cinco palabras y los «sí» de los
+  permisos van tal cual, y si falla o pasa de unos 15 segundos se manda lo que dijiste. Al encenderlo se despliega cómo quieres
+  que quede: encargo claro, programación, mensaje de trabajo, informe, correo profesional, traducción y tu propia regla
+  (sin marcar ninguna, elige kywai). Al pasar el cursor por cada una sale cómo funciona y un ejemplo.
+
+Nia tiene **sus propias** «Tus palabras» e «Interpretar lo que digo» en «Personaliza a Nia» (no se mezclan con los de la app);
+es ella quien reescribe al encargar o escribir, sin otra llamada.
+Código: `src/shared/opcionesVoz.ts`, `src/shared/interpretarVoz.ts`, `src/main/interpretarVoz.ts`, `src/shared/nia.ts` y `palabras_de` en `servidor_pipecat.py`.
+
 **Qué puede hacer Nia (1.404.0).** Además del tiempo, internet, el correo, la agenda y las notas, Nia usa cualquier app que
 tengas conectada en Ajustes → Conectores («dile a Ana por Teams que llego tarde», «pon música en Spotify»). También mueve o
 borra recordatorios, pone temporizadores, busca en tus grabaciones, resuelve lo que espera en «Te necesita» y escribe en el
