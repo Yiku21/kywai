@@ -1515,55 +1515,46 @@ cuando habla, crece y mengua como si fuera su voz. Debajo, «Silenciar micro» y
 - **No caduca a mitad**: Gemini corta cada conexión a los ~10 minutos y kywai la retoma sola. Si Gemini ya había
   olvidado la conversación («session not found or expired»), kywai abre otra sin que lo notes, con lo último del chat
   como contexto. Los fallos que no tienen arreglo salen en tu idioma y dicen qué hacer.
-- **Es igual de capaz que escribir en el chat**: lo que pedirías escribiendo, se lo puedes pedir hablando. La charla
-  y las dudas generales las contesta ella; lo demás lo hace con sus herramientas o se lo pasa al equipo. **Nunca
-  promete sin hacerlo**: si dice «te lo leo» o «lo hago», usa la herramienta en ese momento, y si no tiene cómo, lo
-  dice y te ofrece pasárselo al equipo.
-- **Te lee de verdad lo que hay en el chat**: «léeme el borrador de Claude», «¿qué dice el informe?», «dame más
-  detalle de lo que hizo Codex»… Abre entero el mensaje o el archivo entregado (Markdown, texto, código, web, Word,
-  PowerPoint; herramienta `leer_del_chat`, hasta unas 12.000 letras) y te cuenta lo que dice de verdad, con el
-  detalle que pidas, punto por punto. Elige lo que encaja con tus palabras (o lo último si no dices nada). Si es un
-  PDF o algo que no puede abrir, o es demasiado largo, te lo dice y te ofrece pasárselo al equipo. En el chat queda
-  la línea «📄 lo que abrió».
-- **El trabajo se lo pasa al equipo**: si pides algo de verdad («hazme un vídeo de…», «revisa la web», «escribe el
-  informe…»), te dice que se lo pasa y el encargo aparece en el chat como un mensaje tuyo. El coordinador lo planifica y lo reparte como siempre.
-- **Maneja todo kywai hablando (1.17.5)**: conoce todas las órdenes «/» del chat (sale de la misma lista que el «/»
-  del cuadro de texto, `commandLines` en `src/shared/liveVoice.ts`) y las usa al encargar: «crea una imagen de un
-  perro», «/video…», «/sonido…», «/instagram», «/uso», «/nuevo»… Nunca dice que no puede hacer una imagen o un vídeo:
-  lo pasa al equipo. Una orden nueva del «/» llega sola a la voz.
+- **Conversas al momento con quien coordina (1.405.0)**: la voz contesta la charla enseguida y, en cuanto pides algo, tus
+  **palabras exactas** van al orquestador como un mensaje tuyo del chat. Dice algo corto («vale, me pongo») y puedes seguir
+  hablando: nadie espera a que el orquestador piense. Cuando él contesta, tiene un plan o termina, su respuesta se lee tal
+  cual en la misma llamada. La asistente personal es **Nia** y vive en kywai pocket: son dos cosas distintas.
+- **Nada se queda sin mandar**: si la voz dice «me pongo» o «anotado» y no lo ha mandado, lo manda la propia llamada. Si dice
+  que algo ya está y el equipo no ha terminado, sale «Aún en marcha» en pantalla.
+- **Sabe qué hace el equipo**: pregunta «¿cómo va?» y mira las tareas en marcha y en cola. También abre un mensaje o un
+  archivo para leértelo o resumirlo, busca en internet, y mira el tiempo y tu agenda.
+- **Contesta para que se oiga bien**: el orquestador sabe que le estás hablando y responde en una o dos frases, sin listas
+  ni código. Si una respuesta es larga se lee alrededor de un minuto y medio y dice que el resto está en el chat.
+- **Las órdenes también valen hablando**: «barra arreglar el login no deja entrar» es `/arreglar el login no deja entrar`.
+- **Permisos y planes**: si un agente pide permiso durante la llamada, se te lee y contestas «sí», «no» o «siempre».
+  También valen «aprueba el plan», «descarta el plan», «dale permiso», «deniégalo» o «reanuda la tarea». Es lo mismo que
+  pulsar el botón. Un «sí» suelto solo da un permiso si es lo último que se te ha leído.
+  Si preguntas qué tienes pendiente, te cuenta lo que espera respuesta en ese proyecto (no en los demás). La decisión es
+  siempre tuya: la voz no puede aprobar nada que no hayas dicho en ese momento.
 - **Entiende tu idioma**: se le dice a Google el idioma de kywai (`speechConfig.languageCode`, por ejemplo `es-ES`) y
   en las instrucciones que, si algo suena a portugués o italiano, lo entienda en tu idioma. Si el modelo no admite
   fijar el idioma, la llamada se vuelve a abrir sola sin él (`isLanguageError`).
 - **En kywai Cloud igual que con tu clave (1.17.5)**: el permiso de un solo uso que pide «Mi cuenta» (`gemini_token`
   en `portal/voz.py` de kywai-cloud) ya no lleva `bidiGenerateContentSetup`. Con él, Google bloqueaba la configuración
   y tiraba la de la app (instrucciones, herramientas, voz elegida), y la voz contestaba «no puedo generar imágenes».
-- **Te cuenta las novedades**: lo que los agentes escriben en el chat mientras hablas (respuestas, el plan que
-  espera tu visto bueno, preguntas, el resultado final) te lo resume en una o dos frases. Si el equipo pregunta algo,
-  contéstale a ella («dile que sí, la opción dos») y lo manda al chat.
-- **Hace de verdad lo que le pides con lo que espera tu visto bueno**: «aprueba el plan», «descártalo», «dale
-  permiso a Claude», «deniégaselo»… Mira lo que hay en «Te necesita» (herramienta `ver_pendientes`) y lo resuelve
-  con `resolver_pendiente`, que es lo mismo que pulsar el botón. Solo dice «hecho» cuando kywai contesta que se
-  hizo; si no se puede (ya no está pendiente, no admite eso), te dice por qué. Al empezar la llamada ya sabe qué
-  espera tu visto bueno.
-- **No da por hecho lo que sigue en marcha**: al encargar algo, solo dice que se lo pasa al equipo; el resultado lo
-  cuenta cuando llega el aviso del equipo. Si aun así dice «ya está» / «ya terminó» con encargos sin acabar, en la
-  llamada sale «⏳ Aún en marcha: el equipo no ha terminado» (`claimsDone` en `src/shared/liveVoice.ts`).
-- **Cuelga de verdad cuando se lo pides**: «cuelga», «adiós», «ya está, gracias»… La voz usa la herramienta
-  `colgar_llamada`, se despide en una frase y la llamada se cierra sola al terminar de hablar (a los 15 s como mucho),
-  igual que con el botón rojo: lo hablado queda guardado en el chat.
-- **Lo que se dice se ve en la llamada y se guarda en el chat al colgar**: debajo del logo va un chat flotante con
-  tus frases a la derecha y las de kywai a la izquierda; según crece, la llamada sube. Al colgar, todo se guarda en
-  el chat como una tarjeta «Conversación por voz»
-  (con la hora; si es larga, «Ver toda la conversación»). Si la voz manda un encargo, la tarjeta se cierra y sigue
-  otra debajo del encargo, así el chat queda en orden. Si cambias de chat a mitad, se guarda en el chat
-  donde empezó. El texto también va dentro del mensaje («Tú: … / kywai: …») para buscarlo y para que el equipo lo
-  tenga en cuenta.
-- **Mientras el equipo trabaja, la llamada se pone en pausa**: cuando le encargas algo, kywai lo confirma en una frase
-  y la llamada se recoge en una pastilla con el logo («kywai trabaja», «Hablar» y colgar). El micro deja de mandar
-  audio (no oye nada) y, con Gemini, la conexión se cierra guardando por dónde iba, así ese rato no cuenta como
-  minutos. Cuando llega el resultado, la llamada se abre sola, te lo lee y vuelve a escucharte. Con varios encargos
-  se recoge otra vez tras cada resultado hasta que acaba el último. «Hablar» la vuelve a abrir cuando quieras.
-- Mientras hablas con ella, el altavoz no lee las respuestas (lo hace la voz a su manera).
+- **Te lee las novedades**: lo que llega al chat mientras hablas (la respuesta, el plan que espera tu visto bueno, una
+  pregunta con sus opciones, el resultado final). Si contesta otro agente, dice primero quién es. Espera a que acabes de
+  hablar; si le interrumpes, corta lo que estaba leyendo (sigue escrito en el chat).
+- **Cuelga cuando se lo pides**: «cuelga», «adiós», «vale, gracias, hasta luego»… Se despide y se cierra, como con el
+  botón rojo.
+- **No manda ruidos**: un «ajá» o un «mmm» no llegan al orquestador.
+- **Se ve en la llamada y en el chat**: debajo del logo van tus frases a la derecha y las respuestas a la izquierda. Cada
+  encargo es ya un mensaje normal del chat, y la charla de antes se guarda justo delante, en una tarjeta, para que el
+  orquestador sepa de qué hablabais. El resto se guarda al colgar.
+- **Si el equipo tarda, la llamada se recoge**: sigue abierta mientras trabajan y puedes seguir hablando. Tras 45 segundos sin
+  que nadie hable, se recoge en una pastilla («kywai trabaja», «Hablar» y colgar): el micro no manda nada y ese rato no
+  cuenta como minutos. Cuando llega algo se abre sola, te lo lee y vuelve a escucharte.
+
+Por dentro: `src/shared/vozOrquestador.ts` (instrucciones, herramientas y reglas) y la llamada en
+`src/renderer/src/lib/liveVoice.ts`. `encargar_al_equipo` no lleva texto: la app manda la transcripción con
+`SendMessageInput.spoken`, con el que el orquestador usa `SPOKEN_STYLE`. Lo que contesta va a la voz con la marca `[LEER]`: el
+servidor de la **voz de kywai** (`Lector` en `servidor_pipecat.py`) lo lee sin pasar por el modelo; **Gemini** lo lee porque se
+lo piden las instrucciones. **Órbita** sigue por ahora con la voz de antes.
 
 **Micrófono abierto o pulsar para hablar (1.32.0).** En ⚙ → Ajustes → General → «Hablar con kywai», **«Cómo te
 escucha»** tiene dos opciones; se recuerda en cada dispositivo:
@@ -1688,6 +1679,13 @@ Android el código que pida. Selecciona una red de 2,4 GHz o introduce su nombre
 en Mi cuenta. Al cambiar de red en una placa ya vinculada se conserva su cuenta. Espera a que el Pocket indique «Listo».
 Con el selector visible, un toque corto activa el puente clásico y una pulsación larga abre el QR.
 
+**Lo que cuesta la voz de kywai (1.402.0).** La voz la pone Cartesia y cobra por letra. En «Hablar con kywai» y en kywai
+pocket (placa y reloj) gasta los minutos de voz del plan, los mismos que Gemini; después, los de paquete y luego 5
+créditos por minuto. El Pocket apunta al acabar cada respuesta los segundos hablados (lo que dice la persona y lo que
+contesta), y lo que sobra de un minuto pagado vale para el siguiente. Sin minutos ni créditos, avisa al pulsar para
+hablar. Si el portal no contesta, deja hablar. Portal: `nube/portal/voz.py`, rutas `/api/voz/propia/…` y
+`/api/voz/pocket/…`; precio en `creditos.PRICES['voz_propia_minuto']` (o `KYWAI_VOZ_PROPIA_PRECIO`).
+
 **Conversación con Nia en Wi-Fi directo (USB 09 y Nia 10).** Con kywai Cloud y el servicio de voz propia actualizados,
 Nia puede empezar a preparar la respuesta y la primera frase de audio mientras hablas. También puede hacerlo
 si el Pocket vuelve al modo clásico y sigue enviando tu voz en directo. Al soltar puede seguir preparando
@@ -1700,9 +1698,20 @@ El servidor recuerda en memoria los seis últimos mensajes de la misma placa has
 Si queda un encargo pendiente, puede recuperar su seguimiento hasta quince minutos después, mientras el servidor
 siga activo. La pantalla indica «Sigo trabajando» cuando hay una operación pendiente.
 
+**Qué puede hacer Nia (1.404.0).** Además del tiempo, internet, el correo, la agenda y las notas, Nia usa cualquier app que
+tengas conectada en Ajustes → Conectores («dile a Ana por Teams que llego tarde», «pon música en Spotify»). También mueve o
+borra recordatorios, pone temporizadores, busca en tus grabaciones, resuelve lo que espera en «Te necesita» y escribe en el
+chat de un proyecto que nombres. Mirar lo hace al momento; lo que envía o cambia algo que ven otros te lo dice antes y espera
+tu «sí». Para enviar o crear, la app necesita «Puede actuar» encendido; borrar dentro de las apps no se puede. Si una app no
+está conectada, Nia deja el botón para conectarla en «Te necesita». Cada búsqueda y cada acción cuentan en tus acciones de
+apps del día.
+Por dentro: `src/main/appsDeVoz.ts` habla con `/mcp/apps` del portal (COMPOSIO_SEARCH_TOOLS y COMPOSIO_MULTI_EXECUTE_TOOL);
+las herramientas están en `src/main/asistentePersonal.ts` y se conectan en `ownTools` (`src/main/mobileBackend.ts`).
+
 **Grabaciones (1.398.0, Nia 22).** Deja kywai Pocket grabando en una reunión o una charla y kywai guarda el audio, la
 transcripción completa y un resumen sencillo de Nia. En el Pocket desliza desde arriba, abre «Nia → Audio y consumo» y
-toca «Grabar» (hasta cuatro horas) o «Nota» (hasta cinco minutos). PWR apaga la pantalla y sigue grabando. Para terminar,
+toca «Grabar» (hasta cuatro horas) o «Nota» (hasta cinco minutos). «Grabar» empieza tras una cuenta atrás de 3, 2, 1
+(el botón de voz la cancela). La pantalla se apaga sola a los ocho segundos y sigue grabando; PWR la enciende. Para terminar,
 pulsa el botón de voz y espera a «Guardada en kywai». Necesita Wi-Fi y kywai Cloud. Si la red se corta, sigue grabando y lo
 manda al volver (aguanta unos ocho minutos). Pide permiso a los participantes antes de grabar.
 En kywai, la sección «Grabaciones» del menú de arriba las ordena por días, con un nombre que pone Nia según lo que se
@@ -4026,8 +4035,7 @@ respuesta no adjunta ni encarga nada, y ese archivo no existe en el proyecto:
 
 Al acabar un plan de varias tareas, el **resumen del trabajo** dice arriba cuántas no salieron bien del todo (fallaron,
 se cancelaron, quedaron sin verificar o sin lo que dijeron entregar): «⚠ 1 de 3 tareas no salió bien del todo: mírala
-antes de darlo por hecho.» En «Hablar con kywai» la voz lleva la misma marca si dice que un encargo terminó y el
-equipo aún no ha mandado el resultado. Código: `src/main/honestReply.ts` y `unbackedReply` en
+antes de darlo por hecho.» En «Hablar con kywai» se lee la respuesta tal como sale en el chat, con su marca. Código: `src/main/honestReply.ts` y `unbackedReply` en
 `src/main/orchestrator.ts`.
 
 ### Acciones comprobadas: lo que quien coordina pide, se mira antes de contestarte
@@ -8041,7 +8049,7 @@ Cómo va (`src/main/webWatch.ts`):
 **«/manual <primer paso>»** graba un manual mientras le dices a kywai lo que hay que hacer, escrito o por voz
 («Hablar con kywai»). Por ejemplo: «/manual abre midominio.com», luego «entra en Ajustes», «pulsa Nuevo contacto»,
 «escribe Ana en el nombre»… y al final **«/manual fin Cómo crear un contacto»**. También valen `/tutorial` y
-`/paso-a-paso`. Por voz basta con decir «hazme un manual…»: la voz encarga «/manual …» y después pasa cada paso tal
+`/paso-a-paso`. Por voz, di «barra manual abre midominio.com» y después cada paso, tal
 cual; «ya está, genera el manual» lo termina. «/manual estado» dice cómo va y «/manual cancelar» lo deja sin documento.
 
 Cómo va (`src/main/manual.ts`):
