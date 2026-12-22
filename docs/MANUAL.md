@@ -13191,6 +13191,13 @@ trabajando, pensando o esperando. Es la capa visual que hace evidente que el equ
   el **cursor** del agente (barra de su color con su nombre al lado) donde escribe, y el texto se **teclea** al llegar. El
   botón «En vivo» de la tarjeta «Equipo en vivo» abre esta misma pestaña. Volver a pulsar «En vivo» (o pulsar 3D / 2D, o la
   pestaña «Espacio») vuelve al espacio.
+  **Paso a paso (desde 1.417.0)**: encima de lo que hace ahora salen sus pasos anteriores en esta tarea, uno por línea (con ✓
+  si salió bien, ✕ si falló), también las notas de kywai (con qué modelo empezó, a quién consultó, cuánto tardó en arrancar).
+  Los agentes de catálogo que saben contar sus pasos lo hacen en directo: Antigravity CLI, OpenCode, NVIDIA, Kilo, Qwen Code y
+  Claude Code con DeepSeek, Kimi, GLM o Strata (`CliAgentSpec.live`, `agents/pasosEnVivo.ts`); si la versión instalada es
+  antigua y no conoce esa opción, se lanza como antes y lo dice. En kywai Cloud también los que van por ACP (Copilot, Cursor,
+  Goose…). Del resto se ve el texto según lo escriben. Antigravity recibe además el nivel de razonamiento (`--effort`): bajo en
+  lo fácil y medio en lo normal.
   **Se ve aunque nadie trabaje**: los agentes que ya hicieron algo en este chat salen con su último paso, quieto y más
   apagado («Terminó», «Falló» o «Libre» y hace cuánto), y el resto del equipo activado, en una fila «Sin actividad en este
   chat». **Sigue al proyecto y al chat que miras**: solo salen los agentes con tareas de la conversación abierta (las de
