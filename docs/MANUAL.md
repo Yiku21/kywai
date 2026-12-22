@@ -1396,6 +1396,18 @@ valen las órdenes «/», «@Agente», «Responder» y los adjuntos. La ✕ quit
 - La primera vez se prepara solo (instala `uv` si falta y descarga los modelos) y tarda unos minutos; lo que digas
   mientras tanto no se pierde: sale en cuanto está listo.
 
+**Corregir por voz.** Cuando hay algo escrito o dictado sale una varita junto al micrófono. Se pulsa, se dice el cambio
+(«acórtalo», «más amable», «cambia lunes por martes») y el texto del cuadro cambia, sin enviarse.
+
+- **Va con su propio botón** para no confundir dictar con pedir: lo que se dice con el micrófono siempre se escribe, y lo
+  que se dice con la varita nunca. Pulsada a mitad de un dictado, primero lo termina.
+- Se aplica al callarse (1,3 segundos), con Intro o pulsando otra vez. La ✕ o Escape lo dejan.
+- **Deshacer** sale encima del texto mientras siga tal como quedó, y vale para varias correcciones seguidas. También se
+  puede decir «deshazlo» con la varita. «Deshazlo» y «borra todo» son inmediatos, sin agente.
+- Lo demás lo cambia quien coordina, en una llamada corta aparte del chat (`src/main/corregirTexto.ts`): gasta un poco de
+  su cuota y no crea tareas. El texto, no el audio, sale hacia ese agente. Si falla, o si escribes o cambias de chat
+  mientras tanto, tu texto no se toca. Tope: 12.000 caracteres.
+
 Antes (hasta la 1.407) este botón grababa una nota de voz que se enviaba al terminar. Las notas de voz siguen en Órbita
 (mantener pulsado) y salen en el chat con la marca «Nota de voz».
 
