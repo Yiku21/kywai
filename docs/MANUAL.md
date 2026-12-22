@@ -1376,25 +1376,36 @@ Open Interpreter. Amp, sin haber entrado, se queda callado en vez de decir que f
 
 ### Dictado por voz
 
-El botón del micrófono, junto a los de adjuntar, graba una nota de voz. Al pulsarlo otra vez (o a los 5 minutos)
-la nota **se envía al momento**, sin esperar: sale ya en el chat con «Nota de voz · pasándola a texto…» y puedes
-seguir escribiendo o grabar otra. Por detrás, el equipo la convierte en texto **en el propio equipo** con Whisper
-(faster-whisper, modelo «large-v3-turbo» en equipos con 12 GB de memoria o más y «small» en los demás —contando el límite del contenedor, así que en kywai cloud es «small»—, en el idioma de la app; `KYWAI_WHISPER=small` fuerza el rápido): sin APIs ni servicios externos, y el audio se borra al
-terminar. En cuanto tiene el texto, ese mismo mensaje del chat pasa a enseñar lo dicho (con la marca «Nota de voz»)
-y va al equipo como un mensaje normal: a Hermes, o directo al agente si empieza por «@Agente», con las órdenes
-(«/video …», «/recuerda …») y con «Responder». Lo que hubiera escrito en el cuadro va delante de lo dicho, y los
-archivos adjuntos van con la nota. Si no se entiende nada o el dictado falla, el mensaje queda como «no se pudo
-pasar a texto» y un aviso dice por qué: vuelve a grabarla. Con «/nuevo», «/model» o «/uso» en el cuadro, lo dicho
-se queda en el cuadro sin enviar. La primera vez se prepara solo (instala `uv` si falta y descarga el modelo,
-~480 MB) y tarda unos minutos; después, unos segundos por nota.
+El botón del micrófono, junto a los de adjuntar, **escribe lo que dices mientras hablas**: el texto va saliendo en el
+cuadro, donde está el cursor. Al terminar puedes pulsar ■ para parar y corregirlo, o darle directamente a **Enviar**
+(o Intro) sin parar antes: se deja de escuchar, se espera a la última palabra y se manda como un mensaje normal, así que
+valen las órdenes «/», «@Agente», «Responder» y los adjuntos. La ✕ quita lo dictado y deja el cuadro como estaba.
+
+- **Si escribes a mano** mientras dictas, el dictado se para y no vuelve a tocar lo que ya se veía. Si cambias de chat,
+  también se para, y lo dicho se queda en el chat donde empezaste.
+- **El micrófono se apaga solo** tras 45 segundos sin oír a nadie, a los 10 minutos o si se desconecta.
+- **Todo en el propio equipo**, con Whisper (faster-whisper), en el idioma de la app: sin servicios externos, y el audio
+  se borra al terminar. Whisper no trabaja en directo, así que se hace en dos pasadas (`src/renderer/src/lib/dictadoVivo.ts`):
+  un **borrador** con el modelo rápido («base») cada poco mientras hablas y, al cerrar cada trozo (una pausa larga, una
+  corta con más de 12 segundos, o 28 segundos), un **repaso** con el modelo bueno que corrige lo que ya se veía:
+  «large-v3-turbo» con 12 GB de memoria o más y «small» en los demás (en kywai cloud, «small»). `KYWAI_WHISPER` fuerza
+  uno. Los dos modelos están cargados a la vez en procesos distintos (`src/main/whisperCaliente.ts`) y se apagan tras 10
+  minutos sin usarse.
+- Al enviar, lo que ya se ve escrito espera al repaso 4 segundos como mucho. Si los borradores fallan en ese equipo, el
+  texto sale igual, pero al cerrar cada trozo.
+- La primera vez se prepara solo (instala `uv` si falta y descarga los modelos) y tarda unos minutos; lo que digas
+  mientras tanto no se pierde: sale en cuanto está listo.
+
+Antes (hasta la 1.407) este botón grababa una nota de voz que se enviaba al terminar. Las notas de voz siguen en Órbita
+(mantener pulsado) y salen en el chat con la marca «Nota de voz».
 
 **Sin frases inventadas.** Con silencio, un zumbido o un audio de medio segundo, Whisper no devuelve nada sino los
 créditos de subtítulos con los que se entrenó («Subtítulos por la comunidad de Amara.org», «Gracias por ver el
 vídeo»), y el agente contestaba a esa frase. Ahora hay tres frenos:
 
-- **Antes de enviar** (escritorio y web): si la nota dura menos de medio segundo o no se oye nada (micrófono en
-  silencio, sin permiso o el que no es), no se envía y el cuadro dice qué revisar. Si la voz llega muy floja, se sube
-  el volumen (hasta ×20) antes de pasarla a texto.
+- **Antes de pasarlo a texto** (escritorio y web): solo se manda a Whisper lo que sobresale del ruido de la habitación. Si
+  no se oye nada (micrófono en silencio o el que no es), el cuadro dice qué revisar. Si la voz llega muy floja, se sube
+  el volumen (hasta ×20).
 - **Al pasarla a texto**: Whisper usa su filtro de voz (`--vad_filter True`), que solo le da los trozos con habla, y
   no arrastra el texto anterior (`--condition_on_previous_text False`).
 - **Después**: las frases fantasma conocidas se quitan (src/shared/whisperPhantoms.ts). Si no queda nada, la nota sale
@@ -1496,8 +1507,8 @@ A la derecha de la caja del chat, junto a enviar, hay un botón con el **logo de
 quedan el micrófono de las notas de voz y el altavoz de leer el chat). Un toque abre una **conversación por voz en
 directo**: le hablas y te contesta al momento, sin pulsar nada entre frase y frase. Sabe cuándo has terminado de
 hablar y, si hablas mientras ella habla, **se calla y te escucha**. La llamada sale **en el lado que no usas** (encima
-del espacio 3D, del otro chat o del navegador), para no tapar el chat; si no hay sitio al lado (chat a lo ancho,
-pantalla estrecha), sale encima de la caja del chat. El logo gira con un
+del espacio 3D, del otro chat o del navegador), para no tapar el chat; si no hay sitio al lado, va dentro del panel
+**«Espacio de trabajo»**, encima de «Añadir al panel»; y con ese panel cerrado, a la derecha, encima de la caja del chat. El logo gira con un
 latido de fondo mientras conecta, sigue girando en su sitio cuando ya está, se encoge un poco mientras te escucha y,
 cuando habla, crece y mengua como si fuera su voz. Debajo, «Silenciar micro» y «Colgar» (o el mismo botón del logo, que gira mientras dura la llamada).
 
@@ -1546,6 +1557,12 @@ cuando habla, crece y mengua como si fuera su voz. Debajo, «Silenciar micro» y
 - **Se ve en la llamada y en el chat**: debajo del logo van tus frases a la derecha y las respuestas a la izquierda. Cada
   encargo es ya un mensaje normal del chat, y la charla de antes se guarda justo delante, en una tarjeta, para que el
   orquestador sepa de qué hablabais. El resto se guarda al colgar.
+- **Leer sin colgar (1.409.0)**: recogida, la llamada enseña solo lo último que se ha dicho, tuyo o de kywai. Al pasar el
+  ratón sale una **flecha**: púlsala (o la propia frase) y se despliega hacia arriba con toda la conversación en tiempo
+  real. Si subes a leer algo, se queda ahí. Otro toque la recoge, y la próxima llamada recuerda cómo la dejaste.
+- **No se atasca con una palabra mal oída (1.409.0)**: deduce por cómo suena («piqui» es «API key») y por lo que hablabais.
+  Si no entiende dos veces seguidas, manda tus palabras al orquestador, que tiene todo el chat, en vez de pedirte otra vez
+  que repitas. La voz de kywai lleva además una lista de nombres para oírlos mejor (`PISTA_ESCRITORIO`).
 - **Si el equipo tarda, la llamada se recoge**: sigue abierta mientras trabajan y puedes seguir hablando. Tras 45 segundos sin
   que nadie hable, se recoge en una pastilla («kywai trabaja», «Hablar» y colgar): el micro no manda nada y ese rato no
   cuenta como minutos. Cuando llega algo se abre sola, te lo lee y vuelve a escucharte.
@@ -1753,9 +1770,13 @@ de kywai Cloud y de Pipecat. La placa conserva el modo clásico al conectarse a 
 **Cara animada (1.379.0; un solo avatar con boca desde 1.381.0).** Al hablar con kywai, en vez del logo girando sale
 el MISMO avatar que kywai pocket (Yil, 19 dic 2026: «Solo va a ser un avatar, el del estilo Pocket… ponlo en todos»):
 escucha y asiente mientras le hablas, piensa (se recoge en una bola), se mueve mientras habla y abre la boca con su voz,
-y cambia de color según el estado y lo que dice (alegría, curiosidad, duda). En reposo tiene la boca neutra y de vez en
-cuando se alegra un momento: ojos en arco, mofletes rosados y una sonrisa corta de trazo grueso (Yil: la sonrisa de
-línea fina y ancha «es creepy»; se copió de caras amistosas como el emoji 🙂 y las mascotas «kawaii»). Viene encendida;
+y cambia de color según el estado y lo que dice (alegría, curiosidad, duda). En reposo sonríe suavemente.
+Cuando sonríe más, los ojos se curvan en dos arcos. Al escuchar, Nia se acerca y gira la cabeza hacia la derecha.
+Las ondas aparecen solo a la izquierda de la pantalla. Cambian de brillo
+en silencio y crecen con el nivel del micrófono. En manos libres siguen visibles entre frases mientras escucha.
+Al pensar o al responder desaparecen. La apertura de la boca sigue el volumen del audio que se reproduce.
+En las pausas, la boca recupera su expresión. La voz del usuario solo mueve las ondas al escuchar.
+La cara animada viene encendida;
 en Ajustes → Sonido y voz → «Hablar con kywai» → **Cara animada** se apaga para volver al logo (`kywai.voz.avatar.v1` =
 `0`). Con «Menos efectos» va a pocos fotogramas por segundo.
 Código: `dispositivos/kywai-pocket/kywai-pocket/avatar.h` (placa) y `src/renderer/src/lib/avatarPocket.ts`, su traducción
@@ -3552,11 +3573,13 @@ simulados; conviene probarla unos días con trabajo real antes de dejarla encend
 Para desarrolladores: `src/main/fastRoute.ts` (filtro, encargo y lectura), `fastRouteOutcome` en `orchestrator.ts`
 (dentro de `triage`), `fastRouter` en la configuración; prueba en `fastRoute.test.ts`.
 
-### Hilos: el chat principal contesta y lo grande se hace aparte (1.105.0)
+### Hilos: el chat principal contesta y cada trabajo va aparte (1.105.0)
 
-Idea de trabajo del propio equipo de desarrollo: un chat principal que contesta lo pequeño y reparte lo grande en
-**hilos** que avanzan en paralelo, para que hablar con kywai no se quede esperando a que acabe un encargo largo. Se
-enciende en **⚙ → Agentes → «Hilos»** y **viene apagado**.
+Idea de trabajo del propio equipo de desarrollo: un chat principal que contesta lo pequeño y reparte cada trabajo en
+**hilos** que avanzan en paralelo, para que hablar con kywai no se quede esperando a que acabe un encargo largo. Desde
+la 1.406.0 **viene encendido** (Yil, 22 dic 2026: que kywai detecte solo cuándo algo es una tarea o un proyecto y le
+abra su hilo). Se apaga en **⚙ → Agentes → «Hilos»**; quien lo apagó a mano lo conserva apagado. Cada chat enseña y
+usa solo sus hilos.
 
 **Qué es un hilo.** No es un motor nuevo: es una **conversación guardada** (hija del chat principal) a la que se
 escribe como a cualquier otra, así que conserva el plan del coordinador, los agentes, la verificación, la memoria y
@@ -3574,19 +3597,31 @@ chat), el agente pedido si lo hubo, y si está resuelto.
 
 **Cuando un hilo termina.** Al acabar el equipo lo pedido dentro de un hilo, abajo del chat principal sale un aviso con
 el **enlace al hilo** (su título, cómo acabó, la última respuesta del equipo en pocas palabras y «Abrir hilo»), para no
-tener que buscarlo a mano. Si falló, el aviso sale en rojo. No avisa si el hilo ya está resuelto ni desde una rutina.
+tener que buscarlo a mano. Si falló, el aviso sale en rojo; si espera tu visto bueno a un plan, dice «te necesita».
+En una llamada con «Hablar con kywai», ese aviso se lee en voz alta. No avisa si el hilo ya está resuelto ni desde una rutina.
 
 **Cómo los abre el coordinador.** Con los hilos encendidos, el plan del coordinador puede traer dos campos nuevos:
-- `hilos`: para un encargo **grande** (horas de trabajo, o algo que querrás seguir y retocar aparte) abre hasta 3
-  hilos con título (verbo + objeto, de 3 a 6 palabras), encargo y los mensajes recientes que necesita. Lo pequeño, las
-  preguntas y lo que cabe en una tarea **no** abren hilo.
+- `hilos`: para un proyecto o una tarea con entidad (construir algo, un informe, algo de varios pasos), y para un
+  encargo **distinto** que llega con otro trabajo en marcha. Abre hasta 3 por mensaje, uno por encargo, con título
+  (verbo + objeto, de 3 a 6 palabras), encargo y los mensajes recientes que necesita. Lo decide leyendo el mensaje,
+  nunca por su largo. Las preguntas, lo pequeño y los cambios a algo ya pedido **no** abren hilo.
 - `toHilo`: si tu mensaje continúa o corrige un hilo abierto (aunque no lo nombres), kywai se lo reenvía **tal cual lo
   escribiste**: el coordinador solo elige a cuál y no puede reescribirlo ni resumirlo. Si duda entre dos, pregunta.
 No se abren hilos desde una rutina ni desde dentro de otro hilo (no hay hilos de hilos).
 
+**Un cambio va con el trabajo ya pedido (1.406.0).** «Hazme una página web» y a los dos minutos «que sea azul» es una
+sola tarea, se escriba cuando se escriba:
+- *Mientras se prepara el plan*: el segundo mensaje espera a que el primero tenga sus tareas (5 minutos como mucho) y
+  se suma a ellas.
+- *Con el plan esperando tu visto bueno*: son cambios a ese plan.
+- *Con el agente trabajando*: se corta y sigue en la misma sesión con lo nuevo; si aún no había empezado, ya lo lleva.
+- *Mientras otro agente lo revisa*: al acabar la revisión, la tarea vuelve a quien la hizo con el cambio.
+El cambio queda escrito en el encargo (lo leen también quien revisa y quien cierra) y sus archivos adjuntos van con él.
+Quien coordina ve de qué petición y de qué chat o hilo sale cada trabajo en marcha. Pruebas: `unirCambios.test.ts`.
+
 **Medir el «antes» (F0).** En **⚙ → Agentes → «Cómo va hoy el chat» → «Medir»** kywai calcula sobre lo ya guardado
 cuántos mensajes salen por petición, cuánto tarda la primera señal del equipo y cuántos avisos de «Te necesita» hay por
-hora. Sirve de línea base para comparar cuando los hilos estén encendidos; no registra nada nuevo.
+hora. Sirve de línea base para comparar con los hilos; no registra nada nuevo.
 
 Límites iniciales: título de 48 caracteres, encargo de 1.500, hasta 8 mensajes adjuntos de 4.000 caracteres, 3 hilos por
 mensaje y 8 hilos enseñados al coordinador. Quedan para fases siguientes: avisos agrupados y decisiones con opción
