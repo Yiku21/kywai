@@ -1079,10 +1079,12 @@ una versión anterior), el cliente olvida esa llave, que ya no sirve, y se queda
 generar un código nuevo en el servidor y escribirlo.
 
 **Para no confundir un equipo con otro**, la primera fila del menú ⚙ dice dónde estás: **Este equipo es el
-servidor** (cian, con su nombre), **Cliente de escritorio → nombre-del-servidor** (naranja kywai) o **Navegador**, con la
+servidor** (cian, con su nombre), **Cliente de escritorio → nombre-del-servidor** (naranja kywai), **kywai Cloud** o **Navegador**, con la
 explicación de dónde están los agentes y los proyectos. Hasta la 1.87.0 el cliente llevaba además una franja violeta
 fina en lo alto de la ventana; se quitó (1.87.1) porque se veía como una línea suelta sin explicación. El título de la
-ventana del cliente también lleva el nombre del servidor.
+ventana del cliente también lleva el nombre del servidor. La app de kywai 2.0 decía siempre «Navegador» porque su
+ventana carga la interfaz web (1.418.1): ahora dice «Este equipo es el servidor» si los agentes corren ahí y «kywai
+Cloud» si enseña tu espacio de la nube.
 
 **Los tiempos van con la hora del servidor.** El cliente y el navegador piden la hora al servidor al abrir (y cada
 10 minutos) y cuentan con ella cuánto lleva cada tarea, la barra de progreso y «sin novedades desde hace…». Así,
@@ -1761,6 +1763,20 @@ apps del día.
 Por dentro: `src/main/appsDeVoz.ts` habla con `/mcp/apps` del portal (COMPOSIO_SEARCH_TOOLS y COMPOSIO_MULTI_EXECUTE_TOOL);
 las herramientas están en `src/main/asistentePersonal.ts` y se conectan en `ownTools` (`src/main/mobileBackend.ts`).
 
+**Quién pasa al Pocket (1.418.0, Nia 31).** En Ajustes → General → «Personaliza a Nia» eliges qué avisos llegan a kywai Pocket:
+**Avisar ya** (suena una vez, enciende la pantalla y se ve entero), **Para luego** (se cuenta en «N para luego») o **No enseñar**.
+Hay un trato para correos importantes, tareas de tus agentes, promociones y otros mensajes, y puedes añadir hasta 20 personas o temas
+(«Elizabeth», «facturas»), que mandan sobre lo demás. También se lo puedes decir a Nia: «si escribe Elizabeth, avísame ya». «De noche,
+sin sonido» calla los avisos de 22:00 a 7:00. Solo cuenta para el Pocket: lo que no se enseña ahí sigue en kywai. «Te necesita» y los
+recordatorios pasan siempre. Con el Pocket bloqueado y dormido, «Avisar ya» llega al desbloquearlo.
+
+**Recordatorios que suenan (1.418.0, Nia 31).** El Pocket guarda los próximos recordatorios y los hace sonar él solo, aunque esté
+bloqueado, dormido o sin Wi-Fi, con «5 min más» y «Hecho». En los últimos diez minutos se ve la cuenta atrás. Suenan también de noche.
+Durante una charla o una grabación esperan a que termine; con el Pocket apagado del todo no suenan. Necesita kywai Cloud y el Pocket con
+Nia 31 o posterior.
+Código: `src/shared/quienPasa.ts`, `src/main/pocketAvisos.ts`, `src/main/vigilanteMensajes.ts`, `src/main/mobileBackend.ts`; en la
+placa, `pasa.h`, `recordatorios.h` y `avisos_pantalla.h`.
+
 **Grabaciones (1.398.0, Nia 22).** Deja kywai Pocket grabando en una reunión o una charla y kywai guarda el audio, la
 transcripción completa y un resumen sencillo de Nia. En el Pocket desliza desde arriba, abre «Nia → Audio y consumo» y
 toca «Grabar» (hasta cuatro horas) o «Nota» (hasta cinco minutos). «Grabar» empieza tras una cuenta atrás de 3, 2, 1
@@ -2425,6 +2441,16 @@ documentación no confirma y pueden necesitar ajustes.
   hizo ese trabajo. Puedes forzarlo escribiendo **«en equipo»** o **«un solo agente»** en la petición. No añade revisiones, auditorías ni correcciones encadenadas salvo que lo pidas (escribe **«con
   revisión»**), y entonces van con el modelo normal. El agente local no recibe trabajo pesado. (Medido en la prueba
   de la app de gastos: con revisiones encadenadas tardó 49 min frente a 25 de Codex solo, con la misma calidad.)
+- **El trabajo se reparte entre agentes distintos** (1.420.0, `src/main/chatLoad.ts`; Yil, 22 dic 2026). Se cuenta lo
+  trabajado en las últimas 5 horas en el chat y sus hilos. Una tarea nueva no va a quien ya lleva **más de media hora** ni
+  a quien está ocupado si otro libre también vale: el que más encaja según su ficha, con cuota, y que no se sepa que lo hace
+  peor o más lento. No se mueve lo que continúa un trabajo suyo, lo que pediste a un agente por su nombre ni lo visual. Una
+  tarea que **otras esperan** no se queda en un agente lento (un modelo local, o quien según lo medido tarda claramente
+  más): pasa a uno rápido que la haga bien. Quien coordina ve los números, y el chat dice cada cambio y su motivo.
+- **Entender el encargo antes de repartir** (1.420.0, `src/main/understandRules.ts`): todo lo que nombraste tiene que
+  estar en alguna tarea; una guía de «cómo se hace» lleva pasos, costes, tiempos y alternativas desde la primera versión;
+  y si hay precios, leyes o trámites y no consta el país, se pregunta. Puedes contestar una tarjeta de una pregunta
+  escribiendo sus números en el chat («1 y 4»).
 - **Cada agente conoce el contexto completo**: con su encargo recibe la conversación reciente (los últimos 12
   mensajes, sin recortar), lo que se hizo en la petición anterior (qué pediste, qué hizo cada tarea, su resultado
   completo y los archivos que dejó), los archivos recientes del proyecto y, si hay varias tareas, el plan entero con
@@ -3332,6 +3358,7 @@ Lo que encuentran sale **debajo del plan** («Revisado con ojos nuevos…»), lo
 puntos y sin repetir; si no ven nada, lo dice en una línea. Tú decides: lo apruebas así o pides cambios, y el
 coordinador los replanifica viendo también esos hallazgos. Si un revisor tarda más de 3 minutos o no contesta, el plan
 sale sin su parte. Cuenta en «Uso y coste» como una comprobación.
+Si apruebas el plan, cada agente recibe esos avisos en su encargo y resuelve los que tocan a su tarea (1.420.0).
 
 **No se repite en aclaraciones ni correcciones.** Si contestas a un plan que ya viste («el servidor está en AWS, en
 DigitalOcean solo tenemos el DNS») o todas las tareas siguen lo que el mismo agente ya estaba haciendo, el plan nuevo
@@ -3637,13 +3664,21 @@ tener que buscarlo a mano. Si falló, el aviso sale en rojo; si espera tu visto 
 En una llamada con «Hablar con kywai», ese aviso se lee en voz alta. No avisa si el hilo ya está resuelto ni desde una rutina.
 
 **Cómo los abre el coordinador.** Con los hilos encendidos, el plan del coordinador puede traer dos campos nuevos:
-- `hilos`: para un proyecto o una tarea con entidad (construir algo, un informe, algo de varios pasos), y para un
-  encargo **distinto** que llega con otro trabajo en marcha. Abre hasta 3 por mensaje, uno por encargo, con título
-  (verbo + objeto, de 3 a 6 palabras), encargo y los mensajes recientes que necesita. Lo decide leyendo el mensaje,
-  nunca por su largo. Las preguntas, lo pequeño y los cambios a algo ya pedido **no** abren hilo.
+- `hilos`: cuando un mensaje trae **varios encargos distintos**, uno por encargo (hasta 3), con título (verbo + objeto,
+  de 3 a 6 palabras), encargo y los mensajes recientes que necesita. Los cambios a algo ya pedido no abren hilo.
 - `toHilo`: si tu mensaje continúa o corrige un hilo abierto (aunque no lo nombres), kywai se lo reenvía **tal cual lo
   escribiste**: el coordinador solo elige a cuál y no puede reescribirlo ni resumirlo. Si duda entre dos, pregunta.
 No se abren hilos desde una rutina ni desde dentro de otro hilo (no hay hilos de hilos).
+
+**Todo el trabajo sale del chat principal (1.420.0).** Yil, 22 dic 2026: el chat principal es un escaparate que mantiene
+el foco y el trabajo se hace en hilos aparte. Antes dependía de que quien coordina se acordara de abrirlos, y los encargos
+pequeños (`soloEncargo.ts`) ni le llegaban. Ahora cualquier plan con trabajo se lleva a su hilo con el plan ya hecho, sin
+planificarlo otra vez (`moveToHilo` en `orchestrator.ts`; el título es `hiloTitle`). En el chat queda una frase y la
+tarjeta. El hilo empieza con tus palabras y el equipo lee lo hablado antes en el chat (`HiloInfo.asContext`); quien
+continúa algo suyo conserva su sesión. Se quedan en el chat las respuestas, las consultas rápidas, lo corto que
+hace quien coordina él mismo, los mensajes directos
+(«@Agente») y las órdenes «/» que escribes tú. Un «sí» justo debajo de «El hilo … te necesita» aprueba el plan de ese
+hilo. La tarjeta de un hilo terminado tiene **«Resolver»**, que lo cierra sin abrirlo. Pruebas: `unirCambios.test.ts`.
 
 **Un cambio va con el trabajo ya pedido (1.406.0).** «Hazme una página web» y a los dos minutos «que sea azul» es una
 sola tarea, se escriba cuando se escriba:
@@ -8051,6 +8086,7 @@ factura», el rol cambiado en el navegador, la lista de antes de publicar y el p
   enseña un aviso con **«Revisar seguridad»** (lanza «/seguridad rápida») y **«Ahora no»** (deja de ofrecerlo en ese
   proyecto en este equipo). Nunca se lanza solo, sale como mucho una vez cada 6 horas por proyecto y no sale en las
   rutinas ni al terminar una propia auditoría.
+  Un documento (Word, PDF, diapositivas) que habla de pagos o bases de datos no lo ofrece (1.420.0).
 
 **Prueba de kywai y kywai Cloud contra esa lista (1.26.3, 24 nov 2026).** Se revisó el código ataque por ataque. Lo que
 estaba abierto y se cerró: en la nube, la charla de la voz gratis (`/api/voz/gratis/hablar`) no contaba el uso (ahora
