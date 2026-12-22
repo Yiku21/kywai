@@ -1706,7 +1706,7 @@ toca «Grabar» (hasta cuatro horas) o «Nota» (hasta cinco minutos). PWR apaga
 pulsa el botón de voz y espera a «Guardada en kywai». Necesita Wi-Fi y kywai Cloud. Si la red se corta, sigue grabando y lo
 manda al volver (aguanta unos ocho minutos). Pide permiso a los participantes antes de grabar.
 En kywai, la sección «Grabaciones» del menú de arriba las ordena por días, con un nombre que pone Nia según lo que se
-habló. Dentro puedes oír el audio, saltar a un momento desde la transcripción, cambiar el nombre, bajar el audio, la
+habló. Dentro puedes oír el audio ahí mismo (reproducir, pausar y moverte por la línea), saltar a un momento desde la transcripción, cambiar el nombre, bajar el audio, la
 transcripción o el resumen, y borrarla. Si falló la transcripción o el resumen, sale un botón para repetirlo. Al estar
 lista llega un aviso a «Te necesita». La sección solo sale en kywai Cloud, y todavía no está en Órbita.
 Por dentro: la placa manda trozos de 8 s (`POST /pocket/grabaciones/{id}/trozos/{n}` y `/fin`); `src/main/grabaciones.ts` los
