@@ -12657,7 +12657,7 @@ el robot clásico, y los agentes sin personaje también. Con personaje, los disf
 
 **Aspecto «Peluche» (24 nov 2026, v1.19.0).** Robots de fieltro, uno distinto para cada agente, va el segundo del
 selector (`'peluche'` en `SKINS`, `usesPlush` en `scene/characters.ts`). Hay 22 dibujos propios (Claude, Codex, Gemini,
-Hermes/cotorra, Qwen, Muse, becario, modelo local, DeepSeek, Kimi, Grok, Copilot, Cursor, OpenHands, Antigravity, Aider,
+Hermes, Qwen, Muse, becario, modelo local, DeepSeek, Kimi, Grok, Copilot, Cursor, OpenHands, Antigravity, Aider,
 Kilo, Goose, Amp, Mistral, OpenClaw, NVIDIA) y cuatro peluches blancos de base que, para cualquier otro agente, se tiñen con su
 color (elegido por su nombre, siempre el mismo). Los dibujos se generaron con Meshy (texto a imagen) y se recortaron;
 están en `assets/peluche/` en 384 px y @128, sin ojos: el visor negro queda vacío. Su geometría (dónde está el visor y
@@ -12672,7 +12672,7 @@ chispas, error, cansado y duerme con «zzz»). En fichas y 2D se pueden tocar: u
 corazones. En listas largas va quieto (`calm`) y con «Reducir movimiento» no se anima. En el 3D, `scene/plushCard.ts`
 dibuja el mismo peluche en un lienzo de 256 px sobre un cartel que mira a la cámara (como las Formas): respira, salta al
 celebrar, tiembla con un error, cabecea dormido, mira a su alrededor y parpadea; se redibuja a 30 fotogramas por segundo
-(15 con «Reducir movimiento»). La cotorra coordinadora es el peluche de Hermes en todas partes. Los agentes con su propio
+(15 con «Reducir movimiento»). La cotorra verde de kywai tiene su propio peluche. Los agentes con su propio
 modelo 3D o aspecto lo conservan.
 La técnica (dibujo pintado en capas, ojos SVG que siguen al ratón y reacciones al tocar) se inspira en AnyModelBot
 (licencia MIT); los dibujos son nuestros, no los suyos.
@@ -12758,8 +12758,12 @@ La mascota de kywai es una cotorra verde (cara crema, pico salmón y puntas de l
 cara del coordinador: sus mensajes, y cualquier mensaje con un plan, llevan una pegatina de la cotorra (56 px) en vez del
 robot, y la pegatina cambia según en qué va el trabajo (`mascotMoodFor` en `lib/mascot.ts`):
 
+**Hermes en el escritorio y en la web.** Con el aspecto «Peluche», Hermes lleva un casco marfil con alas doradas y ojos
+ámbar en el chat, en «Mis agentes» y en la lista del equipo. Conserva su robot y sus expresiones cuando coordina.
+La mascota de kywai sigue siendo verde en la bienvenida y en los mensajes propios de kywai.
+
 **Nombre y cara del coordinador en todas partes (22 nov).** El agente que coordina (el primero de `plannerOrder`) se
-llama «kywai / <agente>» (p. ej. «kywai / Hermes») y lleva la cotorra de kywai, no su avatar, en el chat, su ficha del
+llama «kywai / <agente>» (p. ej. «kywai / Hermes») y, salvo la excepción de Hermes, lleva la cotorra en el chat, su ficha del
 espacio, las píldoras de las listas (tareas, resultados, archivos, cuotas), la etiqueta del 3D y la percha del 2D. Si otro
 agente pasa a coordinar con «Hacer coordinador», el cambio es inmediato con su nombre. Se hace en un solo sitio:
 `lookupAgent` (`ui/common/agents.ts`) marca `coordinator` y pone `coordinatorName()`; `AgentAvatar` y `AgentPill`
