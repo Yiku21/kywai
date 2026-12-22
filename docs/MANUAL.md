@@ -1572,6 +1572,10 @@ cuando habla, crece y mengua como si fuera su voz. Debajo, «Silenciar micro» y
 - **Leer sin colgar (1.409.0)**: recogida, la llamada enseña solo lo último que se ha dicho, tuyo o de kywai. Al pasar el
   ratón sale una **flecha**: púlsala (o la propia frase) y se despliega hacia arriba con toda la conversación en tiempo
   real. Si subes a leer algo, se queda ahí. Otro toque la recoge, y la próxima llamada recuerda cómo la dejaste.
+- **A la vez que la columna de la derecha (1.416.0)**: con el «Espacio digital», «En vivo», el navegador, otro chat o un
+  archivo abiertos a la derecha, la llamada ocupa la mitad de abajo de esa columna y lo demás se queda con la de arriba,
+  con sus botones y ventanas a la vista. Mientras el equipo trabaja solo ocupa una franja, y al colgar la columna vuelve
+  entera. Si la ventana es muy baja, va donde siempre (en el «Espacio de trabajo» o encima de la caja del chat).
 - **No se atasca con una palabra mal oída (1.409.0)**: deduce por cómo suena («piqui» es «API key») y por lo que hablabais.
   Si no entiende dos veces seguidas, manda tus palabras al orquestador, que tiene todo el chat, en vez de pedirte otra vez
   que repitas. La voz de kywai lleva además una lista de nombres para oírlos mejor (`PISTA_ESCRITORIO`).
