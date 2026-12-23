@@ -1707,6 +1707,15 @@ Si la descarga falla lo intenta de nuevo en media hora. Deja que la placa se rei
 Órbita para Android puede descargar la versión de kywai al abrir la app en una red sin coste. Puedes desactivarlo
 en Ajustes. Android puede pedirte permiso para instalar la aplicación. Google Play gestiona su propia edición.
 
+**Estrenar kywai Pocket (1.427.0, Nia 33).** Al encenderlo por primera vez enseña un solo QR, sin direcciones que copiar. Con
+Órbita abierta en Android sale sola la tarjeta «Tu Pocket está aquí» (si ya tiene permiso de Bluetooth); si no, escanea el QR y se
+abre. Comprueba que el número es el mismo en el móvil y en el Pocket, acéptalo en los dos y elige tu Wi-Fi. Con kywai Cloud el
+Pocket se une a la misma cuenta de Órbita, sin navegador. En iPhone toca «Sin Órbita» en el Pocket: sale otro QR y se abre una
+página para elegir el Wi-Fi. Para hacerlo sin móvil toca «A mano»: elige una red y escribe la contraseña con el teclado de botones
+grandes (cada toque cambia de letra).
+Código: `manual.h` y `teclado.h` (placa), `PocketNuevo.kt` y `VincularPocket.kt` (Órbita), `nube/portal/conectar.py` (`/pocket`) y
+`pocketPase` en `src/main/mobileApi.ts`. El pase solo vale para un Pocket, una vez y durante 60 segundos.
+
 **Configurar kywai Pocket desde Órbita en Android (USB 09 y Nia 10).** En Ajustes → General pulsa «Vincular dispositivo».
 También puedes hacerlo desde la bienvenida. Si la placa ya tiene cuenta, reiníciala y pulsa BOOT al ver el logo.
 Si está sin configurar, aparece directamente. Elige el nombre que coincide con la pantalla del Pocket y escribe en
@@ -1762,6 +1771,15 @@ está conectada, Nia deja el botón para conectarla en «Te necesita». Cada bú
 apps del día.
 Por dentro: `src/main/appsDeVoz.ts` habla con `/mcp/apps` del portal (COMPOSIO_SEARCH_TOOLS y COMPOSIO_MULTI_EXECUTE_TOOL);
 las herramientas están en `src/main/asistentePersonal.ts` y se conectan en `ownTools` (`src/main/mobileBackend.ts`).
+
+**Nia se presenta la primera vez (1.426.0).** Al vincular un kywai Pocket a una cuenta que nunca lo ha usado, Nia empieza a
+hablar sola: dice quién es, hace cinco preguntas cortas (nombre, tu día, tu gente, lo que te gusta y cómo quieres que te
+hable) y acaba con un resumen de lo que sabe hacer (correo, mensajes, calendario, tu equipo de kywai, grabar reuniones, buscar
+en internet y tus otras apps) y dos ejemplos para ti. Lo que contestas se guarda en «Personaliza a Nia», sumado a lo que hubiera.
+Se puede decir «luego», y volver a oírla con «Nia, preséntate». Si nadie contesta, lo intenta una segunda vez y ya espera al
+botón. Quien ya usaba el Pocket no la oye por sorpresa. Código: `niaPresentacion.ts` (guion y estado, en
+`pocket-presentacion.json`), `sumarANia` en `src/shared/nia.ts` y `arranque` en `asistenteConversacion.ts`. No necesita firmware
+nuevo: la placa en espera ya reproduce la voz que llega sin pulsar.
 
 **Quién pasa al Pocket (1.418.0, Nia 31).** En Ajustes → General → «Personaliza a Nia» eliges qué avisos llegan a kywai Pocket:
 **Avisar ya** (suena una vez, enciende la pantalla y se ve entero), **Para luego** (se cuenta en «N para luego») o **No enseñar**.
