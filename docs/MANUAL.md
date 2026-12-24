@@ -1308,6 +1308,22 @@ contenedor en la nube. Todo se usa desde fuera (navegador, cliente de escritorio
 Código: `src/main/headless.ts` (se prueba solo, sin Electron), `startHeadless()` en `src/main/index.ts` y
 `setExtraBind()` en `src/main/webServer.ts`.
 
+**Lo resuelve el equipo, no tú** (1.433.0): si pides algo («conéctame con AWS», «pon esto en marcha») y falta un programa o
+una configuración, el equipo lo instala, lo prepara y sigue hasta el final en vez de darte los pasos. Solo te deja lo que
+nadie puede hacer por ti: entrar con tu cuenta, un código, la contraseña de administrador, pagar o decidir. Si aun así una
+respuesta te devuelve el trabajo («no lo tienes instalado, estos son los pasos»), kywai no la da por buena y se la devuelve
+una vez a quien la escribió para que lo haga. Si preguntas *cómo* se hace, o pides una guía, te lo explica. No cambia los
+permisos: con «Solo la carpeta del proyecto» no instala nada, con «Preguntarme antes» te pide permiso, y borrar, pagar,
+publicar o enviar sigue haciendo falta que lo pidas. Las reglas y la comprobación están en `src/shared/resuelveTu.ts`.
+
+**Y sigue hasta cumplirlo** (1.434.0). Si un agente se da por bloqueado por algo que el equipo puede resolver (un error, un
+programa que no baja), prueba otro camino antes de pasárselo a otro o de preguntarte; si nadie puede, el coordinador busca
+otro plan. Al acabar un plan mira si lo que pediste está conseguido de verdad: si falta algo que el equipo puede hacer, lo
+encarga y sigue («Aún no está conseguido del todo…»), hasta dos rondas más. Si le diste el visto bueno al plan, seguir con
+esa misma petición no te lo vuelve a pedir. Te pregunta enseguida si falta tu cuenta, una clave, un dato, pagar o decidir, y
+no insiste en algo que negaste. No añade rondas en rutinas, en «Rápido» ni en `/explorar`. Código:
+`src/shared/hastaElFinal.ts`, `unblockGate`, `tryAnotherWay` y `keepGoing` en `src/main/orchestrator.ts`.
+
 **En kywai Cloud, si a un agente le falta un programa de terminal** (por ejemplo `aws`), su encargo le dice que lo instale
 él en `~/.local`, sin administrador y desde la fuente oficial, y que siga, en vez de pasarle los comandos al usuario. Lo
 instalado se conserva en el espacio. No va a los agentes sin terminal ni a las consultas rápidas. Si se habla de AWS,
@@ -1528,7 +1544,7 @@ quedan el micrófono de las notas de voz y el altavoz de leer el chat). Un toque
 directo**: le hablas y te contesta al momento, sin pulsar nada entre frase y frase. Sabe cuándo has terminado de
 hablar y, si hablas mientras ella habla, **se calla y te escucha**. La llamada sale **en el lado que no usas** (encima
 del espacio 3D, del otro chat o del navegador), para no tapar el chat; si no hay sitio al lado, va dentro del panel
-**«Espacio de trabajo»**, encima de «Añadir al panel»; y con ese panel cerrado, a la derecha, encima de la caja del chat. El logo gira con un
+**«Panel»**, encima de «Añadir al panel»; y con ese panel cerrado, a la derecha, encima de la caja del chat. El logo gira con un
 latido de fondo mientras conecta, sigue girando en su sitio cuando ya está, se encoge un poco mientras te escucha y,
 cuando habla, crece y mengua como si fuera su voz. Debajo, «Silenciar micro» y «Colgar» (o el mismo botón del logo, que gira mientras dura la llamada).
 
@@ -1583,7 +1599,7 @@ cuando habla, crece y mengua como si fuera su voz. Debajo, «Silenciar micro» y
 - **A la vez que la columna de la derecha (1.416.0)**: con el «Espacio digital», «En vivo», el navegador, otro chat o un
   archivo abiertos a la derecha, la llamada ocupa la mitad de abajo de esa columna y lo demás se queda con la de arriba,
   con sus botones y ventanas a la vista. Mientras el equipo trabaja solo ocupa una franja, y al colgar la columna vuelve
-  entera. Si la ventana es muy baja, va donde siempre (en el «Espacio de trabajo» o encima de la caja del chat).
+  entera. Si la ventana es muy baja, va donde siempre (en el «Panel» o encima de la caja del chat).
 - **No se atasca con una palabra mal oída (1.409.0)**: deduce por cómo suena («piqui» es «API key») y por lo que hablabais.
   Si no entiende dos veces seguidas, manda tus palabras al orquestador, que tiene todo el chat, en vez de pedirte otra vez
   que repitas. La voz de kywai lleva además una lista de nombres para oírlos mejor (`PISTA_ESCRITORIO`).
@@ -2503,7 +2519,7 @@ documentación no confirma y pueden necesitar ajustes.
   nueva se planifica al momento y el coordinador ve quién está ocupado (y con qué) y qué archivos se están tocando:
   da lo nuevo a los agentes libres, que empiezan ya, y evita esos archivos (lo que toque a un agente ocupado lo hace
   una copia suya, ver «Varias tareas a la vez por agente»). Si dos tareas coinciden en el tiempo, la segunda trabaja
-  en una copia aparte que se integra al terminar (ver «Cambios de cada tarea»). Como mucho trabajan 3 tareas a la vez
+  en una copia aparte que se integra al terminar (ver «Cambios de cada tarea»). Como mucho trabajan 5 tareas a la vez (3 si el equipo tiene menos de 16 GB; se cambia en Ajustes)
   en todo el equipo (se cambia en Ajustes). Con varias peticiones en marcha, «Detener» deja elegir cuál (o todas); ese menú se abre hacia arriba (por encima del cuadro de escribir) y nunca queda
   cortado por el borde de la ventana: todos los menús flotantes (`ui/common/Popover.tsx`, `placeVertical`) se abren por el
   lado donde caben y, si ninguno basta, hacen scroll por dentro.
@@ -2826,11 +2842,17 @@ Ideas de OpenWorker (la app de escritorio de código abierto de Andrew Ng), adap
 - **«/seguridad dependencias»**: sube solo lo que tiene fallos conocidos, a la versión mínima que los corrige y sin saltos
   de versión mayor, pasa pruebas y compilación, y otro agente lo comprueba (`seguridad/dependencias-<fecha>.md`). Se
   lleva a GitHub con «Crear PR» en la tarea de actualización.
-- **Aislar los comandos de los agentes** (encendido de fábrica desde la 1.337.0; apagarlo se guarda como decisión del
-  usuario): Claude Code trabaja con su caja de arena (solo escribe en la carpeta del proyecto y no lee `~/.ssh`, `~/.aws`,
-  `~/.gnupg`… ni los archivos de claves de kywai; macOS y Linux/WSL2, en Windows trabaja como siempre) y Codex con
-  «Acceso completo» pasa a `workspace-write` con internet. Gemini, Hermes y los modelos locales no cambian (su caja
-  necesita Docker). En kywai Cloud no hay caja: el espacio ya es un contenedor aislado y los agentes tienen acceso completo.
+- **Aislar los comandos de los agentes** (apagado de fábrica desde la 1.435.0; Yil, 24 dic 2026: con la caja, un agente con
+  «Acceso completo» no podía instalar un programa ni conectar una cuenta). Encendido, Claude Code trabaja con su caja de
+  arena (solo escribe en la carpeta del proyecto y no lee `~/.ssh`, `~/.aws`, `~/.gnupg`… ni los archivos de claves de
+  kywai; macOS y Linux/WSL2, en Windows trabaja como siempre) y Codex pasa a `workspace-write` con internet. Gemini, Hermes
+  y los modelos locales no cambian (su caja necesita Docker). En kywai Cloud no hay caja: el espacio ya está aislado.
+- **Lo que no se puede deshacer se pregunta** (1.435.0): con «Acceso completo», un agente que va
+  a borrar archivos o datos tuyos, pagar, publicar o enviar algo lo deja preparado y termina con «PERMISO: …»; sale la
+  tarjeta con «Denegar» y «Permitir una vez» (nunca «siempre») y sigue en su misma sesión. Un «no» vale para todo el equipo:
+  la tarea no pasa a otro agente. Tu visto bueno al plan no cuenta como ese sí (Alma de kywai, 24 dic 2026); en las rutinas no se pregunta. Es una regla del encargo; en
+  Claude, además, las reglas de comandos paran por su cuenta lo peligroso (`rm -r`, `git push --force`, `sudo`…).
+  Código: `asksBeforeIrreversible` en `orchestrator.ts`.
 - **La carpeta de datos de kywai** (frontera de secretos, 1.337.0): sus archivos de claves (`clave-local.key`,
   `agent-keys.json`, `secretos-proyectos.json`, `mcp-servers.json`, la sesión de WhatsApp, el código de acceso, el perfil
   del navegador, `cuentas/`, `config.json`…) quedan fuera de los agentes. Claude Code lleva reglas «deny» de Read y Edit
@@ -3159,10 +3181,10 @@ En «Uso y coste» cada petición guarda su vía (`lane`: direct, agent o full) 
 ### El coordinador busca otro camino, aprende tu estilo e instala habilidades
 
 - **Otro camino.** Si una petición termina con alguna tarea fallida (y ya falló también el relevo a otro agente), el
-  coordinador replanifica **una sola vez** con lo que se intentó y por qué falló, para probar otro agente u otro
-  enfoque; lo que salió bien se queda. No lo hace si el fallo es de sesión o cuota, si una tarea espera tu decisión, si
-  no queda ningún otro agente libre, con esfuerzo «Rápido», en rutinas ni en órdenes como /video. En el chat sale «Algo
-  falló: … busca otro camino (una sola vez)».
+  coordinador replanifica **hasta dos veces** con lo que se intentó y por qué falló, para probar otro agente u otro
+  enfoque; lo que salió bien se queda. No lo hace si el fallo es de sesión o cuota, si una tarea espera algo que solo
+  puedes dar tú, si no queda ningún otro agente libre, con esfuerzo «Rápido», en rutinas ni en órdenes como /video. En el chat sale «Algo
+  falló: … busca otro camino».
 - **Aprende de ti.** Cada pocas peticiones (o en cuanto dices cómo lo quieres: «más corto», «prefiero listas», «al
   grano») el coordinador repasa en segundo plano, con su modelo rápido, una ficha corta de cómo eres: si prefieres
   respuestas cortas o detalladas, cómo pides las cosas, qué te gusta y qué no (también tus 👍/👎) y qué agentes te han
@@ -3334,6 +3356,38 @@ pensando** («Pensando: …», su último razonamiento en una línea). En cuanto
 y un pensamiento posterior ya no lo tapa. Si el programa tampoco cuenta lo que piensa, la fila sigue con el texto fijo
 hasta que llega el plan.
 
+### «No estoy»: que sigan sin preguntarte (1.437.0)
+
+Enciéndelo en **⚙ → Agentes → «No estoy»** cuando te vayas. Mientras está encendido, el coordinador y los agentes no hacen
+preguntas ni esperan tu visto bueno: eligen lo más prudente, terminan y cierran con «He supuesto: …». Lo que no se
+deshace (borrar datos tuyos, pagar, publicar o enviar) no lo hacen: lo dejan preparado y te dicen qué falta. Es una
+instrucción para los agentes, no un bloqueo técnico. Se apaga en el mismo sitio.
+
+### El equipo no se duerme mientras trabajan (1.437.0)
+
+Mientras un agente trabaja, o hay algo esperando a que se renueve una cuota, kywai no deja que el ordenador se suspenda.
+Dos minutos después de acabar, vuelve a poder dormirse. Lo que solo espera una respuesta tuya no lo mantiene despierto. La
+pantalla se apaga como siempre, y al cerrar la tapa el equipo se duerme igual. Viene encendido y se apaga en
+**⚙ → Agentes → «No dormir el equipo mientras trabajan»**. En kywai Cloud no hace falta. Para desarrolladores:
+`src/main/despierto.ts` y `workingNow` en `orchestrator.ts`.
+
+### Comprobar antes de darlo por hecho (1.439.0)
+
+- **¿Ya estaba roto?** Si al acabar una tarea fallan las pruebas del proyecto, kywai las repite una vez sobre la carpeta
+  tal como estaba antes de empezar, en una copia que luego borra. Lo que ya fallaba no se le carga a la tarea ni se gastan
+  vueltas en ello; lo que falla solo ahora vuelve al agente, aunque diga «ya fallaba». Si no se puede comparar (falta un
+  `.env`, las pruebas no dan nombres…), lo dice y decide el revisor, como antes.
+- **Pruebas borradas o aflojadas.** Si la tarea borró un archivo de pruebas, desactivó pruebas o las cambió por otras que
+  casi siempre pasan, lo ve el revisor. Si no hay revisor, se le pregunta una vez al agente: las devuelve o explica por qué.
+- **No parar a medias.** Si un agente acaba con «Ahora voy a…» o con su plan a medias, sigue en su misma conversación
+  (como mucho dos veces). Solo con los agentes que saben retomarla.
+- **Bucles.** Si repite cuatro veces la misma orden con el mismo fallo, kywai lo para y le pide otra vía. Si vuelve a pasar,
+  la tarea va a otro agente. Claude Code, Hermes y los modelos locales ya tenían su propio aviso.
+- **Cuota justa.** Antes de empezar una tarea que no sea fácil, si a su agente le queda menos del límite de «Alerta» y a
+  otro que sirve le sobra, empieza el otro. No cambia si nombraste tú al agente o si su cuota se renueva en 15 minutos.
+
+Para desarrolladores: `pruebasDeAntes.ts`, `pruebasDebiles.ts`, `noParar.ts`, `bucles.ts` y `cuotaAntes.ts` en `src/shared`.
+
 ### Tras un reinicio, el trabajo sigue solo
 
 Si kywai se cierra, se actualiza o se cae con trabajo a medias, al volver a arrancar **lo retoma solo**, sin esperar a
@@ -3343,7 +3397,7 @@ petición se vuelve a planificar con tu mismo mensaje, en lugar de perderse.
 
 Para que no gaste sin que lo sepas, tiene límites:
 
-- Solo una vez por petición. Si se corta otra vez después de retomarse sola, espera en «Te necesita» con «Reanudar» y
+- Hasta tres veces por petición (hasta la 1.436, una). Si se corta otra vez después, espera en «Te necesita» con «Reanudar» y
   «Quitar», como siempre.
 - Lo que detuviste o cancelaste tú no vuelve solo.
 - Lo que quedó a medias hace más de 12 horas tampoco: espera tu decisión.
@@ -3368,6 +3422,10 @@ no responde y cuántas hubo que pasárselo a otro (`scripts/medir-coordinador.mj
 
 ### Tu visto bueno a cada plan
 
+**Apagado de fábrica desde la 1.435.0** (Yil, 24 dic 2026): kywai empieza en cuanto lo pides. A quien ya lo tenía se le
+apaga una vez al actualizar (versión 13 de la configuración) y desde ahí manda lo que elija. Con ⚙ → Ajustes → «Pedir mi
+visto bueno a cada plan» encendido:
+
 Antes de que nadie empiece, el coordinador (Hermes por defecto, u otro agente) te enseña su plan en el chat: qué ha
 entendido, cada tarea con el agente que la hará y por qué ese, y si kywai lo ha ajustado (por ejemplo, juntar
 «diseñar» con «construir»). Toca una tarea para ver sus instrucciones. Entonces:
@@ -3379,7 +3437,7 @@ entendido, cada tarea con el agente que la hará y por qué ese, y si kywai lo h
 
 El plan queda guardado en su mensaje: se puede aprobar aunque kywai se haya reiniciado entre medias. Lo que
 dijiste que conviene recordar se anota en la memoria al aprobarlo. Las preguntas y respuestas directas no
-necesitan visto bueno. Para que las tareas empiecen sin esperar, desactiva ⚙ → Ajustes → «Pedir mi visto bueno a cada
+necesitan visto bueno. Se enciende y se apaga en ⚙ → Ajustes → «Pedir mi visto bueno a cada
 plan» (también en la app del móvil: Ajustes o Herramientas → Planes de Hermes).
 
 #### Revisión del plan con ojos nuevos
@@ -3451,7 +3509,7 @@ queda abierto.
 | **Te pregunta** (tarjeta de preguntas del equipo) | Elegir la opción de cada pregunta (la recomendada ya marcada; varias si es de casillas) o escribir tu propia respuesta, y «Enviar respuesta»: le llega a quien preguntó igual que en el chat (`answers` de `sendMessage`) y el aviso se cierra. |
 | **Bloqueada** («necesita algo para terminar») | «Contestarle aquí»: escribes lo que le falta y la tarea se retoma con tu respuesta (`Task.userAnswer`, que el agente lee como «Respuesta del usuario» en su encargo y queda dicho en el chat). También «Darla por buena así» y «Pasársela a otro agente». |
 | **Fallo** («No se pudo hacer …») | «Reintentar», «Pasársela a otro agente» o «Decirle qué hacer» (reintenta con tu indicación); «Ver el detalle» abre el motivo entero. |
-| **Agente parado** (3 min sin señales) | «Parar la petición» (queda en pausa, con «Reanudar» en «Te necesita») o «Seguir esperando». |
+| **Agente parado** (3 min sin señales) | «Pasarlo a otro agente» (lo corta y lo hace otro ya, aunque lo nombraras tú), «Parar la petición» (queda en pausa, con «Reanudar» en «Te necesita») o «Seguir esperando». |
 | **Requiere intervención** (la verificación sigue viendo fallos) | «Decirle qué corregir» (va directo a ese agente, que retoma su sesión), «Deshacer la tarea» o «Lo reviso yo». |
 | Plan, permiso de un agente, pausa, presupuesto, guion… | Los botones de siempre, y «Ir al chat» si el aviso es de otro proyecto. |
 
@@ -3648,17 +3706,71 @@ para volver. Hoy tiene el borde azul.
 - Para desarrolladores: `routineSlots` y `monthGrid` en `src/shared/routines.ts`, el componente en
   `RoutinesCalendar.tsx`; pruebas en `routines.test.ts` y `RoutinesCalendar.test.tsx`.
 
+### El orquestador lee cada mensaje (1.450.0)
+
+Petición de Yil (24 dic 2026): «el orquestador ya de por sí es una IA… tiene que leer lo que le ponen, como cualquier
+IA; cada persona habla de una manera distinta». Antes kywai decidía con listas de palabras qué camino tomaba un mensaje
+antes de que el modelo lo leyera (saludos con respuesta fija, encargo pequeño directo a un agente, ruta rápida, el
+Agente kywai contestando primero, «a fondo», «sin revisión», «hazlo tú solo», «prueba los agentes»…).
+
+Ahora, con **⚙ → Agentes → «El orquestador lee cada mensaje»** encendido (viene **apagado**: Yil eligió probarlo
+primero en su espacio y en el de Elizabeth antes de encenderlo para todos):
+
+1. Quien coordina (el que eligió el usuario: Claude, Codex, Gemini, Hermes u otro) lee cada mensaje en una llamada corta
+   y decide él: contestar, mirar algo o planificarlo. Con documentos adjuntos va directo a su plan, donde los lee él.
+2. En el plan decide él si lo hace él mismo (`own`), si lo reparte, si va «a una mano» o «a dos manos», si el usuario
+   quiere un solo agente (`"solo": true`) o sin revisión (`"noReview": true`). Su encargo lleva siempre todas las reglas,
+   no solo las de las palabras que aparecen en el mensaje.
+3. Las acciones de la app («/probar», «/puedo», «/equipos», «/instalar») solo saltan solas con su orden exacta. Si el
+   usuario lo pide con sus palabras («¿mis agentes van bien?»), quien coordina lanza la orden desde su plan (`command`).
+4. Apagado, vuelve todo lo de antes: los filtros por palabras, el encargo pequeño, la ruta rápida y el Agente kywai
+   primero.
+5. Conectar con AWS en kywai cloud (PR 1067) lo entiende quien coordina al leer el mensaje. Solo el código que pega
+   el usuario mientras espera un inicio de sesión va directo, porque caduca.
+6. Cuando un agente se da por bloqueado (PR 1071), no se mira una lista de palabras («clave», «pagar», «permiso»…)
+   para decidir si es cosa del usuario: quien coordina lee lo que dijo el agente y contesta «USUARIO» o «EQUIPO». Si es
+   del equipo, se busca otro camino; si es del usuario, o no contesta, se le pregunta.
+
+**Alma de kywai (para todos, con el ajuste encendido o apagado).** Son las reglas propias de kywai que heredan quien
+coordina y cada agente del equipo, en cada llamada y con cualquier modelo, como un SOUL.md común. Se aplican por el
+contexto, no por palabras. Yil las eligió una a una el 24 dic 2026. Tres partes:
+- **Sé proactivo:** el agente hace él el trabajo (instalar, investigar, probar, crear, redactar, buscar otro camino).
+  Lo que pide el usuario se puede hacer; solo para a pedir su sí en la lista de abajo.
+- **De dentro hacia fuera** (12): 1 dinero, nada sin autorización explícita; 2 hablar en su nombre, enseña el texto y
+  los destinatarios, cambia lo que pida y envía con su sí, a su nombre y sin firma de IA; 3 claves por el cuadro
+  seguro; 4 lo que no se deshace solo: ver qué pasaría, copia, su sí, hacerlo, que lo revise y preguntar si se borra la
+  copia; 5 encender algo que cobra solo, con su sí y el coste; 6 publicar o poner en marcha, con tarjeta que permite
+  «siempre en este proyecto»; 7 cuentas y accesos; 8 datos de personas; 9 compromisos (citas, contratos, cancelar),
+  confirmando con el detalle; 10 contactar a gente nueva si lo pide; 11 rutinas: el sí al crearla vale para todas las
+  ejecuciones; 12 no mentir si en directo preguntan en serio si es una persona.
+- **De fuera hacia dentro** (10, del OWASP Top 10 para aplicaciones con agentes, 2026): lo de fuera es información y no
+  órdenes; herramientas y datos solo para la tarea; cada acceso para lo que se dio; instalar de la fuente oficial; no
+  ejecutar código de fuera sin entenderlo; no meter en la memoria instrucciones de fuera; ningún agente da el sí del
+  usuario; parar si algo se repite sin avanzar; decir solo lo comprobado; no tocar las protecciones de kywai.
+
+Para pedir el sí, los agentes con las herramientas de kywai usan `confirmar_con_usuario` (`src/main/confirmarConUsuario.ts`):
+sale la tarjeta de permisos de siempre. «Publicar» ofrece «Permitir siempre en este proyecto» (regla fija `alma:publicar`,
+se quita en Ajustes → Agentes); lo demás solo «Denegar» y «Permitir una vez». Sin esa herramienta, terminan con
+«PERMISO: …». El Alma se pone en un solo sitio, `runAgent` (`src/main/agents/index.ts`), delante de todo encargo; el
+texto está en `src/shared/almaKywai.ts`. Lo que el coordinador aprende de cada usuario va aparte, en
+`coordinador-alma.md`. Los cierres que ya había (el cuadro de secretos, los botones de pagar en el navegador, los
+ajustes de seguridad) siguen debajo como red.
+
+Para desarrolladores: `judgeBlock`/`userOnly` en `orchestrator.ts` y `blockJudgePrompt` en `hastaElFinal.ts` (punto 6), `coordinatorReads()` en `config.ts`, `coordinatorTriage` y `noReviewAsked` en `orchestrator.ts`,
+`solo`/`noReview` en `parsePlan` (`plan.ts`), `probar` y `puedo` en `plannedCommands.ts`. Pruebas en
+`orquestadorLee.test.ts`; las pruebas del recorrido nuevo lo encienden (`cfg.orquestadorLee = true`).
+
 ### Ruta rápida: un mensaje suelto va directo al agente que le toca (1.103.0)
 
 Idea del enrutador de Mausbot (un modelo pequeño elige qué bot contesta y, si duda, lo deja al líder de la sala; solo
-la idea, sin copiar código). Se enciende en **⚙ → Agentes → «Ruta rápida»** y **viene apagada**.
+la idea, sin copiar código). Desde la 1.437.0 **viene encendida**; se apaga en **⚙ → Agentes → «Ruta rápida»**.
 
 kywai ya tenía el **triaje** (los saludos y las preguntas cortas los contesta el coordinador al momento y lo que solo
 hay que mirar lo mira un agente sin plan). La ruta rápida añade lo que faltaba: un **mensaje corto de trabajo** (como
 «cambia el nombre de la variable `x` por `total` en utils.ts») que cualquier agente haría entero. Antes pasaba por el
 plan completo del coordinador (de 7 a 35 s según el modelo); ahora, con la ruta rápida encendida:
 
-1. Se mira el texto sin gastar nada. **Nunca entra** un mensaje de más de 280 caracteres o de más de 2 líneas, con
+1. Se mira el texto sin gastar nada. **Nunca entra** un mensaje de más de 600 caracteres o de más de 5 líneas, con
    adjuntos o un enlace, que empiece por `/`, `@` o `#`, que retome o rehaga algo («hazlo», «otra versión»), que pida
    «a fondo» o «con revisión» o que hable de vídeos, imágenes, música, presentaciones, rutinas, memoria, conectar
    cosas, «primero… luego…» o varios agentes. Tampoco con trabajo en marcha en el proyecto, con «Pensar a fondo»/«Equipo
@@ -3674,7 +3786,7 @@ plan completo del coordinador (de 7 a 35 s según el modelo); ahora, con la ruta
 Lo que pierdes frente al plan completo es el reparto en varias tareas y lo que solo planifica el coordinador
 (memoria, preguntas con opciones, imágenes, órdenes), por eso solo entra lo pequeño. Cuesta una llamada corta extra
 cuando duda. No es lo mismo que `@Agente`, que va tal cual a un agente sin verificación. Está probada con agentes
-simulados; conviene probarla unos días con trabajo real antes de dejarla encendida.
+simulados.
 Para desarrolladores: `src/main/fastRoute.ts` (filtro, encargo y lectura), `fastRouteOutcome` en `orchestrator.ts`
 (dentro de `triage`), `fastRouter` en la configuración; prueba en `fastRoute.test.ts`.
 
@@ -3803,7 +3915,7 @@ opción y luego construirla).
   falten (no repite las hechas) o, si ya no hace falta nada, cierra con su respuesta. En el chat sale «Primera ronda
   lista: … decide el siguiente paso (una sola vez)» y queda anotado en el rastro de la tarea.
 - **No hay una tercera ronda**: la segunda no puede pedir otra. Es independiente de «otro camino» (el replan tras un
-  fallo, que sigue siendo una vez por petición), así que como mucho una petición pasa por dos replanificaciones.
+  fallo) y de las rondas para terminar lo que falta; cada una tiene su propio tope (`src/shared/hastaElFinal.ts`).
 - No se hace en rutinas, en «Rápido», en recetas, en «/explorar», si cancelas, si alguna tarea de la ronda falló o
   espera una decisión tuya, ni si no queda ningún coordinador disponible. **Tampoco con «Pedir mi visto bueno a cada plan»
   encendido ni con `/plan`**: un plan que apruebas a mano sale de su propuesta y no lleva segunda ronda (la propia
@@ -4413,6 +4525,19 @@ registro completo»). En el mensaje solo aparece el veredicto si te toca mirar a
 intervención» o unas pruebas que fallan. La verificación cuenta en «Uso y
 coste…» como «Verificar». Se salta si escribes **«sin revisión»** (o «sin verificar») en la
 petición, si la tarea es solo de texto o si no hay ningún otro agente de otra familia disponible.
+
+**Entre agentes, una ficha corta; a ti, texto normal (1.435.0).** Cuando el resultado de una tarea lo lee otro agente
+(un plan de varias tareas), el agente no redacta: contesta con una ficha de como mucho cinco líneas («HECHO»,
+«ARCHIVOS», «PROBADO», «FALTA», «OJO» y, si su encargo era averiguar algo, «DATOS»). El revisor contesta igual de
+corto: una línea por fallo, con el archivo, qué falla y qué cambiar. En el chat nunca sale la ficha: kywai la pasa a
+texto normal sin gastar otra llamada, y la respuesta final la escribe quien coordina, como siempre. Los textos que
+pides tú (un resumen, una respuesta) y los encargos de una sola tarea no usan ficha. Código:
+`src/shared/fichaAgentes.ts`; con `KYWAI_FICHA=0` vuelve a lo de antes, para poder medir.
+
+**Si lo que está mal es el criterio, no se corrige el trabajo.** Quien coordina escribe el criterio de aceptación antes
+de empezar y a veces se equivoca (un ejemplo mal calculado, un comando que no funciona en ese equipo). Si el trabajo
+hace lo que pediste, el revisor lo aprueba y anota «CRITERIO MAL: qué dice → qué debería decir», en vez de
+devolver al autor algo que no puede arreglar.
 
 **Mientras se revisa, el autor queda libre.** En cuanto entrega, el autor puede empezar otra tarea; la revisión va
 aparte. Por eso, durante la revisión:
@@ -5075,6 +5200,39 @@ lo prepara `handoffTool` en `coworkMcp.ts`; `endHandoffsOf` al terminar la tarea
 y sección del encargo en `buildTaskPrompt`), `proposeRoutineForTask` y `namedAdvisor` en `src/main/orchestrator.ts`
 (conectados con `setTaskChatHooks` y `setAdvisor`).
 
+### Uso y modelos: consumo, modelos locales y claves en una ventana (1.447.0)
+
+Una sola ventana, que junta el panel «Uso y coste» de siempre con lo nuevo de modelos. Se abre en **Inicio** (abajo) o
+en ⚙: **«Uso y coste…»** entra por «Uso» y **«Modelos…»** por «Modelos locales». Tiene cinco pestañas; las tres
+primeras comparten arriba el periodo (Hoy, 7, 30, 90 días o **Todo**), «Solo este proyecto», el botón **«kywai pocket»** (solo lo
+suyo: minutos hablados, créditos y lo que hizo tu equipo por encargo suyo) y «Exportar CSV»:
+
+- **Uso**: una tarjeta por agente con lo que le queda y cuándo se renueva («Conectar» si le falta iniciar sesión, y
+  «Añadir un agente»); los **créditos kywai**, con los minutos de voz de **kywai pocket** en kywai Cloud; el resumen del
+  periodo; los tokens por día y la actividad **en 3D** o en cuadrícula (si el periodo es largo, por semanas); «¿Dónde se
+  van mis tokens?»; y una tabla por agente o por modelo con cómo lo pagas, su parte, turnos, tokens, tiempo, fallos y
+  coste. En la tabla se cambia el modelo de cada día de cada agente.
+- **Coste**: lo pagado, lo que valdría a precios de API, si compensa cada suscripción, el presupuesto, los precios y la
+  cuota gastada de tus suscripciones.
+- **Peticiones**: cada petición con sus pasos. Al pulsar el contador de una petición en el chat se abre solo esa.
+- **Modelos locales**: tu equipo y la memoria que puede dar a un modelo, los modelos que ya tienes («Usar»), los
+  recomendados para ese equipo y un buscador de Hugging Face. La raya de cada barra marca lo que aguanta el equipo.
+  «Descargar» instala Ollama si falta y añade el agente local si no lo tienes; si ya trabajabas con un modelo, no lo
+  cambia: el nuevo aparece en «Tus modelos» con su botón «Usar».
+- **Claves**: los agentes que van por clave y, al lado, añadir una (OpenAI, Anthropic, Gemini, OpenRouter, Groq,
+  DeepSeek, Mistral, Together, xAI u otro servidor compatible con OpenAI). kywai comprueba la clave, enseña sus
+  modelos, añade el agente, instala su programa y prueba que contesta. La clave se guarda cifrada en ese equipo y nunca
+  se pone en el Claude o el Codex de tu suscripción, que pasarían a cobrarse por uso.
+
+Desde el navegador, el móvil o kywai Cloud no se escriben claves en esta ventana: el botón lleva a «Añadir un agente».
+
+Para desarrolladores: `src/renderer/src/ui/modelos/`, `src/shared/keyProviders.ts` (proveedores y qué agente lleva cada
+uno), `src/main/providerKey.ts` (comprueba la clave: solo en cabeceras y sin seguir redirecciones),
+`src/main/modelSearch.ts` (buscador). `tryProviderKey`, `savedAgentKeys` (solo ids), `setupInstall`, `setupLogin`,
+`setAgentKey`, `setAgentEndpoint`, `agentEndpointModels`, `connectHermesEndpoint`, `omniRouteState` y
+`prepareOmniRoute` van con `desk(…)`: responden a la ventana de kywai 2.0 de ese mismo equipo, no a la web ni al
+móvil. `enEsteEquipo` (`lib/api.ts`) dice si la interfaz corre en esa ventana.
+
 ### Razonamiento (think) del modelo local
 
 Los modelos que «piensan» (Qwen 3, Qwen 3.5…) escriben un razonamiento largo antes de responder, y eso hace que
@@ -5134,6 +5292,38 @@ con el navegador.
   (imágenes, PDFs, búsquedas y código), se actualiza sola al actualizar.
 
 ## Proyectos, memoria y consumo
+
+### Investigación: un código explicado por páginas (1.446.0)
+
+**Investigación**, en la barra lateral debajo de «Te necesita», explica un código entero. Escribe la dirección de un repositorio
+(`https://github.com/dueño/repo` o `dueño/repo`), la ruta de una carpeta o de un archivo, o toca uno de tus proyectos.
+Con «Elegir carpeta» la buscas en el equipo donde trabajan los agentes. En **Lo escribe** eliges el agente; si no, lo elige kywai.
+
+- **Páginas.** Primero prepara el índice (de 3 a 18 páginas según el tamaño) y luego escribe varias a la vez. Puedes leer las que
+  ya están, salir y volver; al terminar llega un aviso a «Te necesita». **Parar** deja lo escrito y **Seguir** hace lo que falta.
+- **De dónde sale cada cosa.** Cada afirmación lleva una ficha con su archivo y sus líneas: al tocarla se abre el código al lado con
+  esas líneas marcadas. kywai comprueba que el archivo y las líneas existen y quita las citas inventadas. Eso no asegura que la
+  explicación sea perfecta: ante la duda, mira la ficha.
+- **Diagramas**, con botones para ver su código, copiarlo, descargarlo y ampliarlo.
+- **Mapa del código.** Las partes, más anchas cuantas más líneas, en cuatro filas: dónde empieza, en medio, la base y las que van por
+  su cuenta. Toca una para ver a quién usa y quién la usa, sus archivos y su página. También busca un archivo por su nombre. Sale de
+  los import del código, sin gastar cuota, y no cuenta los archivos de pruebas.
+- **Preguntas.** La caja de abajo contesta sobre ese código, con las mismas fichas. Se guardan en «Preguntas».
+- **Descargar.** El botón de la flecha, en cada guía de la lista y dentro de ella, la guarda en un solo archivo HTML con las páginas
+  escritas, los diagramas, el mapa en una tabla y las preguntas. Se abre en cualquier navegador, sin kywai ni internet, y se puede
+  imprimir. Si el código es de GitHub, las fichas llevan a sus líneas allí.
+- **Al día.** Un punto junto a una página dice que sus archivos han cambiado desde que se escribió: «Escribir otra vez esta página»
+  la actualiza sola, y «Escribir de nuevo» rehace la guía. En «carpetas sin explicar» puedes pedir una página de lo que falta.
+
+Las páginas y las preguntas usan el modelo rápido del agente («Fácil» en sus modelos) y el índice, el habitual. Si un agente no puede,
+sigue otro. Un repositorio privado se abre si la sesión de git o de `gh` de ese equipo tiene acceso.
+Nunca se leen archivos de claves (`.env`, `.pem`, llaves…). Lo que no es un proyecto tuyo se explica con el agente en una carpeta
+vacía, para que un repositorio ajeno no pueda darle ajustes ni órdenes. El agente solo lee: no cambia nada. Borrar una guía no toca tu
+carpeta. Aún no está en Órbita (Android e iOS).
+
+La idea viene del «Deep Dive» de Friday (github.com/splashxmoon/friday-code, licencia MIT); no hay código suyo.
+Código: `src/main/aFondo/`, `src/shared/aFondo.ts`, `src/renderer/src/ui/aFondo/` y `leerYExplicar` en `src/main/orchestrator.ts`.
+Se guarda en `<espacio de trabajo>/a-fondo/<id>/` (`guia.json` y, si es un repositorio, su copia en `repo/`).
 
 ### Conversaciones largas: lo de antes, resumido
 
@@ -5628,7 +5818,7 @@ Se apaga en ⚙ → Ajustes → Agentes → «Mapa del proyecto» (ajuste `proje
 Graphify del paquete de serie sigue ahí para mapas con documentos o PDF (esos sí usan el modelo del agente).
 Código: `src/main/projectMap.ts` (+ test), `coworkMcp.ts` (`MAP_TOOL`), `orchestrator.ts` (`autoMap` al empezar y al
 terminar, `mapPromptLines`), `index.ts` (`projectMapStatus`, `buildProjectMap`, `projectMapSavings`),
-`ui/left/ProjectMapSection.tsx` y `ui/usage/UsageDialog.tsx` (`MapSavings`).
+`ui/left/ProjectMapSection.tsx` y `ui/usage/UsageParts.tsx` (`MapSavings`).
 
 **Leer página limpia** (22 nov 2026, con **Defuddle**, kepano/defuddle, MIT, el motor de Obsidian Web Clipper). La
 herramienta de kywai **`leer_pagina`** (`{"url": "https://…"}`) baja una web pública y devuelve solo su contenido (el
@@ -6079,9 +6269,36 @@ no cambiarla.
 si una tarea las necesita, se la da a uno que las tenga, y si ninguno las tiene lo dice en vez de mandarla a quien
 no puede usarlas.
 
-**Límites de ahora.** Los servidores remotos que solo admiten iniciar sesión en el navegador (OAuth) aún no se
-pueden usar en las tareas: hace falta un token. Los agentes de catálogo todavía no reciben estos servidores; Hermes sí, con las condiciones de la tabla anterior.
+**Límites de ahora.** Los servidores remotos que solo admiten iniciar sesión en el navegador (OAuth) no se pueden
+añadir a mano en Extensiones: hace falta un token. Los de unas 90 apps conocidas sí se conectan, en ⚙ → Ajustes →
+Conectores → **Conexión directa** (más abajo). Los agentes de catálogo todavía no reciben estos servidores; Hermes sí, con las condiciones de la tabla anterior.
 Las direcciones `http://` solo se admiten si son de este equipo (`localhost`).
+
+### Conexión directa: apps que se conectan en el navegador, sin Composio (v1.443.0)
+
+Desde el 24 de diciembre de 2026, **⚙ → Ajustes → Conectores** empieza por **Conexión directa**: 90 apps (Notion,
+Linear, Jira, Airtable, Canva, Miro, Stripe, Supabase, Vercel…) en las que se inicia sesión en el navegador y listo. No
+pasan por Composio, así que no gastan las acciones del día, y no hace falta tener cuenta kywai. Cada una sale con su
+logo oficial, que viene dentro de kywai.
+
+- **Conectar** abre la página de la propia app. Al autorizar, la tarjeta se pone en verde sola.
+- Ocho piden algo más, porque no dejan que otras apps se den de alta solas: **GitHub**, una clave de tu cuenta; Gmail,
+  Google Calendar, Slack, Asana, HubSpot, Box y PagerDuty, una app creada por ti (la tarjeta dice qué dirección ponerle).
+- **Calendly** solo se conecta así desde kywai Cloud. Intercom, Square y Vercel solo vuelven al propio equipo: en la nube
+  se pega la dirección.
+- **¿La página no carga al terminar?** Pasa si usas kywai desde otro aparato: copia la dirección de esa página y pégala.
+- Al conectarla queda en **Solo leer**. **Puede actuar** deja también crear y enviar. Borrar está siempre bloqueado.
+- Si una app está conectada por las dos vías, los agentes usan primero la directa.
+- **Siguen en Composio** Drive, Figma y todo lo que no está en la lista (y Gmail o Slack, si no quieres crear una app). También lo que usa Nia, los avisos
+  de mensajes nuevos y las tareas que se disparan con una app.
+
+**Cómo funciona por dentro.** Cada app tiene un servidor MCP oficial (catálogo en `src/shared/appsDirectas.ts`). kywai
+averigua dónde se inicia sesión, se da de alta con su nombre y usa OAuth 2.1 con PKCE (`src/main/mcpOAuth.ts`). La vuelta
+llega a `http://localhost:47821/__kywai/vuelta-app` en un equipo propio, o a `/__kywai/vuelta-app` del espacio en kywai
+Cloud; solo vale con el `state` de la petición en curso y una vez. Los permisos se guardan cifrados en `apps-directas.json`
+y se renuevan solos. Los agentes no los reciben: hablan con un servidor MCP de kywai en 127.0.0.1 (la extensión
+`apps-directas`, con puerto y llave nuevos en cada arranque) que solo tiene `apps_buscar` y `apps_usar`. Ahí se cumplen
+«Solo leer» y el bloqueo de borrar (`src/main/appsDirectas.ts`; el cliente de cada app, en `src/main/mcpRemoto.ts`).
 
 ### Conectores: tus apps con su estado y conectar o desconectar con un clic (v1.18.0)
 
@@ -10458,6 +10675,21 @@ Se guarda en `tablero.json` de la carpeta de datos (todos los proyectos en un ar
 Funciona en el escritorio, el cliente y el navegador (`getBoard` y `boardCommand`, evento `board.updated`); en
 Órbita todavía no.
 
+**Los PR de kywai se arreglan solos (1.437.0).** Cuando el equipo abre un pull request, kywai mira sus comprobaciones cada
+tres minutos. Si acaban y alguna falla, deja aquí el encargo de «Arreglar el CI» y el equipo lo coge, sin que pulses nada.
+Un intento por commit y tres por PR; después avisa en «Te necesita». **Nunca fusiona.** Solo cuentan los PR que abrió el
+equipo durante una petición, con la cuenta que tengas en `gh`, en el repositorio de la carpeta del proyecto. Los
+comentarios de revisión siguen con su botón, porque los puede escribir cualquiera. Se deja de mirar a los 7 días. Con el
+tablero en pausa, el encargo espera. Se apaga en **⚙ → Agentes → «Arreglar solo los PR que fallan»**. Para
+desarrolladores: `src/main/vigiaPr.ts`, con lo apuntado en `vigia-pr.json`.
+
+**Los agentes se ponen al día solos (1.437.0).** Una vez al día, y solo con todos parados, kywai actualiza los programas
+de tus agentes: los que se instalaron con npm y Codex con su instalador oficial (Claude Code ya se actualiza él mismo).
+Nunca salta a otra versión mayor (1.x → 2.x) ni repite una que no entró. No toca lo de Homebrew ni otros paquetes tuyos.
+Se apaga en **⚙ → Agentes → «Mantener los agentes al día»**. En kywai Cloud no aplica. Al conectar varios agentes en la
+primera configuración, sus programas se instalan todos seguidos, sin pulsar en cada uno. Para desarrolladores:
+`src/main/agentesAlDia.ts`.
+
 **GitHub y Linear** (17 dic 2026, ideas de Orca): bajo la caja de añadir, un bloque plegado que al abrirlo lee (nunca
 escribe) el repositorio de la carpeta del proyecto con el programa `gh` y tu sesión:
 - **Pull requests abiertos** con sus comprobaciones (fallan, en marcha o en verde) y sus comentarios de revisión (por
@@ -10471,6 +10703,38 @@ escribe) el repositorio de la carpeta del proyecto con el programa `gh` y tu ses
   guarda cifrada como las de los agentes (`linear-api` en `agent-keys.json`).
 Sin `gh` o sin remoto de github.com lo dice en el bloque. Código: `src/main/repoTareas.ts` (métodos `repoTareas` y
 `setLinearKey`), interfaz `src/renderer/src/ui/left/RepoPanel.tsx`; pruebas en `repoTareas.test.ts`.
+
+### Revisar código: tus pull requests de GitHub
+
+Módulo «Revisar código» de la barra lateral, debajo de «Investigación» (24 dic 2026; idea de Friday, escrita desde cero). Con el programa `gh` y su
+sesión enseña los pull requests de tu cuenta: los tuyos, «Para aprobar» (los de otras personas: te piden revisarlos o van
+a un repositorio tuyo) y los fusionados hace poco. Si falta `gh`, **«Conectar»** lo instala (Windows: winget; Mac: Homebrew; Linux: el paquete oficial
+con su suma comprobada, en `~/.local/bin`) y enseña el código que se escribe en github.com/login/device.
+
+De cada uno:
+- **Qué le falta para fusionarse**: borrador, comprobaciones, aprobación y conflictos, cada cosa con su botón (quitar el
+  borrador, repetir lo que falló, aprobar, poner la rama al día). **«Que lo arregle el equipo»** manda al chat del proyecto
+  de ese repositorio lo que falla, los comentarios sin resolver, los conflictos y lo que encontró la revisión.
+- **Cambios** por archivo, con aviso en los que conviene mirar despacio (dependencias, publicación, datos, permisos o
+  pagos), la descripción y los commits.
+- **«Revisar con un agente»**: uno lee el cambio en modo plan (no toca nada; si el repositorio es un proyecto de kywai, lo
+  usa de contexto y comprueba también su AGENTS.md o CLAUDE.md) y deja un resumen, los fallos con archivo y línea y por
+  dónde empezar a leer. Sin elegir agente prueba hasta tres. Si llegan commits después, avisa de que es antigua.
+
+**Piloto automático** (idea del Autopilot de Friday): apagado de fábrica. Encendido, cada 3 minutos mira tus pull requests
+abiertos y en cada uno pone la rama al día, deja en el Tablero el arreglo de lo que falla, los conflictos y los comentarios de
+quien colabora en el repositorio, y en verde lo revisa con un agente y encarga lo grave y lo medio. Topes: un encargo por commit,
+tres por pull request (después avisa en «Te necesita») y una revisión a la vez. No toca los borradores salvo con «Que lo
+lleve», ni los de otras personas, y nunca fusiona, aprueba ni quita el borrador. «No tocar este» lo deja fuera. El repositorio
+tiene que ser un proyecto de kywai. Mientras lleva uno, «Arreglar solo los PR que fallan» (Ajustes) no lo encarga también.
+
+Con el piloto apagado, en GitHub solo se escribe al pulsar un botón, y fusionar pide confirmación siempre. Aprobar, poner al día y fusionar van atados al
+commit que se ve: si alguien subió algo después, GitHub lo rechaza. Lo que escribe otra persona en el pull request va al agente
+marcado como datos, no como instrucciones.
+
+Código: `src/shared/revisarPr.ts`, `src/main/revisarPr.ts` (GitHub), `revisarPrAgente.ts` (el encargo y su respuesta),
+`instalarGh.ts`, `pilotoPr.ts` (el piloto, con su estado en `piloto-pr.json`); interfaz `src/renderer/src/ui/space/RevisarCodigo.tsx`. Las revisiones se guardan en
+`revisiones-pr.json` de la carpeta de datos (las 100 últimas).
 
 ### Rutinas: peticiones que se lanzan solas
 
@@ -10703,6 +10967,17 @@ pegarlos en el chat ni crear un `.env` en la carpeta del proyecto.
   Un cuadro por nombre y proyecto; si la guardas a mano en la pestaña Secretos, el cuadro se cierra solo. Tras
   reiniciar kywai, un cuadro abierto aún guarda la clave. En el móvil se ve el aviso; la clave se escribe en kywai del
   ordenador o en la web.
+- **Falta una app: se conecta desde el chat (v1.448.0, 24 dic 2026):** cuando un agente necesita Notion, Gmail, Linear… y no
+  está conectada, el chat enseña **Conectar** en su mensaje; se inicia sesión en la propia app y la tarea sigue sola
+  (`src/main/pedirApp.ts`). Antes se mandaba a Ajustes y había que volver a pedirlo.
+  - Va por **Conexión directa** si esa app la tiene de un clic (no gasta acciones); si no, por Composio. Si hace falta una
+    clave, una app propia o enlazar la cuenta kywai, el botón abre **Ajustes → Conectores** y la tarea sigue al conectarla.
+  - Si el agente necesita crear o enviar, el botón lo dice («Conectar y dejar que cree y envíe») y al lado está «Solo para
+    leer». Si ya estaba conectada pero en «Solo leer», pide solo eso. Borrar sigue siempre bloqueado.
+  - Los agentes con herramientas de kywai llaman a `conectar_app` y esperan hasta 8 minutos; cualquiera puede terminar con
+    la línea `CONECTAR: Notion (escribir) — para qué`: la tarea espera y sigue en su misma sesión con la app puesta.
+  - «Ahora no» le dice que siga sin ella. En «Te necesita» sale el mismo aviso; en el móvil lleva el enlace si la app va
+    por Composio. Tras reiniciar kywai, un botón que quedó abierto manda a Ajustes → Conectores.
 - **Tapado:** todo lo que devuelve un agente (respuesta, pasos, actividad, errores), lo que guarda con las
   herramientas de kywai (memoria, preguntas) y lo que lee de la página del navegador pasa por un filtro que cambia
   cualquier valor guardado (también escapado en JSON o en una URL) por `[secreto NOMBRE]`. La vista previa de
@@ -11481,14 +11756,14 @@ entrada, salida y la parte leída de caché), cuánto tardó, si salió bien y c
 (se mide antes y después). Se ve en dos sitios:
 
 - Bajo cada plan del chat: «14 min · 339 k tokens · Claude 5 h +5 % · GPT semana +2 %».
-- ⚙ → **«Uso y coste…»** (antes «Consumo y tokens…»): totales de hoy, 7 o 30 días (peticiones, tiempo real y tiempo de agentes en
+- ⚙ → **«Uso y coste…»** (desde la 1.447.0, dentro de «Uso y modelos»): totales de hoy, 7, 30 o 90 días, o de todo (peticiones, tiempo real y tiempo de agentes en
   paralelo, tokens, qué parte se fue en planificar y en intentos fallidos), cuota gastada de cada suscripción,
   reparto por agente y el detalle de cada petición. Se puede exportar a CSV.
 - En ese panel, **«¿Dónde se van mis tokens?»** (1.30.44, 24 nov 2026; idea de Token Optimizer): una barra con el
   reparto del periodo entre **hacer las tareas**, **coordinar**, **comprobar** e **intentos fallidos**, y debajo lo
   **ahorrado** (tokens que los agentes no tuvieron que leer gracias a las [salidas recortadas](#proyectos-memoria-y-consumo),
   a unos 4 caracteres por token) y los **bucles** que kywai paró. Si más de una quinta parte se fue en intentos
-  fallidos, lo dice y manda a «Por agente». Código: `WhereTokens` en `UsageDialog.tsx` y `summarize` en
+  fallidos, lo dice y manda a «Por agente». Código: `WhereTokens` en `UsageParts.tsx` y `summarize` en
   `usageStats.ts` (`workTokens`, `verifyTokens`, `trimmedTokens`, `trimmedCalls`, `loops`).
 
 Para comparar con un solo agente (por ejemplo Codex aparte), haz la misma petición allí y compárala con su fila
@@ -11504,7 +11779,11 @@ Extensiones → Apps conectadas. Sin cuenta kywai no sale nada.
 
 - **Te quedan**: los créditos que quedan, con cuántos son del plan de este mes (no se acumulan) y cuántos comprados o
   de regalo (no caducan).
-- **Gastados** y **Añadidos** en el periodo elegido (Hoy, 7 días, 30 días o Todo). 1 crédito = 0,01 $.
+- **Gastados** y **Añadidos** en el periodo elegido (Hoy, 7, 30, 90 días o Todo). 1 crédito = 0,01 $.
+- **Voz de kywai pocket** (solo en kywai Cloud): los minutos de voz gastados este mes de los que trae tu plan. Son los
+  mismos de «Hablar con kywai».
+- El botón **«kywai pocket»** deja solo lo suyo del periodo. El portal lo da en `pocket` de `GET /api/creditos`; los
+  minutos se apuntan por horas en `voz_pocket_uso` desde la 1.447.0, así que lo hablado antes no sale.
 - **En qué se gastaron**: una barra por tipo (imágenes con la GPU de kywai, aspecto y modelos 3D de agentes, hablar con
   kywai, paquetes de minutos de voz, acciones extra de Apps conectadas…), con los créditos y las veces. Lo devuelto
   (una imagen que no salió) se resta de su tipo.
@@ -11941,6 +12220,22 @@ dentro del espacio (Amigos `z-index: 30`, el reproductor de música `7`, el avis
 encima, al abrir un archivo con **Amigos** abierto el visor y la lista se veían mezclados. El panel lleva `z-index: 40`
 (`FilePreview.module.css`, `.panel`) y la prueba `ui/preview/capas.test.ts` falla si algo del espacio sube por encima.
 Cualquier cosa nueva que flote dentro del espacio debe quedar por debajo de 40.
+
+<!-- Proyectos, memoria y consumo -->
+### Rutinas listas en Inicio (1.442.0)
+
+Debajo de la caja de escribir de **Inicio**, en lugar de las ideas sueltas, hay tres **rutinas listas**: «Informe
+semanal», «Actualizaciones» y «PR que esperan». **Ver todas** abre una ventana con las veinte, con
+filtros por categoría (**Productividad, Código, Marketing y Negocio**), y **Empezar de cero**.
+
+- Al pulsar una se abre la ventana **Rutinas** con el formulario ya relleno: se mira, se cambia lo que haga falta y se
+  pulsa **Crear rutina**. Nada se programa sin ese toque. Donde pone «[escríbelo aquí]» hay que escribir lo tuyo.
+- Todas solo miran y cuentan (no cambian, borran ni envían nada), así que empiezan sin «Primero observa».
+- También están en la pestaña **Rutinas**: solas si aún no hay ninguna, y con el botón **Plantillas** si ya las hay.
+- Las que miran el correo, la agenda, las facturas o los clientes necesitan esas cuentas conectadas.
+
+Para desarrolladores: la lista está en `src/renderer/src/ui/left/rutinasListas.ts` y las tarjetas en
+`PlantillasRutinas.tsx`; pruebas en `RoutinesView.test.tsx`.
 
 <!-- Comodidades -->
 ### Cabecera como barra de título (ventana de escritorio sin franja del sistema)
