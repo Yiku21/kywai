@@ -1308,6 +1308,12 @@ contenedor en la nube. Todo se usa desde fuera (navegador, cliente de escritorio
 Código: `src/main/headless.ts` (se prueba solo, sin Electron), `startHeadless()` en `src/main/index.ts` y
 `setExtraBind()` en `src/main/webServer.ts`.
 
+**En kywai Cloud, si a un agente le falta un programa de terminal** (por ejemplo `aws`), su encargo le dice que lo instale
+él en `~/.local`, sin administrador y desde la fuente oficial, y que siga, en vez de pasarle los comandos al usuario. Lo
+instalado se conserva en el espacio. No va a los agentes sin terminal ni a las consultas rápidas. Si se habla de AWS,
+lleva además cómo iniciar sesión con un enlace y un código, sin pedir la contraseña. Código: `src/shared/cloudMissingProgram.ts` y
+`build/nube/kywai-aws.py`.
+
 **En kywai Cloud (`KYWAI_CLOUD=1`), conectar equipos con la cuenta kywai.** La app de escritorio y Órbita se conectan
 con «Usar kywai cloud»: inician sesión en Mi cuenta (cuenta.kywai.app) y el portal pide a este servidor un **pase de
 emparejamiento** de 60 segundos y un solo uso (`cloudPairingPass`). La app lo cambia por su llave de dispositivo de
@@ -1707,7 +1713,7 @@ Si la descarga falla lo intenta de nuevo en media hora. Deja que la placa se rei
 Órbita para Android puede descargar la versión de kywai al abrir la app en una red sin coste. Puedes desactivarlo
 en Ajustes. Android puede pedirte permiso para instalar la aplicación. Google Play gestiona su propia edición.
 
-**Estrenar kywai Pocket (1.428.0, Nia 34).** Al encenderlo por primera vez enseña un solo QR, sin direcciones que copiar. En
+**Estrenar kywai Pocket (1.430.0, Nia 35).** Al encenderlo por primera vez enseña un solo QR, sin direcciones que copiar. En
 Android, escanéalo: se abre Órbita y la ventana de Android con tu red de casa. Tócala y el Pocket entra en ella y en tu cuenta de
 kywai Cloud, sin escribir la contraseña ni comparar números. Con «Pasar otra red» le das más, una a una (Android no deja mandarlas
 todas juntas). Hace falta Android 10 y un móvil con Wi-Fi Easy Connect; si no lo tiene, Órbita sigue por Bluetooth: comprueba que el
@@ -1717,6 +1723,14 @@ página para elegir el Wi-Fi. Para hacerlo sin móvil toca «A mano»: elige una
 grandes (cada toque cambia de letra).
 Código: `manual.h`, `teclado.h`, `escucha.h` y `cita.h` (placa), `PocketNuevo.kt`, `PasarWifi.kt` y `VincularPocket.kt` (Órbita), `nube/portal/conectar.py` (`/pocket`) y
 `pocketPase` en `src/main/mobileApi.ts`. El pase solo vale para un Pocket, una vez y durante 60 segundos.
+
+**El Pocket va aprendiendo tus redes (1.430.0, Nia 35).** Guarda hasta 20 y entra solo en la que tenga cerca. El primer día, tras
+la de casa, «Pasar otra red» le da las del trabajo o la familia aunque estén lejos; al pulsar «Terminar» Android pide permiso para
+avisarte. Cuando llegues a un sitio cuyo Wi-Fi no conoce y tu móvil sí, Órbita pregunta «¿Se lo paso?»: toca «Pasárselo», elige la
+red en la ventana de Android y no hay que volver a hacerlo. Pregunta una vez por sitio, y hace falta Android 12. Las redes que piden
+entrar en una página o un usuario de empresa no se pueden pasar: ahí sirve el internet del móvil. Un Pocket estrenado antes de esta
+versión tiene que enseñar su QR una vez más (panel Wi-Fi, «Añadir red con QR»).
+Código: `atiendeMovil` y `oyeMientrasBusca` en `kywai-pocket.ino`, `movil.h` (placa), `VigiaPocket.kt`, `PaseRed.kt` y `PasarWifi.kt` (Órbita).
 
 **Configurar kywai Pocket desde Órbita en Android (USB 09 y Nia 10).** En Ajustes → General pulsa «Vincular dispositivo».
 También puedes hacerlo desde la bienvenida. Si la placa ya tiene cuenta, reiníciala y pulsa BOOT al ver el logo.
