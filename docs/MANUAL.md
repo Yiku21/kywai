@@ -3706,15 +3706,16 @@ para volver. Hoy tiene el borde azul.
 - Para desarrolladores: `routineSlots` y `monthGrid` en `src/shared/routines.ts`, el componente en
   `RoutinesCalendar.tsx`; pruebas en `routines.test.ts` y `RoutinesCalendar.test.tsx`.
 
-### El orquestador lee cada mensaje (1.450.0)
+### El orquestador lee cada mensaje (1.451.0)
 
 Petición de Yil (24 dic 2026): «el orquestador ya de por sí es una IA… tiene que leer lo que le ponen, como cualquier
 IA; cada persona habla de una manera distinta». Antes kywai decidía con listas de palabras qué camino tomaba un mensaje
 antes de que el modelo lo leyera (saludos con respuesta fija, encargo pequeño directo a un agente, ruta rápida, el
 Agente kywai contestando primero, «a fondo», «sin revisión», «hazlo tú solo», «prueba los agentes»…).
 
-Ahora, con **⚙ → Agentes → «El orquestador lee cada mensaje»** encendido (viene **apagado**: Yil eligió probarlo
-primero en su espacio y en el de Elizabeth antes de encenderlo para todos):
+Ahora, y desde la **1.451.0 para todos y siempre** (es una regla del programa, Yil, 24 dic 2026: no hay interruptor en
+Ajustes y kywai no hace caso de `orquestadorLee` en el archivo de configuración; en la 1.450.0 venía apagado y solo se
+encendía a mano):
 
 1. Quien coordina (el que eligió el usuario: Claude, Codex, Gemini, Hermes u otro) lee cada mensaje en una llamada corta
    y decide él: contestar, mirar algo o planificarlo. Con documentos adjuntos va directo a su plan, donde los lee él.
@@ -3758,7 +3759,7 @@ ajustes de seguridad) siguen debajo como red.
 
 Para desarrolladores: `judgeBlock`/`userOnly` en `orchestrator.ts` y `blockJudgePrompt` en `hastaElFinal.ts` (punto 6), `coordinatorReads()` en `config.ts`, `coordinatorTriage` y `noReviewAsked` en `orchestrator.ts`,
 `solo`/`noReview` en `parsePlan` (`plan.ts`), `probar` y `puedo` en `plannedCommands.ts`. Pruebas en
-`orquestadorLee.test.ts`; las pruebas del recorrido nuevo lo encienden (`cfg.orquestadorLee = true`).
+`orquestadorLee.test.ts`; solo las pruebas de los filtros antiguos lo apagan (`cfg.orquestadorLee = false`).
 
 ### Ruta rápida: un mensaje suelto va directo al agente que le toca (1.103.0)
 
