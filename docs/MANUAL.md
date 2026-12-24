@@ -1707,13 +1707,15 @@ Si la descarga falla lo intenta de nuevo en media hora. Deja que la placa se rei
 Órbita para Android puede descargar la versión de kywai al abrir la app en una red sin coste. Puedes desactivarlo
 en Ajustes. Android puede pedirte permiso para instalar la aplicación. Google Play gestiona su propia edición.
 
-**Estrenar kywai Pocket (1.427.0, Nia 33).** Al encenderlo por primera vez enseña un solo QR, sin direcciones que copiar. Con
-Órbita abierta en Android sale sola la tarjeta «Tu Pocket está aquí» (si ya tiene permiso de Bluetooth); si no, escanea el QR y se
-abre. Comprueba que el número es el mismo en el móvil y en el Pocket, acéptalo en los dos y elige tu Wi-Fi. Con kywai Cloud el
-Pocket se une a la misma cuenta de Órbita, sin navegador. En iPhone toca «Sin Órbita» en el Pocket: sale otro QR y se abre una
+**Estrenar kywai Pocket (1.428.0, Nia 34).** Al encenderlo por primera vez enseña un solo QR, sin direcciones que copiar. En
+Android, escanéalo: se abre Órbita y la ventana de Android con tu red de casa. Tócala y el Pocket entra en ella y en tu cuenta de
+kywai Cloud, sin escribir la contraseña ni comparar números. Con «Pasar otra red» le das más, una a una (Android no deja mandarlas
+todas juntas). Hace falta Android 10 y un móvil con Wi-Fi Easy Connect; si no lo tiene, Órbita sigue por Bluetooth: comprueba que el
+número es el mismo en los dos, acéptalo y escribe la clave. Con Órbita abierta también sale sola la tarjeta «Tu Pocket está aquí»,
+que va por Bluetooth. En iPhone toca «Sin Órbita» en el Pocket: sale otro QR y se abre una
 página para elegir el Wi-Fi. Para hacerlo sin móvil toca «A mano»: elige una red y escribe la contraseña con el teclado de botones
 grandes (cada toque cambia de letra).
-Código: `manual.h` y `teclado.h` (placa), `PocketNuevo.kt` y `VincularPocket.kt` (Órbita), `nube/portal/conectar.py` (`/pocket`) y
+Código: `manual.h`, `teclado.h`, `escucha.h` y `cita.h` (placa), `PocketNuevo.kt`, `PasarWifi.kt` y `VincularPocket.kt` (Órbita), `nube/portal/conectar.py` (`/pocket`) y
 `pocketPase` en `src/main/mobileApi.ts`. El pase solo vale para un Pocket, una vez y durante 60 segundos.
 
 **Configurar kywai Pocket desde Órbita en Android (USB 09 y Nia 10).** En Ajustes → General pulsa «Vincular dispositivo».
