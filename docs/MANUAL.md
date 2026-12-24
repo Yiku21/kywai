@@ -1793,7 +1793,9 @@ hablar sola: dice quién es, hace cinco preguntas cortas (nombre, tu día, tu ge
 hable) y acaba con un resumen de lo que sabe hacer (correo, mensajes, calendario, tu equipo de kywai, grabar reuniones, buscar
 en internet y tus otras apps) y dos ejemplos para ti. Lo que contestas se guarda en «Personaliza a Nia», sumado a lo que hubiera.
 Se puede decir «luego», y volver a oírla con «Nia, preséntate». Si nadie contesta, lo intenta una segunda vez y ya espera al
-botón. Quien ya usaba el Pocket no la oye por sorpresa. Código: `niaPresentacion.ts` (guion y estado, en
+botón. Quien ya usaba el Pocket no la oye por sorpresa. Desde la 1.431.0, cada vez que se vincula un Pocket (nuevo o dejado de
+cero) Nia se presenta en él, también con una cuenta que ya conocía o ya configurada: hace las mismas cinco
+preguntas (confirmando lo que ya sabe, «¿te sigo llamando…?»), cuenta lo que sabe hacer y no borra nada de lo que ya sabía. Código: `niaPresentacion.ts` (guion y estado, en
 `pocket-presentacion.json`), `sumarANia` en `src/shared/nia.ts` y `arranque` en `asistenteConversacion.ts`. No necesita firmware
 nuevo: la placa en espera ya reproduce la voz que llega sin pulsar.
 
