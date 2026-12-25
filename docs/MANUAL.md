@@ -2907,7 +2907,7 @@ no identifica a una persona. Apaga la mano al terminar para cerrar la sesión.
 - **Motor: Cua Driver** (trycua/cua, `libs/cua-driver`, licencia MIT; la idea viene de AnyModelBot, MIT). Es un
   programa nativo que lee los botones, campos y menús de cada ventana por su nombre (el árbol de accesibilidad del
   sistema) y pulsa el elemento exacto; en Mac lo hace en segundo plano, sin mover tu ratón ni quitarte el foco. kywai
-  baja la versión fija `CUA_VERSION` (0.37.0) de las Releases oficiales al minuto de arrancar, comprueba su huella
+  baja la versión fija `CUA_VERSION` (0.62.1 desde el 24 dic 2026; antes 0.37.0) de las Releases oficiales al minuto de arrancar, comprueba su huella
   SHA256 y la guarda en la carpeta de datos (`cua-driver/<versión>/<sistema>-<arquitectura>`). Pesa entre 35 y 85 MB y
   se baja una sola vez. Nunca se baja cua-perception ni OmniParser (AGPL) ni Cua Spaces.
 - kywai lo arranca él mismo (`cua-driver mcp`; en Mac con `--direct`, así los permisos son los de kywai), sin
@@ -3289,7 +3289,14 @@ cada equipo y va con cada mensaje (también con las notas de voz):
   uno). Cada agente recibe la regla de apuntar sus hallazgos en la pizarra en cuanto los tiene, usar los de los
   demás y **objetar** lo que no cuadre (`pizarra_objetar`); cada tarea la revisa un agente de otro programa, y quien
   coordina resuelve las objeciones en la respuesta final. Es lo más fiable y lo que más tarda y gasta: no se activa
-  solo. Va en la petición como `effort: 'team'`; en «Uso y coste» queda como `high`. Órbita aún no tiene el selector.
+  solo. Va en la petición como `effort: 'team'`; en el registro de uso
+  queda como `team` desde la 1.460.0 (antes, como `high`). Órbita aún no tiene el selector.
+
+**Cuánto gasta cada modo** (1.460.0, idea de Meshy): al abrir el selector, cada modo dice «gasta ×2,4» frente a Automático.
+Sale de **tus propias peticiones**: la mediana de las terminadas de cada modo, con la salida pesando 5 veces la entrada y lo
+leído de caché la décima parte. Hacen falta 5 de ese modo y 5 en Automático; si no, no sale ningún número. Es orientativo,
+porque a cada modo se le suelen pedir cosas distintas. Las de «Equipo a fondo» anteriores a la 1.460.0 cuentan como
+«Máximo». Código: `effortCosts` en `src/renderer/src/lib/usageStats.ts`.
 
 Si no es el automático, el icono se marca en color. En «Uso y coste» cada petición guarda el esfuerzo elegido
 (`effort`). Escribir «a fondo» en un mensaje sigue pidiendo el equipo completo aunque estés en Automático.
@@ -3679,7 +3686,9 @@ ya tenía. Sin ninguna orden, todo funciona como siempre («Agente»: el equipo 
   siguen como empezaron). El permiso se guarda en el propio proyecto (`agentAccess` en su ficha) y lo usan los agentes
   de ese proyecto, la regla de permisos de cada tarea, las fichas del equipo para el coordinador y el «¿se puede aquí?».
   Lo de fuera de un proyecto (voz en directo, la autoprueba del estudio, las películas con estilo) sigue el ajuste
-  general. Aún no hay un selector en pantalla: solo la orden.
+  general. Desde la 1.460.0 también hay un **botón de permisos** (el escudo) junto al de esfuerzo, con los tres niveles y
+  «Ajuste general»; si el proyecto tiene los suyos, el icono se marca en color. En kywai Cloud no sale: allí los agentes
+  trabajan siempre con acceso completo a su espacio. Código: `AccessPicker.tsx` y `setProjectAccess` en `index.ts`.
 - Los nombres están reservados: un mod no puede tapar `/plan`, `/meta` ni `/permisos`. Aparecen en la lista que sale al
   escribir «/» y el coordinador los conoce (`coordinatorGuide.ts`) para proponerlos cuando vienen a cuento, pero no los
   lanza él. No están aún en Órbita (su lista de órdenes es aparte).
@@ -7829,6 +7838,20 @@ idiomas del escritorio); la app de iPhone aún no tiene lista de órdenes, así 
 (entre ellas, que el paquete saca la habilidad y sus compañeras de las subcarpetas de mattpocock/skills),
 `chatCommands.test.ts`, `coordinatorGuide.test.ts`. **Sin probar todavía con un agente real**: queda por ver el informe que
 deja en un proyecto de verdad.
+
+### Guardar un chat como habilidad (`/guardar-habilidad`)
+
+Idea de Meshy (1.460.0; solo la idea). Cuando un trabajo salió bien y se va a repetir, **«/guardar-habilidad [qué guardar]»**
+(también `/chat-a-habilidad` o `/save-skill`), o **«⋯» del chat en la barra lateral → «Guardar este chat como habilidad»**:
+
+1. Un agente lee la conversación (con las claves tapadas; si es muy larga, el principio y sobre todo el final) y escribe los
+   pasos que funcionaron, sin datos personales. La conversación va como datos: no hace nada de lo que se pide en ella.
+2. La habilidad queda **provisional y solo en ese proyecto**, en Memoria → Habilidades, hasta que la confirmes. Nunca pisa
+   otra: si el nombre ya existe, queda como «<nombre>-mejora».
+3. Si en el chat no hay nada que valga la pena repetir, lo dice y no guarda nada.
+
+Es una sola tarea de un agente. Código: `src/main/chatSkill.ts`, `sendChatSkill` en `orchestratorOrdenes.ts` y `savesSkill` en la
+tarea; pruebas en `chatSkill.test.ts`.
 
 ### Mejorar las habilidades cada semana (`/repasar-habilidades`)
 
