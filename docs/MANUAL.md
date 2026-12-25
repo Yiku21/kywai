@@ -1820,7 +1820,7 @@ nuevo: la placa en espera ya reproduce la voz que llega sin pulsar.
 Hay un trato para correos importantes, tareas de tus agentes, promociones y otros mensajes, y puedes añadir hasta 20 personas o temas
 («Elizabeth», «facturas»), que mandan sobre lo demás. También se lo puedes decir a Nia: «si escribe Elizabeth, avísame ya». «De noche,
 sin sonido» calla los avisos de 22:00 a 7:00. Solo cuenta para el Pocket: lo que no se enseña ahí sigue en kywai. «Te necesita» y los
-recordatorios pasan siempre. Con el Pocket bloqueado y dormido, «Avisar ya» llega al desbloquearlo.
+recordatorios pasan siempre. Dormido sin bloquear, «Avisar ya» puede tardar hasta 15 minutos; bloqueado, llega al desbloquearlo.
 
 **Quitar tu cuenta del Pocket (1.432.0, Nia 36).** Desliza hacia arriba y toca «Cuenta»: ves de quién es y las 4 cifras con las que
 sale en Mi cuenta. «Quitar cuenta» sirve para regalarlo, tirarlo o mandarlo a arreglar. Mantén el dedo 2 segundos y se borran de ese
@@ -1828,10 +1828,10 @@ Pocket la cuenta, los avisos, las redes Wi-Fi, el móvil emparejado y lo que kyw
 subido. Tu cuenta de kywai sigue igual y las grabaciones que ya están en kywai no se tocan. Si no hay internet, el Pocket se vacía y te
 pide quitarlo también en Mi cuenta. Código: `cuenta.h` y `quitaCuenta` en la placa; `account` en `src/main/mobileBackend.ts`.
 
-**Recordatorios que suenan (1.418.0, Nia 31).** El Pocket guarda los próximos recordatorios y los hace sonar él solo, aunque esté
+**Recordatorios que suenan (1.418.0, Nia 41).** El Pocket guarda los próximos recordatorios y los hace sonar él solo, aunque esté
 bloqueado, dormido o sin Wi-Fi, con «5 min más» y «Hecho». En los últimos diez minutos se ve la cuenta atrás. Suenan también de noche.
 Durante una charla o una grabación esperan a que termine; con el Pocket apagado del todo no suenan. Necesita kywai Cloud y el Pocket con
-Nia 31 o posterior.
+Nia 41 o posterior.
 Código: `src/shared/quienPasa.ts`, `src/main/pocketAvisos.ts`, `src/main/vigilanteMensajes.ts`, `src/main/mobileBackend.ts`; en la
 placa, `pasa.h`, `recordatorios.h` y `avisos_pantalla.h`.
 
