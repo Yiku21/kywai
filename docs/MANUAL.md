@@ -2510,7 +2510,7 @@ documentación no confirma y pueden necesitar ajustes.
   y si hay precios, leyes o trámites y no consta el país, se pregunta. Puedes contestar una tarjeta de una pregunta
   escribiendo sus números en el chat («1 y 4»).
 - **Cada agente conoce el contexto completo**: con su encargo recibe la conversación reciente (los últimos 12
-  mensajes, sin recortar), lo que se hizo en la petición anterior (qué pediste, qué hizo cada tarea, su resultado
+  mensajes, y lo hablado y hecho en los otros hilos del mismo chat), lo que se hizo en la petición anterior (qué pediste, qué hizo cada tarea, su resultado
   completo y los archivos que dejó), los archivos recientes del proyecto y, si hay varias tareas, el plan entero con
   cuál es la suya. Así «no funciona lo de las tildes, arréglalo como habíamos dicho» significa lo mismo para el agente
   que para ti, igual que en un chat directo. El resultado que una tarea pasa a las que dependen de ella se guarda
@@ -4294,6 +4294,18 @@ respuesta no adjunta ni encarga nada, y ese archivo no existe en el proyecto:
 2. Si insiste, su mensaje sale con **«⚠ En esta respuesta no hay nada adjunto ni ningún trabajo en marcha (kywai lo
    comprobó). Si esperabas …, pídelo otra vez y el equipo lo hace.»**
 
+**Prometer sin lanzar nada (1.459.0).** Si dice que se pone con algo («voy a lanzar un agente», «me pongo con ello») o
+que ya hay alguien trabajando, y no ha encargado nada, kywai lo comprueba antes de enseñártelo:
+
+- **Se le devuelve una vez** para que lo encargue de verdad, diga por qué no se puede o conteste sin prometer.
+- Si insiste, su mensaje sale con **«⚠ No hay ningún trabajo en marcha por este mensaje (kywai lo comprobó)…»**.
+- Si el plan espera tu visto bueno, lleva la marca «⏳ Aún sin empezar…» aunque solo diga «me pongo con ello».
+- Una consulta rápida que acaba diciendo lo que va a hacer pasa a tarea normal y lo hace.
+- En «Hablar con kywai», si la voz lo promete y no lo encarga, **lo encarga la llamada** con tus palabras. Al
+  preguntarle quién trabaja, también dice si hay algo parado esperando tu visto bueno.
+
+Reconoce la promesa `src/shared/promesas.ts`; lo que hay detrás lo comprueban `planRun` y `liveVoice.ts`.
+
 Al acabar un plan de varias tareas, el **resumen del trabajo** dice arriba cuántas no salieron bien del todo (fallaron,
 se cancelaron, quedaron sin verificar o sin lo que dijeron entregar): «⚠ 1 de 3 tareas no salió bien del todo: mírala
 antes de darlo por hecho.» En «Hablar con kywai» se lee la respuesta tal como sale en el chat, con su marca. Código: `src/main/honestReply.ts` y `unbackedReply` en
@@ -5336,6 +5348,17 @@ bloques de código se cambian por «[código]» y los avisos del sistema no entr
 llamar a ningún modelo: no gasta cuota ni tiempo. Idea de billion-context (comprimir el contexto en sesiones muy
 largas); no hay código suyo. El código está en `src/main/conversationDigest.ts`. Lo que tiene que recordarse siempre,
 aunque cambies de conversación, sigue yendo en la **Memoria** del proyecto (abajo).
+
+Desde la 1.458.0, además (`src/main/conversationContext.ts`):
+
+- **Los hilos cuentan como conversación.** El chat principal recibe lo hablado y lo hecho en sus 6 hilos más recientes,
+  también los resueltos: lo primero que se pidió en cada uno y lo último, hasta 8.000 caracteres (2.000 si coordina el
+  Agente kywai, que tiene menos contexto). Dentro de un hilo se ve lo dicho en el chat principal desde que se abrió y lo
+  de los otros hilos. Antes al chat solo volvía un aviso de una línea y kywai decía que no sabía nada.
+- **Los avisos de la app no gastan sitio.** Los 12 son mensajes hablados; los avisos van aparte (4, cortos).
+- **Los 4 últimos mensajes llevan hasta 4.000 caracteres** y los demás 1.500, recortados por el medio: el final de una
+  respuesta larga también llega.
+- Un archivo mandado sin texto sale con su nombre, y una conversación por voz cuenta como hablada.
 
 ### Memoria e instrucciones del proyecto
 
