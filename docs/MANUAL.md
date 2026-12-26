@@ -3879,11 +3879,55 @@ sola tarea, se escriba cuando se escriba:
 El cambio queda escrito en el encargo (lo leen también quien revisa y quien cierra) y sus archivos adjuntos van con él.
 Quien coordina ve de qué petición y de qué chat o hilo sale cada trabajo en marcha. Pruebas: `unirCambios.test.ts`.
 
+**Hilos que no se estorban (1.461.0, análisis «Kywai y Claude Projects» del 25 dic 2026).** Siete cambios, con el
+equipo mixto, la pizarra y la revisión cruzada como estaban:
+1. *Turnos por hilo*: cada trabajo activo sin nada corriendo recibe primero un turno; un encargo de una tarea ya no
+   espera a que acabe uno de seis que llegó antes (`turnosGarantizados` en `turnos.ts`, `schedule()` en dos pasadas).
+2. *Equipo visible*: la tarjeta y la cabecera de cada hilo dicen qué agente lleva cada parte, quién la revisa y, si
+   kywai cambió el agente del orquestador, por qué (`hiloTeamOf`, `Task.why`).
+3. *Planificar una vez*: con varios encargos, quien coordina pone en cada hilo sus `tasks` ya repartidas y el hilo
+   empieza con ellas, sin volver a planificar (`ReadyHilo`, `hiloSeed`).
+4. *Orden entre hilos*: un hilo con `"after": [1, 2]` se abre pero no empieza hasta que terminen esos hilos, y arranca
+   con sus respuestas delante; si uno falla, lo dice y espera a que escribas (`releaseHilos`, `HiloInfo.waitsFor`).
+5. *Aviso de choque*: si otro hilo tiene corriendo una tarea que declaró los mismos archivos (o una carpeta que los
+   contiene), esta espera a que acabe (`chocan`).
+6. *Rama y PR por hilo* (todos los proyectos, decisión de Yil): al terminar bien, los archivos que cambió el hilo van a
+   la rama `kywai/hilo-…` sin tocar la tuya (índice temporal de git). Solo viaja lo que hizo cada tarea (antes → después de
+   sus instantáneas, mezcla de 3 vías; si choca, no se guarda y se dice); la rama sale de `origin/<tu rama>`, y si tu rama
+   no está en el remoto, la del hilo se queda en el equipo; si la carpeta no usaba git, se crea un repositorio
+   local. Con remoto, se sube; con GitHub y `gh`, PR en borrador que kywai vigila: si fallan las comprobaciones, el
+   hilo vuelve a trabajar (2 veces como mucho) y el arreglo se sube encima. Nunca se fusiona nada. Va siempre así: no
+   es un ajuste (decisión de Yil, 26 dic) (`hiloRama.ts`, `hiloEntrega.ts`).
+7. *Hasta 6 hilos por mensaje* (antes 3).
+Siempre hay un solo orquestador, el del chat principal (decisión de Yil). Pruebas: `turnos.test.ts`,
+`turnosFlow.test.ts`, `hilosUnPlanFlow.test.ts`, `hiloRama.test.ts`, `hiloTeam.test.ts`. Límite conocido: la espera
+entre hilos vive en memoria; si cierras kywai con un hilo esperando, al abrir deja de esperar y se lanza escribiendo en él.
+
+**Los hilos en el panel, al estilo de Claude Projects (1.462.0).** Yil, 26 dic 2026, eligió las maquetas 1 + 2 + 4 para
+ver a la vez la conversación del orquestador y la de los hilos:
+1. *Hilos por estado*: el panel de la derecha tiene las pestañas **«Hilos»** y **«Trabajo»** (lo de antes). En «Hilos»
+   salen los de este chat agrupados: *Listo para revisar*, *Te espera* (con lo que espera de ti: la pregunta, el permiso,
+   el plan o la clave, `HiloSummary.need`), *Trabajando* (cada agente que trabaja, con su icono y su parte), *Espera a
+   otros hilos*, *Parados* (fallaron o no llegaron a empezar) y *Resueltos* (los 5 últimos, plegados). La pestaña dice
+   cuántos te esperan. Con el panel abierto ya no sale la tira de hilos sobre el chat; con él cerrado, sí.
+2. *El hilo se abre en el panel*: al pulsar un hilo (o «Abrir hilo» en su tarjeta del chat) se abre a la derecha con su
+   estado, su equipo con iconos, el encargo del orquestador, su rama o PR y su chat con su caja de escribir, sin cambiar
+   el chat principal (es el mismo chat suelto de «dos chats a la vez», en modo `hilo=1`). «Abrir grande» lo lleva al
+   sitio del chat.
+3. *Hilos que propongo y avisos agrupados*: el plan puede traer `"proponer"` (hasta 3 hilos que no pediste pero que harían
+   falta); salen bajo la respuesta con «Iniciar» e «Iniciar todos» (`startProposedHilos`). Los avisos de hilos que
+   terminan o te necesitan van en un solo aviso mientras no escribas (30 minutos como mucho), una línea por hilo; en una
+   llamada solo se lee lo nuevo.
+En el móvil (Android e iOS) aún no hay hilos, así que no cambia nada. Código: `ui/left/HiloPanel.tsx`,
+`workspaceStore.ts`, `hilosByGroup` y `hiloNeedOf` en `shared/hilos.ts`, `noticeHiloDone` en `main/hilos.ts`.
+
+Si dentro de un hilo pides algo de otro tema, el mismo orquestador que planifica el hilo lo decide en esa misma respuesta (sin otra llamada), con una pregunta: «¿se puede entregar y revisar sin este hilo?». Si no, se queda. Si sí, sale («fuera»): va con tus palabras tal cual, tus archivos y de qué hilo viene, a otro hilo abierto del mismo chat si el tema es suyo, o a un hilo nuevo hijo del chat principal (con sus tareas ya repartidas). Si el mensaje mezcla las dos cosas, cada parte va a su sitio; si no está claro, pregunta dónde. En el hilo queda el aviso «Esto va en otro hilo: …» con «Abrir hilo» y «Hacerlo aquí»; en el chat principal sale la tarjeta del hilo nuevo con «Salió de: …», y el hilo nuevo lleva el enlace a su origen. «Hacerlo aquí» para el hilo nuevo, lo da por resuelto y repite tu mensaje en el de origen (si el nuevo ya cambió archivos, pregunta antes). Se queda siempre: el primer mensaje de un hilo, una respuesta a una pregunta o permiso del hilo, lo que pides hacer aquí y lo que llegó de otro hilo (nunca se vuelve a traspasar). Si el chat principal ya no está, se hace en el hilo con un aviso; si no se pudo abrir el otro hilo, tu mensaje sigue en el hilo y se dice.
+
 **Medir el «antes» (F0).** En **⚙ → Agentes → «Cómo va hoy el chat» → «Medir»** kywai calcula sobre lo ya guardado
 cuántos mensajes salen por petición, cuánto tarda la primera señal del equipo y cuántos avisos de «Te necesita» hay por
 hora. Sirve de línea base para comparar con los hilos; no registra nada nuevo.
 
-Límites iniciales: título de 48 caracteres, encargo de 1.500, hasta 8 mensajes adjuntos de 4.000 caracteres, 3 hilos por
+Límites iniciales: título de 48 caracteres, encargo de 1.500, hasta 8 mensajes adjuntos de 4.000 caracteres, 6 hilos por
 mensaje y 8 hilos enseñados al coordinador. Quedan para fases siguientes: avisos agrupados y decisiones con opción
 recomendada, fallo de agente dentro de un hilo, memoria con versión, 3D y móvil.
 Para desarrolladores: lo puro está en `src/shared/hilos.ts` y `hiloBaseline.ts`, el motor en `src/main/hilos.ts`, el
