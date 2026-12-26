@@ -1251,9 +1251,11 @@ reinstala sola (el instalador falló: no hay bucle de cerrar y abrir) y se cuent
 **La descarga de la app se ve y no se queda parada** (1.463.2, el dueño 26 dic 2026: «no me sale ninguna barra de carga»). Con
 tu espacio dentro de la app 2.0 y solo la app por actualizar, «Actualizar ahora» enseña la barra con el porcentaje, los MB y
 lo que falta, en ⚙ → Actualizaciones y en el aviso de la esquina (sigue aunque cierres el diálogo:
-`src/renderer/src/lib/instalarEquipo.ts`). Si la conexión no recibe nada en 30 s, la app la corta y vuelve a pedir la descarga
-hasta tres veces (`SIN_RECIBIR` e `INTENTOS_SEGUIDOS` en `src-tauri/src/actualizar.rs`); si no hay manera, lo dice y el botón
-vuelve. Con todo bajado, en Windows guarda antes una copia de la versión de ahora (unos 2 min en el equipo del dueño) y la barra
+`src/renderer/src/lib/instalarEquipo.ts`). Desde la 1.464.1 la app baja el archivo en trozos de 4 MB por seis conexiones a la vez
+(`src-tauri/src/bajar.rs`): la que en 5 s va a menos de 100 KB/s, se para o se corta se cambia por otra, que sigue desde el último
+byte recibido (en una línea lenta de verdad espera cada vez más antes de cambiar). Al final se comprueba la firma. Si no llega nada
+por ninguna, vuelve a empezar hasta tres veces (`INTENTOS_SEGUIDOS` en `src-tauri/src/actualizar.rs`); si no hay manera, lo dice y el
+botón vuelve. `ventana.log` apunta cuántas conexiones hubo que cambiar. Con todo bajado, en Windows guarda antes una copia de la versión de ahora (unos 2 min en el equipo del dueño) y la barra
 lo dice; `ventana.log` apunta lo que tardó cada parte. Una app anterior a esto no
 dice que está guardando esa copia: a los 10 s sin moverse la página avisa de que no se cierre kywai (cerrarla obliga a empezar
 de cero) y solo a los 8 min pide cerrar y abrir. Con el
