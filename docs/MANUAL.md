@@ -1125,12 +1125,14 @@ carpeta…» pide primero la del servidor (el explorador de arriba) y luego la d
 - **Cambió solo en un lado**: pasa al otro.
 - **Cambió en los dos lados**: si el contenido es el mismo, no pasa nada; si es distinto se **conservan las dos
   versiones**: la de este equipo queda como `nombre (conflicto PC-Casa 2026-10-12 15-30).ext`, la del servidor se baja con
-  su nombre, y la copia se sube en la ronda siguiente. Avisa con una notificación y queda en la lista de avisos.
+  su nombre, y la copia se sube en la ronda siguiente. Avisa con una notificación y queda en la lista de avisos. Si
+  guardas un archivo mientras baja su versión del servidor, lo tuyo no se pisa.
 - **Borrado en un lado**: se borra en el otro **mandándolo a la papelera** (la de este equipo o la del servidor, nunca
   borrado del todo) y se avisa. Si en un lado se editó mientras lo borraban en el otro, **gana la edición**.
 - **Protección contra accidentes**: si una ronda fuera a borrar de golpe más de 25 archivos (y más del 30 % de lo
   sincronizado) se **para sin tocar nada** y pide confirmación («Sí, continuar»): por si una carpeta no se montó o se
-  vació por error. Si falta la carpeta de este equipo, no se borra nada del servidor.
+  vació por error. Si falta la carpeta de este equipo, no se borra nada del servidor. Lo que no se pueda **leer** en un
+  lado (sin permiso, un disco que falla) no cuenta como borrado: ahí no se toca nada y sale como problema.
 - **No se sincronizan** `.git`, `node_modules`, `.venv`, `__pycache__`, `.DS_Store`, `Thumbs.db`, `desktop.ini`, `*.part`,
   `*.tmp` ni `~$*`, ni los enlaces simbólicos. Hasta 200 000 elementos por carpeta.
 - «Pausar», «Reanudar» y «Quitar» (que solo deja de sincronizarla; no borra nada). La lista y su estado se guardan en
@@ -3921,8 +3923,9 @@ opción y luego construirla).
 - En su plan, Hermes puede escribir `"after"`: qué mirará en los resultados y qué haría con ello. Lo pide **casi
   nunca**: si todo cabe ya en el plan, lo deja vacío y no cambia nada.
 - Cuando **todas** las tareas de la primera ronda acaban bien, Hermes vuelve a planificar **una sola vez** con los
-  resultados de cada tarea delante (hasta 6000 caracteres cada una) y lo que dijo que haría. Crea las tareas que
-  falten (no repite las hechas) o, si ya no hace falta nada, cierra con su respuesta. En el chat sale «Primera ronda
+  resultados de cada tarea delante (enteros; entre todos, hasta 60 000 caracteres) y lo que dijo que haría. Crea las tareas que
+  falten (no repite las hechas) o, si ya no hace falta nada, cierra con su respuesta, que es la final: no se redacta
+  otra detrás (salvo que alguna tarea no saliera bien del todo, para avisarlo). En el chat sale «Primera ronda
   lista: … decide el siguiente paso (una sola vez)» y queda anotado en el rastro de la tarea.
 - **No hay una tercera ronda**: la segunda no puede pedir otra. Es independiente de «otro camino» (el replan tras un
   fallo) y de las rondas para terminar lo que falta; cada una tiene su propio tope (`src/shared/hastaElFinal.ts`).
@@ -4320,6 +4323,18 @@ se cancelaron, quedaron sin verificar o sin lo que dijeron entregar): «⚠ 1 de
 antes de darlo por hecho.» En «Hablar con kywai» se lee la respuesta tal como sale en el chat, con su marca. Código: `src/main/honestReply.ts` y `unbackedReply` en
 `src/main/orchestrator.ts`.
 
+### Entregas enteras y anuncio del plan
+
+- **Lo que entrega un agente no se corta** (26 dic 2026, 1.460.3): se guarda, sale en el chat y llega entero al agente
+  que depende de él y a quien coordina (antes se guardaba ya cortado a 6000 caracteres). Entre todas las entregas que
+  recibe un agente caben 120 000 caracteres (24 000 con un modelo local). Si no caben, las cortas van enteras y a las
+  largas se les quita el centro, con un aviso de cuánto falta para que nadie las dé por completas. Lo guardado tiene un
+  tope de 200 000, también con aviso. Está en `src/main/entregas.ts`.
+- **El anuncio dice lo que se va a hacer**: si kywai cambia de agente una tarea, o quien coordina promete «en paralelo»
+  algo que espera a otra tarea, se quitan esas frases y sale «Así queda el reparto» con quién hace qué y a quién espera.
+  Si su mensaje coincide con el plan, no se toca. Está en `src/main/anuncioPlan.ts`.
+- Pruebas: `entregas.test.ts` y `entregasEnteras.test.ts`.
+
 ### Acciones comprobadas: lo que quien coordina pide, se mira antes de contestarte
 
 Quien coordina no solo escribe un mensaje: en la misma respuesta pide **acciones** a kywai. Las tareas ya se
@@ -4652,6 +4667,10 @@ y otra al terminar. Las guarda en un repositorio git propio (`workspace/instanta
 25 MB. Hace falta tener git instalado (en el Mac viene con las herramientas de Xcode); sin git todo sigue como antes,
 sin deshacer.
 
+En un proyecto sin carpeta propia, los chats guardados de kywai (`conversaciones/`) y `compartido.json` viven al lado de
+los archivos: **no cuentan como cambios de ninguna tarea**, y «Deshacer» y «Crear PR» no los tocan (26 dic 2026). Vale
+también para tareas de antes: al abrir su lista de cambios se vuelve a contar.
+
 **Mensajes directos sin herramientas** (28 nov 2026, 1.91.2): un mensaje directo a un modelo abierto (Agente kywai,
 LM Studio, Colibri…) es una charla sin herramientas: no puede tocar archivos. Por eso **no lleva
 instantáneas** ni recorrido de la carpeta para buscar entregables (antes, un «hola» tardaba unos 10 s en cerrarse
@@ -4715,6 +4734,12 @@ quedan con las marcas `<<<<<<< actual / ======= / >>>>>>> tarea` y **la misma ta
 resolver el choque (una vez; si aún queda algo, avisa en el chat). Lo ves en el registro de la tarea («Trabaja en
 una copia aparte…») y bajo su mensaje («(en una copia aparte, ya integrada)»). Las tareas que trabajan en una copia
 no retoman la sesión de su CLI (era de otra carpeta). Si la tarea se cancela o falla del todo, su copia se descarta.
+
+**Si sus cambios no se pueden pasar a la carpeta** (disco lleno, un archivo abierto por otro programa, un candado de
+git), kywai lo reintenta unos segundos y, si sigue sin poder, **no la da por hecha**: la tarea queda como fallida
+diciendo que el trabajo está hecho, su copia se guarda 30 días (`<copia>.guardar` la protege de la limpieza del
+arranque) y en «Te necesita» sale **«Pasarla al proyecto»** para volver a intentarlo sin repetir el trabajo
+(`mergeFailed` y `mergeKeptCopy` en el orquestador; pruebas en `auditoriaMotor.test.ts`).
 
 ### Valorar un resultado (👍/👎)
 
@@ -8543,13 +8568,16 @@ Para que vigile solo: «/rutina cada 4 horas: /radar agentes de IA». Órbita ti
 programas distintos a la vez (Claude, Codex, Gemini…; por defecto 3). Cada uno trabaja en **su propia copia aislada**
 de la carpeta, así que ni se pisan entre ellos ni tocan la carpeta del proyecto. Al terminar, cada intento pasa las
 pruebas del proyecto en su copia y la verificación de siempre. kywai elige al **ganador**: pruebas en verde y «cumple»
-por delante; a igualdad, el cambio más pequeño; un intento que no terminó o no cambió nada no gana. **Solo los cambios
+por delante; a igualdad, el cambio más pequeño; un intento que no terminó, no cambió nada, salió «con fallos» o dejó
+pruebas en rojo sin el visto bueno de quien verifica no gana, aunque no haya otro mejor. **Solo los cambios
 del ganador pasan a la carpeta del proyecto** (se ven y se deshacen desde su tarea, como cualquier otra) y las demás
 copias se borran. En el chat sale una línea por intento: «🏆 Claude: pruebas en verde, cumple, 12 líneas».
 
 - Va sin plan del coordinador y cuesta 2-3 veces el trabajo: para arreglos difíciles o que ya fallaron una vez.
   Hermes no lo lanza solo (cambia código); como mucho te lo propone.
-- Necesita git en el equipo (para las copias) y al menos 2 agentes con terminal disponibles.
+- Necesita git en el equipo (para las copias) y al menos 2 agentes con terminal disponibles. Si no se pueden hacer las
+  copias, lo dice y no empieza: nunca trabajan varios a la vez en la carpeta del proyecto.
+- Si kywai se reinicia a medias, los intentos que faltan se rehacen y al acabar se elige ganador entre todos.
 - Idea de agent-mcts (natsu0529/agent-mcts, MIT), reimplementada con las copias aisladas y la verificación de kywai:
   `src/main/explore.ts` (orden, elección del ganador) y `sendExplore`/`settleExplore` en `src/main/orchestrator.ts`.
 
@@ -12831,6 +12859,7 @@ Mientras un agente hace una tarea, suena **cada frase que va contando** en su me
 resultado (sin repetir la última frase); lo que ya había contado antes de abrir la app o de reconectar no se repite.
 Lo que llega de golpe **se escribe letra a letra al ritmo de su voz** (como en Animal Crossing): una letra por
 sílaba mientras balbucea y, cuando calla, lo que queda sale deprisa. Con las voces silenciadas, el texto sale entero.
+Lo que ya se veía entero no se vuelve a escribir, y al abrir otro chat todo sale entero.
 
 Tienen **su propio volumen y su propio silencio**, del todo aparte de la música: en ⚙ → Ajustes → General hay tres
 interruptores, cada uno con su volumen y sin tocar a los otros:
