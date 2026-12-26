@@ -1248,6 +1248,17 @@ girando lo que falta. El reinicio es uno: `installDownloaded` no se lanza dos ve
 `update-attempt.json` (`updateAttempt.ts`); si al arrancar sigue la versión de antes y el intento tiene menos de 15 min, no se
 reinstala sola (el instalador falló: no hay bucle de cerrar y abrir) y se cuenta el motivo.
 
+**La descarga de la app se ve y no se queda parada** (1.463.2, el dueño 26 dic 2026: «no me sale ninguna barra de carga»). Con
+tu espacio dentro de la app 2.0 y solo la app por actualizar, «Actualizar ahora» enseña la barra con el porcentaje, los MB y
+lo que falta, en ⚙ → Actualizaciones y en el aviso de la esquina (sigue aunque cierres el diálogo:
+`src/renderer/src/lib/instalarEquipo.ts`). Si la conexión no recibe nada en 30 s, la app la corta y vuelve a pedir la descarga
+hasta tres veces (`SIN_RECIBIR` e `INTENTOS_SEGUIDOS` en `src-tauri/src/actualizar.rs`); si no hay manera, lo dice y el botón
+vuelve. Con todo bajado, en Windows guarda antes una copia de la versión de ahora (unos 2 min en el equipo del dueño) y la barra
+lo dice; `ventana.log` apunta lo que tardó cada parte. Una app anterior a esto no
+dice que está guardando esa copia: a los 10 s sin moverse la página avisa de que no se cierre kywai (cerrarla obliga a empezar
+de cero) y solo a los 8 min pide cerrar y abrir. Con el
+diálogo de Actualizaciones abierto no sale a la vez el aviso de la esquina.
+
 **Sin versión nueva esperando** (1.30.64, el dueño 25 nov: «¿por qué dice que los updates los genera la nube?»), ⚙ → Buscar
 actualizaciones en la nube dice «Tu espacio tiene la última versión disponible. Cuando haya una nueva, aparecerá aquí el
 botón «Actualizar ahora»» en vez de «kywai Cloud gestiona las actualizaciones», que parecía decir que no se podía hacer
@@ -2785,11 +2796,23 @@ lleva `permission` con su estado.
 - **Codex** en modo protegido usa el entorno estándar de Windows (`windows.sandbox=unelevated`): el «elevated» que
   configura la app de escritorio de Codex no funciona fuera de ella y le impedía ejecutar comandos.
 - **Pegar imágenes**: Ctrl+V en el cuadro de texto adjunta las capturas del portapapeles.
-- **La burbuja de adjuntar**: el clip (📎) abre encima del chat una burbuja grande con «Arrastra y suelta aquí» y,
-  debajo, una flecha hacia **o súbelo desde tu equipo**, que abre el selector de archivos de siempre. Al acercar un
-  archivo, la burbuja se hincha y brilla; al soltarlo, cae dentro como gota y la burbuja se recoge sola hacia la caja
-  de escribir, donde quedan los adjuntos. Se cierra con Esc, con un clic fuera o con el clip. El botón de imágenes
-  sigue abriendo el selector directamente.
+- **El menú «+»** (1.463.0, 26 dic 2026, Yil, tomando como modelo el «+» de Claude): un solo botón redondo a la
+  izquierda de la caja de escribir sustituye al botón «Funciones» y al clip. Al abrirlo, la cruz gira y sale encima:
+  **Subir archivos** (también Ctrl+U, Cmd+U en Mac), **Tus entregas ›** (lo que hicieron los agentes en el proyecto; al
+  elegir una, va adjunta al mensaje), **Agregar desde Google Drive** (con «Conectar» si Drive no está conectado en
+  Conectores; conectado, prepara el cuadro con «De mi Google Drive: »), **Agregar carpeta** (solo en la app de
+  escritorio: la carpeta en la que trabajan los agentes), **Funciones ›** (submenú con buscador y todas las funciones por
+  categorías; la elegida queda como etiqueta sobre el texto), **Conectores ›** (tus apps conectadas y «Agregar o
+  administrar conectores», que abre Ajustes → Conectores) e **Investigación**. Cada submenú sale a la derecha al pasar
+  el ratón o con la flecha →; Esc cierra el submenú y luego el menú. El «+» de la caja de Inicio lleva al chat y abre el
+  mismo menú. Arrastrar archivos al chat sigue funcionando igual. En el código: `ui/left/MasMenu.tsx`.
+  En Órbita (Android) e iPhone, «Funciones» también va dentro del «+»: en el móvil, en la fila que se despliega con
+  el «+» (junto a adjuntar y foto); en la tableta y el iPhone, en un menú del «+» (con «Subir archivos» donde se puede
+  subir).
+- **Investigación**: al encenderla sale la etiqueta «Investigación» sobre el texto y cada mensaje va con
+  `research: true` (hasta quitarla con su X). El motor lo trata con los modelos potentes (`effort: high`), el triaje
+  siempre planifica (`RESEARCH_TRIAGE`) y el plan reparte la búsqueda en varias fuentes y entrega un informe .md con
+  las fuentes citadas (`RESEARCH_PLAN`, en `coordinatorGuide.ts`).
 - **Los adjuntos como gotas**: delante de los archivos que van con el próximo mensaje sale una burbuja de cristal y
   cada archivo cae dentro como una gota de los colores de kywai. El área de cada gota es proporcional a lo que pesa y
   las gotas se funden como líquido, así que se ve lo cargado que va el mensaje sin leer números (al pasar el ratón,
@@ -12510,7 +12533,9 @@ hindi se hicieron a partir del inglés: conviene que las repase alguien nativo.
 
 **El idioma sigue a la persona en todo kywai.** Quien empieza en un idioma en kywai.app sigue en él en Mi cuenta
 (cuenta.kywai.app), en los correos de confirmación y de acceso, en los avisos que manda Mi cuenta y en su espacio de
-kywai Cloud: Mi cuenta lo abre con `?lang=xx` y la interfaz lo guarda y se lo dice al motor. Un dispositivo que
+kywai Cloud: Mi cuenta lo abre con `?lang=xx` y la interfaz lo guarda y se lo dice al motor. Si después eliges otro en
+⚙ → Ajustes, ese se queda aunque la app se actualice o vuelva a entrar en tu espacio; solo lo cambia un idioma nuevo
+elegido más tarde en Mi cuenta. Un dispositivo que
 nunca eligió idioma usa el del servidor (el de la cuenta) en lugar del del sistema, y lo sigue si cambia. Al pulsar
 «Entrar con kywai cloud», la app de escritorio y Órbita abren Mi cuenta en su idioma, y ese pasa a ser el de la cuenta.
 
