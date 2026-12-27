@@ -119,9 +119,9 @@ for (const preview of [false, true]) {
         assert.equal(document.querySelectorAll('.composio-card').length, 36)
       }
       if (nueva) {} else if (page.id === 'descargas') {
-        assert.equal(document.querySelectorAll('[data-artifact]').length, 3)
-        // kywai 2.0 en Rust: Windows, Mac Apple silicon y Linux x64 de la Release fija «kywai-2».
-        assert.equal(document.querySelectorAll('[data-artifact2]').length, 3)
+        assert.equal(document.querySelectorAll('[data-artifact]').length, 1)
+        // Los cinco instaladores de escritorio, de la Release fija «kywai-2»; Android, de la última Release.
+        assert.equal(document.querySelectorAll('[data-artifact2]').length, 5)
         for (const link of document.querySelectorAll('[data-artifact2]')) assert(link.href.startsWith('https://github.com/Yiku21/kywai/releases/download/kywai-2/kywai-2-'))
         for (const link of document.querySelectorAll('[data-artifact]')) assert(release.assets.some(a => a.browser_download_url === link.href))
         assert.equal(document.querySelectorAll('.platform-card').length, 4)

@@ -437,7 +437,7 @@
       .catch(function () { /* Los enlaces fijos siguen funcionando. */ });
   }
   if (!document.querySelector('[data-artifact]')) return;
-  var patterns = { win: /Setup.*\.exe$/, 'mac-arm': /arm64\.dmg$/, 'mac-intel': /x64\.dmg$/, 'linux-x64': /x86_64\.AppImage$/, 'linux-arm': /arm64\.AppImage$/, android: /orbita\.apk$/ };
+  var patterns = { android: /orbita\.apk$/ };
   fetch('https://api.github.com/repos/Yiku21/kywai/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
     .then(function (response) { if (!response.ok) throw Error('Release unavailable'); return response.json(); })
     .then(function (release) {
