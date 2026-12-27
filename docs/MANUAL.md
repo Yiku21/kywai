@@ -10,27 +10,11 @@ Todo lo que hace kywai, en detalle. Para una presentación rápida, ver el [READ
 El [vídeo de 30 segundos](https://kywai.app/es/#video) muestra un proyecto repartido entre varios agentes, cuatro escenarios y un prototipo funcionando dentro de la app, con música original y textos en inglés. Las tomas resumen distintas fases del trabajo. El MP4, la portada y los detalles de la grabación están en [docs/video](video/README.md).
 
 kywai (se pronuncia «ki-wai»; web: https://kywai.app) se llamaba antes **AI Cowork**. El nombre nuevo sale en todo lo
-que se ve: interfaz, avisos, Órbita, ventana, instalador de Windows (`kywai-Setup-<versión>.exe`, «kywai Setup»), sus
-accesos directos, «Aplicaciones instaladas», `kywai.exe` y la app del Mac (`kywai.app`). Lo interno conserva el
+que se ve: interfaz, avisos, Órbita, ventana, instalador de Windows, accesos directos, «Aplicaciones
+instaladas» y la app del Mac (`kywai.app`). Lo interno conserva el
 antiguo para que las instalaciones que ya hay no pierdan nada: la carpeta de datos (`AI Cowork`, fijada en
-`src/main/dataDir.ts` aunque la app se llame kywai), los identificadores (`com.aicowork…`, `ai-cowork`), el
-certificado propio del Mac y el texto que firma las actualizaciones del cliente.
-
-**Paso de «AI Cowork» a «kywai» al actualizar (noviembre de 2026):**
-- **Windows:** el instalador reconoce la instalación anterior por su identificador (`com.aicowork.app`), así que la
-  actualiza en la misma carpeta (`…\Programs\AI Cowork`, que no cambia de nombre) y no aparece duplicada. Los accesos
-  directos «AI Cowork» pasan a llamarse «kywai» y el exe pasa a `kywai.exe`. Si estaba activado «Abrir kywai al
-  iniciar sesión», la primera vez que se abre la versión nueva lo apunta a `kywai.exe` (`migrateWindowsLoginItem`).
-  Un anclaje a la barra de tareas del exe viejo deja de funcionar: hay que volver a anclar kywai.
-- **Acceso directo en el Escritorio (Windows):** el instalador lo crea siempre, también al actualizar
-  (`createDesktopShortcut: "always"`): si se borró, la siguiente actualización lo vuelve a poner.
-- **Mac (compilada en el equipo, como el Mac mini):** «Buscar actualizaciones» compila `kywai.app`, la deja en la misma
-  carpeta que la instalada y quita la `AI Cowork.app` (`scripts/actualizar-mac.sh`, que también entiende la ruta vieja
-  que le pasa una versión anterior). `instalar-mac.sh` hace lo mismo. Como el identificador y el certificado no
-  cambian, macOS debería conservar los permisos de Privacidad; si vuelve a preguntar, se aceptan una vez. Si kywai
-  estaba en el Dock, hay que volver a ponerlo.
-- **Mac (descargada de la Release):** se arrastra `kywai.app` a Aplicaciones y se borra la `AI Cowork.app` vieja; los
-  datos se conservan.
+`src/main/dataDir.ts` aunque la app se llame kywai), el paquete de Android (`com.aicowork.remote`) y
+el nombre del paquete de npm (`ai-cowork`).
 
 ## Índice
 
@@ -194,36 +178,30 @@ Se pega una línea en una terminal y kywai queda instalada y abierta con la últ
 
 #### Descargar la versión lista (GitHub Releases)
 
-Con cada cambio en master del repositorio público, `.github/workflows/publicar-escritorio.yml` compila el instalador
-de Windows (`.exe`), el de macOS (`.dmg` y `.zip`, Apple silicon e Intel) y el AppImage de Linux (x64 y ARM) y los
-sube a una Release nueva, `v0.1.<número de commits>`, en https://github.com/Yiku21/kywai/releases/latest.
+La app de escritorio es kywai 2.0: una ventana de **Tauri** (`src-tauri/`) y el **núcleo**, que es `src/main` compilado
+para Node (`out/nucleo`). Los instaladores están siempre en la Release fija
+[`kywai-2`](https://github.com/Yiku21/kywai/releases/tag/kywai-2) del escaparate, con el mismo nombre en cada versión:
+`kywai-2-windows-x64.exe`, los `.dmg` de Mac (Apple silicon e Intel) y los AppImage de Linux (x64 y ARM). La app 1.x, la de
+Electron, se retiró el 27 dic 2026: ni se compila ni se publica, y su código ya no está en el repositorio.
 
-- **Se actualiza sola.** Esas versiones traen `app-update.yml` y, al abrirse (y cada 6 horas), buscan la última
-  Release (`src/main/updater.ts`). En Windows y en el AppImage la descargan y se instala al cerrar kywai (sin volver a
-  abrirla). Al terminar de bajarla sale, una vez por sesión, el aviso «La versión X de kywai está lista» con **Reiniciar
-  y actualizar** (se instala ya y se vuelve a abrir sola) o **Al cerrar kywai**. Mientras se cierra para instalar, una
-  ventanita dice «Actualizando kywai a la X… se vuelve a abrir sola en unos segundos». **Nunca se cierra sola al
-  abrir** (desde la 1.30.17): antes, si la descarga llegaba en los 5 primeros minutos, se cerraba sin avisar para
-  instalarla y, con versiones nuevas cada pocos minutos, parecía que kywai se cerraba al abrirla una y otra vez. **En el Mac igual**
-  (desde el 10 nov 2026): como no va firmada por Apple, electron-updater no sabe reemplazarla, así que lo hace
-  `src/main/macUpdate.ts`. Baja de la Release el `.zip` de su arquitectura (arm64 o x64), comprueba la huella sha512
-  de `latest-mac.yml`, lo descomprime con `ditto` en una carpeta oculta junto a la app (`.kywai-actualizacion`) y un
-  script aparte, cuando kywai se cierra, cambia la `.app` vieja por la nueva (si algo falla, deja la vieja), le quita la
-  cuarentena y la reabre. Si la app trae `firmar-mac.sh` (va dentro desde esta versión), la nueva se firma con el
-  certificado propio de ese Mac, para que macOS no vuelva a pedir los permisos en cada versión; si la nueva ya viene
-  firmada y notarizada por Apple (Developer ID), el script la deja tal cual (comprueba la firma con `codesign` antes de
-  tocar nada) y `firmar-mac.sh` también se niega a volver a firmarla. Solo si la app está
-  donde no se puede escribir (abierta desde el `.dmg`, «translocada» por macOS o en una carpeta sin permiso) avisa con
-  «Descargar» y abre la página de la Release como antes. Las apps del Mac anteriores a este cambio aún abren la página:
-  hay que descargar la nueva una última vez a mano.
+- **Cómo se publica.** «Publicar escritorio», en el escaparate, crea la Release `v<versión>` con Órbita y apunta el commit en
+  `publicado/codigo.txt`. Con ese commit, `.github/workflows/kywai-2.yml` compila aquí los instaladores, los firma para la
+  actualización y los sube a `kywai-2` con `latest.json`. La versión de la app nueva es la de `package.json` con un 2
+  delante (1.480.0 → 2.480.0).
+- **Se actualiza desde dentro.** La app lee `latest.json`; si hay una versión más nueva lo dice en ⚙ → «Buscar
+  actualizaciones…» y con la rueda en amarillo. «Descargar actualización» la baja con su barra e «Instalar y reiniciar» la
+  cambia y la vuelve a abrir (`src-tauri/src/actualizar.rs`, `src/main/selfUpdate.ts`). Nunca se instala sola.
+- **Quien sigue en la 1.x** instala la nueva desde [kywai.app](https://kywai.app) (o con la orden de arriba). La nueva guarda
+  sus datos en otra carpeta y empieza de cero; los de la 1.x se quedan donde estaban. Para seguir con ellos: en la vieja,
+  ⚙ → Ajustes → General → **Guardar copia…**, y en la nueva, en el mismo sitio, **Cargar copia…**. Con kywai Cloud no hace falta:
+  todo está en la nube.
 - **Ventana de «Novedades»: notas de parche** (desde el 20 nov 2026, `src/shared/patchNotes.ts` y `src/shared/notasDeParche/`,
   `src/main/whatsNew.ts` y `WhatsNewDialog.tsx`). La primera vez que kywai se abre después de actualizarse sale una
   ventana como las notas de un parche: arriba y en grande lo **destacado**, cada cosa con su explicación corta y, si
   la tiene, un botón «Probarlo» que abre su sitio en Ajustes; al final, en pequeño, las **mejoras** y los **arreglos**
   en una línea cada uno. Todo sale en el idioma de la app (español si falta la traducción).
   Las notas van **dentro de la app** (`src/shared/notasDeParche/`), así que salen igual en el self host, en la app
-  descargada, en **kywai cloud** y en la **web**, sin leer GitHub ni git (antes en la nube no salía nunca: el
-  contenedor corre sin empaquetar y sin git). Cada nota tiene un id fijo; al cerrar la ventana se apuntan como vistas
+  descargada, en **kywai cloud** y en la **web**, sin leer GitHub ni git (antes en la nube no salía nunca). Cada nota tiene un id fijo; al cerrar la ventana se apuntan como vistas
   (`novedades-vistas.json` en la carpeta de datos) y no vuelven a salir. En una instalación nueva se dan todas por
   vistas; si kywai ya estaba configurado pero no se sabe qué vio (venía de la versión que enseñaba commits, o un
   navegador nuevo), salen las de la última semana. Las notas «solo nube» salen solo en kywai cloud y las «solo
@@ -239,92 +217,6 @@ sube a una Release nueva, `v0.1.<número de commits>`, en https://github.com/Yik
   explicación de una o dos frases; `abrir` y `solo` son opcionales (el archivo explica cada campo). Lo interno
   (pruebas, documentos, despliegues) no lleva nota. `whatsNew.test.ts` falla si una nota está mal escrita. Para
   probar la ventana en desarrollo: `AICW_WHATS_NEW=1`.
-- **«Buscar actualizaciones…»** en esas versiones no usa git: pregunta a GitHub y espera la respuesta. Dice la versión
-  instalada y si es la última («Tienes la última versión (0.1.N), comprobado en GitHub») o si hay una nueva: en
-  Windows, en el AppImage y en el Mac se está descargando y el botón «Instalar y reiniciar» la instala ya (o en cuanto
-  termine de bajar); solo un Mac que no puede cambiarse solo muestra «Descargar», que abre la Release. Aunque quede anotado un clon de git de una instalación anterior con
-  `instalar-linux.sh` o `instalar-mac.sh` (`source-dir.txt` en la carpeta de datos), la app de la Release lo ignora y
-  se actualiza desde GitHub.
-- **También en modo cliente.** Un Linux o un Mac con la app de la Release conectado a otro kywai busca igual su versión
-  nueva en GitHub al abrirse y cada 6 horas (antes no lo hacía: «Buscar actualizaciones» mira el servidor, que estaba
-  al día, y contestaba «Tienes la última versión» aunque este equipo fuera viejo). ⚙ → Ajustes → «Actualizar este
-  equipo…» también pregunta a GitHub: dice la versión, y un segundo toque la instala y reabre (AppImage y Mac; abre la
-  descarga solo si el Mac no puede cambiarse solo). Los clientes de Windows siguen actualizándose desde su servidor.
-- **Canal Estable o Beta** (⚙ → Ajustes → Acerca de → «Canal de actualizaciones»). **El reparto por canales todavía
-  no está activado** (21 nov 2026): el selector ya está en la app, pero hasta que el comprobador de cada noche de kywai
-  cloud esté en marcha los dos canales reciben las mismas versiones, y la fila lo dice («Muy pronto…», mientras
-  `CHANNELS_LIVE` de `src/shared/updateChannels.ts` sea `false`). Cuando se active: las versiones de escritorio salen
-  primero como **Beta**: cada mejora, en cuanto se fusiona. Una vez por semana, la que pasó las pruebas reales de la
-  noche se marca como **Estable**. Si no tocas nada, tu equipo va en Estable y recibe solo esas; con Beta recibe
-  todas. El canal es de cada equipo: se guarda en `update-channel.txt`, en la carpeta de datos de la app, y un cliente
-  de escritorio tiene el suyo («Canal de actualizaciones de este equipo»), aparte del de su servidor. Al volver de
-  Beta a Estable no se instala nada más viejo: la app sigue con su versión hasta que una Estable la alcanza («Tu
-  versión va por delante de la última Estable»). La fila no sale donde no aplica: un kywai compilado desde su código
-  (el Mac mini), un espacio de kywai cloud o un servidor anterior a esta versión. Por dentro (`updateChannel.ts`,
-  `updater.ts`): en GitHub las Beta son «pre-release» y la Estable es la marcada como «latest»; en Beta la app acepta
-  también las «pre-release». La web y los instaladores de una línea ofrecen siempre la última Estable.
-- **Firma del instalador de Windows (Azure Artifact Signing, antes «Trusted Signing»):** el flujo del escaparate
-  firma la app, el desinstalador y el instalador cuando el repositorio `Yiku21/kywai` tiene estos seis secretos
-  (Settings → Secrets and variables → Actions): `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET` (la
-  aplicación de Entra con el rol «Artifact Signing Certificate Profile Signer»), `AZURE_FIRMA_ENDPOINT` (p. ej.
-  `https://eus.codesigning.azure.net`, según la región de la cuenta), `AZURE_FIRMA_CUENTA` (nombre de la cuenta de
-  firma) y `AZURE_FIRMA_PERFIL` (nombre del perfil de certificado «Public Trust»). Sin ellos el .exe sale sin
-  firmar, como antes. Con ellos, el paso «Comprobar la firma de Windows» para la publicación si algún .exe no sale
-  firmado, y las notas de la Release cambian el aviso. electron-builder firma antes de calcular `latest.yml`, así
-  que las actualizaciones automáticas siguen igual; no se fija `publisherName`, de modo que la app instalada no
-  exige firma a las versiones nuevas. Firmar no quita el aviso de SmartScreen al momento: Windows lo va quitando
-  a medida que la gente descarga e instala versiones firmadas con la misma identidad (días o semanas). El secreto
-  de la aplicación de Entra caduca (se elige al crearlo): renovarlo antes y cambiar `AZURE_CLIENT_SECRET`.
-- **Firma y notarización de la app de Mac (Developer ID):** el flujo del escaparate firma y notariza la app de macOS
-  (los dos trabajos, arm64 e Intel) cuando el repositorio `Yiku21/kywai` tiene estos **cinco** secretos (Settings →
-  Secrets and variables → Actions): `APPLE_CERT_P12_BASE64` (el certificado «Developer ID Application» con su clave
-  privada, exportado como `.p12` y pasado a base64), `APPLE_CERT_PASSWORD` (la contraseña de ese `.p12`),
-  `APPLE_API_KEY_P8` (el contenido del archivo `.p8` de la clave de la API de App Store Connect, tal cual, con sus
-  líneas `-----BEGIN PRIVATE KEY-----`), `APPLE_API_KEY_ID` (el Key ID de esa clave) y `APPLE_API_ISSUER` (el Issuer ID
-  de la cuenta). electron-builder importa el certificado (`CSC_LINK`), firma con «hardened runtime» y los permisos de
-  `build/entitlements.mac.plist` (JIT, memoria ejecutable y librerías no validadas que Electron necesita, micrófono y
-  Apple Events, que ya llevan su texto en el Info.plist), manda la app a notarizar con `notarytool` y le pega el sello
-  (`stapler`) antes de crear el `.dmg` y el `.zip`. El paso «Comprobar la firma y la notarización de macOS» verifica
-  `codesign`, `spctl` y `stapler` en cada `.app`: si algo falla, no se publica. Si falta cualquiera de los cinco
-  secretos, el Mac sale como antes, firmado «ad hoc» y sin notarizar (firmar sin notarizar sería peor: Gatekeeper lo
-  bloquearía), y las notas de la Release siguen avisando de clic derecho → Abrir. No hace falta registrar ningún App ID en
-  el portal de Apple: para distribuir fuera de la App Store el certificado vale para cualquier identificador. **No hay
-  versión en la Mac App Store** (decisión del 29 nov 2026): exige sandbox (kywai lanza CLIs de agentes, abre cualquier
-  carpeta de proyectos y maneja otras apps), prohíbe actualizarse por su cuenta y pasaría cada versión por revisión.
-  Qué cambia para quien ya tiene kywai en el Mac: **macOS pide una vez más los permisos** (Documentos, Escritorio,
-  Automatización…) al pasar de la firma propia a la de Apple; después ya no los pierde en cada versión, porque la
-  identidad de Apple es fija. Por eso la app instalada debe llevar antes este cambio (versión 1.103.1 o posterior): las
-  versiones anteriores vuelven a firmar con su certificado propio lo que bajan, así que a esos Macs la firma de Apple
-  les llega una versión después. El Mac mini del servidor no cambia: se compila desde su clon y sigue con su firma
-  propia. Para el Mac de quien instala el `.dmg`, si un día falla la notarización de Apple, los secretos se pueden borrar
-  y el flujo vuelve a la firma ad hoc.
-- **«Abrir al iniciar sesión» en el Mac y el cambio de identificador:** macOS guarda esa entrada con el
-  identificador de la app. `src/main/macLoginItem.ts` apunta en `login-item-mac.json` (carpeta de datos) con qué
-  identificador estaba kywai y si la entrada estaba activa; si al abrirse ve otro identificador (migración a
-  `app.kywai`) y estaba activa, la vuelve a activar, una sola vez por cambio. Así un Mac que arranca kywai solo (el
-  servidor) no deja de hacerlo tras migrar. Los permisos de privacidad no se pueden conservar: macOS los vuelve a pedir.
-- **Identificador del Mac (`app.kywai`):** el Mac usa `mac.appId` `app.kywai` en `package.json` (el de Apple, ligado a la
-  firma Developer ID); Windows y Linux siguen con `appId` `com.aicowork.app` para no duplicar la instalación ni romper
-  los accesos. Al pasar de `com.aicowork.app` a `app.kywai`, macOS ve otra app: vuelve a pedir los permisos de privacidad
-  (una sola vez) y `macLoginItem.ts` reactiva «Abrir al iniciar sesión». `macPermissions.ts` reconoce los dos
-  identificadores (`APP_BUNDLE_IDS`). El Mac mini del servidor compila e instala desde su clon: tras la primera
-  actualización con este cambio hay que estar delante para aceptar sus avisos de acceso a carpetas.
-- **Mac sin firma de Apple (mientras falten los secretos):** Windows sin los secretos de arriba avisa con SmartScreen
-  («Más información» → «Ejecutar de todas formas»). En el Mac va firmada «ad hoc»: la primera vez, clic derecho →
-  Abrir; si dice que está dañada, `xattr -cr "/Applications/kywai.app"`.
-- **Windows: identificador fijo del instalador.** `package.json` fija `nsis.guid` al valor que electron-builder
-  deriva de `com.aicowork.app` (`7a1dfc0f-2549-59d0-961d-f2b70ffc1fc6`): así el instalador reconoce la instalación
-  anterior (misma clave de desinstalación, sin duplicados) aunque un día se cambie el `appId`.
-- Las compiladas en el propio equipo (`instalar-mac.sh`, `instalar-linux.sh`, `npm run dist:*`) no traen
-  `app-update.yml` y siguen actualizándose desde su clon de git. Es lo que usa el servidor (Mac mini).
-  Si ese clon ya no está (no hay `source-dir.txt` o su carpeta no tiene `.git`) o apunta al antiguo repositorio
-  público (`Yiku21/kywai` o `Yiku21/ai-cowork`, hoy el escaparate sin código), la app se actualiza desde las Releases
-  del escaparate como una descargada (`isOrphanSourceBuild` en `src/main/updater.ts`, que le pone el destino con
-  `setFeedURL`). Un clon de `Yiku21/kywai-original` sigue con su clon.
-- Las descargas de la Release se llaman `kywai-Setup-<versión>.exe`, `kywai-<versión>-<arch>.dmg/.zip` y
-  `kywai-<versión>-<arch>.AppImage`, igual que lo compilado en el propio equipo (`npm run dist:*`). El servidor acepta
-  para sus clientes de Windows tanto `kywai-Setup-*` como el nombre antiguo `AI-Cowork-Setup-*` (`clientRelease.ts`).
-- El workflow solo corre en el repositorio público; en kywai-original no hace nada.
 - **Órbita (Android) también está en la Release**, como `kywai-orbita.apk`: cada Release nueva adjunta la última APK
   firmada que hay en `master` (`android/release/orbita.apk`), y cuando sale una Órbita nueva «Publicar Órbita» la sube
   encima de la Release más reciente. Así, https://github.com/Yiku21/kywai/releases/latest/download/kywai-orbita.apk
@@ -335,7 +227,12 @@ sube a una Release nueva, `v0.1.<número de commits>`, en https://github.com/Yik
   instaladas y los clones con el remote antiguo siguen funcionando; no hay que crear nunca un repo con un nombre viejo.
   Para apuntar un clon al nombre nuevo: `git remote set-url origin https://github.com/Yiku21/kywai-original.git`.
 
-**Primera vez: «Tu primer agente»** (`src/renderer/src/ui/setup/FirstAgent.tsx`, 22 nov 2026). Una instalación
+**Primera vez en la app de escritorio.** Sale «Te damos la bienvenida a kywai» (`EntradaPantalla.tsx`): entrar con tu cuenta
+de kywai Cloud o «Prefiero alojar kywai en mi propio ordenador». Con lo segundo se abre Inicio con el equipo de fábrica, y los
+agentes se eligen y conectan en ⚙ → Todos los ajustes → Agentes → «Configurar agentes…». Lo que sigue describe el asistente
+de la app 1.x; su pantalla aún está en el código, pero la app nueva no la enseña sola.
+
+**«Tu primer agente»** (`src/renderer/src/ui/setup/FirstAgent.tsx`, 22 nov 2026). Una instalación
 nueva de la app de escritorio empieza **sin agentes**, como kywai cloud: `loadConfig` llama a `mergeConfig(…,
 { emptyTeam: true })` cuando no hay `config.json` (o lo hay pero nunca se terminó el asistente y sigue con los
 agentes de fábrica tal cual, sin cuentas ni agentes propios), la app está empaquetada y no es una self host sin
@@ -459,74 +356,18 @@ kywai oscurece la ventana e ilumina, uno a uno, los sitios de la app con una exp
 Los datos de cada equipo (configuración y proyectos) se guardan en la carpeta de datos del usuario
 (`%APPDATA%\AI Cowork` en Windows, `~/Library/Application Support/AI Cowork` en Mac, `~/.config/AI Cowork` en Linux).
 
-#### Windows
+#### Compilarla tú
+
+Hacen falta Node.js, Rust y lo que pide Tauri en cada sistema (en Windows, las Build Tools de Visual Studio; en Mac, las
+herramientas de Xcode; en Linux, WebKitGTK). En la carpeta del código:
 
 ```bash
-npm run dist:win
+npm ci
+npm run instalador
 ```
 
-Genera `release/kywai-Setup-<versión>.exe`. Cópialo al otro PC y ejecútalo: te deja elegir la carpeta de
-instalación y crea los accesos directos. Compilado en el propio equipo no va firmado (solo se firman los de la
-Release), así que Windows puede avisar («Windows protegió tu PC»):
-«Más información» → «Ejecutar de todas formas».
-
-#### Mac (se compila en el propio Mac)
-
-```bash
-npm run fuente
-```
-
-Genera `release/kywai-fuente.zip` con el código. Llévalo al Mac, descomprímelo y, en Terminal, dentro de esa
-carpeta:
-
-```bash
-bash scripts/instalar-mac.sh
-```
-
-Pregunta dónde instalar (por defecto `/Applications`), compila la app para ese Mac (chip Apple o Intel), la
-copia y la abre. Necesita Node.js: lo instala con Homebrew si está y, si no, baja el oficial de nodejs.org para ese
-procesador a `~/.local/share/kywai/node`, como el asistente de la app.
-
-**Firma en Mac.** Sin certificado de Apple, `scripts/firmar-mac.sh` firma la app con un certificado propio de ese
-Mac, «AI Cowork (este Mac)», que crea la primera vez en un llavero aparte
-(`~/Library/Application Support/AI Cowork/firma-local.keychain-db`, con su contraseña aleatoria al lado), sin
-ventanas. Lo usan la instalación y cada actualización. Así macOS reconoce la app como la misma entre versiones y no
-olvida sus permisos de Privacidad (Acceso total al disco, Automatización…).
-Si algo falla, firma «ad hoc» como antes y avisa. Al pasar de la firma ad hoc a esta, macOS pide los permisos una
-última vez. Esto es para lo que se compila en el propio equipo (el servidor); la app descargada de las Releases puede
-venir ya firmada y notarizada por Apple (ver «Firma y notarización de la app de Mac»), y en ese caso `firmar-mac.sh`
-no la toca.
-
-**Claves guardadas en Mac (sin aviso del llavero).** El llavero de macOS solo recuerda «Permitir siempre» de verdad
-para apps firmadas con una cuenta de desarrollador de Apple. Con la firma propia lo ata a la huella exacta de cada
-compilación, y como kywai se compila de nuevo en cada actualización, volvía a pedir la contraseña del llavero para
-«kywai Safe Storage» tras cada una. Por eso en Mac kywai ya no usa el llavero: cifra las claves de API de los
-agentes, las de los servidores MCP y la llave del modo cliente con una clave propia (AES-256-GCM) guardada en
-`clave-local.key` de la carpeta de datos, que solo puede leer tu usuario (`src/main/localCipher.ts`). Lo cifrado antes
-con el llavero se lee una última vez (sale el aviso una vez más; pulsa «Permitir siempre» o escribe la contraseña) y
-se vuelve a cifrar con la clave propia; después ya no se pide. Es algo menos seguro que el llavero: cualquier programa
-que corra con tu usuario puede leer ese archivo. Si se borra, hay que volver a escribir esas claves. En Windows y
-Linux sigue el cifrado del sistema.
-
-**Nunca sin cifrar (15 dic 2026).** Las claves de API y los secretos de los proyectos se guardan siempre cifrados. En
-un Linux sin llavero (sin GNOME Keyring ni KWallet), donde antes quedaban en claro, se cifran con la misma clave propia
-de `clave-local.key` (`fallbackCipher` en `src/main/localCipher.ts`); lo que una versión anterior dejó en claro se
-cifra solo la próxima vez que se lee. Si el equipo no puede cifrar de ninguna forma, kywai no guarda la clave y lo
-dice: «Este equipo no puede cifrar la clave, así que no se ha guardado».
-
-#### Linux (se compila en el propio equipo)
-
-Necesita Node.js 22 o más nuevo y git. Clona el repositorio (para que «Buscar actualizaciones» funcione) y, dentro
-de la carpeta:
-
-```bash
-bash scripts/instalar-linux.sh
-```
-
-Compila la app para ese equipo (x64 o ARM), la deja en `~/.local/share/ai-cowork` (o donde elijas) sin pedir
-administrador, la añade al menú de aplicaciones y crea la orden `ai-cowork` en `~/.local/bin`. Si el sistema
-restringe el aislamiento de Chromium (Ubuntu 24.04 y otros), pide la contraseña para hacer de root el archivo
-`chrome-sandbox` de la app; si no se puede, la app se abre con `--no-sandbox` y lo avisa. Probado en Linux x64.
+Compila la interfaz, el núcleo y el motor de reglas, prepara el Node que va dentro (`scripts/empaquetar-nucleo.mjs`) y deja el
+instalador de ese sistema en `src-tauri/target/release/bundle/`.
 
 En Linux:
 - El asistente instala Node.js, Python (con pipx) y Ollama con el gestor de paquetes de la distribución (apt, dnf,
@@ -535,38 +376,21 @@ En Linux:
   los CLIs que se instalan con npm van a `~/.npm-global`.
 - El inicio de sesión de cada CLI se abre en la terminal del escritorio (`$TERMINAL`, `x-terminal-emulator`,
   GNOME, Konsole, Xfce, kitty, xterm…).
-- «Abrir kywai al iniciar sesión» crea `~/.config/autostart/ai-cowork.desktop`.
-- «Buscar actualizaciones» compila para Linux y cambia la carpeta instalada (`scripts/actualizar-linux.sh`).
-- También se puede generar una AppImage con `npm run dist:linux` (`release/kywai-<versión>-<arch>.AppImage`);
-  esa no se actualiza sola.
 - Tailscale se busca en `/usr/bin/tailscale` o `/usr/local/bin/tailscale`.
 
-### Desinstalar kywai (22 nov 2026)
+**Claves guardadas en este equipo.** Las claves de API de los agentes, las de los servidores MCP y los secretos de los
+proyectos se guardan siempre cifrados (AES-256-GCM) con una clave propia de este equipo, `clave-local.key`, en la carpeta de
+datos, que solo puede leer tu usuario (`src/main/localCipher.ts`). No se usa el llavero del sistema: en el Mac volvía a pedir
+la contraseña tras cada actualización. Cualquier programa que corra con tu usuario puede leer ese archivo; si se borra, hay
+que volver a escribir las claves. Si el equipo no puede cifrar, kywai no guarda la clave y lo dice: «Este equipo no puede
+cifrar la clave, así que no se ha guardado».
 
-**Ajustes › Avanzado › Desinstalar kywai** quita la app de este equipo (servidor o cliente) y deja elegir:
+### Desinstalar kywai
 
-- **Solo el programa**: los chats, proyectos, agentes, ajustes y claves se quedan. Si se vuelve a instalar, todo
-  sigue ahí.
-- **El programa y todos mis datos**: como una instalación nueva. Ofrece guardar antes una copia de seguridad y pide
-  marcar «Entiendo…». En modo cliente borra la conexión de este equipo (en kywai Cloud, además, lo quita del espacio);
-  lo del servidor o la nube no se toca.
-
-Nunca se tocan las carpetas de proyectos elegidas fuera de kywai ni los programas de los agentes (Claude, Codex,
-Gemini, Hermes, LM Studio…). «Abrir kywai al iniciar sesión» se apaga antes de cerrar.
-
-Cómo lo hace (`src/main/uninstall.ts`):
-
-- **Windows**: lanza `Uninstall kywai.exe /currentuser /S` (o el antiguo `Uninstall AI Cowork.exe`) y se cierra; con
-  «borrar todo» añade `--borrar-datos`. El desinstalador (`build/installer.nsh`, macro `customUnInstall`) borra
-  `%APPDATA%\AI Cowork`, `%APPDATA%\kywai`, `%LOCALAPPDATA%\kywai-updater` y `ai-cowork-updater`,
-  `%LOCALAPPDATA%\Programs\kywai-wordcraft` y `~\.kywai-mudanza`, y quita la entrada de «Run». Si se desinstala desde
-  **Aplicaciones** de Windows, pregunta con una ventana si borrar también los datos (de serie, «No»). Al actualizar
-  (`--updated`) no hace nada de esto.
-- **macOS**: la `.app` y, con «borrar todo», la carpeta de datos, las cachés del actualizador, los registros y
-  `~/.kywai-mudanza` van a la **Papelera** (se pueden recuperar).
-- **Linux**: igual con la AppImage. Si kywai vino de un paquete `.deb`/`.rpm`, la ventana explica que se quite con el
-  gestor del sistema.
-- En la versión de desarrollo (sin empaquetar) no se ofrece: se quita borrando su carpeta.
+Se quita como cualquier otra app: en Windows desde **Configuración → Aplicaciones**, en Mac llevando `kywai.app` a la
+Papelera y en Linux borrando `~/.local/share/kywai` y su entrada del menú. Los chats, proyectos, agentes, ajustes y claves se
+quedan en la carpeta de datos: si vuelves a instalarla, todo sigue ahí. Nunca se tocan las carpetas de proyectos elegidas fuera
+de kywai ni los programas de los agentes.
 
 Para dejar un PC Windows como el de un usuario nuevo sin perder nada (pruebas de instalación limpia), hay un script
 que primero solo mira y con `-Mover` lo aparta todo a una carpeta `kywai-copia-<fecha>`:
@@ -574,10 +398,10 @@ que primero solo mira y con `-Mover` lo aparta todo a una carpeta `kywai-copia-<
 
 ### Abrir la app (este equipo, versión de desarrollo)
 
-Usa el acceso directo **AI Cowork** del Escritorio o del menú Inicio. Si el código cambió desde la última vez
-(porque lo editaste tú o tus agentes), primero verás «Actualizando kywai…» unos segundos y luego se abre.
+`npm run build` y luego `npx tauri dev --config src-tauri/tauri.conf.json` abren la ventana de escritorio con el núcleo de esta
+carpeta. Sin ventana, `npm start` arranca solo el núcleo y se usa desde el navegador.
 
-Para volver a crear los accesos directos: `npm run accesos`. Para regenerar el icono: `npm run icono`.
+Para regenerar el icono: `npm run icono`.
 
 **Logo (kywai).** El logo son tres gotas (azul `#207EFE`, naranja `#FE7C13`, verde `#08BA7D`) que giran juntas.
 Los originales en vector están en `docs/img/logo/`: `kywai-simbolo.svg` (solo el símbolo, para tamaños pequeños),
@@ -593,10 +417,10 @@ hay que actualizar los cuatro. La imagen de vista previa de GitHub se sube a man
   voces y su volumen, calidad del 3D, medidor, «Reducir efectos ambientales», tema propio, aspecto de los agentes,
   anchos de la barra y del chat, filtros…) se guardaba solo en el `localStorage` de la ventana, que a veces se perdía
   al actualizar o reiniciar. Ahora hay además una copia en la carpeta de datos, `ajustes-interfaz.json`
-  (`src/main/uiSettings.ts`). El preload (`src/preload/uiSettings.ts`) la lee antes de que arranque la interfaz y, si
+  (`src/main/uiSettings.ts`). La interfaz la lee antes de que arranque la interfaz y, si
   el `localStorage` llega vacío o viejo, lo rellena; después manda al disco cada cambio (mira el `localStorage` cada
   segundo y al cerrar la ventana). **Lo que cambies justo antes de salir también se guarda:** al cerrar la ventana,
-  salir de kywai o recargar, el preload manda lo último y espera a que el motor lo deje escrito
+  salir de kywai o recargar, la interfaz manda lo último y espera a que el motor lo deje escrito
   (`cowork:uiSettings:saveNow`). Antes ese último aviso llegaba cuando el motor ya había guardado y estaba cerrando,
   así que un ajuste cambiado en el último segundo se perdía y, como al abrir manda la copia del disco, volvía el valor
   de antes (elegías el 2D o cambiabas de escena, salías al momento y al abrir seguía lo anterior). Se copian las claves que empiezan por `aicowork.`, `ai-cowork.` o `kywai.`
@@ -605,15 +429,8 @@ hay que actualizar los cuatro. La imagen de vista previa de GitHub se sube a man
   «Reducir efectos ambientales» antes no se guardaba en ningún sitio: ahora se recuerda (`aicowork.reducedEffects`;
   si nunca lo tocaste, sigue lo que pida el sistema). El «Modo demo» sigue sin recordarse a propósito: kywai abre
   siempre con los agentes de verdad.
-- **Los ajustes también sobreviven en kywai Cloud y en el cliente de escritorio (1.94.2).** Antes la copia en disco
-  solo la hacía la app con su propio motor: el cliente de escritorio conectado a un espacio no la activaba
-  (`src/preload/client.ts` no arrancaba el espejo) y el navegador no tenía ninguna, así que si el `localStorage` de
-  la dirección del espacio se vaciaba al actualizar se perdían idioma, tema, color, sonido y cristal (visto en un PC
-  de Windows: sin `ajustes-interfaz.json` y con solo unas pocas claves en el almacén). Ahora hay dos redes: (1) el
-  cliente de escritorio arranca el mismo espejo en disco que la app con motor (desde 1.94.2 el espejo es un preload propio,
-  `src/preload/mirror.ts`, que el motor registra para todas las ventanas con `session.setPreloads`: con las ventanas en
-  modo aislado un preload tiene que ser un solo archivo, y compartirlo entre `index.ts` y `client.ts` lo partía en trozos
-  que no se cargaban y la app arrancaba sin su puente); (2) **cada espacio guarda una copia de
+- **Los ajustes también sobreviven en kywai Cloud y en el cliente de escritorio (1.94.2).**
+  **Cada espacio guarda una copia de
   los ajustes de la interfaz** en su `ajustes-interfaz.json` (el motor del espacio la sirve con `getUiSettings` y
   recibe cada cambio con `saveUiSettings`, escrito al momento). La interfaz web (navegador o cliente) la pide **antes
   de cargar nada** (`src/renderer/src/lib/uiSettingsBackup.ts`, llamado desde `main.tsx`) y rellena lo que le falte al
@@ -646,10 +463,8 @@ hay que actualizar los cuatro. La imagen de vista previa de GitHub se sube a man
   barra lateral brilla en amarillo (con un punto) y, al abrirla, la opción pasa a ser **«Actualizar kywai…»**, también
   en amarillo, con la versión o los cambios que hay. En Ajustes, la pestaña «Acerca de» y su fila de actualizar brillan
   igual. Cómo se entera cada instalación (`src/main/selfUpdate.ts` → `startUpdateWatch`/`updatePending`):
-  - **Descargada de GitHub Releases (Mac, Windows, AppImage de Linux):** lo sabe el actualizador (`updater.ts`), que
-    busca al abrir y cada 6 h; brilla mientras la nueva se descarga, cuando ya está descargada y cuando hay que bajarla
-    a mano (Mac abierto desde el .dmg). No hace ninguna consulta extra a GitHub.
-  - **Compilada desde su clon de git (el Mac mini):** hace `git fetch` al minuto y medio de abrir y cada 3 h; brilla si
+  - **App de escritorio:** mira `latest.json` de la Release `kywai-2` al abrir y cada pocas horas.
+  - **Núcleo arrancado desde un clon de git (desarrollo):** hace `git fetch` al minuto y medio de abrir y cada 3 h; brilla si
     hay commits nuevos en GitHub o código descargado sin instalar.
   - **Cliente conectado al Mac mini y navegador:** la rueda brilla si el **servidor** tiene una actualización (lo
     reciben con el evento `update.pending` y lo preguntan cada 30 min). En el cliente de escritorio, además, se
@@ -1028,53 +843,12 @@ conversación de kywai o cualquier otro id (entonces se crea una conversación �
 la cabecera `X-Kywai-Conversation` dice cuál es. Las herramientas del lado de la app (`tools` de AG-UI) aún no se
 usan. Código: `src/main/agui.ts` y `mobileApi.ts`. En kywai cloud vale igual con la dirección de tu espacio.
 
-### Cliente de escritorio (conectar con tu kywai principal)
+### Usar tu kywai desde otro equipo
 
-Puedes instalar kywai en otro Mac, Windows o Linux y usarlo como **cliente** de tu kywai principal (el que está
-siempre encendido): no ejecuta agentes ni guarda proyectos, enseña la interfaz del servidor, con sus agentes, su
-chat, sus proyectos y sus archivos, desde una app instalada y no desde el navegador.
-
-1. En el servidor: ⚙ → Ajustes → «Acceso desde otros dispositivos…» → activa el acceso y pulsa «Generar código de 6 cifras».
-2. En el otro equipo, con **Tailscale conectado**: instala kywai y ábrelo. La primera vez pregunta cómo vas a
-   usarlo: elige **«Conectar con mi kywai principal»**. (Un equipo que ya tenía kywai como servidor no
-   pregunta nada: para convertirlo en cliente, cierra la app y crea en su carpeta de datos un archivo `client.json`
-   con `{"mode":"client"}`.)
-3. Escribe la dirección del servidor (la IP de Tailscale o su nombre, p. ej. `100.101.102.103` o `mac-mini`; vale
-   pegar el enlace de acceso entero, que ya trae el código) y el código. Se reinicia una vez y queda emparejado.
-
-La llave de ese equipo se guarda cifrada (en Mac con la clave propia de kywai, ver «Claves guardadas en Mac»; en
-Windows y Linux con el cifrado del sistema), es **solo suya** (aparece en la lista de
-dispositivos emparejados del servidor y se revoca desde allí sin tocar los demás) y deja de valer tras 90 días sin
-usarse. El cliente nunca recibe el código de acceso del servidor (ni en la configuración, ni en los avisos, ni en el
-enlace a la versión HTTPS), así que al revocarlo se queda fuera de verdad. La interfaz siempre es la del servidor, así que cliente y servidor nunca quedan desfasados. Si el servidor
-no responde, el cliente lo dice y reintenta solo; si ya no lo reconoce, vuelve a pedir un código. Aunque la carga de la
-interfaz se corte a medias (el servidor se reinicia o rechaza la llave mientras carga), la app no se cierra: se queda en
-«Sin conexión» o en la pantalla de conectar (antes salía «No se pudo iniciar: (-3) loading data:…» y se cerraba). La ventana no lleva barra de
-menús: en ⚙ → «Ajustes…» están **Recargar la interfaz** (pestaña Acerca de; también Ctrl+R o F5), y **Cambiar de
-servidor…** y **Olvidar este dispositivo y desconectar** (pestaña Conexión).
-
-**Pasar un cliente a servidor.** Al actualizar, kywai se queda con el modo que tenía (se guarda en `client.json`,
-en su carpeta de datos, que el instalador no borra). Si un equipo era cliente y ahora quieres que sea el servidor,
-pulsa **«Usar este equipo como servidor»**: está en la pantalla de conectar, en la de «Sin conexión», en ⚙ → Ajustes →
-Conexión y, en el Mac, en el menú Servidor. Pide confirmación, olvida la conexión con el otro kywai y reinicia la app en
-modo servidor. Con una versión anterior que no tenga el botón: cierra kywai, borra `client.json` de su carpeta de datos
-(en Windows, `%APPDATA%\AI Cowork`; en el Mac, `~/Library/Application Support/AI Cowork`; no toques la carpeta
-`workspace`) y ábrelo otra vez.
-
-**Cambiar de modo cuando quieras.** En ⚙ → Ajustes → Conexión → Este equipo está **«Cómo se usa este equipo»** con el botón
-**Cambiar…**, tanto en el servidor como en el cliente (también en kywai Cloud). Pide confirmación, reinicia kywai y
-vuelve a enseñar la primera pantalla: servidor, cliente de otro kywai o kywai Cloud. Los proyectos de este equipo no se
-borran; si era cliente, olvida la conexión (en kywai Cloud, además, el equipo se quita de Mi cuenta → Seguridad). Solo
-sale en la app de escritorio, nunca en el navegador, para que nadie lo cambie desde fuera. Código: `chooseModeAgain()`
-en `src/main/client.ts`: borra `client.json` y deja la marca `elegir-modo` en la carpeta de datos de la app; mientras
-exista, el arranque pregunta aunque el equipo tenga datos de servidor (`startMode()` en `src/main/clientConfig.ts`), y
-se quita al elegir. Sin la marca, un servidor volvía a arrancar como servidor sin preguntar (arreglado el 23 nov 2026). En Órbita no hay modo servidor: **Desvincular este móvil** (Ajustes → Conexión) vuelve a la
-bienvenida, donde se elige otra vez «Conectar con mi ordenador» o «Entrar con kywai cloud» (desde la pantalla de la
-dirección, la flecha atrás también lleva allí).
-
-**Si el servidor ya no reconoce el dispositivo** (la llave caducó tras 90 días sin uso, se revocó o el servidor es
-una versión anterior), el cliente olvida esa llave, que ya no sirve, y se queda solo con la dirección: basta con
-generar un código nuevo en el servidor y escribirlo.
+Desde otro ordenador se entra a tu kywai principal (el que está siempre encendido) con el **navegador**, por Tailscale: la
+misma interfaz, con sus agentes, su chat, sus proyectos y sus archivos. En ⚙ → Ajustes → «Acceso desde otros dispositivos…»
+están el enlace y el código de 6 cifras. El modo «cliente de escritorio» (una app instalada que se conectaba a otro kywai) era de
+la app 1.x y se retiró con ella; la app nueva sí se conecta a tu espacio de kywai Cloud (ver «Usar kywai cloud»).
 
 **Para no confundir un equipo con otro**, la primera fila del menú ⚙ dice dónde estás: **Este equipo es el
 servidor** (cian, con su nombre), **Cliente de escritorio → nombre-del-servidor** (naranja kywai), **kywai Cloud** o **Navegador**, con la
@@ -1117,87 +891,20 @@ proyecto: la carpeta de datos de kywai entera (claves, secretos, sesiones, copia
 menos la de tus proyectos; el `config.json` con el código de acceso, el certificado propio y `~/.kywai-mudanza`
 (`src/main/rutasPrivadas.ts`).
 
-#### Sincronizar carpetas
+#### Usar kywai cloud (tu espacio en la nube desde la app)
 
-En el cliente de escritorio, ⚙ → **«Sincronizar carpetas…»** mantiene una carpeta de este equipo **igual que una del
-servidor**, en los dos sentidos (la sincronización corre en el cliente; el servidor solo sirve y guarda). «Añadir una
-carpeta…» pide primero la del servidor (el explorador de arriba) y luego la de este equipo.
+⚙ → Ajustes → General → Tus datos → **«Usar kywai Cloud en esta app»** convierte la app instalada en una ventana a tu
+espacio, sin IP, sin Tailscale y sin código de 6 cifras:
 
-- **Cada 30 segundos** y unos segundos después de que algo cambie aquí; «Ahora» la fuerza. Los archivos viajan en
-  streaming (sin cargarlos enteros en memoria) y conservan su fecha de modificación.
-- **Cambió solo en un lado**: pasa al otro.
-- **Cambió en los dos lados**: si el contenido es el mismo, no pasa nada; si es distinto se **conservan las dos
-  versiones**: la de este equipo queda como `nombre (conflicto PC-Casa 2026-10-12 15-30).ext`, la del servidor se baja con
-  su nombre, y la copia se sube en la ronda siguiente. Avisa con una notificación y queda en la lista de avisos. Si
-  guardas un archivo mientras baja su versión del servidor, lo tuyo no se pisa.
-- **Borrado en un lado**: se borra en el otro **mandándolo a la papelera** (la de este equipo o la del servidor, nunca
-  borrado del todo) y se avisa. Si en un lado se editó mientras lo borraban en el otro, **gana la edición**.
-- **Protección contra accidentes**: si una ronda fuera a borrar de golpe más de 25 archivos (y más del 30 % de lo
-  sincronizado) se **para sin tocar nada** y pide confirmación («Sí, continuar»): por si una carpeta no se montó o se
-  vació por error. Si falta la carpeta de este equipo, no se borra nada del servidor. Lo que no se pueda **leer** en un
-  lado (sin permiso, un disco que falla) no cuenta como borrado: ahí no se toca nada y sale como problema.
-- **No se sincronizan** `.git`, `node_modules`, `.venv`, `__pycache__`, `.DS_Store`, `Thumbs.db`, `desktop.ini`, `*.part`,
-  `*.tmp` ni `~$*`, ni los enlaces simbólicos. Hasta 200 000 elementos por carpeta.
-- «Pausar», «Reanudar» y «Quitar» (que solo deja de sincronizarla; no borra nada). La lista y su estado se guardan en
-  `sync.json` y `sync-state/` de la carpeta de datos del cliente.
-
-Todo pasa por la API de archivos del servidor, así que respeta la restricción a las carpetas de los proyectos, no toca
-los archivos protegidos y queda en el registro de accesos.
-
-#### Actualizar el cliente
-
-«Buscar actualizaciones…» del menú ⚙ actualiza el **servidor** (y con él la interfaz que ves). La app instalada en el
-cliente, su ventana y su puente con el sistema, se actualiza aparte y **desde tu servidor**, sin GitHub ni ninguna
-cuenta:
-
-- **Publicar** (en el PC donde compilas, con el código de acceso del servidor, el que va tras «?t=» en su enlace):
-
-  ```bash
-  npm run publicar-cliente -- --servidor 100.64.0.1 --codigo <código de acceso>
-  ```
-
-  Compila el instalador de Windows con un número de versión sacado de los commits, lo sube al servidor y lo deja como
-  la versión vigente. Solo el dueño (con el código de acceso) puede publicar: la llave de un cliente no puede.
-- **Firma**: cada versión va firmada con tu clave privada, y el cliente solo instala lo que esa clave firmó (comprueba
-  la firma y la huella del instalador antes de abrirlo). Así, aunque alguien consiguiera el código del servidor y
-  subiera un instalador, ningún cliente lo instalaría. La clave se crea sola la primera vez que publicas, en
-  `~/.ai-cowork/firma-cliente.pem` del PC (otra ruta con `--clave` o `AICW_CLAVE_FIRMA`), y su parte pública se
-  escribe en `src/main/clientReleaseKey.ts`: **súbela con un commit** y **guarda una copia de la privada** (sin ella,
-  los clientes instalados no aceptan versiones nuevas y habría que reinstalarlos a mano). La privada nunca va al
-  repositorio. Un cliente compilado sin clave pública no se actualiza desde el servidor.
-- **Instalar** (en cada cliente): al abrirse y cada 6 horas pregunta si hay una versión más nueva; también desde ⚙ →
-  **«Actualizar este equipo…»** (primero busca; si la hay, un segundo toque la descarga del servidor, la instala y
-  reinicia). El emparejamiento se mantiene. Tras pulsar **«Instalar»** la fila dice qué pasa en el idioma de la
-  interfaz («Descargando la versión…: 45 %», «Instalando…») y, si la descarga falla, el motivo; nunca se queda callada.
-  Un cliente Windows conectado a kywai Cloud se actualiza desde GitHub (el espacio no publica el cliente). En el Mac la
-  descarga se corta si pasa 90 s sin recibir nada (una conexión lenta pero viva sigue) y, si la versión preparada
-  desapareció, se vuelve a bajar al pulsar otra vez. Mientras espera, la interfaz vuelve a pedir la instalación cada
-  ~30 s (así se instala aunque la descarga termine tarde) y, si a los 4 min el porcentaje lleva un rato sin moverse, dice
-  que se cierre kywai del todo y se abra de nuevo (la versión nueva se instala al cerrar).
-
-Hoy es solo para clientes Windows. Un cliente Linux o Mac descargado de la Release se actualiza desde GitHub (ver
-«Descargar la versión lista (GitHub Releases)»); uno compilado en el equipo, con `scripts/actualizar-mac.sh` o `scripts/actualizar-linux.sh`. Un cliente
-instalado antes de este sistema hay que cambiarlo una vez a mano.
-
-
-#### Usar kywai cloud (cliente de tu espacio en la nube)
-
-La primera pantalla tiene una tercera opción, **«Usar kywai cloud»** (también en la pantalla de conectar). Sirve para
-usar tu espacio de kywai Cloud desde la app instalada, sin IP, sin Tailscale y sin código de 6 cifras:
-
-1. Al pulsarla, la app pide un código a Mi cuenta (`cuenta.kywai.app`) y abre tu navegador en
+1. Al pulsarlo, la app pide un código a Mi cuenta (`cuenta.kywai.app`) y abre tu navegador en
    `cuenta.kywai.app/conectar?c=XXXX-XXXX`. La app enseña el mismo código para que compruebes que coinciden.
 2. Inicias sesión en Mi cuenta (la contraseña nunca se escribe en la app) y pulsas «Conectar este equipo».
-3. La app recibe un pase de un solo uso para tu espacio, lo cambia por su propia llave de dispositivo y abre kywai.
+3. La app recibe la dirección de tu espacio y lo abre. El motor de tu equipo sigue encendido para poder volver.
 
-La llave se guarda cifrada como la de cualquier cliente, aparece en Mi cuenta → Seguridad («Equipos y móviles
-conectados») y se desconecta desde allí. Como en la nube Caddy no deja pasar cookies, la app manda la llave en la
-cabecera `Authorization` solo a la dirección de su espacio (`<id>.nube.kywai.app`; cualquier otra dirección que diera
-el portal se rechaza). «Olvidar este dispositivo» también lo quita del espacio. Si el espacio ya no reconoce el
-equipo, la app vuelve a la pantalla de kywai Cloud. En modo nube el cliente se actualiza desde GitHub Releases, también
-en Windows (el espacio no publica instaladores). Código: `startCloud()` y `finishCloud()` en `src/main/client.ts`,
-`cloudSpaceOrigin()` en `src/main/clientConfig.ts`; la parte del portal y del espacio está en el repositorio de kywai
-Cloud.
+La dirección solo se acepta si es `https://<id>.nube.kywai.app`; cualquier otra que diera el portal se rechaza. El
+equipo aparece en Mi cuenta → Seguridad y se desconecta desde allí. Código: `src/main/nubeCliente.ts`,
+`cloudSpaceOrigin()` en `src/main/clientConfig.ts` y la ventana en `src-tauri/src/lib.rs`; la parte del portal está en
+`nube/portal`.
 
 **En Órbita** la bienvenida tiene el botón **«Entrar con kywai cloud»** y funciona igual: abre el navegador en Mi cuenta,
 enseña el código para compararlo y, cuando lo confirmas, empareja el móvil con su propia llave (la misma pantalla de
@@ -1242,7 +949,7 @@ medias sigue solo al volver y la página se recarga sola. Lo mismo está en ⚙ 
 
 **Un solo aviso y un solo reinicio** (1.126.1, Yil 30 nov: «sale un cartel de Windows, la app se cierra y abre varias veces y a
 veces dice que está lista la de escritorio pero no la de la nube»). El cuadro nativo de Windows «La versión … está lista»
-(`updater.ts`) y el de «Hay una versión nueva para este equipo» (`client.ts`) ya no existen, ni las notificaciones de
+y el de «Hay una versión nueva para este equipo» ya no existen, ni las notificaciones de
 sistema al bajar: el único aviso es la tarjeta de dentro de la app (`UpdateToast`, antes `CloudUpdateToast`), que según
 el caso (`updateNotice` en `updateEquipo.ts`) ofrece «Actualizar ahora» (nube; en el cliente solo cuando el espacio y
 este equipo tienen lista la misma versión), o «Reiniciar y actualizar» (solo este equipo o la app con su propio motor).
@@ -1314,8 +1021,8 @@ Las peticiones que estaban a medias siguen solas como siempre (`resumeAfterResta
 kywai puede arrancar **sin abrir ninguna ventana**, solo como servidor: para un equipo sin monitor o para un
 contenedor en la nube. Todo se usa desde fuera (navegador, cliente de escritorio u Órbita) por el acceso web de siempre.
 
-- **Cómo se activa:** con la variable `KYWAI_HEADLESS=1` o el argumento `--headless`. En Linux Electron sigue
-  necesitando una pantalla, aunque sea virtual: `xvfb-run -a electron --no-sandbox .` (o el ejecutable instalado).
+- **Cómo se activa:** con la variable `KYWAI_HEADLESS=1` o el argumento `--headless`: `node out/nucleo/index.js --headless`
+  (o `npm start`). No necesita pantalla, ni real ni virtual.
 - **Qué cambia:** no se crea la ventana ni se pregunta «servidor o cliente» (siempre es servidor); el **acceso web se
   enciende solo** en cada arranque, porque es la única forma de entrar; cerrar las ventanas ocultas de paso (capturas)
   no apaga la app; un fallo al arrancar va al registro y el proceso termina con error, sin aviso que nadie podría
@@ -1329,7 +1036,7 @@ contenedor en la nube. Todo se usa desde fuera (navegador, cliente de escritorio
   llegue el proxy de fuera. Sigue pidiendo el código de acceso o la llave de un dispositivo emparejado en todas.
   No uses `0.0.0.0` en un equipo conectado directamente a internet sin un proxy con HTTPS delante.
 
-Código: `src/main/headless.ts` (se prueba solo, sin Electron), `startHeadless()` en `src/main/index.ts` y
+Código: `src/main/headless.ts` (se prueba solo), `abrirAcceso()` en `src/main/index.ts` y
 `setExtraBind()` en `src/main/webServer.ts`.
 
 **Lo resuelve el equipo, no tú** (1.433.0): si pides algo («conéctame con AWS», «pon esto en marcha») y falta un programa o
@@ -1483,7 +1190,7 @@ tenía al segundo y medio. Idea de Handy (cjpais/Handy, MIT), hecha de cero (`sr
 - **Pegar solo** pulsa ⌘V/Ctrl+V en la aplicación de delante: en el Mac con `osascript` (la primera vez pide permiso
   de **Accesibilidad** para kywai en Ajustes del Sistema → Privacidad y seguridad), en Windows con PowerShell y en
   Linux con `xdotool` (X11) o `wtype` (Wayland). Si no puede, deja el texto copiado y un aviso dice que lo pegues tú.
-- **Otro atajo:** `KYWAI_DICTADO_ATAJO` con el formato de Electron (p. ej. `CommandOrControl+Shift+D`);
+- **Otro atajo:** `KYWAI_DICTADO_ATAJO` (p. ej. `CommandOrControl+Shift+D`);
   `KYWAI_DICTADO_ATAJO=off` lo apaga. Si otra aplicación ya usa el atajo, kywai no lo coge (lo dice en el registro).
 - Si no se oye nada, la nota es muy corta o falta el permiso del micrófono, un aviso lo explica y no se pega nada.
 
@@ -1658,10 +1365,10 @@ escucha»** tiene dos opciones; se recuerda en cada dispositivo:
   estado dice «En pausa: mantén F8 para hablar (no gasta minutos)». Ese rato no cuenta en los minutos de kywai Cloud.
   Al pulsar la tecla vuelve sola en un momento con la misma conversación; lo que dices mientras se abre se guarda
   (hasta unos 6 segundos) y le llega igual. Si llega un aviso del equipo, también vuelve para contártelo.
-- **Con kywai en segundo plano** (solo la app de escritorio, también en modo cliente y con kywai Cloud): con
+- **Con kywai en segundo plano** (solo la app de escritorio, también con kywai Cloud): con
   «También con kywai en segundo plano» encendido, la tecla funciona aunque estés en otra aplicación, solo mientras dura
-  la llamada. Para ver cuándo sueltas la tecla fuera de kywai se usa **uiohook-napi** (MIT); el motor solo avisa de esa
-  tecla y de ninguna otra, y la pieza se para al colgar. En el Mac pide el permiso de **Accesibilidad** (el mismo que el
+  la llamada. La tecla la vigila la ventana de Tauri (`src-tauri/src/atajos.rs`), solo esa y ninguna otra,
+  y deja de hacerlo al colgar. En el Mac pide el permiso de **Accesibilidad** (el mismo que el
   dictado para pegar; macOS lo pregunta la primera vez). Si no puede (sin ese permiso, Linux con Wayland o la pieza no
   carga), fuera de kywai la tecla hace de **interruptor**: una pulsación abre el micro y la siguiente envía, y Ajustes
   lo dice durante la llamada. Con kywai delante, siempre se mantiene. Si otra aplicación ya tiene la tecla, Ajustes
@@ -1675,7 +1382,7 @@ Por dentro: con pulsar para hablar el setup lleva `realtimeInputConfig.automatic
 y soltar, se mandan `activityStart` y `activityEnd` (`liveSetup` con `pushToTalk` en `src/shared/liveVoice.ts`; la
 tecla, en `src/shared/pushToTalk.ts`; la llamada, `pressTalk`/`releaseTalk`/`sleepIfIdle` en
 `src/renderer/src/lib/liveVoice.ts`; Ajustes, `ListenSettings` en `SettingsDialog.tsx`). La tecla fuera de kywai:
-`src/main/pushToTalk.ts` (IPC `ptt:watch` y evento `ptt:key`, en `src/preload/index.ts` y `src/preload/client.ts`). En
+`src-tauri/src/atajos.rs`. En
 Órbita: `press`/`release`/`changePushToTalk` en `LiveVoice.kt`, `LiveListenRow` en `LiveVoiceUi.kt` y la preferencia
 `livePushToTalk`. Los proveedores que vengan después (OpenAI Realtime, Groq) usarán el mismo ajuste.
 
@@ -1855,6 +1562,14 @@ no usan red ni modelo, y no hay índice aparte: se busca en los propios archivos
 el Agente kywai (una respuesta por charla); sin red o sin créditos guarda las frases en las que cuentas algo tuyo. Durante la charla,
 `repasoDeNia` manda a la voz propia hasta 5 líneas por turno (`pocketMemoria`) y `servidor_pipecat.py` las pone delante de lo que lee el
 modelo; con Gemini de respaldo no se mandan. Es de Nia: el orquestador de kywai tiene su propia memoria por proyecto.
+
+**Cómo es Nia (1.487.0).** Su personalidad es un texto que cada persona puede cambiar en Ajustes → General → «Personaliza a Nia» →
+«Cómo es Nia», y vuelve a la de siempre con un botón. El cambio vale desde la siguiente charla. Sus hábitos (entender antes de actuar,
+preparar la decisión, pedir un «sí» antes de enviar o gastar, no adular) van siempre, también con una personalidad propia. Cuando
+reconoce una voz saluda a esa persona por su nombre, y no trata a otra como a la dueña de la cuenta. Si la charla lleva rato abierta, le
+llega la hora de ahora. Código: `src/shared/personalidadNia.ts` (la de siempre y los hábitos), `personalidad.md` en la carpeta `nia/`, y
+`VOICES_NOTE` en `asistenteConversacion.ts`. Las muletillas de espera («A ver…») las pone la voz y siguen igual. Es solo de Nia, no del
+orquestador.
 
 **Quién pasa al Pocket (1.418.0, Nia 31).** En Ajustes → General → «Personaliza a Nia» eliges qué avisos llegan a kywai Pocket:
 **Avisar ya** (suena una vez, enciende la pantalla y se ve entero), **Para luego** (se cuenta en «N para luego») o **No enseñar**.
@@ -4197,7 +3912,7 @@ imágenes y sus vídeos; cada opción dice si es gratis o cuántos créditos cue
   - **Mis modelos locales**: Draw Things o ComfyUI en tu equipo, gratis. En la nube, los del equipo conectado con
     «Prestar los modelos de este equipo»: **Windows, Linux o Mac**. Por el puente (`deviceBridge.ts`) la nube solo
     manda el texto y el formato (`POST /kywai/imagen`, motor `comfyui`); el equipo dibuja con su propio flujo y el
-    modelo elegido allí (`comfyLend` en `client.ts`) y devuelve la imagen. Nunca viaja un flujo de ComfyUI desde la
+    modelo elegido allí (`comfyLend`, en el puente del equipo) y devuelve la imagen. Nunca viaja un flujo de ComfyUI desde la
     nube (ComfyUI ejecuta lo que le manden). Draw Things sigue igual (Mac).
   - **Mi ChatGPT**: Codex con tu suscripción de ChatGPT Plus o Pro y su herramienta de imágenes (gpt-image-2), **sin
     clave de API y sin créditos**; gasta tu cuota de Codex (de 3 a 5 veces lo que un mensaje). Hace falta haber
@@ -6128,7 +5843,7 @@ Cuando una página anuncia su buscador (`<meta name="agent:endpoint" …/.well-k
 al final para que el agente lo use. Mismas reglas: solo webs públicas. Código: `searchSite` y `hasAgentSearch` en
 `src/main/cleanPage.ts` (+ test).
 
-Ojo al empaquetar: `defuddle` va en devDependencies y electron-vite lo mete dentro de `out/main`, pero turndown (que
+Ojo al empaquetar: `defuddle` va en devDependencies y vite lo mete dentro de `out/nucleo`, pero turndown (que
 usa por dentro) hace `require("@mixmark-io/domino")` en tiempo de ejecución. Por eso `@mixmark-io/domino` está en
 `dependencies`: la app instalada y la imagen de la nube (`npm ci --omit=dev`) solo llevan esas, y sin él la app se cae
 al arrancar (22 nov: seis despliegues de la nube se pararon solos por esto). Cualquier dependencia nueva del proceso
@@ -6267,44 +5982,17 @@ Sirve para lo que una API no da: por ejemplo, documentar los pasos de un workflo
   va a ellos ni en el plan ni en los relevos (`needsKywaiBrowser`, `hasKywaiBrowser`), y si aun así les llega
   responden «BLOQUEADA:» para que otro la haga.
 - **Desde el cliente de escritorio, la web, Órbita u otro equipo:** el navegador vive en el equipo donde trabajan los
-  agentes (el servidor) y se ve **en vídeo en directo, como AnyDesk**. Una ventana oculta de kywai graba la pestaña
-  con la captura de pestaña de Chromium (`setDisplayMediaRequestHandler` solo se la da a ella) y la vista prueba a la
-  vez dos caminos; se queda con el mejor que conecte:
-  1. **Vídeo directo (WebRTC)** (`src/main/browserStream.ts`): de equipo a equipo por Tailscale o la red de casa, o
-     por el **servidor de paso de Cloudflare** (TURN, `src/main/browserTurn.ts`) cuando no hay camino directo, como
-     en kywai Cloud. Ratón y teclado vuelven por un canal de datos del mismo enlace. Las direcciones se reúnen como
-     mucho 1,5 s por lado, se prefiere H.264 (el chip de vídeo del Mac lo codifica casi gratis), hasta 30 fps y
-     8 Mbps, con poca red baja un poco la nitidez antes que ir a saltos (`balanced`) y la vista no guarda colchón de
-     reproducción (`jitterBufferTarget = 0`). Sin servidor de paso, WebRTC no usa servidores de fuera (sin STUN ni
-     TURN; para eso kywai arranca con `WebRtcHideLocalIpsWithMdns` apagado, y las webs del navegador siguen sin ver
-     las IP locales con `setWebRTCIPHandlingPolicy`).
-  2. **Vídeo por WebSocket** (`/api/browser-video`, `src/main/browserSocket.ts`; vista en
-     `src/renderer/src/lib/browserVideo.ts`): la misma captura se codifica con WebCodecs en H.264 (o VP8 si no hay)
-     y va por el mismo HTTPS que la interfaz, así que llega a todas partes (Caddy en la nube, túneles, Órbita). Solo
-     se manda lo que cambia: una página quieta no gasta nada. Un fotograma de una página con texto pesa unos 5 KB,
-     frente a unos 250 KB de una imagen JPEG. A una vista lenta (más de 768 KB por salir) se le saltan fotogramas
-     hasta que se vacía y entonces recibe uno completo; ratón, teclado, tamaño de la vista y el «ping» del medidor
-     van por el mismo socket. Necesita el mismo acceso que `/api/call` (código de acceso o cliente emparejado).
-  3. **Imágenes** (reserva, si la vista no sabe decodificar vídeo o el servidor no sabe codificarlo): cada petición
-     espera (hasta 1 s) a que pase algo (un fotograma nuevo, un clic, la rueda o una carga, tras los que se mira cada
-     ~90 ms durante 1,5 s), hace una captura y solo la manda si cambió; ratón y teclado van entonces en una sola cola
-     y por lotes.
+  agentes (el servidor) y se ve **con imágenes**: cada petición espera (hasta 1 s) a que pase algo (un clic, la rueda o una
+  carga, tras los que se mira cada ~90 ms durante 1,5 s), hace una captura y solo la manda si cambió; ratón y teclado van
+  en una sola cola y por lotes. El vídeo en directo (WebRTC y WebSocket) era de la app 1.x y se retiró con ella.
 
   La vista manda su tamaño cada 3 s: si nadie mira la pestaña en el servidor, la página se maqueta a ese tamaño. Al
   girar la rueda, la imagen se mueve ya en tu pantalla (hasta 160 px) y vuelve a su sitio cuando llega la página
-  desplazada de verdad. Abajo a la derecha, un **medidor** dice el camino («Vídeo directo», «Vídeo» o «Imágenes»,
-  este en ámbar), los fotogramas por segundo y la ida y vuelta en ms. En todos los modos se maneja como una web: al
+  desplazada de verdad. Abajo a la derecha, un **medidor** dice los fotogramas por segundo y la ida y vuelta en ms. En todos los modos se maneja como una web: al
   mover el ratón los menús se despliegan y el puntero cambia (mano en enlaces, barra en textos), clic, doble clic,
   clic derecho, arrastrar, rueda (también horizontal con Mayús), teclado, atajos con Ctrl/Alt/Cmd y pegar desde tu
   portapapeles. Al hacer clic sale un círculo donde pulsaste y una raya arriba mientras la página carga. Copiar y
-  cortar se quedan en el portapapeles del servidor. La ventana de kywai tiene que estar abierta en el servidor
-  (aunque esté detrás de otras).
-- **Servidor de paso (TURN de Cloudflare):** en kywai Cloud el espacio pide las direcciones al portal
-  (`GET /api/turn`, con el mismo secreto que la voz incluida); la clave de Cloudflare (`KYWAI_CF_TURN_ID` y
-  `KYWAI_CF_TURN_TOKEN`) solo está en el portal. En la self host es opcional: con `KYWAI_TURN_KEY_ID` y
-  `KYWAI_TURN_TOKEN` en el entorno, kywai las pide a Cloudflare. Las credenciales duran 4 horas y se renuevan 10
-  minutos antes; las del puerto 53 se descartan. Sin nada de eso, WebRTC solo conecta con camino directo y en la
-  nube manda el vídeo por WebSocket.
+  cortar se quedan en el portapapeles del servidor.
 
 **Varios pasos en una llamada: «navegador_pasos» (29 nov 2026, 1.102.0; idea de Ghost Mode y faster-mac-use, sin su
 código).** Los agentes pueden pedir hasta 10 pasos seguidos (`ir`, `clic`, `escribir`, `tecla`, `desplazar`, `atras`) en
@@ -6315,21 +6003,15 @@ página o el cambio es casi todo, la página nueva. Gasta muchos menos tokens qu
 responder (solo lectura) no la tiene. Código: `browserSteps` y `pageDiff` en `src/main/coworkMcp.ts`.
 
 **Cómo está hecho** (`src/main/browser.ts`, `src/shared/browser.ts`, `src/renderer/src/ui/pane/BrowserPane.tsx`):
-es una `WebContentsView` pegada a la ventana principal que la interfaz coloca encima de su hueco (`browserShow`). Si
-algo de la interfaz se pone encima (un diálogo, un menú, la vista previa), se aparta y en su sitio queda una captura.
-Cuando no se ve, se deja en la esquina de abajo a la derecha con 1 píxel dentro de la ventana: comprobado con
-Electron 44, oculta (`setVisible(false)`), en una ventana oculta o del todo fuera, Chromium no la maqueta o no da
-capturas de una página nueva. Se presenta como Chrome (sin «Electron» en el agente de usuario) para que Google y otros
-dejen iniciar sesión; las ventanitas de «Entrar con Google» se abren aparte en la misma sesión. Los scripts de lectura
-van en un mundo aislado en la página principal; los clics son de ratón de verdad (`sendInputEvent`) en la página y
-simulados dentro de marcos. Los permisos usan `askPermission` con la clave `Navegador:<sitio>`.
+es el Edge o Chrome del equipo (en kywai Cloud, el Chromium de la imagen) manejado con playwright-core, sin ventana y con un
+perfil propio (`<datos>/navegador`), aparte del tuyo. La interfaz pide sus imágenes (`browserFrame`) y le manda ratón y teclado
+(`browserRemoteInput`). Las ventanitas de «Entrar con Google» pasan a ser la pestaña hasta que se cierran. Los permisos usan `askPermission` con la clave `Navegador:<sitio>`.
 
 **Modo diseño** (17 dic 2026, idea del Design Mode de Orca): el botón del puntero con clic de la barra del navegador.
 Lo pulsas, pasas el ratón por la página (se marca el elemento de debajo) y al hacer clic **la página no recibe el clic**:
 el elemento se pega en el cuadro del chat con la web, un selector CSS, su tamaño, sus estilos principales y su HTML
 (hasta 3000 caracteres), para pedir al equipo «haz este botón como…». Esc lo cancela y a los 2 minutos se cancela
-solo. Los campos de contraseña y tarjeta salen sin valor. Script `PICK_SCRIPT` en `src/main/browser.ts` (también lo usa
-`browserNode.ts` en kywai 2.0), método `browserPickElement`; el texto lo arma `src/renderer/src/lib/designPick.ts`.
+solo. Los campos de contraseña y tarjeta salen sin valor. Script `PICK_SCRIPT` en `src/main/navegadorGuiones.ts`, método `browserPickElement`; el texto lo arma `src/renderer/src/lib/designPick.ts`.
 
 ### Extensión de kywai para el navegador: tu Chrome o Edge para los agentes (1.155.0)
 
@@ -6449,7 +6131,7 @@ reales del paquete y que la versión de `package.json` coincide con `WEBAPI_PACK
 (Decidido por el dueño el 26 nov 2026: «'Mis webs' con Chromium en la nube».) En el mismo panel, la persona pega la
 dirección de una página pública con `{algo}` donde cambia (por ejemplo `https://lobste.rs/domains/{dominio}`) y tres
 ejemplos distintos de verdad para cada `{algo}` (máximo dos). Detrás va `api-anything learn` (`src/main/webApi.ts`,
-`webApiLearnStart`), en un proceso aparte: el propio kywai hace de Node (`ELECTRON_RUN_AS_NODE`) y API Anything abre el
+`webApiLearnStart`), en un proceso aparte: con el Node del núcleo y API Anything abre el
 Chromium del espacio (`KYWAI_CHROMIUM`, que pone la imagen de kywai-cloud) con `--no-sandbox`, carga la página con los
 ejemplos, ve qué petición trae los datos y guarda la lectura en `api-anything/sites/mia-<servidor>.json`. Tarda unos
 segundos (hasta 2 minutos como mucho) y va en segundo plano: la interfaz pregunta cada 2 s (`webApiStatus().aprendiendo`
@@ -6749,7 +6431,7 @@ ventana estrecha o móvil, pasa a la pestaña **Espacio**. Si ocultas el panel c
   ni dos personas por internet.** Código: `lib/micClean.ts` (micrófono, modelo y ajuste guardado en
   `aicowork.llamada.limpieza-de-ruido`), `lib/micDsp.ts` (puerta y relevo de tramos, con pruebas) y el uso en
   `lib/friendCall.ts`. Usa `ScriptProcessor` y no AudioWorklet (en el archivo local de la app de escritorio un worklet no
-  carga) y la página permite WebAssembly con `'wasm-unsafe-eval'` en `index.html`; los tres Vite (`electron.vite.config.ts`,
+  carga) y la página permite WebAssembly con `'wasm-unsafe-eval'` en `index.html`; los tres Vite (`src/compilar/interfaz.config.ts`,
   `vite.web.config.ts`, `vitest.config.ts`) llevan `assetsInclude: ['**/*.wasm']` para meter el modelo en el paquete.
 - **Chats grupales** (desde la 1.55.0): en la pestaña **Chats**, el botón **«Nuevo grupo»** pide un nombre (hasta 40
   caracteres) y los amigos que entran (hasta **20 personas contigo**, solo **amigos tuyos**). Quien lo crea es el
@@ -6995,7 +6677,7 @@ trabajar juntos con tus amigos en tiempo real. Solo sale con kywai Cloud.
   lienzo: `node scripts/colab-web.mjs` y subir `nube/portal/static/colab/` en el mismo PR (el portal no
   compila nada, solo sirve esos archivos). En el portal, `/api/pizarras` y la lectura `GET /api/amigos` aceptan la sesión
   (cambios solo con `Origin` de la propia página); el resto de `/api/amigos` sigue pidiendo el secreto del espacio.
-- **App de PC «kywai Colab»** (`colab-app/`, ver su LEEME): una ventana de Electron que solo abre la página de arriba, con
+- **App de PC «kywai Colab»** (`colab-app/`, ver su LEEME): una ventana de Tauri que solo abre la página de arriba, con
   la sesión guardada en el equipo y una pantalla de «Reintentar» sin conexión. Mismo código y mismas pizarras que la web.
   Todavía sin instaladores publicados (falta decidir dónde y la firma).
 - **En vivo**: los cursores y avatares de los demás van en directo y arriba a la derecha sale **En vivo**
@@ -7153,7 +6835,7 @@ de antes) o una dirección pública tal cual. **Desde la 1.106.2 (30 nov 2026, Y
 OmniRoute del PC, solo al del espacio**: se quitó «Prefiero usar el OmniRoute de mi PC» y el relevo al PC (20129) ya no se
 usa con Hermes. En tu equipo (sin nube) no cambia nada.
 
-**Cómo funciona por dentro.** `src/main/mudanza.ts` (sin Electron, lo usan los dos lados): junta lo que se lleva, lo
+**Cómo funciona por dentro.** `src/main/mudanza.ts` (lo usan los dos lados): junta lo que se lleva, lo
 escribe como un paquete de registros `[cabecera][bytes][SHA-256]` y lo parte en trozos de 16 MB cifrados con
 AES-256-GCM. La clave es de un solo uso: la da el espacio al empezar y solo vive en su memoria. Las claves de este equipo
 se descifran solo en memoria y viajan dentro del paquete cifrado; el espacio las vuelve a cifrar con su llave antes de
@@ -7618,7 +7300,7 @@ del servidor se eligen archivo y carpeta con las ventanas del sistema. Desde cua
   carga copias de esa carpeta, nunca una ruta cualquiera que llegue de fuera.
 - En kywai Cloud, al cargar, kywai se vuelve a abrir en el mismo contenedor (código 75) y la copia se coloca al
   arrancar; las carpetas de trabajo nuevas van a `~/proyectos`.
-Código: `src/main/copiaLocal.ts` (formato, sin Electron, con pruebas), `src/main/copiaLocalApp.ts` (ventanas de
+Código: `src/main/copiaLocal.ts` (formato, con pruebas), `src/main/copiaLocalApp.ts` (ventanas de
 guardar/abrir y reinicio) y `src/renderer/src/ui/settings/BackupDialog.tsx`. La colocación reutiliza la del paso a la
 nube (`MoveReceiver.begin/ready/placePending` en `mudanzaNube.ts`).
 
@@ -7768,7 +7450,7 @@ kywai: la habilidad **no instala nada sola**: dice cuándo sirve (cálculo en po
 bases de datos, algoritmos malos, interfaces que repintan), pide el sí de la persona antes de instalar, fija la versión,
 trabaja en una copia o rama aparte, no activa ningún port que no pasó `verify`, avisa de que las llamadas grabadas pueden
 llevar datos reales de la persona (quedan en `.fast/`, que no se sube) y exige contar el resultado con números reales de
-`bench`. No toca el código de kywai ni lo mete dentro de la app: kywai es Electron y lo lento medido en el chat son
+`bench`. No toca el código de kywai ni lo mete dentro de la app: la interfaz es web y lo lento medido en el chat son
 repintados de la interfaz, que esto no arregla. Órbita (Android) e iOS no llevan habilidades: no aplica. Prueba:
 `src/main/builtinSkills.test.ts`. **La orden «/acelerar» (1.114.0, 30 nov 2026):** la misma idea sin tener que pedírsela
 al agente con palabras. «/acelerar <orden con la que ejecutas el programa, carpeta o función lenta>» (también «/acelera»,
@@ -7987,7 +7669,7 @@ un manifiesto `kywai-mod.json` y puede traer órdenes, hooks, paneles, temas, so
   código»**, que enseña cómo empieza; el permiso es para ese código tal cual (si cambia una letra, se pierde). Recibe
   `window.kywai`: `on(evento => …)` (cada evento del motor; devuelve cómo dejar de escuchar), `api` (todas las
   funciones de la app), `sonar(aviso)`, `decir(texto)` y `estilo(css)`. Se sirve en `/api/mod-script/<nombre>.js` (con
-  el mismo acceso que la app), así que corre en kywai 2.0 y la web, no en la app antigua de Electron. Apagarlo o
+  el mismo acceso que la app), así que corre en kywai 2.0 y la web. Apagarlo o
   quitarle el permiso recarga la interfaz para quitarlo de verdad. Hasta 500 KB. Ejemplo: `docs/mods/contador-mensajes`.
 
 **Pedírselo a kywai** (1.256.0): `/extension <frase>` o con palabras, «créame un mod para que cuando me llegue un
@@ -8255,7 +7937,7 @@ Si el equipo no está, falla o su app es de antes, se monta en la nube como siem
    aparecen), los une con fundidos, les pone un **grano de película** muy suave (`GRAIN`, `noise=alls=3`: más fuerte
    multiplica el peso del vídeo por diez) y música. Se entrega en `videos/<título>-demo.mp4` (o `-demo-vertical.mp4`).
 
-Hace falta la app de escritorio (las fotos las hace Electron). Idea de las fichas de planos de
+Hace falta Edge o Chrome en el equipo (las fotos las hace ese navegador). Idea de las fichas de planos de
 [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0) y del acabado de
 [claude-remotion-skill](https://github.com/haidrrrry/claude-remotion-skill) (MIT: grano, rótulos con movimiento),
 reimplementadas sin Remotion (su licencia obliga a pagar a las empresas de más de 3 personas). El foco es un PNG
@@ -8648,6 +8330,12 @@ factura», el rol cambiado en el navegador, la lista de antes de publicar y el p
   proyecto en este equipo). Nunca se lanza solo, sale como mucho una vez cada 6 horas por proyecto y no sale en las
   rutinas ni al terminar una propia auditoría.
   Un documento (Word, PDF, diapositivas) que habla de pagos o bases de datos no lo ofrece (1.420.0).
+- **«Crear pruebas» al terminar** (27 dic 2026). Si una petición termina bien, cambió código (20 líneas nuevas o más) y no
+  tocó ninguna prueba, en un proyecto que ya tiene pruebas, el chat ofrece **«Crear pruebas»** para esos archivos y
+  **«Ahora no»** (deja de ofrecerlo en ese proyecto en este equipo). Sale un solo botón: si toca «Revisar seguridad», va ese.
+  Se decide mirando los archivos cambiados, sin gastar cuota; el equipo solo trabaja si lo pulsas. Como mucho una vez cada
+  6 horas por proyecto; no sale en rutinas, si tu petición ya hablaba de pruebas, ni con solo estilos, páginas o
+  configuración. Para desarrolladores: `src/shared/faltanPruebas.ts` y `maybeOfferTests` en `orchestrator.ts`.
 
 **Prueba de kywai y kywai Cloud contra esa lista (1.26.3, 24 nov 2026).** Se revisó el código ataque por ataque. Lo que
 estaba abierto y se cerró: en la nube, la charla de la voz gratis (`/api/voz/gratis/hablar`) no contaba el uso (ahora
@@ -8745,7 +8433,7 @@ de los agentes (aunque esté detrás de otras), como para todo el navegador de k
 **«/manual yo [dirección]»** (o «graba lo que hago», «/manual lo hago yo»; 1.375.1, idea de Mimik, MIT, sin copiar
 código): lo haces **tú** en la pestaña «Navegador» y kywai solo graba (`src/main/manualYo.ts`). Cada clic tuyo es un
 paso con la captura de **justo antes** (recuadro en lo que pulsas): los dos navegadores avisan de tus clics antes de
-que lleguen a la página (`src/main/tapUsuario.ts`; en kywai 2.0 por `browserRemoteInput`, en Electron también con
+que lleguen a la página (`src/main/tapUsuario.ts`; por `browserRemoteInput`; en la app 1.x también con
 `before-mouse-event`). Si después escribes en ese campo, el paso pasa a «Escribe … en …» (contraseñas y tarjetas como
 ••••) y las teclas Intro/Tab se apuntan. Abrir una dirección con la barra también es un paso. Lo que escribas en el chat
 mientras grabas se añade como explicación del último paso (como narrarlo). Ningún agente trabaja.
@@ -9785,12 +9473,8 @@ nube se la pasaba a Codex, que iba al mismo equipo y fallaba igual (el dueño, 2
   solo recibía el nombre del equipo si podía hacerlo) y el dueño buscó el fallo en la conexión. Ahora `checkVideoChoice`
   devuelve también `connected` (el equipo conectado aunque no pueda) y `filmsMissing`, y dice «MacBook-Pro está
   conectado, pero no puede hacer este vídeo tal cual:» con lo que le falta.
-- **Instalar el director con un clic**: si lo que falta es el agente y el selector se ve en la app de escritorio de ESE
-  equipo (`coworkClient.info().device` igual al equipo conectado), salen **«Instalar Claude Code»** e **«Instalar
-  Codex»**. La app pregunta antes con una ventana nativa (Instalar o Cancelar; IPC `client:installFilmDirector` en
-  `src/main/client.ts`), lo instala con el instalador oficial (`installTool`), abre la ventana para iniciar sesión
-  (`openLogin`) y avisa a la nube (`forgetDeviceStudio` + `nudge`); el selector vuelve a mirar a los 4 s. En el
-  navegador u otro equipo no hay botón: el aviso dice qué instalar.
+- **Si falta el agente**, el aviso dice qué instalar (Claude Code o Codex) en ese equipo. El botón que lo instalaba desde
+  el selector era de la app 1.x y se retiró con ella.
 
 **Antes de empezar: ¿se puede hacer aquí?** (21 nov 2026, `src/shared/videoPreflight.ts`). Un sketch con los robots se
 quedó casi 4 horas «trabajando» en la nube: el estilo de película se quitaba sin avisar, los robots pasaban al plató 3D y
@@ -11777,19 +11461,21 @@ buscar y pone delante lo que sale bien en las dos:
   cobramos» encuentra «cobrar»), y las palabras raras pesan más (`src/shared/rankHistory.ts`).
 - **Por significado**: «error al iniciar sesión» encuentra «el login con Google falla en Safari». Funciona en el equipo
   que hace de motor, sin enviar nada fuera, con **multilingual-e5-small** (MIT) en formato ONNX de 8 bits, en un proceso
-  de Python con `uv` que se queda cargado 10 minutos.
+  de Python con `uv` que se queda cargado 10 minutos (unos 250 a 300 MB de memoria). Calcula varios textos a la vez, con
+  un hilo cada uno: juntarlos en una sola pasada del modelo es más lento y mueve los vectores (medido el 27 dic 2026).
 
 Los mensajes largos se miran enteros, por trozos de 700 letras, y se enseña el trozo que más se parece. La primera vez
 baja el modelo (~135 MB) y el buscador dice «Preparando la búsqueda por significado…» y vuelve a buscar solo cada 6 s;
 si no arranca, lo dice y siguen saliendo los parecidos por palabras. Cada trozo se convierte una sola vez en un vector
-de 384 bytes que se guarda en `<carpeta de trabajo>/indice-semantico/`; lo nuevo se añade al buscar y lo que falta se
+de 384 bytes que se guarda en `<carpeta de trabajo>/indice-semantico/`, en un solo archivo compacto
+(`src/main/vectorStore.ts`; el `.jsonl` de antes se convierte solo); lo nuevo se añade al buscar y lo que falta se
 prepara por detrás («buscado en N de M mensajes»). `KYWAI_SEMANTIC=0` apaga la parte del significado. Con menos de 4 GB de memoria no se usa (los espacios de kywai cloud tienen 2 GB; kywai lee el límite del contenedor,
 `src/main/usableMemory.ts`), salvo con `KYWAI_SEMANTIC=1`.
 **Los agentes también buscan ahí**: con la herramienta `buscar_chats` miran los chats anteriores, las tareas y la memoria
 de su proyecto (nunca de otro) cuando te refieres a algo de antes. Las claves que haya en un chat les llegan tapadas.
 Código: `src/main/semanticSearch.ts`, `src/shared/semantic.ts` y `historyDocuments` en `conversations.ts`; la prueba
-con el modelo de verdad: `KYWAI_TEST_SEMANTIC=1 npx vitest run src/main/semanticSearch.test.ts`. Para comparar modelos con preguntas de prueba:
-`scripts/prueba-busqueda/`.
+con el modelo de verdad: `KYWAI_TEST_SEMANTIC=1 npx vitest run src/main/semanticSearch.test.ts`. Para comparar modelos con preguntas de prueba, o
+medir velocidad y memoria (`velocidad.mjs`): `scripts/prueba-busqueda/`.
 
 ### Título automático de los chats
 
@@ -12528,7 +12214,7 @@ Por debajo: el panel lee el archivo con `readArtifact` (con `{ text: true }` par
 lo muestra por `cowork://file/…` en el escritorio o por `/api/file/…` en el cliente y el navegador. `/api/file/…`
 admite peticiones por partes (para adelantar vídeos) y sirve los PDF sin el `sandbox` que se pone a lo demás (el
 visor de PDF del navegador no abre dentro de uno). «Descargar» usa `downloadFile` (diálogo de guardar en el
-escritorio; enlace de descarga en la web). La ventana de Electron tiene activado el visor de PDF (`plugins`).
+escritorio; enlace de descarga en la web). 
 Los visores de documentos (`src/renderer/src/ui/preview/viewers/`) leen el archivo entero por esa misma dirección
 (hasta 80 MB; más grande, «Abrir con…») y se cargan la primera vez que hacen falta, para no hacer más lenta la app.
 Como los PDF y las imágenes, no pasan por el tapado de secretos (este solo se aplica a lo que se lee como texto).
@@ -12570,32 +12256,9 @@ Para desarrolladores: la lista está en `src/renderer/src/ui/left/rutinasListas.
 <!-- Comodidades -->
 ### Cabecera como barra de título (ventana de escritorio sin franja del sistema)
 
-Desde la 1.100.0 (29 nov 2026, pedido por el dueño: «como en Teams, que no haya una barra aparte arriba») la app de
-escritorio ya no muestra la franja del sistema (el título «kywai» con minimizar, maximizar y cerrar encima de la app): la
-propia cabecera de kywai hace de barra de título. Solo afecta a la ventana principal de escritorio (en modo servidor y en
-modo cliente); el navegador, el móvil, los chats sueltos y la ventanita del vídeo flotante no cambian.
-
-- **Código:** `src/main/windowFrame.ts` (opciones de la ventana, color de los botones, aviso de pantalla completa),
-  `src/preload/index.ts` y `src/preload/client.ts` (mismo bloque «Cabecera = barra de título», no pueden compartir
-  módulos), `src/renderer/src/lib/windowFrame.ts` (color de los símbolos) y el final de `Header.module.css`.
-- **Windows y Linux:** `titleBarStyle: 'hidden'` + `titleBarOverlay`: los botones nativos quedan arriba a la derecha,
-  pequeños (32 px de alto, `FRAME_BAR_HEIGHT`) y con el **fondo transparente** (desde la 1.103.2: antes tenían un fondo
-  propio de otro color y tapaban las pestañas de Video/Imagen/Música). Solo cambia el color de los símbolos, claros u
-  oscuros según el fondo que haya detrás (`keepFrameSymbols`, aviso `frame:symbols`); las pantallas siempre oscuras de
-  Video/Imagen/Música los fijan claros con `forceFrameSymbols`. La cabecera y la barra de arriba de esas pantallas
-  (`Studio.module.css`, `.top`) dejan de hueco a la derecha lo que ocupan los botones (`env(titlebar-area-*)`, con 150 px
-  de reserva) y también arrastran la ventana.
-- **Mac:** los tres botones de color arriba a la izquierda (`trafficLightPosition`) y la cabecera deja 92 px de hueco.
-- **Zonas de arrastre:** el preload pone `data-frame` (`win`, `linux` o `mac`) en `<html>`; con él, toda la cabecera
-  mueve la ventana (`-webkit-app-region: drag`, y doble clic la maximiza) y botones, campos, menús y ventanitas de la
-  cabecera siguen siendo pulsables (`no-drag`). Con una ventana modal abierta (`aria-modal`) la cabecera no arrastra, para
-  que el fondo de la ventana no mueva la app por debajo. En pantalla completa (`data-frame-full`) el hueco se quita.
-- **Interfaz de un servidor anterior (modo cliente):** la app carga la interfaz del servidor o de la nube, que puede ser
-  de una versión sin esto. Si la página no trae `<meta name="kywai-frame">`, el preload le baja el contenido 48 px y
-  le pone una franja arrastrable, para que nunca se quede sin sitio donde mover la ventana. Las pantallas propias del
-  cliente (elegir modo, conectar, sin conexión) llevan la meta y su propia franja.
-- **Pendiente de probar en equipos reales:** Windows 10/11 y Linux (Wayland) con las ventanas ajustadas a los lados de la
-  pantalla y con varios monitores.
+Era de la app 1.x (retirada el 27 dic 2026). La ventana de la app nueva usa la barra de título del sistema. La interfaz
+conserva `src/renderer/src/lib/windowFrame.ts` y las reglas `data-frame` de `Header.module.css` solo para quien aún
+tenga la 1.x instalada y abra con ella un espacio de kywai Cloud; en la app nueva y en el navegador no hacen nada.
 
 ### Ventanas encima de otras ventanas (se adaptan a la ventana)
 
@@ -14296,7 +13959,7 @@ Lo que hace kywai para ir fluido sin que tengas que tocar nada:
   respaldo); en español no carga ninguno. Antes cargaba los cinco (unos 3,6 MB de textos) en cada arranque. El
   archivo de entrada pasó de 6,9 MB a 4 KB (`renderer/src/main.tsx` espera a `loadLangPacks` de `lib/langPack.ts`
   y luego importa `start.tsx`; el proceso principal y las pruebas registran todos con `shared/i18nAll.ts`).
-  Si añades un idioma, ponlo en `LOADERS` de `langPack.ts` en `i18nAll.ts` (pruebas) y en `src/main/i18nMain.ts` + `electron.vite.config.ts` (motor).
+  Si añades un idioma, ponlo en `LOADERS` de `langPack.ts` en `i18nAll.ts` (pruebas) y en `src/main/i18nMain.ts` + `src/compilar/nucleo.config.ts` (motor).
 - **El motor también lee solo tu idioma (1.31.0).** El proceso principal ya no carga los cinco diccionarios al
   arrancar: `src/main/i18nMain.ts` registra un cargador por idioma (`registerDictLoader` de `shared/i18n.ts`) y cada
   uno es un archivo aparte (`out/main/i18n-xx.js`) que se lee la primera vez que se pide ese idioma (los avisos de
@@ -14429,19 +14092,19 @@ Si cambia el enlace, hay que cambiarlo en `DONATE_URL` (`src/renderer/src/ui/hea
 
 ```bash
 npm install
-npm run dev
+npm run build
+npm start
 ```
 
-Se abre la aplicación de escritorio. Si `npm install` avisa de scripts bloqueados (`allow-scripts`), descarga
-Electron a mano una vez con `node node_modules/electron/install.js`.
-
-Otros comandos:
+`npm start` arranca el núcleo sin ventana y deja el código de acceso en `acceso-servidor.txt`, en la carpeta de datos; la
+interfaz se abre en el navegador. Con Rust instalado, `npx tauri dev --config src-tauri/tauri.conf.json` abre la ventana.
 
 | Comando | Qué hace |
 |---|---|
-| `npm run dev` | App de escritorio en modo desarrollo |
-| `npm run build` | Compila la app en `out/` |
-| `npm start` | Ejecuta la versión compilada |
+| `npm run build` | Compila la interfaz (`out/renderer`) y el núcleo (`out/nucleo`) |
+| `npm run build:interfaz` / `npm run build:nucleo` | Solo una de las dos |
+| `npm start` | Arranca el núcleo compilado, sin ventana |
+| `npm run instalador` | Compila el instalador de escritorio de este sistema |
 | `npm run web` | Solo la interfaz en el navegador (http://localhost:5199), siempre en modo Demo |
 | `npm run typecheck` | Comprueba los tipos |
 
@@ -14462,25 +14125,23 @@ está apagado, la prueba espera en cola hasta que vuelva (un PR con la prueba «
 antes en local).
 Tras compilar, las **pruebas de pantalla** (`scripts/e2e/app.e2e.mjs`, Playwright) abren la app como una persona la
 primera vez, en una carpeta de datos vacía y sin agentes reales: comprueban que arranca sin errores en la consola, que
-sale el asistente con los agentes, que «Omitir por ahora» deja la caja del chat lista y que al volver a abrirla no lo
-repite. Después, las **pruebas de pantalla de las vistas** (`scripts/e2e/vistas.e2e.mjs`) abren las vistas del equipo
+sale la bienvenida, que quedarse en este equipo deja la caja del chat lista y los agentes en su sitio, y que al volver a
+abrirla no lo repite. Es la app de verdad: el núcleo compilado, con las mismas variables que le pone la ventana de Tauri, y su
+interfaz en el Chromium de Playwright. La ventana de Tauri en sí (barra de título, bandeja, atajos) no la cubren. Después, las **pruebas de pantalla de las vistas** (`scripts/e2e/vistas.e2e.mjs`) abren las vistas del equipo
 una a una: que el 3D dibuja una escena de verdad (se cuentan los colores del lienzo: uno liso es un 3D en negro), que
 las cinco escenas del 2D cargan todas sus imágenes, que cada agente tiene su personaje animado y la cotorra su cara,
 que con el equipo trabajando (modo demo) cada personaje hace lo que dice su estado, alguien se levanta a llevar un
 encargo y la cotorra deja el reposo, que se puede volver al 3D, que la vista y la escena elegidas se recuerdan aunque
 se salga de kywai justo después de elegirlas (la prueba sale como una persona, con `salir()`, no cortando el proceso)
-y que en un equipo que no puede abrir el 3D sale el 2D con su aviso en vez de la ventana en blanco. Para probar una pantalla de alta densidad en cualquier
-máquina: `KYWAI_E2E_ESCALA=2`.
+y que en un equipo que no puede abrir el 3D sale el 2D con su aviso en vez de la ventana en blanco. 
 Si fallan, las capturas quedan en los artefactos del flujo. En local:
-`npx electron-vite build && npm i --no-save playwright@1.63.0 && node --test scripts/e2e/app.e2e.mjs` (y lo mismo con
-`scripts/e2e/vistas.e2e.mjs`; en Linux sin pantalla, con `xvfb-run -a` delante). Lo
+`npm run build && npx playwright-core install chromium && node --test scripts/e2e/app.e2e.mjs` (y lo mismo con
+`scripts/e2e/vistas.e2e.mjs`). `KYWAI_CHROMIUM=<ruta>` usa otro Chromium. No hace falta pantalla. Lo
 común de las dos está en `scripts/e2e/comun.mjs`.
-Las pruebas **no dejan ventanas abiertas**: `comun.mjs` cierra siempre la app (y la corta si en 20 s no se cierra),
+Las pruebas **no dejan nada abierto**: `comun.mjs` cierra siempre la app (y la corta si en 20 s no se cierra),
 también si falla al arrancar, y al salir la prueba por lo que sea (acaba, falla, GitHub la cancela o se pasa de tiempo)
 corta las que queden. Además la app de la prueba recibe `KYWAI_PRUEBA_PADRE` (el proceso de la prueba) y, si ese
-proceso muere sin cerrarla, se cierra sola en unos segundos (`src/main/modoPrueba.ts`). Su ventana se llama
-**«kywai (prueba automática)»**: si en el Mac mini ves una ventana con ese nombre, es de una prueba y no tu kywai
-instalado (ese busca sus actualizaciones en la carpeta que guarda `source-dir.txt`, en el Mac mini `~/ai-cowork-original`).
+proceso muere sin cerrarla, se cierra sola en unos segundos (`src/main/modoPrueba.ts`).
 Los avisos de macOS «runsvc.sh puede ejecutarse en segundo plano» son los ejecutores de pruebas: son normales.
 
 **Prueba de cada noche en el Mac mini («Noche en el Mac mini»).** Cada noche (9:30 UTC) el Mac mini compila master,
@@ -14552,18 +14213,19 @@ líneas de `src/main/__checks__/parsers.check.ts` y `src/main/__checks__/orchest
 ```
 src/
   shared/      contrato entre motor e interfaz (tipos, valores por defecto, catálogo de agentes, pasos del chat)
-  main/        motor: ventana, CLIs de los agentes (agents/), planificación y tareas (orchestrator.ts), cuotas,
+  main/        motor (el núcleo, en Node): CLIs de los agentes (agents/), planificación y tareas (orchestrator.ts), cuotas,
                proyectos, acceso web y API móvil, dispositivos, cliente y sincronización
-  preload/     puentes seguros window.cowork: el del escritorio (index) y el del cliente instalado (client)
+  compilar/    cómo se compilan el núcleo y la interfaz (vite)
   renderer/src/
     scene/     espacio digital 3D (Three.js): robots, estaciones, núcleo, transferencias, ambiente
     demo/      guion del modo Demo
     store/     estado de la interfaz (datos reales y demo separados)
     lib/       utilidades de la interfaz (API, audio, música, rutas locales…)
     ui/        cabecera, chat, archivos, tareas, resultados, cuotas, asistente y paneles
+src-tauri/     la ventana de escritorio (Tauri, Rust) y sus instaladores
 android/       Órbita (Kotlin + Compose); android/release/ lleva la APK que se publica
 docs/          este manual, la guía de modelos y el contrato de la API móvil (mobile-api/openapi.json)
-scripts/       instalación y actualización en Mac y Linux, accesos de Windows, publicar el cliente
+scripts/       instalar kywai con una orden, empaquetar el núcleo, iconos y pruebas de pantalla (e2e/)
 ```
 
 Para retomar el desarrollo desde otro chat u otro equipo (arquitectura, reglas del repositorio, trampas conocidas y
