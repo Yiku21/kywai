@@ -11,18 +11,10 @@
 #   2. Si cambió algo de la app (no solo Órbita o documentos), añade un commit vacío por cada título de commit nuevo
 #      del código: así la ventana «Novedades» de las apps ya instaladas, que compara dos versiones de este
 #      repositorio, sigue enseñando las mejoras.
-#   3. Compila Windows, macOS y Linux desde el código privado y crea la Release v<versión de package.json> (1.1.0,
-#      1.1.1…; ver el paso «¿Hay versión nueva?»), con los
-#      mismos nombres de archivo y los latest*.yml de siempre: las apps instaladas se actualizan solas igual que antes.
-#      El instalador de Windows se firma con Azure Artifact Signing cuando están los secretos AZURE_* (ver
-#      «Firma del instalador de Windows» en docs/MANUAL.md); sin ellos sale sin firmar, como antes.
-#      La app de macOS se firma con Developer ID y se notariza con Apple cuando están los cinco secretos APPLE_* (ver
-#      «Firma y notarización de la app de Mac» en docs/MANUAL.md); sin ellos sale firmada «ad hoc», como antes.
-#   4. La app de macOS se compila en el Mac mini de Yil (dos runners propios con la etiqueta kywai-mac, desde el 2 dic
-#      2026) si está encendido: el trabajo «elegir-mac» lanza el flujo «Sondeo del Mac mini» y, si no arranca en dos
-#      minutos, lo cancela y compila en los Mac de GitHub como antes. Windows y Linux siguen en GitHub. Para forzar
-#      un sitio: la opción «mac» de «Run workflow», o la variable del repositorio MAC_COMPILA=github para no usar
-#      nunca el Mac mini.
+#   3. Crea la Release v<versión de package.json> (1.1.0, 1.1.1…; ver el paso «¿Hay versión nueva?») con la APK de Órbita
+#      y las notas. Desde el 27 dic 2026 ya no se compila aquí la app 1.x (Electron): los instaladores de Windows, macOS y
+#      Linux los compila kywai-codigo (kywai-2.yml) y viven en la Release fija «kywai-2». Esta Release sigue siendo la
+#      señal de «hay versión nueva»: kywai-2.yml y kywai Cloud toman de su etiqueta el commit de publicado/codigo.txt.
 #
 # Al ser un repositorio público, los minutos de GitHub Actions no cuestan nada. El código se baja con una llave de
 # despliegue de SOLO LECTURA (secreto KYWAI_CODIGO_LLAVE). No hay disparador pull_request: nadie de fuera puede
@@ -42,11 +34,6 @@ on:
         description: 'Publicar una versión aunque no haya cambios de la app'
         type: boolean
         default: false
-      mac:
-        description: 'Dónde compilar la app de macOS (auto = el Mac mini si está encendido; si no, GitHub)'
-        type: choice
-        options: [auto, mac-mini, github]
-        default: auto
 
 permissions:
   contents: write
@@ -274,375 +261,47 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run historial-de-cambios.yml --repo "$GITHUB_REPOSITORY" --ref master
 
-  elegir-mac:
-    # Corre a la vez que «revisar»: cuando hay que compilar, ya se sabe dónde va macOS.
-    if: github.repository == 'Yiku21/kywai' && github.ref == 'refs/heads/master' && inputs.solo_orbita != true
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      donde: ${{ steps.sondeo.outputs.donde }}
-    steps:
-      - id: sondeo
-        name: ¿Está el Mac mini encendido y libre?
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MODO: ${{ inputs.mac || 'auto' }}
-          VARIABLE: ${{ vars.MAC_COMPILA }}
-        run: |
-          R="$GITHUB_REPOSITORY"
-          if [ "$VARIABLE" = "github" ] || [ "$MODO" = "github" ]; then
-            echo "macOS se compila en GitHub (elegido a mano)."; echo "donde=github" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          if [ "$MODO" = "mac-mini" ]; then
-            echo "macOS se compila en el Mac mini (elegido a mano; espera a que esté libre)."
-            echo "donde=mac-mini" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          ID="${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          if ! gh workflow run sondeo-mac.yml --repo "$R" --ref master -f id="$ID"; then
-            echo "::warning::No se pudo lanzar el sondeo del Mac mini: macOS se compila en GitHub."
-            echo "donde=github" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          run=""; estado=""
-          for i in $(seq 1 24); do
-            sleep 5
-            linea=$(gh api "repos/$R/actions/workflows/sondeo-mac.yml/runs?event=workflow_dispatch&per_page=30" \
-              --jq "[.workflow_runs[] | select(.display_title == \"Sondeo del Mac mini $ID\")][0] | \"\(.id) \(.status) \(.conclusion)\"" 2>/dev/null || true)
-            run=${linea%% *}; estado=${linea#* }
-            case "$estado" in
-              "in_progress "*|"completed success")
-                echo "El Mac mini respondió en $((i * 5)) s: macOS se compila allí."
-                echo "donde=mac-mini" >> "$GITHUB_OUTPUT"; exit 0 ;;
-              "completed "*)
-                break ;;
-            esac
-          done
-          echo "::warning::El Mac mini no respondió en 2 minutos (¿apagado, dormido u ocupado?): macOS se compila en GitHub."
-          if [ -n "$run" ] && [ "$run" != "null" ]; then
-            gh api -X POST "repos/$R/actions/runs/$run/cancel" >/dev/null 2>&1 || true
-          fi
-          echo "donde=github" >> "$GITHUB_OUTPUT"
-
-  compilar:
-    needs: [revisar, elegir-mac]
-    if: needs.revisar.outputs.nueva == '1'
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - os: windows-latest
-            nombre: windows
-            args: --win nsis --x64
-          # macOS se reparte en DOS trabajos a la vez (Apple silicon e Intel) para que el más lento de la tanda
-          # termine antes. Cada uno saca su propio latest-mac.yml; el paso «Juntar latest-mac.yml» de «publicar»
-          # los une en uno solo igual que el de siempre.
-          - os: macos-latest
-            nombre: macos-arm64
-            parte: arm64
-            args: --mac dmg zip --arm64
-          - os: macos-latest
-            nombre: macos-x64
-            parte: x64
-            args: --mac dmg zip --x64
-          - os: ubuntu-latest
-            nombre: linux
-            args: --linux AppImage --x64 --arm64
-    # macOS va al Mac mini (runners propios con la etiqueta kywai-mac) si «elegir-mac» lo encontró; si no, a GitHub.
-    runs-on: ${{ (matrix.os == 'macos-latest' && needs.elegir-mac.outputs.donde == 'mac-mini') && fromJSON('["self-hosted","macOS","kywai-mac"]') || matrix.os }}
-    timeout-minutes: 45
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Bajar el código privado en el commit que se publica
-        env:
-          LLAVE: ${{ secrets.KYWAI_CODIGO_LLAVE }}
-          SHA: ${{ needs.revisar.outputs.codigo }}
-          PROPIO: ${{ runner.environment == 'self-hosted' && '1' || '' }}
-        run: |
-          if [ -n "$PROPIO" ]; then
-            # Mac mini: nada en el ~/.ssh de Yil; todo en la carpeta temporal de este trabajo, que se borra al acabar.
-            rm -rf codigo
-            D="$RUNNER_TEMP/ssh-codigo"; mkdir -p "$D"
-            printf '%s\n' "$LLAVE" > "$D/llave" && chmod 600 "$D/llave"
-            ssh-keyscan -t ed25519,rsa github.com > "$D/known_hosts" 2>/dev/null
-            GIT_SSH_COMMAND="ssh -i $D/llave -o IdentitiesOnly=yes -o UserKnownHostsFile=$D/known_hosts" \
-              git clone --quiet "$CODIGO_REPO" codigo
-            rm -rf "$D"
-          else
-            mkdir -p ~/.ssh && printf '%s\n' "$LLAVE" > ~/.ssh/codigo && chmod 600 ~/.ssh/codigo
-            ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts 2>/dev/null
-            GIT_SSH_COMMAND='ssh -i ~/.ssh/codigo -o IdentitiesOnly=yes' git clone --quiet "$CODIGO_REPO" codigo
-            rm -f ~/.ssh/codigo
-          fi
-          git -C codigo checkout --quiet "$SHA"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22.22.2'
-          # En el Mac mini la caché de npm ya está en el disco: bajarla de GitHub solo gastaría tiempo.
-          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
-          cache-dependency-path: codigo/package-lock.json
-      - run: npm ci --no-audit --no-fund
-        working-directory: codigo
-      - name: Compilar
-        working-directory: codigo
-        env:
-          # En macOS con la firma de Apple configurada se busca la identidad del certificado importado (CSC_LINK);
-          # en el resto, nada de buscar certificados sueltos.
-          CSC_IDENTITY_AUTO_DISCOVERY: ${{ runner.os == 'macOS' && secrets.APPLE_CERT_P12_BASE64 != '' && 'true' || 'false' }}
-          # Firma y notarización de la app de macOS (Developer ID + notarytool). El certificado .p12 va en base64 y la
-          # clave de la API de App Store Connect (.p8) como texto; los cinco o ninguno (ver el paso de abajo).
-          CSC_LINK: ${{ runner.os == 'macOS' && secrets.APPLE_CERT_P12_BASE64 || '' }}
-          CSC_KEY_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_CERT_PASSWORD || '' }}
-          APPLE_API_KEY_P8: ${{ runner.os == 'macOS' && secrets.APPLE_API_KEY_P8 || '' }}
-          APPLE_API_KEY_ID: ${{ runner.os == 'macOS' && secrets.APPLE_API_KEY_ID || '' }}
-          APPLE_API_ISSUER: ${{ runner.os == 'macOS' && secrets.APPLE_API_ISSUER || '' }}
-          # Firma del instalador de Windows con Azure Artifact Signing (antes «Trusted Signing»). Si faltan los
-          # secretos, se compila sin firmar como siempre. electron-builder firma la app, el desinstalador y el
-          # instalador, y calcula los latest.yml después de firmar, así que las actualizaciones siguen cuadrando.
-          # No se pone publisherName: la app instalada no exige firma a las versiones nuevas (si un día falla la
-          # firma, las actualizaciones no se rompen).
-          AZURE_TENANT_ID: ${{ runner.os == 'Windows' && secrets.AZURE_TENANT_ID || '' }}
-          AZURE_CLIENT_ID: ${{ runner.os == 'Windows' && secrets.AZURE_CLIENT_ID || '' }}
-          AZURE_CLIENT_SECRET: ${{ runner.os == 'Windows' && secrets.AZURE_CLIENT_SECRET || '' }}
-          FIRMA_ENDPOINT: ${{ runner.os == 'Windows' && secrets.AZURE_FIRMA_ENDPOINT || '' }}
-          FIRMA_CUENTA: ${{ runner.os == 'Windows' && secrets.AZURE_FIRMA_CUENTA || '' }}
-          FIRMA_PERFIL: ${{ runner.os == 'Windows' && secrets.AZURE_FIRMA_PERFIL || '' }}
-          # La app ya no cabe en la memoria que Node da por defecto en macOS (se paraba con «heap out of memory»).
-          NODE_OPTIONS: --max-old-space-size=6144
-        run: |
-          firma=()
-          if [ -n "$AZURE_TENANT_ID" ] && [ -n "$AZURE_CLIENT_ID" ] && [ -n "$AZURE_CLIENT_SECRET" ] \
-              && [ -n "$FIRMA_ENDPOINT" ] && [ -n "$FIRMA_CUENTA" ] && [ -n "$FIRMA_PERFIL" ]; then
-            echo "Windows: se firma con Azure Artifact Signing."
-            firma=("-c.win.azureSignOptions.endpoint=$FIRMA_ENDPOINT"
-                   "-c.win.azureSignOptions.codeSigningAccountName=$FIRMA_CUENTA"
-                   "-c.win.azureSignOptions.certificateProfileName=$FIRMA_PERFIL")
-          elif [ "$RUNNER_OS" = "Windows" ]; then
-            echo "::warning::Faltan los secretos AZURE_* de la firma: el instalador de Windows sale sin firmar."
-          fi
-          # macOS: con los cinco secretos de Apple, firma con Developer ID (hardened runtime) y notariza; el paso de
-          # electron-builder notariza solo cuando ve APPLE_API_KEY, APPLE_API_KEY_ID y APPLE_API_ISSUER. Si falta
-          # alguno, vuelve a la firma «ad hoc» de siempre: firmar sin notarizar sería peor (Gatekeeper la bloquearía).
-          if [ "$RUNNER_OS" = "macOS" ]; then
-            if [ -n "$CSC_LINK" ] && [ -n "$CSC_KEY_PASSWORD" ] && [ -n "$APPLE_API_KEY_P8" ] \
-                && [ -n "$APPLE_API_KEY_ID" ] && [ -n "$APPLE_API_ISSUER" ]; then
-              echo "macOS: se firma con Developer ID y se notariza con Apple."
-              # electron-builder 26.15 importa el .p12 en un llavero temporal y desbloquea la partición de claves con la
-              # contraseña DEL .p12 en vez de la del llavero; en los Mac de GitHub con macOS 26 eso falla («SecKeychainUnlock:
-              # The user name or passphrase you entered is not correct»). Por eso el llavero se prepara aquí, con su propia
-              # contraseña, y electron-builder solo lo usa (CSC_KEYCHAIN).
-              preparar_llavero() {
-                KC="$RUNNER_TEMP/kywai-firma.keychain-db"
-                KCPASS="$(openssl rand -hex 24)"
-                printf '%s' "$CSC_LINK" | base64 --decode > "$RUNNER_TEMP/kywai-firma.p12"
-                security create-keychain -p "$KCPASS" "$KC"
-                security set-keychain-settings -lut 21600 "$KC"
-                security unlock-keychain -p "$KCPASS" "$KC"
-                security import "$RUNNER_TEMP/kywai-firma.p12" -k "$KC" -P "$CSC_KEY_PASSWORD" \
-                  -T /usr/bin/codesign -T /usr/bin/productbuild
-                security set-key-partition-list -S apple-tool:,apple: -s -k "$KCPASS" "$KC" >/dev/null
-                # En el Mac mini compilan dos runners a la vez con el mismo usuario: la lista de llaveros se cambia de
-                # uno en uno (candado con mkdir) para que ninguno borre el llavero del otro.
-                for _ in $(seq 60); do mkdir /tmp/kywai-llaveros.lock 2>/dev/null && break; sleep 1; done
-                security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
-                rmdir /tmp/kywai-llaveros.lock 2>/dev/null || true
-                security find-identity -v -p codesigning "$KC" | grep -q "Developer ID Application"
-                rm -f "$RUNNER_TEMP/kywai-firma.p12"
-                echo "KYWAI_KC=$KC" > "$RUNNER_TEMP/kywai-kc.env"
-              }
-              # En un bash aparte con -e: así cualquier fallo del llavero para el intento (dentro de un «if» bash lo ignoraría).
-              if bash -e -o pipefail -c "$(declare -f preparar_llavero); preparar_llavero"; then
-                . "$RUNNER_TEMP/kywai-kc.env"
-                export CSC_KEYCHAIN="$KYWAI_KC"
-                unset CSC_LINK CSC_KEY_PASSWORD
-                printf '%s\n' "$APPLE_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
-                chmod 600 "$RUNNER_TEMP/AuthKey.p8"
-                export APPLE_API_KEY="$RUNNER_TEMP/AuthKey.p8"
-                echo "MAC_FIRMADO=1" >> "$GITHUB_ENV"
-                MAC_FIRMA_INTENTO=1
-              else
-                echo "::error::No se pudo preparar el certificado de Apple (¿contraseña del .p12 mal?): esta compilación de macOS sale con firma ad hoc."
-                mkdir -p release && echo "ad hoc" > "release/mac-ad-hoc-${{ matrix.nombre }}.txt"
-                unset CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_P8 APPLE_API_KEY_ID APPLE_API_ISSUER
-                export CSC_IDENTITY_AUTO_DISCOVERY=false
-                firma+=(-c.mac.identity=- -c.mac.hardenedRuntime=false)
-              fi
-            else
-              echo "::warning::Faltan secretos APPLE_*: la app de macOS sale con firma ad hoc, sin notarizar."
-              unset CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_P8 APPLE_API_KEY_ID APPLE_API_ISSUER
-              export CSC_IDENTITY_AUTO_DISCOVERY=false
-              firma+=(-c.mac.identity=- -c.mac.hardenedRuntime=false)
-            fi
-          fi
-          npx electron-vite build
-          construir() {
-            npx electron-builder ${{ matrix.args }} --publish never "${firma[@]}" \
-              -c.extraMetadata.version=${{ needs.revisar.outputs.version }} \
-              -c.publish.provider=github -c.publish.owner=Yiku21 -c.publish.repo=kywai -c.publish.releaseType=release \
-              '-c.nsis.artifactName=kywai-Setup-${version}.${ext}' \
-              '-c.mac.artifactName=kywai-${version}-${arch}.${ext}' \
-              '-c.linux.artifactName=kywai-${version}-${arch}.${ext}'
-          }
-          if ! construir; then
-            if [ "${MAC_FIRMA_INTENTO:-0}" = "1" ]; then
-              # La publicación diaria no se rompe porque falle la firma o la notarización de Apple: se vuelve a compilar
-              # con la firma «ad hoc» de siempre y se avisa en rojo. Mac sin firma Apple es lo que había hasta ahora.
-              echo "::error::Falló la firma o la notarización de Apple: se vuelve a compilar con firma ad hoc."
-              echo "MAC_FIRMADO=0" >> "$GITHUB_ENV"
-              rm -rf release
-              mkdir -p release && echo "ad hoc" > "release/mac-ad-hoc-${{ matrix.nombre }}.txt"
-              unset CSC_KEYCHAIN APPLE_API_KEY APPLE_API_KEY_P8 APPLE_API_KEY_ID APPLE_API_ISSUER
-              export CSC_IDENTITY_AUTO_DISCOVERY=false
-              firma+=(-c.mac.identity=- -c.mac.hardenedRuntime=false)
-              construir
-            else
-              exit 1
-            fi
-          fi
-      - name: Comprobar la firma de Windows
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          FIRMA_CONFIGURADA: ${{ secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_FIRMA_PERFIL != '' }}
-        run: |
-          if ($env:FIRMA_CONFIGURADA -ne 'true') { Write-Output 'Sin firma configurada: no hay nada que comprobar.'; exit 0 }
-          $fallos = 0
-          foreach ($exe in Get-ChildItem codigo/release/*.exe) {
-            $firma = Get-AuthenticodeSignature $exe.FullName
-            Write-Output "$($exe.Name): $($firma.Status) ($($firma.SignerCertificate.Subject))"
-            if ($firma.Status -ne 'Valid') { $fallos++ }
-          }
-          # Si la firma está configurada y el .exe no sale firmado, no se publica: mejor ninguna versión que una a medias.
-          if ($fallos -gt 0) { Write-Output '::error::El instalador no salió firmado.'; exit 1 }
-      - name: Comprobar la firma y la notarización de macOS
-        if: runner.os == 'macOS' && env.MAC_FIRMADO == '1'
-        run: |
-          # Si la firma de Apple está configurada y la app no sale firmada por Developer ID, notarizada y con el sello
-          # puesto, no se publica: mejor ninguna versión que una que Gatekeeper bloquee.
-          fallos=0
-          for app in $(find codigo/release -maxdepth 2 -name '*.app' -type d); do
-            echo "== $app"
-            codesign --verify --deep --strict --verbose=2 "$app" || fallos=$((fallos + 1))
-            codesign -dv --verbose=2 "$app" 2>&1 | grep -E '^(Authority=Developer ID Application|TeamIdentifier|flags=)' || fallos=$((fallos + 1))
-            spctl --assess --type execute --verbose=4 "$app" || fallos=$((fallos + 1))
-            xcrun stapler validate "$app" || fallos=$((fallos + 1))
-          done
-          [ "$fallos" -eq 0 ] || { echo "::error::La app de macOS no salió firmada y notarizada."; exit 1; }
-      - name: Quitar el llavero temporal de la firma
-        # En los Mac de GitHub la máquina se tira al acabar; en el Mac mini el llavero se quedaría en la lista de Yil.
-        if: always() && runner.os == 'macOS'
-        run: |
-          KC="$RUNNER_TEMP/kywai-firma.keychain-db"
-          for _ in $(seq 60); do mkdir /tmp/kywai-llaveros.lock 2>/dev/null && break; sleep 1; done
-          resto=$(security list-keychains -d user | tr -d '"' | grep -vF "$KC" || true)
-          security list-keychains -d user -s $resto
-          rmdir /tmp/kywai-llaveros.lock 2>/dev/null || true
-          [ -e "$KC" ] && security delete-keychain "$KC" || true
-          rm -f "$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP/kywai-kc.env"
-      - name: Guardar aparte el latest-mac.yml de esta mitad
-        if: matrix.parte != ''
-        run: mv codigo/release/latest-mac.yml "codigo/release/parte-latest-mac-${{ matrix.parte }}.yml"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: escritorio-${{ matrix.nombre }}
-          if-no-files-found: error
-          path: |
-            codigo/release/*.exe
-            codigo/release/*.dmg
-            codigo/release/*.zip
-            codigo/release/*.AppImage
-            codigo/release/*.blockmap
-            codigo/release/latest*.yml
-            codigo/release/parte-latest-mac-*.yml
-            codigo/release/mac-ad-hoc-*.txt
-
   publicar:
-    needs: [revisar, compilar]
+    needs: revisar
+    if: needs.revisar.outputs.nueva == '1'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.revisar.outputs.escaparate }}
-      - uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-      - name: Juntar latest-mac.yml
-        # Las dos mitades de macOS (arm64 y x64) dejan cada una su latest-mac.yml con solo sus archivos. Aquí se
-        # unen en el único latest-mac.yml que lee electron-updater: la misma lista de archivos de antes, con
-        # path/sha512 del x64 (como salía cuando se compilaba todo junto). Si falta una mitad se para: mejor
-        # ninguna versión que una que rompa la actualización de los Mac.
-        run: |
-          python3 - <<'PY'
-          import glob, re, sys
-          partes = {}
-          for f in glob.glob('dist/parte-latest-mac-*.yml'):
-              partes[re.search(r'parte-latest-mac-(.+)\.yml$', f).group(1)] = open(f, encoding='utf-8').read()
-          if set(partes) != {'arm64', 'x64'}:
-              sys.exit('::error::Faltan mitades de latest-mac.yml: ' + ', '.join(sorted(partes)))
-          def trocear(t):
-              cab, resto = t.split('\nfiles:\n', 1)
-              archivos, cola = re.split(r'\n(?=path:)', resto, maxsplit=1)
-              return cab, archivos.rstrip('\n'), cola
-          cab_x, arch_x, cola_x = trocear(partes['x64'])
-          _, arch_a, _ = trocear(partes['arm64'])
-          # Orden de antes: zip x64, zip arm64, dmg x64, dmg arm64.
-          def por_tipo(a):
-              return [b for b in re.split(r'\n(?=  - url:)', a)]
-          x, a = por_tipo(arch_x), por_tipo(arch_a)
-          unidos = sorted(x + a, key=lambda b: (0 if '.zip' in b.split('\n')[0] else 1, 0 if 'x64' in b.split('\n')[0] else 1))
-          open('dist/latest-mac.yml', 'w', encoding='utf-8').write(cab_x + '\nfiles:\n' + '\n'.join(unidos) + '\n' + cola_x.rstrip('\n') + '\n')
-          PY
-          rm -f dist/parte-latest-mac-*.yml
-          cat dist/latest-mac.yml
       - name: Añadir la APK de Órbita
         run: |
-          if [ -s android/release/orbita.apk ]; then cp android/release/orbita.apk dist/kywai-orbita.apk
-          else echo "::warning::No hay android/release/orbita.apk: la Release sale sin Órbita."; fi
+          # Los botones de Android de la web y del portal bajan kywai-orbita.apk de la última Release: sin ella no se publica.
+          [ -s android/release/orbita.apk ] || { echo "::error::No hay android/release/orbita.apk"; exit 1; }
+          mkdir -p dist && cp android/release/orbita.apk dist/kywai-orbita.apk
       - name: Crear la Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           V: ${{ needs.revisar.outputs.version }}
           TARGET: ${{ needs.revisar.outputs.escaparate }}
-          FIRMADO: ${{ secrets.AZURE_CLIENT_ID != '' && secrets.AZURE_FIRMA_PERFIL != '' }}
-          FIRMADO_MAC: ${{ secrets.APPLE_CERT_P12_BASE64 != '' && secrets.APPLE_CERT_PASSWORD != '' && secrets.APPLE_API_KEY_P8 != '' && secrets.APPLE_API_KEY_ID != '' && secrets.APPLE_API_ISSUER != '' }}
+          D: https://github.com/${{ github.repository }}/releases/download/kywai-2
         run: |
-          ls -la dist
-          # Si se compiló con firma (los pasos «Comprobar la firma…» paran el flujo si no salió), las notas lo dicen.
-          if [ "$FIRMADO" = "true" ]; then
-            AVISO_WIN='- **Windows:** the installer is code-signed. For the first weeks Windows may still say it does not recognise the app: click "More info" → "Run anyway".'
-          else
-            AVISO_WIN='- **Windows:** if SmartScreen warns you, click "More info" → "Run anyway".'
-          fi
-          # Si alguna mitad de macOS tuvo que caer a la firma ad hoc (falló la de Apple), las notas no dicen que está firmada.
-          if ls dist/mac-ad-hoc-*.txt >/dev/null 2>&1; then FIRMADO_MAC=false; fi
-          rm -f dist/mac-ad-hoc-*.txt
-          if [ "$FIRMADO_MAC" = "true" ]; then
-            AVISO_MAC='- **macOS:** the app is signed and notarized by Apple: drag it to Applications and open it.'
-          else
-            AVISO_MAC='- **macOS:** not signed by Apple yet. Drag the app to Applications, then right-click it → Open (only the first time). If macOS says it is damaged, run `xattr -cr "/Applications/kywai.app"` in Terminal.'
-          fi
           cat > notas.md <<EOF
           Once installed, kywai checks for a newer version every time it opens.
 
           | System | Download |
           |---|---|
-          | Windows 10/11 | \`kywai-Setup-${V}.exe\` |
-          | macOS, Apple silicon (M1 and later) | \`kywai-${V}-arm64.dmg\` |
-          | macOS, Intel | \`kywai-${V}-x64.dmg\` |
-          | Linux x64 | \`kywai-${V}-x86_64.AppImage\` |
-          | Linux ARM | \`kywai-${V}-arm64.AppImage\` |
-          | Android (Órbita, the phone app) | \`kywai-orbita.apk\` |
+          | Windows 10/11 | [\`kywai-2-windows-x64.exe\`](${D}/kywai-2-windows-x64.exe) |
+          | macOS, Apple silicon (M1 and later) | [\`kywai-2-mac-arm64.dmg\`](${D}/kywai-2-mac-arm64.dmg) |
+          | macOS, Intel | [\`kywai-2-mac-x64.dmg\`](${D}/kywai-2-mac-x64.dmg) |
+          | Linux x64 | [\`kywai-2-linux-x64.AppImage\`](${D}/kywai-2-linux-x64.AppImage) |
+          | Linux ARM | [\`kywai-2-linux-arm64.AppImage\`](${D}/kywai-2-linux-arm64.AppImage) |
+          | Android (Órbita, the phone app) | \`kywai-orbita.apk\` (below) |
 
-          Code signing:
-          ${AVISO_WIN}
-          ${AVISO_MAC}
-          - **Linux:** not code-signed. \`chmod +x kywai-*.AppImage\` and open it.
+          The desktop installers always have the same name and are updated shortly after this release is published.
+
+          - **Linux:** \`chmod +x kywai-2-*.AppImage\` and open it.
           - **Android:** open \`kywai-orbita.apk\` on the phone and allow installing apps from that source.
 
           You still need at least one AI agent (Claude Code, Codex CLI, Gemini CLI, a local model…). The setup assistant installs and signs in to them on first launch.
           EOF
-          # Subir los instaladores a veces se queda colgado (28 nov 2026: «HTTP 408: Upload body timed out», 5 min
+          # Subir los archivos a veces se queda colgado (28 nov 2026: «HTTP 408: Upload body timed out», 5 min
           # perdidos y hubo que relanzar a mano). Cada intento tiene tope de 4 min; si falla se borra el borrador a
           # medias (nunca una Release ya publicada) y se vuelve a intentar, hasta 3 veces.
           for intento in 1 2 3; do
@@ -669,7 +328,7 @@ jobs:
           for intento in 1 2 3; do
             git fetch --quiet origin master && git checkout --quiet -B master origin/master
             gh api "repos/${GITHUB_REPOSITORY}/releases/tags/v${V}" \
-              --jq '{tag_name, published_at, html_url, assets: [.assets[] | select(.name | test("\\.(dmg|exe|AppImage|apk)$")) | {name, size, browser_download_url}]}' \
+              --jq '{tag_name, published_at, html_url, assets: [.assets[] | select(.name | test("\\.apk$")) | {name, size, browser_download_url}]}' \
               > web/descargas.json
             git add web/descargas.json
             git diff --cached --quiet && break

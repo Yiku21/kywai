@@ -3,12 +3,12 @@
 #
 #   curl -fsSL https://kywai.app/install.sh | bash
 #
-# Baja de la última Release de GitHub (Yiku21/kywai) el archivo que toca para este equipo y lo instala:
-#   - macOS: el .zip de la app (Apple silicon o Intel) → /Applications/kywai.app (o ~/Applications si no se puede).
+# Baja de la Release fija «kywai-2» de GitHub (Yiku21/kywai) el archivo que toca para este equipo y lo instala:
+#   - macOS: el .dmg de la app (Apple silicon o Intel) → /Applications/kywai.app (o ~/Applications si no se puede).
 #   - Linux: el AppImage (x64 o ARM) → ~/.local/share/kywai/kywai.AppImage, con entrada en el menú de aplicaciones y la
 #     orden «kywai». No pide contraseña salvo para instalar libfuse2 si falta (y si no se puede, funciona igual).
 # No toca la carpeta de datos (los proyectos y ajustes se conservan). La web kywai.app sirve este mismo archivo
-# (web/build.mjs lo copia como install.sh). Variables opcionales: KYWAI_VERSION=0.1.252 para una versión concreta.
+# (web/build.mjs lo copia como install.sh).
 set -euo pipefail
 
 REPO="Yiku21/kywai"
@@ -73,23 +73,12 @@ trap 'rm -rf "$TMP"' EXIT
 
 paso 1 "buscando la última versión y descargándola" "finding the latest version and downloading it" "查找最新版本并下载" "नया संस्करण ढूँढकर डाउनलोड कर रहे हैं"
 
-# Nombre de los archivos de la última Release. Primero la API de GitHub; si no responde (límite de peticiones), se
-# deduce la versión de la redirección de /releases/latest (los nombres siguen siempre el mismo patrón).
-version=""
-if [ -n "${KYWAI_VERSION:-}" ]; then
-  version="${KYWAI_VERSION#v}"
-else
-  json="$(curl -fsSL -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/${REPO}/releases/latest" 2>/dev/null || true)"
-  version="$(printf '%s' "$json" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\{0,1\}\([^"]*\)".*/\1/p' | head -n1)"
-  if [ -z "$version" ]; then
-    final="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest" 2>/dev/null || true)"
-    version="${final##*/tag/v}"
-    [ "$version" = "$final" ] && version=""
-  fi
-fi
+# Los archivos se llaman siempre igual; el número de la última versión lo dice latest.json, el mismo archivo que lee la
+# app para actualizarse.
+BASE="https://github.com/${REPO}/releases/download/kywai-2"
+version="$(curl -fsSL --retry 3 "${BASE}/latest.json" 2>/dev/null | tr -d '\n' | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' || true)"
 [ -n "$version" ] || fallo "No se pudo conectar con GitHub para saber cuál es la última versión. Revisa tu conexión a internet y vuelve a probar en un momento." \
   "Could not reach GitHub to find the latest version. Check your internet connection and try again in a moment." "无法连接 GitHub 获取最新版本。请检查网络连接，稍后再试。" "नया संस्करण जानने के लिए GitHub से जुड़ नहीं पाए। अपना इंटरनेट कनेक्शन जाँचें और थोड़ी देर में फिर कोशिश करें।"
-BASE="https://github.com/${REPO}/releases/download/v${version}"
 
 bajar() { # bajar URL DESTINO
   nota "Descargando $(basename "$1") (la barra de abajo avanza hasta 100 %)…" "Downloading $(basename "$1") (the bar below goes up to 100%)…" "正在下载 $(basename "$1")（下方进度条会走到 100%）…" "$(basename "$1") डाउनलोड हो रहा है (नीचे की पट्टी 100% तक जाती है)…"
@@ -117,16 +106,20 @@ instalar_mac() {
     fi
   fi
 
-  bajar "${BASE}/kywai-${version}-${arch}.zip" "$TMP/kywai.zip"
+  bajar "${BASE}/kywai-2-mac-${arch}.dmg" "$TMP/kywai.dmg"
   paso 2 "instalando kywai en Aplicaciones" "installing kywai in Applications" "正在将 kywai 安装到“应用程序”" "kywai को Applications में इंस्टॉल कर रहे हैं"
-  ditto -x -k "$TMP/kywai.zip" "$TMP/app"
+  mkdir -p "$TMP/dmg"
+  if hdiutil attach -quiet -nobrowse -readonly -mountpoint "$TMP/dmg" "$TMP/kywai.dmg"; then
+    ditto "$TMP/dmg/kywai.app" "$TMP/app/kywai.app" || rm -rf "$TMP/app"
+    hdiutil detach -quiet "$TMP/dmg" || hdiutil detach -quiet -force "$TMP/dmg" || true
+  fi
   [ -d "$TMP/app/kywai.app" ] || fallo "La descarga llegó incompleta. Vuelve a pegar la orden para bajarla de nuevo." "The download arrived incomplete. Paste the command again to download it again." "下载不完整。请重新粘贴命令再次下载。" "डाउनलोड अधूरा पहुँचा। फिर से डाउनलोड करने के लिए कमांड दोबारा चिपकाएँ।"
 
   local dest="/Applications"
   if [ ! -w "$dest" ]; then dest="$HOME/Applications"; mkdir -p "$dest"; fi
   rm -rf "$dest/kywai.app"
   ditto "$TMP/app/kywai.app" "$dest/kywai.app"
-  # Sin firma de Apple todavía: quitar la cuarentena evita el aviso de «está dañada» o «no se puede abrir».
+  # Quitar la cuarentena evita el aviso de «está dañada» o «no se puede abrir».
   xattr -cr "$dest/kywai.app" 2>/dev/null || true
 
   nota "Instalada en $dest/kywai.app" "Installed in $dest/kywai.app" "已安装到 $dest/kywai.app" "$dest/kywai.app में इंस्टॉल हो गया"
@@ -166,10 +159,10 @@ instalar_libfuse2() {
 instalar_linux() {
   local arch file
   case "$(uname -m)" in
-    x86_64 | amd64) arch="x64"; file="kywai-${version}-x86_64.AppImage" ;;
-    aarch64 | arm64) arch="arm64"; file="kywai-${version}-arm64.AppImage" ;;
-    *) fallo "Este procesador ($(uname -m)) no tiene versión de kywai. Puedes compilarla: bash scripts/instalar-linux.sh" \
-      "There is no kywai build for this processor ($(uname -m)). You can build it: bash scripts/instalar-linux.sh" "此处理器（$(uname -m)）没有 kywai 版本。你可以自行编译：bash scripts/instalar-linux.sh" "इस प्रोसेसर ($(uname -m)) के लिए kywai का संस्करण नहीं है। आप इसे ख़ुद बना सकते हैं: bash scripts/instalar-linux.sh" ;;
+    x86_64 | amd64) arch="x64"; file="kywai-2-linux-x64.AppImage" ;;
+    aarch64 | arm64) arch="arm64"; file="kywai-2-linux-arm64.AppImage" ;;
+    *) fallo "Este procesador ($(uname -m)) no tiene versión de kywai." \
+      "There is no kywai build for this processor ($(uname -m))." "此处理器（$(uname -m)）没有 kywai 版本。" "इस प्रोसेसर ($(uname -m)) के लिए kywai का संस्करण नहीं है।" ;;
   esac
   nota "kywai ${version} para Linux (${arch})" "kywai ${version} for Linux (${arch})" "适用于 Linux（${arch}）的 kywai ${version}" "Linux (${arch}) के लिए kywai ${version}"
 
@@ -193,15 +186,10 @@ instalar_linux() {
         "libfuse2 could not be installed, but that is fine: kywai will still open, it just takes a little longer to start." "无法安装 libfuse2，但没关系：kywai 仍然可以打开，只是启动稍慢一些。" "libfuse2 इंस्टॉल नहीं हो पाया, लेकिन कोई बात नहीं: kywai फिर भी खुलेगा, बस शुरू होने में थोड़ा ज़्यादा समय लगेगा।"
     fi
   fi
-  # Si el sistema restringe los espacios de nombres de usuario (Ubuntu 24.04…), Chromium no puede aislarse dentro de
-  # un AppImage (chrome-sandbox no puede ser de root ahí) y hay que abrirlo con --no-sandbox.
-  local flags=""
-  if [ "$(id -u)" = 0 ] || ! unshare -Ur true >/dev/null 2>&1; then flags=" --no-sandbox"; fi
-
   cat >"$bin/kywai" <<EOF
 #!/usr/bin/env bash
 # Abre kywai (lo creó el instalador de kywai.app/install.sh).
-exec env ${env}"$dir/kywai.AppImage"${flags} "\$@"
+exec env ${env}"$dir/kywai.AppImage" "\$@"
 EOF
   chmod +x "$bin/kywai"
 

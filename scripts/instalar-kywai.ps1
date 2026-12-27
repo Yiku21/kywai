@@ -2,10 +2,10 @@
 #
 #   irm https://kywai.app/install.ps1 | iex
 #
-# Baja de la \u00faltima Release de GitHub (Yiku21/kywai) el instalador kywai-Setup-<versi\u00f3n>.exe, lo ejecuta en silencio
+# Baja de la Release fija \u00abkywai-2\u00bb de GitHub (Yiku21/kywai) el instalador kywai-2-windows-x64.exe, lo ejecuta en silencio
 # (para tu usuario, sin pedir permisos de administrador; si ya estaba instalada, se actualiza en la misma carpeta) y
-# abre la app. No toca la carpeta de datos (%APPDATA%\AI Cowork). La web kywai.app sirve este mismo archivo
-# (web/build.mjs lo copia como install.ps1). Opcional: $env:KYWAI_VERSION = '0.1.252' para una versi\u00f3n concreta.
+# abre la app. No toca la carpeta de datos. La web kywai.app sirve este mismo archivo
+# (web/build.mjs lo copia como install.ps1).
 
 & {
   $ErrorActionPreference = 'Stop'
@@ -50,21 +50,16 @@
 
   try {
     Paso 1 'buscando la \u00faltima versi\u00f3n y descarg\u00e1ndola' 'finding the latest version and downloading it' '\u67e5\u627e\u6700\u65b0\u7248\u672c\u5e76\u4e0b\u8f7d' '\u0928\u092f\u093e \u0938\u0902\u0938\u094d\u0915\u0930\u0923 \u0922\u0942\u0901\u0922\u0915\u0930 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0930 \u0930\u0939\u0947 \u0939\u0948\u0902'
-    # Versi\u00f3n: la API de GitHub; si no responde (l\u00edmite de peticiones), la redirecci\u00f3n de /releases/latest.
-    $version = $env:KYWAI_VERSION
-    if ($version) { $version = $version.TrimStart('v') }
-    if (-not $version) {
+    # El archivo se llama siempre igual; el n\u00famero de la \u00faltima versi\u00f3n lo dice latest.json, el mismo archivo que lee la app.
+    $base = "https://github.com/$repo/releases/download/kywai-2"
+    $version = $null
+    for ($i = 0; $i -lt 3 -and -not $version; $i++) {
       try {
-        $rel = Invoke-RestMethod -UseBasicParsing -Headers @{ Accept = 'application/vnd.github+json' } "https://api.github.com/repos/$repo/releases/latest"
-        $version = $rel.tag_name.TrimStart('v')
-      } catch {
-        try {
-          $r = Invoke-WebRequest -UseBasicParsing -Method Head "https://github.com/$repo/releases/latest"
-          $final = $r.BaseResponse.ResponseUri.AbsoluteUri
-          if (-not $final) { $final = $r.BaseResponse.RequestMessage.RequestUri.AbsoluteUri }
-          if ($final -match '/tag/v?([^/]+)$') { $version = $Matches[1] }
-        } catch {}
-      }
+        # GitHub lo sirve como binario: PowerShell 5.1 lo da en bytes y hay que pasarlo a texto.
+        $j = (Invoke-WebRequest -UseBasicParsing "$base/latest.json").Content
+        if ($j -is [byte[]]) { $j = [Text.Encoding]::UTF8.GetString($j) }
+        $version = ($j | ConvertFrom-Json).version
+      } catch { Start-Sleep 2 }
     }
     if (-not $version) {
       Fallo 'No se pudo conectar con GitHub para saber cu\u00e1l es la \u00faltima versi\u00f3n. Revisa tu conexi\u00f3n a internet y vuelve a probar en un momento.' `
@@ -89,11 +84,11 @@
       }
     }
 
-    $name = "kywai-Setup-$version.exe"
+    $name = 'kywai-2-windows-x64.exe'
     $exe = Join-Path $env:TEMP $name
     Nota "Descargando $name (unos 100 MB; puede parecer parado, es normal)..." "Downloading $name (about 100 MB; it may look stuck, that is normal)..." "\u6b63\u5728\u4e0b\u8f7d $name\uff08\u7ea6 100 MB\uff1b\u770b\u8d77\u6765\u50cf\u5361\u4f4f\u4e86\uff0c\u8fd9\u662f\u6b63\u5e38\u7684\uff09..." "$name \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0939\u094b \u0930\u0939\u093e \u0939\u0948 (\u0932\u0917\u092d\u0917 100 MB; \u0930\u0941\u0915\u093e \u0939\u0941\u0906 \u0932\u0917 \u0938\u0915\u0924\u093e \u0939\u0948, \u092f\u0939 \u0938\u093e\u092e\u093e\u0928\u094d\u092f \u0939\u0948)..."
     try {
-      Invoke-WebRequest -UseBasicParsing "https://github.com/$repo/releases/download/v$version/$name" -OutFile $exe
+      Invoke-WebRequest -UseBasicParsing "$base/$name" -OutFile $exe
     } catch {
       Fallo 'No se pudo descargar kywai. Revisa tu conexi\u00f3n a internet y vuelve a pegar la orden.' 'Could not download kywai. Check your internet connection and paste the command again.' '\u65e0\u6cd5\u4e0b\u8f7d kywai\u3002\u8bf7\u68c0\u67e5\u7f51\u7edc\u8fde\u63a5\uff0c\u7136\u540e\u91cd\u65b0\u7c98\u8d34\u547d\u4ee4\u3002' 'kywai \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0928\u0939\u0940\u0902 \u0939\u094b \u092a\u093e\u092f\u093e\u0964 \u0905\u092a\u0928\u093e \u0907\u0902\u091f\u0930\u0928\u0947\u091f \u0915\u0928\u0947\u0915\u094d\u0936\u0928 \u091c\u093e\u0901\u091a\u0947\u0902 \u0914\u0930 \u0915\u092e\u093e\u0902\u0921 \u092b\u093f\u0930 \u0938\u0947 \u091a\u093f\u092a\u0915\u093e\u090f\u0901\u0964'
     }
@@ -106,16 +101,17 @@
         "The installation did not finish (code $($p.ExitCode)). Quit kywai if it is open and paste the command again." "\u5b89\u88c5\u672a\u6b63\u5e38\u5b8c\u6210\uff08\u4ee3\u7801 $($p.ExitCode)\uff09\u3002\u5982\u679c kywai \u6b63\u5728\u8fd0\u884c\u8bf7\u9000\u51fa\uff0c\u7136\u540e\u91cd\u65b0\u7c98\u8d34\u547d\u4ee4\u3002" "\u0907\u0902\u0938\u094d\u091f\u0949\u0932\u0947\u0936\u0928 \u0920\u0940\u0915 \u0938\u0947 \u092a\u0942\u0930\u093e \u0928\u0939\u0940\u0902 \u0939\u0941\u0906 (\u0915\u094b\u0921 $($p.ExitCode))\u0964 \u0905\u0917\u0930 kywai \u0916\u0941\u0932\u093e \u0939\u0948 \u0924\u094b \u0909\u0938\u0947 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902 \u0914\u0930 \u0915\u092e\u093e\u0902\u0921 \u092b\u093f\u0930 \u0938\u0947 \u091a\u093f\u092a\u0915\u093e\u090f\u0901\u0964"
     }
 
-    # D\u00f3nde qued\u00f3: la carpeta que guard\u00f3 el instalador en el registro (la misma si ya estaba instalada), o la de siempre.
+    # D\u00f3nde qued\u00f3: la carpeta de siempre del instalador o la que guard\u00f3 en el registro. La kywai 1.x (Programs\kywai) no cuenta.
     $app = $null
+    $c = Join-Path $env:LOCALAPPDATA 'kywai\kywai.exe'
+    if (Test-Path $c) { $app = $c }
     $keys = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
-    foreach ($k in Get-ItemProperty $keys -ErrorAction SilentlyContinue) {
-      if ($k.DisplayName -match '^(kywai|AI Cowork)' -and $k.InstallLocation) {
-        $c = Join-Path $k.InstallLocation 'kywai.exe'
-        if (Test-Path $c) { $app = $c; break }
+    if (-not $app) { foreach ($k in Get-ItemProperty $keys -ErrorAction SilentlyContinue) {
+      if ($k.DisplayName -eq 'kywai' -and $k.InstallLocation) {
+        $c = Join-Path $k.InstallLocation.Trim('"') 'kywai.exe'
+        if ((Test-Path $c) -and $c -notlike '*\Programs\kywai\*') { $app = $c; break }
       }
-    }
-    if (-not $app) { $c = Join-Path $env:LOCALAPPDATA 'Programs\kywai\kywai.exe'; if (Test-Path $c) { $app = $c } }
+    } }
 
     Nota 'Con acceso directo en el Escritorio y en el men\u00fa Inicio.' 'With shortcuts on the Desktop and in the Start menu.' '\u5df2\u5728\u684c\u9762\u548c\u5f00\u59cb\u83dc\u5355\u4e2d\u521b\u5efa\u5feb\u6377\u65b9\u5f0f\u3002' '\u0921\u0947\u0938\u094d\u0915\u091f\u0949\u092a \u0914\u0930 Start \u092e\u0947\u0928\u0942 \u092e\u0947\u0902 \u0936\u0949\u0930\u094d\u091f\u0915\u091f \u0915\u0947 \u0938\u093e\u0925\u0964'
     if ($app) {

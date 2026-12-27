@@ -64,7 +64,7 @@ function enlace(desde,hacia,hash='') {
 const parte = name => readFileSync(join(AQUI,'paginas',name+'.html'),'utf8')
 const partes=Object.fromEntries(PAGINAS.filter(p=>p.file).map(p=>[p.id,parte(p.file)]))
 const terminal=parte('terminal'), apoyar=parte('apoyar')
-const patrones={win:/Setup.*\.exe$/,'mac-arm':/arm64\.dmg$/,'mac-intel':/x64\.dmg$/,'linux-x64':/x86_64\.AppImage$/,'linux-arm':/arm64\.AppImage$/,android:/orbita\.apk$/}
+const patrones={android:/orbita\.apk$/}
 rmSync(SALIDA,{recursive:true,force:true});mkdirSync(SALIDA,{recursive:true})
 cpSync(join(AQUI,'assets'),join(SALIDA,'assets'),{recursive:true})
 for(const [src,dst] of [['instalar-kywai.sh','install.sh'],['instalar-kywai.ps1','install.ps1']])cpSync(join(AQUI,'../scripts',src),join(SALIDA,dst))
@@ -105,9 +105,9 @@ for(const idioma of IDIOMAS) {
     const langLinks=IDIOMAS.map(o=>`<li><a href="${langs[o.code]}" hreflang="${o.hreflang}" lang="${o.hreflang}" data-lang="${o.code}"${o.code===idioma.code?' aria-current="page"':''}>${o.label}</a></li>`).join('')
     const hreflangs=[...IDIOMAS.map(o=>`<link rel="alternate" hreflang="${o.hreflang}" href="${SITIO}${dirDe(o,pagina)}">`),`<link rel="alternate" hreflang="x-default" href="${SITIO}${dirDe(IDIOMAS[0],pagina)}">`].join('\n')
     const steps=arr=>`<ol class="install-steps">${arr.map(v=>`<li>${esc(v)}</li>`).join('')}</ol>`
-    // kywai 2.0 en Rust (8 dic 2026): Windows, Mac Apple silicon y Linux x64 se bajan de la Release fija «kywai-2»
-    // (la publica kywai-codigo). Mac Intel, Linux ARM y Android siguen con la Release de siempre.
-    const KYWAI2={win:'kywai-2-windows-x64.exe','mac-arm':'kywai-2-mac-arm64.dmg','linux-x64':'kywai-2-linux-x64.AppImage'}
+    // Los cinco instaladores de escritorio se bajan de la Release fija «kywai-2» (la publica kywai-codigo).
+    // Android (Órbita) sale de la última Release.
+    const KYWAI2={win:'kywai-2-windows-x64.exe','mac-arm':'kywai-2-mac-arm64.dmg','mac-intel':'kywai-2-mac-x64.dmg','linux-x64':'kywai-2-linux-x64.AppImage','linux-arm':'kywai-2-linux-arm64.AppImage'}
     const download=(id,title)=>{
       if(KYWAI2[id]) return `<div class="download-option"><a class="btn btn-primary" data-artifact2="${id}" href="https://github.com/Yiku21/kywai/releases/download/kywai-2/${KYWAI2[id]}">${esc(title)} <span aria-hidden="true">↓</span></a><small data-artifact-info="${id}">${esc(KYWAI2[id])}</small></div>`
       const a=RELEASE.assets.find(a=>patrones[id].test(a.name))
@@ -176,7 +176,7 @@ for(const idioma of IDIOMAS) {
     if(REDISENO.includes(pagina.id)) {
       // Páginas rediseñadas (web/rediseno.mjs): su propia plantilla, con la misma cabecera SEO y los mismos enlaces.
       const legal=p=>`${base}${p}/${PREVIEW?'index.html':''}${idioma.code==='es'?'':'#en'}`
-      const dl=Object.fromEntries(Object.keys(patrones).map(k=>[k,KYWAI2[k]?`https://github.com/Yiku21/kywai/releases/download/kywai-2/${KYWAI2[k]}`:(RELEASE.assets.find(a=>patrones[k].test(a.name))?.browser_download_url??RELEASES)]))
+      const dl=Object.fromEntries([...Object.keys(KYWAI2),...Object.keys(patrones)].map(k=>[k,KYWAI2[k]?`https://github.com/Yiku21/kywai/releases/download/kywai-2/${KYWAI2[k]}`:(RELEASE.assets.find(a=>patrones[k].test(a.name))?.browser_download_url??RELEASES)]))
       html=renderRediseno({id:pagina.id,lang:idioma.code,hreflang:idioma.hreflang,ogLocale:idioma.og,title,description,canonical:SITIO+dir,site:SITIO,hreflangs,jsonld:values.jsonld,base,url,label,cuenta,registro,langLinks,langLabel:idioma.label,navLang:t['nav.lang'],skip:s.skip,menu:s.menu,account:s.account,download:t['nav.download'],dl,version:RELEASE.tag_name,releases:RELEASES,
         pie:{licencia:'https://github.com/Yiku21/kywai/blob/master/LICENSE',licenciaT:t['footer.license'],privacidad:legal('privacidad'),privacidadT:t['footer.privacyPolicy'],terminos:legal('terminos'),terminosT:t['footer.terms'],vs:['vs-conductor','vs-paradev','vs-cursor'],acerca:PAGINAS.some(p=>p.id==='acerca')},esc,json})
     } else {
