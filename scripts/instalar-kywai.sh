@@ -161,8 +161,8 @@ instalar_linux() {
   case "$(uname -m)" in
     x86_64 | amd64) arch="x64"; file="kywai-2-linux-x64.AppImage" ;;
     aarch64 | arm64) arch="arm64"; file="kywai-2-linux-arm64.AppImage" ;;
-    *) fallo "Este procesador ($(uname -m)) no tiene versión de kywai. Puedes compilarla: bash scripts/instalar-linux.sh" \
-      "There is no kywai build for this processor ($(uname -m)). You can build it: bash scripts/instalar-linux.sh" "此处理器（$(uname -m)）没有 kywai 版本。你可以自行编译：bash scripts/instalar-linux.sh" "इस प्रोसेसर ($(uname -m)) के लिए kywai का संस्करण नहीं है। आप इसे ख़ुद बना सकते हैं: bash scripts/instalar-linux.sh" ;;
+    *) fallo "Este procesador ($(uname -m)) no tiene versión de kywai." \
+      "There is no kywai build for this processor ($(uname -m))." "此处理器（$(uname -m)）没有 kywai 版本。" "इस प्रोसेसर ($(uname -m)) के लिए kywai का संस्करण नहीं है।" ;;
   esac
   nota "kywai ${version} para Linux (${arch})" "kywai ${version} for Linux (${arch})" "适用于 Linux（${arch}）的 kywai ${version}" "Linux (${arch}) के लिए kywai ${version}"
 
