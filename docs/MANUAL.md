@@ -3860,8 +3860,9 @@ chat), el agente pedido si lo hubo, y si está resuelto.
 **Dónde se ve.**
 - En la barra lateral, **colgando de su chat**, con un punto de estado: naranja *te necesita*, azul *trabajando*,
   rojo *falló*, verde *para revisar*. Los resueltos se esconden.
-- Encima del chat principal, una tira con los hilos vivos y **«+ Hilo»** para abrir uno a mano (título, encargo y, si
-  quieres, un agente por su nombre: queda fijado y no se cambia sin tu permiso).
+- En el panel de la derecha (pestaña «Hilos», con el botón «Panel» del borde si está cerrado), los hilos del chat por
+  estado. No hay franja de hilos encima de la caja de escribir ni botón «+ Hilo» (1.473.0, Yil 27 dic 2026): los hilos
+  los abre quien coordina, como en Claude Projects.
 - Dentro de un hilo, la cabecera con **«Volver al chat principal»**. En el chat principal salen tarjetas que llevan al
   hilo. Escribir en un hilo resuelto lo reabre.
 
@@ -3872,6 +3873,13 @@ clave, permiso, plan), si sigue trabajando, si te entregó algo para revisar o s
 solo cuando el PR se fusiona. Para reabrirlo, escribe en él; o cuenta en el chat principal un fallo de algo que hizo:
 quien coordina ve los hilos cerrados en los últimos 14 días y lo manda a ese hilo, que se reabre. Pruebas:
 `hilosCierreFlow.test.ts`.
+
+**Un resultado, una vez (1.474.0).** Yil, 27 dic 2026: en un hilo de una sola tarea, Hermes repetía entero el informe
+de Claude, con su pregunta escrita otra vez y la lista «Resumen del trabajo». Ahora, en un hilo con una sola tarea hecha
+y entregada, el resultado lo da quien hizo el trabajo, y sus preguntas van solo en su tarjeta. Quien coordina sigue
+comprobando si falta algo (si falta, el trabajo sigue), pero no escribe otro cierre en el hilo: avisa en el chat
+principal en pocas frases, también de lo que te pregunta. Con varias tareas sigue juntando los resultados. Fuera de los
+hilos, con una sola tarea bien hecha, su respuesta ya no lleva debajo la lista de ✓. Pruebas: `hiloUnaTareaFlow.test.ts`.
 
 **Cuando un hilo termina.** Al acabar el equipo lo pedido dentro de un hilo, abajo del chat principal sale un aviso con
 el **enlace al hilo** (su título, cómo acabó, la última respuesta del equipo en pocas palabras y «Abrir hilo»), para no
@@ -3935,7 +3943,7 @@ ver a la vez la conversación del orquestador y la de los hilos:
    salen los de este chat agrupados: *Listo para revisar*, *Te espera* (con lo que espera de ti: la pregunta, el permiso,
    el plan o la clave, `HiloSummary.need`), *Trabajando* (cada agente que trabaja, con su icono y su parte), *Espera a
    otros hilos*, *Parados* (fallaron o no llegaron a empezar) y *Resueltos* (los 5 últimos, plegados). La pestaña dice
-   cuántos te esperan. Con el panel abierto ya no sale la tira de hilos sobre el chat; con él cerrado, sí.
+   cuántos te esperan.
 2. *El hilo se abre en el panel*: al pulsar un hilo (o «Abrir hilo» en su tarjeta del chat) se abre a la derecha con su
    estado, su equipo con iconos, el encargo del orquestador, su rama o PR y su chat con su caja de escribir, sin cambiar
    el chat principal (es el mismo chat suelto de «dos chats a la vez», en modo `hilo=1`). «Abrir grande» lo lleva al
@@ -11219,7 +11227,8 @@ también dentro del mismo proyecto. La conversación que dejas sigue en segundo 
 **punto azul que late** mientras trabaja. En la nueva puedes lanzar otra petición; las dos van a la vez, con el mismo
 equipo (si un agente está ocupado, lo nuevo espera en su cola como siempre). Al volver a la primera está todo lo que
 hizo mientras tanto. El botón «Detener» del chat es solo para las peticiones de la conversación abierta; para parar
-la otra, ábrela y detenla allí. Si cierras kywai con una conversación trabajando en segundo plano, sus tareas a medias
+la otra, ábrela y detenla allí. Con un hilo es igual: si trabaja el hilo, su «Detener» está en el hilo y no en el
+chat principal (1.473.0). Si cierras kywai con una conversación trabajando en segundo plano, sus tareas a medias
 salen como interrumpidas al volver, igual que en la abierta.
 
 **Arrastrar** (mantén el clic sobre un chat o un proyecto y muévelo): una raya marca dónde caerá y un recuadro
