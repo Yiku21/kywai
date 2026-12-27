@@ -1843,6 +1843,19 @@ preguntas (confirmando lo que ya sabe, «¿te sigo llamando…?»), cuenta lo qu
 `pocket-presentacion.json`), `sumarANia` en `src/shared/nia.ts` y `arranque` en `asistenteConversacion.ts`. No necesita firmware
 nuevo: la placa en espera ya reproduce la voz que llega sin pulsar.
 
+**Nia se acuerda de ti (1.484.0).** Nia sabe siempre tu perfil («Personaliza a Nia»: cómo te llamas, tus proyectos principales, tus
+límites, tus gustos) y, según lo que vas diciendo, recuerda lo que viene a cuento de otros días. Al acabar de hablar apunta lo que
+sirve para más adelante; si algo cambió («ya no es Luma, es Zuri»), lo nuevo sustituye a lo viejo. En Ajustes → General →
+«Personaliza a Nia» → «Lo que Nia recuerda» se lee, se corrige y se borra cada archivo, o todo. Lo borrado desaparece de la memoria en
+el acto; las conversaciones del chat y las copias de seguridad del espacio van aparte y caducan por su cuenta. Lo que dice otra persona
+de la casa no se guarda como tuyo, y a ella no se le cuenta lo que Nia va recordando de ti.
+Por dentro: `src/main/niaMemoria.ts`, una carpeta `nia/` en los datos del espacio con `perfil.md`, `memoria.md`, `personas/<nombre>.md`,
+`notas/AAAA-MM-DD.md` (30 días) y `cambios.md` (qué sustituyó a qué; ni se busca en él ni llega a Nia). Guardar, buscar, corregir y borrar
+no usan red ni modelo, y no hay índice aparte: se busca en los propios archivos. Al colgar, `src/main/pocketAprende.ts` hace el repaso con
+el Agente kywai (una respuesta por charla); sin red o sin créditos guarda las frases en las que cuentas algo tuyo. Durante la charla,
+`repasoDeNia` manda a la voz propia hasta 5 líneas por turno (`pocketMemoria`) y `servidor_pipecat.py` las pone delante de lo que lee el
+modelo; con Gemini de respaldo no se mandan. Es de Nia: el orquestador de kywai tiene su propia memoria por proyecto.
+
 **Quién pasa al Pocket (1.418.0, Nia 31).** En Ajustes → General → «Personaliza a Nia» eliges qué avisos llegan a kywai Pocket:
 **Avisar ya** (suena una vez, enciende la pantalla y se ve entero), **Para luego** (se cuenta en «N para luego») o **No enseñar**.
 Hay un trato para correos importantes, tareas de tus agentes, promociones y otros mensajes, y puedes añadir hasta 20 personas o temas
@@ -3248,6 +3261,17 @@ En «Uso y coste» cada petición guarda su vía (`lane`: direct, agent o full) 
   con la misma identidad corta: el asistente principal del usuario, una navaja suiza que resuelve él lo que puede, no
   gasta pasos que no aportan, habla al grano y busca una habilidad cuando le falta. `coordinatorIdentity` en
   `src/main/coordinatorSoul.ts`.
+- **Lo que no cambia, aparte (1.484.4).** El encargo se escribe en dos trozos: lo fijo (quién es, reglas y formato del plan)
+  y lo de ahora (petición, equipo, memoria, conversación). Con Claude Code lo fijo va en un archivo de instrucciones de
+  sistema (`--append-system-prompt-file`), que es lo que su caché reutiliza de un mensaje a otro, y quien planifica solo
+  carga las herramientas de mirar. Poner lo fijo delante sin separarlo no ahorraba nada. Los demás agentes reciben el mismo
+  texto en un solo encargo. Con un Claude Code que no conozca esas opciones, se repite como antes.
+  `src/main/agents/encargoFijo.ts`, `PLAN_TOOLS` en `agents/claude.ts`, `fixedChars` en `agents/types.ts`.
+- **El detalle, cuando hace falta (1.484.4).** De las funciones de kywai solo van enteras las que tocan la petición; del resto
+  va un índice con sus nombres. Si a quien coordina le falta una, la pide en el campo `"guide"` del plan y kywai se la da.
+  `guideParts` en `coordinatorGuide.ts`.
+- **Medido** con Claude Code y Haiku, cuatro mensajes seguidos: cada plan costaba unos 0,32 $; ahora el primero cuesta
+  unos 0,19 $ y los siguientes, mientras dura la caché, unos 0,06 $. Un «hola» pasa de unos 20.000 a unos 3.000 tokens. Sin medir con Codex, Gemini ni Hermes.
 
 ### El coordinador busca otro camino, aprende tu estilo e instala habilidades
 
@@ -3494,6 +3518,10 @@ corta, con el esfuerzo más bajo y su modelo ligero si tiene uno, que no lleva n
 90 s). Mientras tanto su estado dice «Ordenando el plan». Si tampoco así lo da, sigue como siempre: planifica el
 siguiente de la lista y el chat lo dice.
 
+Desde la 1.484.4, si quien lo arregla es Codex, además recibe la forma exacta del plan (`--output-schema`, `planRepairSchema`
+en `src/main/plan.ts`). Si esa llamada falla, se repite sin ella. En los planes normales no se usa: un esquema cerrado
+perdería los campos optativos.
+
 Cada llamada de planificar apunta en el registro de consumo si el plan llegó en el formato (`planValid`) y si era una
 reparación (`repair`). Con eso se mide al coordinador: cuánto tarda en dar un plan que se puede repartir, cuántas veces
 no responde y cuántas hubo que pasárselo a otro (`scripts/medir-coordinador.mjs` de kywai Cloud).
@@ -3619,6 +3647,13 @@ quita en el escritorio, el cliente, la web y Órbita a la vez, no vuelve tras re
 no aprueba, no deniega ni para nada. Lo que esperaba sigue esperando en el chat (por ejemplo, un permiso descartado aún
 se contesta con los botones del mensaje). Por dentro es `actInbox(id, 'hide')` (`POST /inbox/{id}/hide` en la API del
 móvil), que marca `dismissedAt` en `inbox.json` (`dismissInbox` en `src/main/inbox.ts`).
+
+**«Lo contesto en el chat» te lleva a ese chat (v1.484.3).** Abre la conversación de la pregunta (no solo su proyecto),
+baja a la tarjeta y cierra la bandeja, estés en Inicio, Calendario, kywai Colab o donde sea (`irAlChatDelAviso` en
+`src/renderer/src/ui/header/irAlAviso.ts`; en Órbita, `openInboxItem`). Si la pregunta la hizo un agente mientras
+trabajaba (`preguntar_usuario`) no está escrita en el chat: sale citada en el cuadro de escribir para que contestes
+debajo, sin borrar lo que ya hubiera. Si el chat ya no existe, el aviso se queda y lo dice. El título del aviso e «Ir al
+chat» también van a su conversación (`conversationId`, que `addInbox` busca por la petición).
 
 **Sin repetidos ni restos (v1.479.0).** El número de la campanita, el de la barra de estado, la píldora de arriba y la
 lista salen de la misma función (`avisosPendientes` en `src/shared/inbox.ts`), y `listInbox` manda siempre todos los
@@ -4100,6 +4135,10 @@ cada una lleva además **sus archivos**: solo puede tocar esos, y si al terminar
 aparece un aviso en el chat («Codex cambió archivos que no eran de su tarea…») y en su registro de pasos. No se
 deshace nada: es para que lo revises. Ambos se ven en el «Encargo» de la ventana de la tarea; el contrato común
 del equipo, plegado bajo el plan en el chat.
+
+Dos tareas del mismo plan que nombran **el mismo archivo concreto** no trabajan a la vez: la segunda espera a la primera
+(1.484.4). No es una dependencia, así que si la primera falla la segunda se hace igual. Dos tareas en la misma carpeta sí van a
+la vez. `mismoArchivo` en `src/main/turnos.ts`.
 
 <!-- Cómo trabaja el equipo -->
 ### Ficha del proyecto (ESPEC.md)
@@ -4719,6 +4758,13 @@ intervención» o unas pruebas que fallan. La verificación cuenta en «Uso y
 coste…» como «Verificar». Se salta si escribes **«sin revisión»** (o «sin verificar») en la
 petición, si la tarea es solo de texto o si no hay ningún otro agente de otra familia disponible.
 
+**Revisión según el riesgo (1.484.4).** Todo se sigue revisando; cambia cuánto se gasta en ello (`src/shared/riesgoCambio.ts`):
+
+- Si las pruebas salen en rojo, el trabajo vuelve al autor una vez sin gastar revisor y sin contar como corrección.
+- Un cambio de solo textos o estilos con las pruebas en verde se revisa con esfuerzo bajo; lo delicado (cuentas, pagos,
+  permisos, datos), con esfuerzo alto. Con «Máximo» nunca se baja.
+- El revisor recibe los cambios delante, con lo que parezca una clave tapado, y ya no recibe las claves del proyecto.
+
 **Entre agentes, una ficha corta; a ti, texto normal (1.435.0).** Cuando el resultado de una tarea lo lee otro agente
 (un plan de varias tareas), el agente no redacta: contesta con una ficha de como mucho cinco líneas («HECHO»,
 «ARCHIVOS», «PROBADO», «FALTA», «OJO» y, si su encargo era averiguar algo, «DATOS»). El revisor contesta igual de
@@ -5043,6 +5089,10 @@ delante (lo que dijo cada tarea, sus archivos y el veredicto de la verificación
 petición**: qué se ha hecho y dónde está, cómo probarlo o usarlo, qué decisiones se tomaron y qué quedó fuera, falló
 o conviene revisar, sin inventar nada. La lista de tareas con su ✓/✗ queda debajo y los archivos, en su carpeta
 plegada. Si el coordinador está ocupado o no responde, se queda la lista de siempre.
+
+**Una tarea fácil no se cuenta dos veces (1.484.4).** Si el plan era una sola tarea fácil, el revisor dijo «cumple» a la primera
+y no queda nada pendiente (preguntas, fases, pruebas en rojo), su respuesta es la respuesta final y no se hace otra llamada
+para redactarla de nuevo. `saidItAll` en `orchestrator.ts`.
 
 **Un solo mensaje de resultado (1.479.0).** Con la respuesta final escrita, el informe de cada tarea y sus archivos quedan
 plegados en su mensaje: «Ver informe completo» los abre (en el ordenador, Órbita e iPhone). Lo que falló, no entregó o no
@@ -5415,8 +5465,9 @@ todas las tareas con herramientas de kywai: Claude en su servidor y Codex, Gemin
   del proyecto, cada agente guarda lo que aprende trabajando contigo y le sigue en **todos los proyectos** (cómo te
   gusta que trabaje, errores que no repetir). Le llega en cada encargo, así que si le preguntas «¿qué recuerdas de
   mí?» contesta con ella. Es un archivo de texto normal por agente en la carpeta de trabajo de kywai,
-  `agentes/<id>/MEMORIA.md`, que puedes abrir, corregir o borrar a mano. Como mucho 60 entradas (se van las más
-  antiguas); lo secreto se tapa y no guarda teléfonos, correos ni direcciones. Una copia («Claude 2») o un becario usan
+  `agentes/<id>/MEMORIA.md`, que puedes abrir, corregir o borrar a mano. Hasta 300 entradas (antes 60); en
+  cada encargo van las que hablan de lo que se pide y las más recientes, y si no caben todas se dice cuántas faltan
+  (1.484.4; la memoria del proyecto se elige igual, `pickRelevant` en `src/shared/rankHistory.ts`); lo secreto se tapa y no guarda teléfonos, correos ni direcciones. Una copia («Claude 2») o un becario usan
   la de su agente.
 
 Para desarrolladores: `src/main/teNecesito.ts` (aviso, espera y botones `handoff-done`/`handoff-decline`; el navegador
@@ -10842,6 +10893,16 @@ ese agente** (sin pasar por el coordinador). **Descartar** no vuelve a proponerl
 petición vino de una plantilla, de una orden «/…» o de una rutina, ni si ya tienes una plantilla parecida. La cuenta la
 hace `src/shared/repeatRequests.ts` (palabras con peso en común, sin tildes ni palabras vacías).
 
+**Y si llega con un ritmo, te propone la rutina** (27 dic 2026, 1.485.0). Si las tres últimas veces cayeron el mismo día
+de la semana en semanas seguidas, o en días seguidos, y a horas parecidas (como mucho 3 horas entre la más temprana y la
+más tardía), en vez de la plantilla sale la tarjeta de rutina: «Es la 3.ª vez que me pides esto, y las últimas llevan un
+ritmo. ¿Lo dejo programado?», con el horario ya puesto y los botones **Crear rutina**, **Cambiar** y **Descartar**. Si solo
+lo pides entre semana, propone de lunes a viernes. Nada se programa ni se lanza hasta que pulsas, y mirarlo no gasta
+cuota: solo se cuentan fechas. Las rutinas usan la hora del equipo donde corre kywai; si no es la tuya (kywai Cloud), la
+tarjeta dice también tu hora. No sale si la petición llevaba archivos, si es un arreglo que vuelve («arregla…», «sigue sin
+funcionar»), si ya tienes una rutina parecida o si ya la descartaste. Lo que lanza una rutina no cuenta como repetición.
+La cuenta la hace `repeatRhythm` en `src/shared/repeatRequests.ts`.
+
 **Hazlo con kywai** (20 nov 2026). El botón 🔨 **«Hazlo con kywai»**, en la misma fila, abre una galería con 156 apps
 de pago que un equipo de agentes puede construirte para dejar de pagarlas (las de veredicto «sí» de
 [Can I Vibecode It](https://canivibecodeit.com), licencia MIT): su precio al mes, cuánto se tarda (una sentada, un fin de
@@ -12170,6 +12231,9 @@ necesitaron corrección (1 aprobada después), 1 sin superar la revisión; 1 sin
 las filas que se apartan del total. Se le pide que, entre los que pueden hacer la tarea, elija al de mejor calidad
 en esa dificultad aunque tarde o gaste más: la calidad pesa más que la velocidad y el coste; la cuota y estar libre
 deciden solo entre agentes parecidos.
+
+**Fallos de los últimos días (1.484.4).** Quien coordina ve también, junto a cada agente, si en los últimos 3 días se cayó, se
+quedó sin sesión o no contestó, y cuántas veces (`recentTrouble` en `src/main/healthLog.ts`). Es un dato para decidir, no un veto.
 
 **Mala racha: kywai no repite con quien casi siempre suspende.** Si en los últimos 14 días un agente hizo 3 tareas o
 más y en el 60 % o más acabó sin superar la revisión (tras sus correcciones) o sin poder hacerla, su ficha lleva
