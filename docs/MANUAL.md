@@ -1111,8 +1111,13 @@ Por defecto el cliente ve **todo el disco** del servidor (eres tú desde otro si
 - **Registro de accesos** (en ese mismo panel): quién (dispositivo o navegador) vio, abrió, bajó o puso como carpeta de
   trabajo qué, cuándo y desde qué dirección, y lo que se le negó. Se guarda en `access-log.jsonl` de la carpeta de datos.
 
-Lo que **nunca** se comparte, ni con el acceso completo: la clave de los tokens (`mobile-key`), la lista de
-dispositivos, el `config.json` con el código de acceso y el certificado propio.
+Con el interruptor encendido tampoco se pueden añadir servidores MCP, instalar mods o darles permiso, ni guardar la clave
+de Gemini desde un cliente, el móvil o la web: solo desde la app de ese equipo. En kywai Cloud no cambia nada.
+
+Lo que **nunca** se comparte, ni con el acceso completo ni a través de un enlace simbólico, un adjunto o un archivo de un
+proyecto: la carpeta de datos de kywai entera (claves, secretos, sesiones, copias de seguridad, lista de dispositivos),
+menos la de tus proyectos; el `config.json` con el código de acceso, el certificado propio y `~/.kywai-mudanza`
+(`src/main/rutasPrivadas.ts`).
 
 #### Sincronizar carpetas
 
