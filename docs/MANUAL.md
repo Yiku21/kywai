@@ -1882,6 +1882,18 @@ guarda en la carpeta del proyecto «kywai pocket» (`grabaciones/<fecha>-<id>/` 
 `src/main/grabacionResumen.ts` pide el nombre y el resumen al Agente kywai. Si la placa se apaga, a los 15 minutos se cierra
 con lo que llegó.
 
+**Quién habla (1.477.0).** Nia reconoce por la voz a las personas de la casa y las grabaciones dicen quién dijo qué. Para que te
+reconozca, dile «Nia, aprende mi voz, soy Elizabeth» y cuéntale algo unos ocho segundos. Desde entonces sabe quién le habla en cada
+frase, le contesta por su nombre y no mezcla sus gustos con los tuyos. Si no está segura, no dice ningún nombre. En una grabación, las
+voces que conoce salen con su nombre y las demás como «Persona 1», «Persona 2»…; en «Quién habla» se toca una para ponerle nombre, solo
+en esa grabación o para reconocerla siempre (pídele permiso antes). Se cambian y se borran en Ajustes → General → «Personaliza a Nia» →
+«Voces que conoce», o diciendo «Nia, olvida la voz de Elizabeth». Hasta 12 voces. Reconocer una voz no sirve de permiso: lo que pide un
+«sí» lo sigue pidiendo. Las grabaciones de antes no se separan. No necesita actualizar el Pocket.
+Por dentro: `src/main/vocesMotor.ts` (sherpa-onnx con CAM++ y pyannote, en un proceso aparte que se apaga solo), `src/main/quienHabla.ts`
+(voces guardadas en `pocket-voces.json`, dentro de los datos de tu espacio, y los umbrales) y `src/main/grabacionVoces.ts` (palabras de Whisper repartidas entre
+las voces). En la charla, el espacio manda el nombre a la voz propia (`pocketQuien`) y `servidor_pipecat.py` lo pone delante de lo que lee
+el modelo; con Gemini de respaldo no se manda.
+
 **Audio y consumo en kywai Pocket (Nia 20).** Desliza desde arriba y abre «Nia → Audio y consumo».
 Sin Wi-Fi, «Grabar» (hasta dos horas) y «Nota» (hasta cinco minutos) se quedan en la placa. Con una
 microSD reconocida, se guardan archivos WAV locales sin cifrar en /kywai/, en partes de cinco minutos como máximo.
@@ -2643,8 +2655,15 @@ documentación no confirma y pueden necesitar ajustes.
   HyperQwen (vLLM con parches, Apache-2.0) sirve Qwen 27B a más de 100 tokens/s y se conecta a kywai como «Otra
   dirección» compatible con OpenAI. Código: `src/shared/speculative.ts` (`pickDraftModel`, con su test) y
   `src/main/agents/lmstudio.ts` (`lmsDraftFor`, prueba en `agents/turbo.test.ts`); ajuste `localTurbo`.
-- **Permisos de los agentes** (menú ⚙ → Ajustes → «Permisos de los agentes»; también en Ajustes de Órbita), tres modos:
-  - **Acceso completo** (por defecto): Claude, Codex y Gemini ejecutan comandos, instalan dependencias y usan internet
+- **Permisos de los agentes** (menú ⚙ → Ajustes → «Permisos de los agentes»; también en Ajustes de Órbita), tres modos.
+  **Una cuenta nueva empieza en «Preguntarme antes» y con «Pedir mi visto bueno a cada plan» encendido** (1.478.0; Yil,
+  27 dic 2026); quien ya usaba kywai conserva lo que tenía. Pasar a «Acceso completo» abre un aviso que explica qué
+  implica (comandos e internet sin preguntar, control del ordenador, borrar fuera del proyecto) y no cambia nada hasta
+  confirmarlo: en Ajustes, en la rueda ⚙, en el escudo de un proyecto, en Órbita y en el iPhone. Si lo pide un agente
+  (`kywai_ajustes`), la tarjeta de permiso lleva el mismo texto. En **kywai Cloud** los agentes trabajan siempre sin
+  preguntar dentro del espacio, que está aislado; el modo vale para usar el ordenador de la persona. Código:
+  `DEFAULT_CONFIG`, `mergeConfig`, `src/shared/accesoCompleto.ts` y `FullAccessDialog.tsx`. Los modos:
+  - **Acceso completo**: Claude, Codex y Gemini ejecutan comandos, instalan dependencias y usan internet
     sin pedir permiso, para no quedarse parados. Se les indica que trabajen en la carpeta del proyecto y que no borren
     nada fuera de ella ni hagan acciones irreversibles que no se hayan pedido, pero no hay nada que se lo impida.
   - **Preguntarme antes**: lo que no tienen permitido te lo piden y esperan, como hace Claude Code en su terminal (ver
@@ -2773,10 +2792,10 @@ lleva `permission` con su estado.
   - **AirLLM** se estudió y se descartó: es una librería de Python sin servidor, muy lenta y sin herramientas.
   - Para desarrolladores: `src/main/agents/colibri.ts` (instalación, encendido y `runColibri`), que reutiliza el
     bucle de LM Studio (`runOpenAiLocal` en `lmstudio.ts`); motores en `src/shared/localEngines.ts`.
-- **Permisos de los agentes** (menú ⚙ → Ajustes → «Acceso completo para los agentes», activado por defecto): Claude, Codex y
-  Gemini ejecutan comandos, instalan dependencias y usan internet sin pedir permiso, para no quedarse parados.
+- **Permisos de los agentes** (menú ⚙ → Ajustes → «Permisos de los agentes»). Con «Acceso completo», que no viene activado en una
+  cuenta nueva, Claude, Codex y Gemini ejecutan comandos, instalan dependencias y usan internet sin pedir permiso, para no quedarse parados.
   Se les indica que trabajen en la carpeta del proyecto y que no borren nada fuera de ella ni hagan acciones
-  irreversibles que no se hayan pedido, pero no hay nada que se lo impida: desactívalo si prefieres que solo editen la
+  irreversibles que no se hayan pedido, pero no hay nada que se lo impida: elige otro modo si prefieres que solo editen la
   carpeta del proyecto (entonces los comandos que necesitan aprobación se deniegan y Codex no tiene internet).
 - **Si un agente se queda callado** 3 minutos, su línea de actividad (también en Órbita y en el navegador) avisa de
   que puede estar esperando un aviso de permisos en la pantalla del servidor (macOS o el llavero), que solo se
@@ -3472,7 +3491,8 @@ no responde y cuántas hubo que pasárselo a otro (`scripts/medir-coordinador.mj
 
 ### Tu visto bueno a cada plan
 
-**Apagado de fábrica desde la 1.435.0** (Yil, 24 dic 2026): kywai empieza en cuanto lo pides. A quien ya lo tenía se le
+**Encendido en las cuentas nuevas desde la 1.478.0** (Yil, 27 dic 2026). Antes, desde la 1.435.0 (24 dic 2026), venía
+apagado para todos: kywai empieza en cuanto lo pides. A quien ya lo tenía se le
 apaga una vez al actualizar (versión 13 de la configuración) y desde ahí manda lo que elija. Con ⚙ → Ajustes → «Pedir mi
 visto bueno a cada plan» encendido:
 
@@ -3726,7 +3746,7 @@ ya tenía. Sin ninguna orden, todo funciona como siempre («Agente»: el equipo 
   agentes **solo en este proyecto**. «completo», «preguntar» (= «Preguntarme antes») y «proyecto» (= «Solo el
   proyecto») son los de ⚙ → Agentes; «general» quita el cambio y el proyecto vuelve al ajuste general. Sola, dice cómo
   está. Se contesta al momento, sin gastar una llamada a Hermes, y vale para las **tareas nuevas** (las que ya trabajan
-  siguen como empezaron). El permiso se guarda en el propio proyecto (`agentAccess` en su ficha) y lo usan los agentes
+  siguen como empezaron). «/permisos completo» explica primero qué implica y se confirma con «/permisos completo sí». El permiso se guarda en el propio proyecto (`agentAccess` en su ficha) y lo usan los agentes
   de ese proyecto, la regla de permisos de cada tarea, las fichas del equipo para el coordinador y el «¿se puede aquí?».
   Lo de fuera de un proyecto (voz en directo, la autoprueba del estudio, las películas con estilo) sigue el ajuste
   general. Desde la 1.460.0 también hay un **botón de permisos** (el escudo) junto al de esfuerzo, con los tres niveles y
