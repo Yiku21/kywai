@@ -1248,6 +1248,12 @@ girando lo que falta. El reinicio es uno: `installDownloaded` no se lanza dos ve
 `update-attempt.json` (`updateAttempt.ts`); si al arrancar sigue la versión de antes y el intento tiene menos de 15 min, no se
 reinstala sola (el instalador falló: no hay bucle de cerrar y abrir) y se cuenta el motivo.
 
+**El espacio espera a la app** (1.472.1, el dueño 27 dic 2026: «que cuando le dé a actualizar, se actualicen las dos a la vez»). Los
+instaladores de la app 2.0 salen una media hora después de que el espacio tenga su versión lista; pulsar en ese rato cambiaba solo
+el espacio y luego había que volver a actualizar. Con tu espacio dentro de la app 2.0, «Actualizar ahora» sale cuando la app ya
+puede instalar esa versión (`appPorSalir` en `updateEquipo.ts`). Si en 3 horas no ha salido, se ofrece el espacio solo
+(`ESPERA_MS`). Después de pulsar, un corte mientras el espacio se reinicia ya no hace olvidar la app: se sigue intentando 30 min.
+
 **La descarga de la app se ve y no se queda parada** (1.463.2, el dueño 26 dic 2026: «no me sale ninguna barra de carga»). Con
 tu espacio dentro de la app 2.0 y solo la app por actualizar, «Actualizar ahora» enseña la barra con el porcentaje, los MB y
 lo que falta, en ⚙ → Actualizaciones y en el aviso de la esquina (sigue aunque cierres el diálogo:
@@ -5824,10 +5830,10 @@ apagado, hasta que pulses «Volver a ponerlo».
   ya amplía la zona táctil de lo pequeño a 48 dp; con «Quitar animaciones» de Android no se mueve nada.
 
 **Herramientas de kywai (servidor MCP).** Claude trabaja con un servidor MCP propio de kywai
-(solo ese: nunca los tuyos) con cinco herramientas: `memoria_proyecto` (instrucciones y memoria al día),
+(solo ese: nunca los tuyos) con estas herramientas, entre otras: `memoria_proyecto` (instrucciones y memoria al día),
 `anotar_memoria` (queda provisional, como «Para la memoria»), `estado_equipo` (qué hacen ahora los compañeros,
 para no pisarlos), `preguntar_usuario` (deja la pregunta en «Te necesita» y el agente sigue con lo razonable; como
-mucho tres por tarea) y `leer_habilidad`. El servidor solo escucha en 127.0.0.1 y cada tarea lleva su propio
+mucho tres por tarea), `leer_habilidad` y `buscar_chats` (lo hablado antes en el proyecto). El servidor solo escucha en 127.0.0.1 y cada tarea lleva su propio
 token, que se anula al terminar. El script lo escribe la app en `mcp/ai-cowork-mcp.cjs` de la carpeta de trabajo
 y lo ejecuta el propio kywai como Node; la configuración de cada tarea va en un archivo `mcp/tarea-….json`
 que se borra al terminar. Codex, Gemini y los agentes de catálogo no lo reciben (no se les puede pasar esa
@@ -11615,18 +11621,27 @@ Por dentro, el ordenador guarda en memoria el texto ya preparado de cada mensaje
 guardada si su archivo cambió, así que buscar a cada tecla no relee todos los proyectos
 (`searchHistory` en `src/main/conversations.ts`).
 
-**Por significado.** Si las palabras tal cual encuentran menos de 5 cosas (y no es una frase entre comillas), el
-buscador añade lo que **habla de lo mismo aunque no lleve esas palabras**, con la etiqueta «por significado»:
-«error al iniciar sesión» encuentra «el login con Google falla en Safari». Funciona en el equipo que hace de motor
-(también en kywai Cloud), sin enviar nada fuera, con **Qwen3-Embedding-0.6B** (Apache 2.0) en formato ONNX de 8 bits,
-en un proceso de Python con `uv` que se queda cargado 10 minutos. La primera vez baja el modelo (~615 MB) y el buscador
-dice «Preparando la búsqueda por significado…» y vuelve a buscar solo cada 6 s. Cada mensaje, tarea y nota se
-convierte una sola vez en un vector de 256 bytes que se guarda en `<carpeta de trabajo>/indice-semantico/`; lo nuevo
-se añade al buscar y lo que falta se prepara por detrás («buscado en N de M mensajes»). `KYWAI_SEMANTIC=0` lo apaga.
-Con menos de 4 GB de memoria no se usa (los espacios de kywai cloud tienen 2 GB; kywai lee el límite del contenedor,
+**Lo parecido.** Si las palabras tal cual encuentran menos de 5 cosas (y no es una frase entre comillas), el buscador
+añade lo que **habla de lo mismo aunque no lleve todas esas palabras**, con la etiqueta «parecido». Junta dos formas de
+buscar y pone delante lo que sale bien en las dos:
+
+- **Por palabras**, siempre (también en kywai Cloud, sin modelo): sin mirar tildes, plurales ni conjugación («cómo
+  cobramos» encuentra «cobrar»), y las palabras raras pesan más (`src/shared/rankHistory.ts`).
+- **Por significado**: «error al iniciar sesión» encuentra «el login con Google falla en Safari». Funciona en el equipo
+  que hace de motor, sin enviar nada fuera, con **multilingual-e5-small** (MIT) en formato ONNX de 8 bits, en un proceso
+  de Python con `uv` que se queda cargado 10 minutos.
+
+Los mensajes largos se miran enteros, por trozos de 700 letras, y se enseña el trozo que más se parece. La primera vez
+baja el modelo (~135 MB) y el buscador dice «Preparando la búsqueda por significado…» y vuelve a buscar solo cada 6 s;
+si no arranca, lo dice y siguen saliendo los parecidos por palabras. Cada trozo se convierte una sola vez en un vector
+de 384 bytes que se guarda en `<carpeta de trabajo>/indice-semantico/`; lo nuevo se añade al buscar y lo que falta se
+prepara por detrás («buscado en N de M mensajes»). `KYWAI_SEMANTIC=0` apaga la parte del significado. Con menos de 4 GB de memoria no se usa (los espacios de kywai cloud tienen 2 GB; kywai lee el límite del contenedor,
 `src/main/usableMemory.ts`), salvo con `KYWAI_SEMANTIC=1`.
+**Los agentes también buscan ahí**: con la herramienta `buscar_chats` miran los chats anteriores, las tareas y la memoria
+de su proyecto (nunca de otro) cuando te refieres a algo de antes. Las claves que haya en un chat les llegan tapadas.
 Código: `src/main/semanticSearch.ts`, `src/shared/semantic.ts` y `historyDocuments` en `conversations.ts`; la prueba
-con el modelo de verdad: `KYWAI_TEST_SEMANTIC=1 npx vitest run src/main/semanticSearch.test.ts`.
+con el modelo de verdad: `KYWAI_TEST_SEMANTIC=1 npx vitest run src/main/semanticSearch.test.ts`. Para comparar modelos con preguntas de prueba:
+`scripts/prueba-busqueda/`.
 
 ### Título automático de los chats
 
