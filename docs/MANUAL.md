@@ -3853,11 +3853,19 @@ chat), el agente pedido si lo hubo, y si está resuelto.
 
 **Dónde se ve.**
 - En la barra lateral, **colgando de su chat**, con un punto de estado: naranja *te necesita*, azul *trabajando*,
-  rojo *falló*, verde *listo*. Los resueltos se esconden.
+  rojo *falló*, verde *para revisar*. Los resueltos se esconden.
 - Encima del chat principal, una tira con los hilos vivos y **«+ Hilo»** para abrir uno a mano (título, encargo y, si
   quieres, un agente por su nombre: queda fijado y no se cambia sin tu permiso).
-- Dentro de un hilo, la cabecera con **«Volver al chat principal»** y **«Resolver» / «Reabrir»**. En el chat principal
-  salen tarjetas que llevan al hilo. Escribir en un hilo resuelto lo reabre.
+- Dentro de un hilo, la cabecera con **«Volver al chat principal»**. En el chat principal salen tarjetas que llevan al
+  hilo. Escribir en un hilo resuelto lo reabre.
+
+**Se cierran solos (1.471.0).** Yil, 27 dic 2026, como en Claude Projects: no hay botón para cerrar ni para reabrir un
+hilo. Cuando un hilo termina bien, quien coordina lo lee y lo cierra si el trabajo acabó (una respuesta dada, una acción
+hecha, o le dijiste que estaba bien), y lo dice en una línea dentro del hilo. Se queda abierto si te espera (pregunta,
+clave, permiso, plan), si sigue trabajando, si te entregó algo para revisar o si duda. Un hilo con PR abierto se cierra
+solo cuando el PR se fusiona. Para reabrirlo, escribe en él; o cuenta en el chat principal un fallo de algo que hizo:
+quien coordina ve los hilos cerrados en los últimos 14 días y lo manda a ese hilo, que se reabre. Pruebas:
+`hilosCierreFlow.test.ts`.
 
 **Cuando un hilo termina.** Al acabar el equipo lo pedido dentro de un hilo, abajo del chat principal sale un aviso con
 el **enlace al hilo** (su título, cómo acabó, la última respuesta del equipo en pocas palabras y «Abrir hilo»), para no
@@ -3879,7 +3887,7 @@ tarjeta. El hilo empieza con tus palabras y el equipo lee lo hablado antes en el
 continúa algo suyo conserva su sesión. Se quedan en el chat las respuestas, las consultas rápidas, lo corto que
 hace quien coordina él mismo, los mensajes directos
 («@Agente») y las órdenes «/» que escribes tú. Un «sí» justo debajo de «El hilo … te necesita» aprueba el plan de ese
-hilo. La tarjeta de un hilo terminado tiene **«Resolver»**, que lo cierra sin abrirlo. Pruebas: `unirCambios.test.ts`.
+hilo. Pruebas: `unirCambios.test.ts`.
 
 **Un cambio va con el trabajo ya pedido (1.406.0).** «Hazme una página web» y a los dos minutos «que sea azul» es una
 sola tarea, se escriba cuando se escriba:
