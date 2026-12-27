@@ -1614,6 +1614,10 @@ cuando habla, crece y mengua como si fuera su voz. Debajo, «Silenciar micro» y
 - **Se ve en la llamada y en el chat**: debajo del logo van tus frases a la derecha y las respuestas a la izquierda. Cada
   encargo es ya un mensaje normal del chat, y la charla de antes se guarda justo delante, en una tarjeta, para que el
   orquestador sepa de qué hablabais. El resto se guarda al colgar.
+- **Sin informes repetidos ni tiempos (1.479.0)**: en la «Conversación por voz» guardada, kywai pocket solo apunta «El equipo
+  ha terminado «…»», con «Ver informe completo» para ir al resultado; antes copiaba la respuesta entera encima del resumen
+  de la voz. Los tiempos («Tiempo hasta la primera voz…») y los cambios de motor van al registro del programa, no al chat, y
+  en las conversaciones de antes ya no se enseñan.
 - **Leer sin colgar (1.409.0)**: recogida, la llamada enseña solo lo último que se ha dicho, tuyo o de kywai. Al pasar el
   ratón sale una **flecha**: púlsala (o la propia frase) y se despliega hacia arriba con toda la conversación en tiempo
   real. Si subes a leer algo, se queda ahí. Otro toque la recoge, y la próxima llamada recuerda cómo la dejaste.
@@ -1874,7 +1878,9 @@ pulsa el botón de voz y espera a «Guardada en kywai». Necesita Wi-Fi y kywai 
 manda al volver (aguanta unos ocho minutos). Pide permiso a los participantes antes de grabar.
 En kywai, la sección «Grabaciones» del menú de arriba las ordena por días, con un nombre que pone Nia según lo que se
 habló. Dentro puedes oír el audio ahí mismo (reproducir, pausar y moverte por la línea), saltar a un momento desde la transcripción, cambiar el nombre, bajar el audio, la
-transcripción o el resumen, y borrarla. Si falló la transcripción o el resumen, sale un botón para repetirlo. Al estar
+transcripción o el resumen, y borrarla. Si es muy corta o no se oyó bien, no lleva nombre de Nia sino su
+fecha («Grabación del 24 dic, 00:20»), nunca la transcripción tal cual. Lo que no se oyó bien sale marcado como «Dudoso». La duración es la
+del archivo de audio, la misma en la lista y en el reproductor (`src/main/duracionAudio.ts`). Si falló la transcripción o el resumen, sale un botón para repetirlo. Al estar
 lista llega un aviso a «Te necesita». La sección solo sale en kywai Cloud, y todavía no está en Órbita.
 Por dentro: la placa manda trozos de 8 s (`POST /pocket/grabaciones/{id}/trozos/{n}` y `/fin`); `src/main/grabaciones.ts` los
 guarda en la carpeta del proyecto «kywai pocket» (`grabaciones/<fecha>-<id>/` con `audio.m4a`, `transcripcion.md` y
@@ -3611,6 +3617,22 @@ no aprueba, no deniega ni para nada. Lo que esperaba sigue esperando en el chat 
 se contesta con los botones del mensaje). Por dentro es `actInbox(id, 'hide')` (`POST /inbox/{id}/hide` en la API del
 móvil), que marca `dismissedAt` en `inbox.json` (`dismissInbox` en `src/main/inbox.ts`).
 
+**Sin repetidos ni restos (v1.479.0).** El número de la campanita, el de la barra de estado, la píldora de arriba y la
+lista salen de la misma función (`avisosPendientes` en `src/shared/inbox.ts`), y `listInbox` manda siempre todos los
+abiertos (antes cortaba a los 60 últimos, contando los cerrados, y una app recién abierta podía enseñar menos). Además:
+
+- **Un aviso por origen**, el más reciente (`origenesDeAviso`): una pausa por conversación (o con el mismo texto en el
+  mismo proyecto) y un aviso por tarea entre fallo, bloqueo, revisión y choque. Los permisos, las claves y «te necesito
+  un momento» no se juntan: cada uno tiene a un agente parado esperando esa respuesta.
+- **Lo informativo caduca a las 48 h** (grabación lista, recordatorio, mensaje nuevo, web vigilada) y se da por visto al
+  abrir su sección: Grabaciones, Investigación, Calendario o Revisar código (`useAvisosVistos`). Borrar una grabación
+  también quita su aviso.
+- **Una tarea en pausa se archiva a los 7 días**, o cuando hay otra más reciente de lo mismo. No se pierde: está al pie
+  de «Te necesita», en «Historial de tareas en pausa», con «Recuperar» (`actInbox(id, 'restore')`), y vuelve con sus
+  botones otros 7 días. Se guardan las 50 últimas. Los planes, permisos, preguntas y fallos no caducan.
+
+La limpieza (`limpiarInbox` en `src/main/inbox.ts`) corre al arrancar, con cada cambio y cada 5 minutos.
+
 **Tarjetas viejas.** Si una app se pierde el cambio que cerró un aviso (estaba sin conexión, el portátil dormía…), la
 tarjeta puede seguir saliendo. Al pulsar cualquiera de sus botones ya no se queda igual: un **plan** que sigue
 pendiente en el chat se aprueba o descarta de verdad (los botones miran el plan, no la tarjeta), y si ya no queda
@@ -3800,7 +3822,13 @@ encendía a mano):
    primero.
 5. Conectar con AWS en kywai cloud (PR 1067) lo entiende quien coordina al leer el mensaje. Solo el código que pega
    el usuario mientras espera un inicio de sesión va directo, porque caduca.
-6. Cuando un agente se da por bloqueado (PR 1071), no se mira una lista de palabras («clave», «pagar», «permiso»…)
+6. Lo sencillo no monta el plan del equipo (1.479.0, Yil, 27 dic 2026). Al leer, quien coordina puede contestar «DIRECTO»:
+   una sola pieza pequeña, clara y sin riesgo va a un agente, sin plan ni revisión (`soloTask`). Con trabajo en marcha,
+   hilos abiertos o recientes, «Pedir plan» o el equipo elegido, no se le ofrece y va al plan (`soloAllowed`). Un correo o
+   una lista cortos los escribe él en el chat. El encargo de esa lectura es corto a propósito, porque se paga en cada
+   mensaje: `CHAT_STYLE_SHORT`, `OPENUI_SHORT`, `adhdShortLines`, `coordinatorIdentityShort` y `capabilityShort`. Si añades
+   una regla ahí, que sea en pocas palabras; las de trabajar van en el plan.
+7. Cuando un agente se da por bloqueado (PR 1071), no se mira una lista de palabras («clave», «pagar», «permiso»…)
    para decidir si es cosa del usuario: quien coordina lee lo que dijo el agente y contesta «USUARIO» o «EQUIPO». Si es
    del equipo, se busca otro camino; si es del usuario, o no contesta, se le pregunta.
 
@@ -5006,6 +5034,13 @@ delante (lo que dijo cada tarea, sus archivos y el veredicto de la verificación
 petición**: qué se ha hecho y dónde está, cómo probarlo o usarlo, qué decisiones se tomaron y qué quedó fuera, falló
 o conviene revisar, sin inventar nada. La lista de tareas con su ✓/✗ queda debajo y los archivos, en su carpeta
 plegada. Si el coordinador está ocupado o no responde, se queda la lista de siempre.
+
+**Un solo mensaje de resultado (1.479.0).** Con la respuesta final escrita, el informe de cada tarea y sus archivos quedan
+plegados en su mensaje: «Ver informe completo» los abre (en el ordenador, Órbita e iPhone). Lo que falló, no entregó o no
+pasó la revisión sigue a la vista, y sin respuesta final no se pliega nada. Si luego preguntas «¿qué dijo el equipo?», quien
+coordina contesta en una frase y sale el botón «Ver el resultado de «…»», que lleva al mensaje original, también si está en
+otro hilo del mismo chat. Por dentro: `TaskWork.folded`, `ChatMessage.about`, `foldReports` en `orchestrator.ts` y
+`src/main/resultRef.ts` (la marca `VER_RESULTADO: título`, que nunca se enseña).
 
 ### Errores pasajeros (503, «mucha demanda»)
 
@@ -11927,17 +11962,19 @@ Los agentes del catálogo, los personalizados y Hermes tienen un grupo propio si
 Si su programa no informa del límite, se muestran los usos registrados de hoy («Sin uso hoy», «3 usos hoy»; ya no sale
 **N/D** ni el «?», desde la 1.5.0) y, al abrirlo, el porqué, también los de los últimos 7 días; puedes configurar un presupuesto para estimarlo. No se deduce una cuota ilimitada por ser un agente gratuito.
 
-**Una sola ficha en la cabecera** (desde el 22 nov 2026; antes, una por suscripción): un anillo con el % que le queda
-al agente **al que más le queda** («Cuota 97 %»; con «≈» si ese dato es una estimación) y un **punto** si alguno va justo.
-Al pasar el ratón dice cuál es el mejor y cómo va cada uno; al pulsarla se abren todas las fichas, y cada una abre su detalle.
-Desde la 1.103.3 la cifra es la **mayor** entre los agentes con un % de cuota, no la del primero de la lista (antes, con
-Claude al 4 % la ficha decía «Cuota 4 %» aunque GPT, Hermes o Antigravity tuvieran más del 60 %). Los agentes por usos
-(«2 usos hoy»), el saldo de Codewhale, los créditos del Agente kywai y los «Sin límite» no tienen un % comparable: ni suben
-ni bajan la cifra. El **punto** sale **rojo** solo si ningún agente tiene margen (cuota normal, créditos, sin límite o
-ejecución local) y alguno está casi agotado o agotado; **ámbar** si hay avisos pero algún agente aún tiene margen, o si lo
-más justo es una cuota baja; sin avisos, no sale. El borde de la ficha solo se tiñe cuando ningún agente tiene margen. El
-desglose por agente al abrirla no cambia: la fila de Claude sigue en rojo con su 4 %. Código: `summarizeQuotas` en
-`src/renderer/src/ui/quota/quotaView.ts` (con su prueba) y `CompactQuotas.tsx`.
+**Una sola ficha en la cabecera** (desde el 22 nov 2026; antes, una por suscripción): un anillo con el nombre y el % del
+agente **en uso al que menos le queda** («Hermes 26 %»; con «≈» si ese dato es una estimación) y un **punto** si alguno va
+justo. Al pasar el ratón dice cómo va cada uno; al pulsarla se abren todas las fichas, y cada una abre su detalle.
+Desde la 1.479.0 la cifra es la **más baja** entre los agentes que usas de verdad: los que tienen uso en los últimos 7 días,
+los que tienen tareas de los últimos 7 días en el proyecto abierto y el principal (el primero activado del orden de
+coordinadores). Si ninguno de ellos baja del 50 %, enseña la del agente principal; si aún no has usado ninguno, la más baja
+de todos. (De la 1.103.3 a la 1.478.0 enseñaba la mayor: «Cuota 98 %» por Antigravity con Hermes al 26 %, y parecía que
+sobraba.) Los agentes por usos («2 usos hoy»), el saldo de Codewhale, los créditos del Agente kywai y los «Sin límite» no
+tienen un % comparable y no se enseñan ahí. El **punto** cuenta a todos: sale **rojo** solo si ningún agente tiene margen
+(cuota normal, créditos, sin límite o ejecución local) y alguno está casi agotado o agotado; **ámbar** si hay avisos pero
+algún agente aún tiene margen, o si lo más justo es una cuota baja; sin avisos, no sale. El borde de la ficha solo se tiñe
+cuando ningún agente tiene margen. Código: `summarizeQuotas` y `agentsInUse` en `src/renderer/src/ui/quota/quotaView.ts`
+(con su prueba) y `CompactQuotas.tsx`.
 
 | Indicador | Fuente |
 |---|---|
