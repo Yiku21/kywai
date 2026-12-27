@@ -1837,6 +1837,16 @@ Hay un trato para correos importantes, tareas de tus agentes, promociones y otro
 sin sonido» calla los avisos de 22:00 a 7:00. Solo cuenta para el Pocket: lo que no se enseña ahí sigue en kywai. «Te necesita» y los
 recordatorios pasan siempre. Dormido sin bloquear, «Avisar ya» puede tardar hasta 15 minutos; bloqueado, llega al desbloquearlo.
 
+**Tarjetas en la pantalla del Pocket (1.466.0, Nia 42).** Con el cable puesto y en reposo, el Pocket puede ir pasando tarjetas a pantalla
+completa: tus agentes trabajando (y si alguno espera tu permiso), la cuota que queda, lo próximo de tu agenda, una foto que elijas y lo
+que suena en kywai. Viene apagado: se enciende y se elige qué entra en Ajustes → General → «Personaliza a Nia», o diciendo «Nia, enciende
+las tarjetas». La que no tiene nada que contar no sale. Se quedan con poco brillo hasta que lo desenchufes, lo bloquees o llegue la noche;
+con batería no rotan nunca. Un toque vuelve a la cara de Nia y el botón de voz las quita al momento. También puedes pedir una:
+«enséñame la agenda», «pon la foto», «¿cómo van los agentes?». Y si le pasas algo a tu equipo desde el Pocket y entregan una imagen, una
+página o un archivo, lo ves ahí mismo: la imagen o la página enteras, y de un documento, su nombre y su tipo. Ninguna tarjeta enseña el
+contenido de correos, mensajes ni documentos. Necesita kywai Cloud y el Pocket con Nia 42 o posterior.
+Código: `src/main/pocketTarjetas.ts`, `src/main/pocketPantalla.ts`, `src/main/pocketMarco.ts`; en la placa, `marco.h` y `tarjetas.h`.
+
 **Quitar tu cuenta del Pocket (1.432.0, Nia 36).** Desliza hacia arriba y toca «Cuenta»: ves de quién es y las 4 cifras con las que
 sale en Mi cuenta. «Quitar cuenta» sirve para regalarlo, tirarlo o mandarlo a arreglar. Mantén el dedo 2 segundos y se borran de ese
 Pocket la cuenta, los avisos, las redes Wi-Fi, el móvil emparejado y lo que kywai grabó en la tarjeta SD, también lo que no se haya
