@@ -168,21 +168,20 @@ Se pega una línea en una terminal y kywai queda instalada y abierta con la últ
 - **Botón «Mi cuenta» de kywai.app:** el menú, el pie y la página Cloud enlazan a `https://cuenta.kywai.app/?lang=xx` con el
   idioma de la página que se está viendo (`en`, `es`, `pt`, `fr`, `zh`; ver `cuenta` en `web/build.mjs`). Así Mi cuenta se abre en
   el mismo idioma que la web; allí un botón arriba a la derecha permite cambiarlo y se recuerda en ese navegador.
-- Los dos buscan la última versión en la API de GitHub y, si no responde (límite de peticiones sin cuenta), la deducen de la
-  redirección de `releases/latest`. Con `KYWAI_VERSION=0.1.252` (o `$env:KYWAI_VERSION` en Windows) instalan una versión concreta.
-- **Windows:** baja `kywai-Setup-<versión>.exe` a la carpeta temporal y lo ejecuta en silencio (`/S`): se instala para el usuario,
+- Los dos bajan de la Release fija `kywai-2` del escaparate, donde los archivos se llaman siempre igual; el número de la última
+  versión lo leen de `latest.json`, el mismo archivo que usa la app para actualizarse.
+- **Windows:** baja `kywai-2-windows-x64.exe` a la carpeta temporal y lo ejecuta en silencio (`/S`): se instala para el usuario,
   sin permisos de administrador, con acceso directo en el Escritorio y en Inicio; si ya estaba instalada, se actualiza en la
   misma carpeta (la que guarda el registro). Luego abre kywai. Si kywai está abierta, pregunta «¿La cierro yo? [S/n]»
   (Intro = sí): la cierra (también de la bandeja) y sigue; si no se cierra, dice cómo hacerlo. El archivo es solo
   ASCII y los acentos van como `\u00e1` (Windows PowerShell 5.1 puede leer la descarga con otra codificación).
-- **macOS:** elige Apple silicon o Intel (también desde un Terminal con Rosetta), baja el `.zip` de la Release, deja `kywai.app` en
+- **macOS:** elige Apple silicon o Intel (también desde un Terminal con Rosetta), baja el `.dmg`, lo monta sin abrir ventana, deja `kywai.app` en
   `/Applications` (o en `~/Applications` si no se puede escribir allí), le quita la cuarentena (`xattr -cr`) para que no salga «está
   dañada» y la abre. Si kywai está abierta, pregunta si la cierra (`quit app`, lee la respuesta de `/dev/tty`). Si sigue la antigua `AI Cowork.app`, lo dice (se puede borrar; los datos se conservan).
 - **Linux** (x64 o ARM): deja el AppImage en `~/.local/share/kywai/kywai.AppImage` (nombre fijo, para que la actualización
   automática lo reemplace), el icono, la entrada del menú de aplicaciones y la orden `~/.local/bin/kywai`. Si falta libfuse2,
   intenta instalarla con sudo (apt, dnf, pacman o zypper); si no puede, la orden abre el AppImage con `APPIMAGE_EXTRACT_AND_RUN=1`
-  (arranca algo más lento). Si el sistema restringe los espacios de nombres de usuario (Ubuntu 24.04…), añade `--no-sandbox`,
-  porque dentro de un AppImage el ayudante chrome-sandbox no puede ser de root.
+  (arranca algo más lento).
 - Ninguno toca la carpeta de datos: se puede repetir la orden para reinstalar o actualizar.
 - **Hablan claro, paso a paso** (lo mismo que dice la web): al empezar, «Esto tarda unos 2 minutos. No cierres esta ventana
   hasta que ponga «Listo»»; luego «Paso 1 de 3: buscando la última versión y descargándola», «Paso 2 de 3: instalando…»,
@@ -191,8 +190,7 @@ Se pega una línea en una terminal y kywai queda instalada y abierta con la últ
   conexión, cerrar kywai…), recuerda que repetir la orden no rompe nada y enlaza al instalador de kywai.app. En Linux, antes
   de pedir la contraseña para libfuse2 explica que no se ve al escribirla. Solo español e inglés (según el idioma del sistema);
   la web en portugués, francés y chino cita los mensajes en inglés.
-- Probado: Linux x64 en un contenedor (descarga la 0.1.255, instala, crea menú y orden, y la app abre con Xvfb), y la
-  deducción de versión sin la API. Sin probar todavía en un Windows, un Mac ni un escritorio Linux reales.
+- Sin probar todavía en un Windows, un Mac ni un escritorio Linux reales.
 
 #### Descargar la versión lista (GitHub Releases)
 
@@ -6004,6 +6002,9 @@ caracteres, ni recortes que ahorren menos del 20 %. En una prueba real con Claud
 - **Hermes**: un plugin `kywai-ahorro` en `~/.hermes/plugins` (`transform_terminal_output`), activado una vez con
   `hermes plugins enable kywai-ahorro` (entra al volver a encenderse su gateway). Se quita con
   `hermes plugins disable kywai-ahorro`.
+- **Con Claude Code 2.1.332 o posterior**, los ganchos los lleva el motor en Rust (`kywai-reglas --gancho antes|despues`, `rust/reglas-comandos`):
+  un solo programa vigila los bucles, los archivos de otra tarea y las reglas de comandos, y Node solo arranca si una salida
+  de Bash es larga. Sin el motor, o con una versión anterior, van los de siempre.
 - El programa es `ahorro/kywai-ahorro.cjs` (lo reescribe la app al arrancar); se ejecuta con Node si está instalado
   (arranca en decenas de milisegundos) o con kywai en modo Node. Si algo falla, la salida pasa tal cual.
 
