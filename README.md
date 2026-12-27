@@ -14,7 +14,7 @@
 
 kywai junta los agentes que ya usas (Claude Code, Codex, Gemini, modelos locales…) en un solo equipo. El coordinador, **kywai / Hermes**, reparte el trabajo según lo que hace mejor cada uno, y tú lo ves todo: el plan, las tareas, los archivos y a tus agentes trabajando.
 
-Hecho para desarrolladores independientes y equipos pequeños. No para compras de grandes empresas.
+Hecho para desarrolladores y para quien quiera llevar sus proyectos en un solo lugar.
 
 ## Primeros pasos
 
@@ -72,8 +72,6 @@ Si tu sistema pide menos movimiento, la web y varias animaciones de la app lo re
 
 ## Qué puedes hacer
 
-### Para trabajar con agentes
-
 | Quieres… | Con kywai |
 |---|---|
 | Repartir un proyecto entre varios agentes | Escribe la tarea: el coordinador hace el plan y, si tiene piezas separables, cada una va al agente que mejor la hace y todas empiezan a la vez |
@@ -89,15 +87,13 @@ Si tu sistema pide menos movimiento, la web y varias animaciones de la app lo re
 | Convertir una página web en datos, sin código | «Webs como API» (en kywai Cloud): pegas una página pública con una búsqueda, escribes otras dos y tus agentes reciben los datos en una tabla; solo lectura, hasta 300 llamadas al día |
 | Tenerlo encendido siempre | kywai Cloud (el plan de 10 $ al mes empieza con 7 días gratis), con Mi cuenta para agentes, consumo y créditos, y Órbita en Android (y en iPhone, en beta) |
 
-### Y además, para crear y crecer
-
-| Quieres… | Con kywai |
-|---|---|
-| Crecer en Instagram y TikTok | `/crecer`: tandas de reels que revisas en una rejilla y salen solas a su mejor hora |
-| Crear vídeos, voces, imágenes y música | Pantallas propias de kywai Video, kywai Imagen y kywai Música, y las órdenes `/video`, `/imagen`, `/editar`, `/recortes` y la película de producto en el Escenario 3D |
-
 ## Lo último
 
+- **Revisar código:** los pull requests de tu cuenta de GitHub, con lo que le falta a cada uno y una revisión del agente que elijas. Nunca los fusiona solo.
+- **Investigación:** pon un repositorio o una carpeta y tu equipo te lo explica por páginas, con enlaces a las líneas del código.
+- **90 apps con conexión directa:** Notion, Linear, Canva, Supabase y más, iniciando sesión en tu navegador.
+- **kywai Colab:** pizarras compartidas en kywai Cloud, en directo con tus amigos y tus agentes.
+- **Equipo en vivo:** en un proyecto compartido ves en directo qué hacen los agentes de cada persona.
 - **Webs como API:** convierte una página pública en datos para tus agentes, sin código (kywai Cloud).
 - **Habla con kywai desde Telegram, WhatsApp y Slack.**
 - **Órbita para iPhone (beta en TestFlight)** junto a la de Android.
@@ -109,14 +105,7 @@ Todo lo demás, día a día, en [Actualizaciones](#actualizaciones).
 
 ## Cuánto cuesta
 
-La app de escritorio es gratis. kywai Cloud (tu espacio siempre encendido) cuesta 10 $ al mes, con 7 días de prueba, o 25 $ y 50 $ con más potencia; los planes están en [kywai.app/es/precios](https://kywai.app/es/precios/). Los planes llevan créditos kywai para imagen, música, voz y otros servicios de kywai (400, 2.000 y 5.000 al mes); un crédito vale un centavo de dólar, así que 400 créditos dan para unas 80 imágenes de calidad normal o unas 14 de calidad alta. Algunos precios de ejemplo: una imagen de calidad normal, 5 créditos; de calidad alta, 27; una canción de un par de minutos, 16; un clip de música de 30 segundos, 8; un minuto de «Hablar con kywai», 5. El Agente kywai gasta 1 crédito cada 20 respuestas. Tus propias suscripciones y claves de Claude, Codex o Gemini se pagan a sus proveedores y no gastan créditos.
-
-## Próximamente
-
-Aún no están disponibles:
-
-- **kywai Colab:** pizarras compartidas con tus amigos, con acceso de edición o solo lectura para cada persona. Todos tus agentes pueden leerlas y editarlas, y una barra de asistente integrada trabaja directamente en la pizarra.
-- **Equipo en vivo:** en un proyecto compartido ves en directo a los agentes de cada persona, con avisos de solape para que no se pisen. Cada persona paga sus propios agentes, y el dueño del proyecto decide si se muestra la actividad.
+La app de escritorio es gratis. kywai Cloud (tu espacio siempre encendido) cuesta 10 $ al mes, con 7 días de prueba, o 25 $ y 50 $ con más potencia; los planes están en [kywai.app/es/precios](https://kywai.app/es/precios/). Los planes llevan créditos kywai para la voz y otros servicios de kywai (400, 2.000 y 5.000 al mes); un crédito vale un centavo de dólar. Por ejemplo, un minuto de «Hablar con kywai» son 5 créditos. El Agente kywai gasta 1 crédito cada 20 respuestas. Tus propias suscripciones y claves de Claude, Codex o Gemini se pagan a sus proveedores y no gastan créditos.
 
 ## Actualizaciones
 
@@ -144,7 +133,7 @@ Manual: [docs/MANUAL.md](docs/MANUAL.md) · Guías: [kywai.app/es/guias](https:/
 
 ### English
 
-**kywai: an AI agent team that works for you.** kywai brings the agents you already use into one coordinated team: the coordinator splits the work, and you watch the plan, the tasks, the files and your agents (now felt plushies with 18 finishes) at work in 3D or 2D. They can use the programs on your computer while you watch live, run a reel machine for Instagram and TikTok, check your app's security with 33 real attacks, make designs and small games from the chat and connect to 1,740 apps. Create videos, voices and images, run routines, talk to it from Slack, Teams or your Android phone, or keep it running 24/7 with kywai Cloud (7 days free on the $10 plan). Coming soon: **kywai Colab** (whiteboards shared with friends, edit or view-only per person, that all your agents can read and edit, with a built-in assistant bar) and **Team Live** (watch each person’s agents work in a shared project, with overlap warnings; everyone pays for their own agents). Also new: turn any public web page into data with no code (“Websites as an API”), chat with kywai from Telegram, WhatsApp and Slack, a liquid-glass interface with an animated wave background, and Órbita for iPhone in TestFlight beta next to Android. It now comes with the kywai Agent built in, so you can start without keys or subscriptions; you see everything and stay in charge (a plan you approve before anything starts, an optional “ask me first” permission mode, a live “Stop” button when agents use your computer, per-task undo and a second agent reviewing every result); the coordinator splits big requests into pieces for several agents at once, agents can watch videos, and the macOS app is signed and notarized by Apple. Website, guides and downloads at **[kywai.app](https://kywai.app)**.
+**kywai: an AI agent team that works for you.** kywai brings the agents you already use into one coordinated team: the coordinator splits the work, and you watch the plan, the tasks, the files and your agents (now felt plushies with 18 finishes) at work in 3D or 2D. They can use the programs on your computer while you watch live, check your app's security with 33 real attacks, make designs and small games from the chat and connect to 1,740 apps. Run routines, talk to it from Slack, Teams or your Android phone, or keep it running 24/7 with kywai Cloud (7 days free on the $10 plan). New: **Code review** (your GitHub pull requests, with a review by the agent you choose, never merged on its own), **Deep dive** (a whole repository explained page by page), 90 apps with direct connection, **kywai Colab** (live whiteboards with your friends and agents in kywai Cloud) and **Team Live** (watch each person’s agents work in a shared project). Also: turn any public web page into data with no code (“Websites as an API”), chat with kywai from Telegram, WhatsApp and Slack, a liquid-glass interface with an animated wave background, and Órbita for iPhone in TestFlight beta next to Android. It now comes with the kywai Agent built in, so you can start without keys or subscriptions; you see everything and stay in charge (a plan you approve before anything starts, an optional “ask me first” permission mode, a live “Stop” button when agents use your computer, per-task undo and a second agent reviewing every result); the coordinator splits big requests into pieces for several agents at once, agents can watch videos, and the macOS app is signed and notarized by Apple. Website, guides and downloads at **[kywai.app](https://kywai.app)**.
 
 <p><img src="web/assets/img/recorrido/en/chat.webp" alt="kywai chat and 3D space with the plushie agents" width="720"></p>
 
