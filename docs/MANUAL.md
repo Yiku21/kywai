@@ -1626,6 +1626,11 @@ voces que conoce salen con su nombre y las demás como «Persona 1», «Persona 
 en esa grabación o para reconocerla siempre (pídele permiso antes). Se cambian y se borran en Ajustes → General → «Personaliza a Nia» →
 «Voces que conoce», o diciendo «Nia, olvida la voz de Elizabeth». Hasta 12 voces. Reconocer una voz no sirve de permiso: lo que pide un
 «sí» lo sigue pidiendo. Las grabaciones de antes no se separan. No necesita actualizar el Pocket.
+**Dos personas sin enseñarle nada (1.491.0).** Nia compara cada frase con las voces guardadas y con las que ya han hablado en esa
+charla, así que nota que ha cambiado quien habla aunque no conozca a nadie. A la persona nueva le pregunta una vez su nombre y si quiere
+que aprenda su voz; si dice que sí, le vale lo que ya ha dicho. Las voces de la charla solo están en memoria y se olvidan al colgar. Si no
+está segura, no da por hecho que eres tú. Las frases de menos de un segundo no se pueden comparar. Si preguntas «¿qué voces reconoces?» y
+el reconocimiento no arranca en tu espacio, te lo dice.
 Por dentro: `src/main/vocesMotor.ts` (sherpa-onnx con CAM++ y pyannote, en un proceso aparte que se apaga solo), `src/main/quienHabla.ts`
 (voces guardadas en `pocket-voces.json`, dentro de los datos de tu espacio, y los umbrales) y `src/main/grabacionVoces.ts` (palabras de Whisper repartidas entre
 las voces). En la charla, el espacio manda el nombre a la voz propia (`pocketQuien`) y `servidor_pipecat.py` lo pone delante de lo que lee
@@ -5515,6 +5520,15 @@ quién sabe qué (`relevantSkills` y `fullSkillSections` en `skills.ts`; las con
   kywai la aplica también a su propia interfaz: los botones (`.btn` y `.iconBtn` de `ui.module.css`) ceden un poco
   al pulsarlos y los menús emergentes (`Popover`) aparecen en 120 ms en vez de 200 ms (se usan a cada rato); la lista
   del «/» y del «@» ya salía al instante. Con «reducir movimiento» del sistema no se mueve nada.
+- **`animaciones-que-se-sienten-bien`** (1.492.0, 26 de diciembre de 2026; `src/main/animacionesSkill.ts`): el cuándo y el cuánto.
+  Decide si algo se anima (nunca lo que hace esperar a la persona), la duración y la curva de cada tipo de cambio (aparecer,
+  moverse, expandirse, cerrar), exige respetar «reducir movimiento» y repasa el resultado con una nota de 0 a 100 en diez
+  comprobaciones, que es criterio de diseño y no una medida objetiva. Complementa a `principios-ux-animacion` (las recetas).
+  Texto propio: la licencia de transitions.dev (Jakub Antalik) deja usar sus transiciones gratuitas en productos comerciales,
+  pero no redistribuir la colección, así que kywai no copia nada suyo; solo tiene su ficha en Extensiones → Habilidades, que
+  la baja del repositorio oficial cuando la persona la instala (nunca sola: no está en `TRUSTED_SKILL_SOURCES`). La parte Pro
+  es de pago y no viene. Aplicada a kywai: el menú «+» y sus submenús (90 ms), el panel del chat al abrirlo (200 ms, solo se
+  mueve el panel) y el aviso del agente local (200 ms).
 - **`apis-y-servicios-gratis`** (desde el 18 de noviembre de 2026): cuando hace falta una API, unos datos o un
   servicio (alojamiento, base de datos, correo, autenticación…) sin pagar, el agente busca en dos listas abiertas que
   lee en su sitio cada vez: **Public APIs** (public-apis/public-apis, MIT, más de 1.400 APIs gratis por categoría,
@@ -7500,6 +7514,8 @@ programa que sean) con su papelera. Debajo:
   mínimo que resuelve la tarea; instalada aquí la ven todos los proyectos.
   Las siete últimas salieron de revisar herramientas de moda en reels:
   - **Hallmark** (MIT): webs y páginas nuevas que no parecen hechas por IA (complementa a Impeccable).
+  - **transitions.dev** (licencia propia, con parte Pro de pago): transiciones CSS listas; solo la ficha, se baja de su
+    repositorio oficial y no lleva el sello de verificada.
   - **Humanizer** (MIT): quita las señales de texto escrito por IA; útil para `/instagram`, `/tiktok` y correos.
   - **/last30days** (MIT): qué se ha dicho de un tema en 30 días en Reddit, X, YouTube, TikTok y Hacker News, con
     fuentes. Trae su motor en Python (pide Python 3.12 en el equipo); encaja con `/radar`.
@@ -10674,13 +10690,23 @@ Se guarda en `tablero.json` de la carpeta de datos (todos los proyectos en un ar
 Funciona en el escritorio, el cliente y el navegador (`getBoard` y `boardCommand`, evento `board.updated`); en
 Órbita todavía no.
 
-**Los PR de kywai se arreglan solos (1.437.0).** Cuando el equipo abre un pull request, kywai mira sus comprobaciones cada
-tres minutos. Si acaban y alguna falla, deja aquí el encargo de «Arreglar el CI» y el equipo lo coge, sin que pulses nada.
-Un intento por commit y tres por PR; después avisa en «Te necesita». **Nunca fusiona.** Solo cuentan los PR que abrió el
-equipo durante una petición, con la cuenta que tengas en `gh`, en el repositorio de la carpeta del proyecto. Los
-comentarios de revisión siguen con su botón, porque los puede escribir cualquiera. Se deja de mirar a los 7 días. Con el
-tablero en pausa, el encargo espera. Se apaga en **⚙ → Agentes → «Arreglar solo los PR que fallan»**. Para
-desarrolladores: `src/main/vigiaPr.ts`, con lo apuntado en `vigia-pr.json`.
+**Qué falla en los PR de kywai (1.437.0; diagnóstico y «Hacerlo», 1.490.0).** Cuando el equipo abre un pull request, kywai
+mira sus comprobaciones cada tres minutos. Si acaban y alguna falla, lee el registro con `gh` y reglas, **sin gastar cuota
+de ningún agente**, y deja en «Te necesita» qué falló y en qué archivo y línea. **«Hacerlo»** pone el arreglo en el Tablero
+con ese diagnóstico; «Ahora no» lo deja hasta el próximo commit. El aviso se retira solo si el PR pasa a verde, cambia o se
+cierra. Si GitHub ni siquiera arrancó la comprobación (pagos o límite de gasto de la cuenta), lo dice y no ofrece arreglarlo.
+En los hilos, el mismo diagnóstico y su botón salen en el chat del hilo.
+**⚙ → Agentes → «Arreglar solo los PR que fallan»**, apagado de fábrica, hace que el equipo lo coja sin preguntar: un intento
+por commit y tres por PR (dos en un hilo); después avisa. **Nunca fusiona.** Solo cuentan los PR que abrió el equipo durante
+una petición, con la cuenta que tengas en `gh`, en el repositorio de la carpeta del proyecto. Los comentarios de revisión
+siguen con su botón, porque los puede escribir cualquiera. Se deja de mirar a los 7 días. Para desarrolladores:
+`src/main/vigiaPr.ts` (con lo apuntado en `vigia-pr.json`), `src/main/diagnosticoPr.ts` y `src/shared/diagnosticoCi.ts`.
+
+**Avisar de los issues nuevos (1.490.0).** Cada hora kywai mira con `gh` los issues abiertos del repositorio de cada proyecto y
+avisa en «Te necesita» de los que no estaban, como mucho una vez al día por repositorio y nunca entre las 10 de la noche y las
+8 de la mañana. No cuenta los tuyos ni, la primera vez, los que ya había. Si es uno, «Hacerlo» lo pasa al Tablero; si son
+varios, se eligen allí. Nadie trabaja en un issue hasta que lo pides. Se apaga en **⚙ → Agentes → «Avisar de los issues
+nuevos»**. Para desarrolladores: `src/main/issuesNuevos.ts`, con lo visto en `issues-vistos.json`.
 
 **Los agentes se ponen al día solos (1.437.0).** Una vez al día, y solo con todos parados, kywai actualiza los programas
 de tus agentes: los que se instalaron con npm y Codex con su instalador oficial (Claude Code ya se actualiza él mismo).
