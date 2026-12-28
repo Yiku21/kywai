@@ -10682,6 +10682,11 @@ agente, igual que cualquier petición. También valen órdenes como `/video …`
   terminada también se puede repetir con «Otra vez» o arrastrándola a «Por hacer».
 - En «Por hacer» se ordenan con ⇈ ↑ ↓, se editan con el lápiz y se quitan con la papelera (dos toques). La que está
   en marcha no se quita desde el tablero: se detiene en el chat.
+- **Una tarjeta vaga pregunta antes de empezar** (1.493.0): si escribes «Arregla el botón», «Mejora la web» o «Haz una app», la
+  tarjeta se queda en «Te espera» con dos preguntas como mucho. **«Contestar»** añade tus respuestas a la tarjeta y la pone en
+  la cola; **«Hacerla así»** la lanza sin contestar. Las demás tarjetas siguen mientras tanto. Lo decide con reglas
+  (`src/shared/tarjetaVaga.ts`), **sin gastar cuota**, y ante la duda no pregunta. Las que añade kywai solo (arreglos de PR,
+  issues, siguiente paso) no preguntan.
 - **Pausar el tablero**: el equipo termina la que tiene y no coge más hasta «Reanudar».
 - Al arrancar kywai, lo que estaba en marcha queda en «Te espera» como no terminado: no se relanza solo, para no
   repetir cambios a medias.
