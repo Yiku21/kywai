@@ -1572,8 +1572,17 @@ modelo; con Gemini de respaldo no se mandan. Es de Nia: el orquestador de kywai 
 preparar la decisión, pedir un «sí» antes de enviar o gastar, no adular) van siempre, también con una personalidad propia. Cuando
 reconoce una voz saluda a esa persona por su nombre, y no trata a otra como a la dueña de la cuenta. Si la charla lleva rato abierta, le
 llega la hora de ahora. Código: `src/shared/personalidadNia.ts` (la de siempre y los hábitos), `personalidad.md` en la carpeta `nia/`, y
-`VOICES_NOTE` en `asistenteConversacion.ts`. Las muletillas de espera («A ver…») las pone la voz y siguen igual. Es solo de Nia, no del
+`VOICES_NOTE` en `src/main/niaInstrucciones.ts`. Las muletillas de espera («A ver…») las pone la voz y siguen igual. Es solo de Nia, no del
 orquestador.
+
+**Las instrucciones de Nia (1.501.0).** Se montan en `src/main/niaInstrucciones.ts`, en dos partes separadas por la línea
+`MARCA_PERSONAL`: lo común, idéntico letra por letra para todos, y lo de cada persona y cada charla (perfil, personalidad propia,
+recuerdos, proyecto, hora, novedades). El servidor de voz deja leído lo común y lo reaprovecha con cualquiera (`partes()` en
+`voz-propia/servidor.py`): cuando entra otra persona pasó de 9 s a 0,06 s en KYWAI-B. Nada personal ni que cambie de un día a otro
+puede ir en lo común. Con las mismas instrucciones, cada charla a la vez usa su propio hueco del modelo. Tras el contexto, Nia
+«contesta» `DE_ACUERDO` (no suena), que le recuerda mirar antes de responder. Resumir las instrucciones, o quitar solo las órdenes «/»
+del chat, se probó y se descartó: ahorraba 1 o 2 s al leer de cero, pero usaba menos sus herramientas y se inventaba datos. Antes de
+cambiar estos textos hay que medir los aciertos.
 
 **Quién pasa al Pocket (1.418.0, Nia 31).** En Ajustes → General → «Personaliza a Nia» eliges qué avisos llegan a kywai Pocket:
 **Avisar ya** (suena una vez, enciende la pantalla y se ve entero), **Para luego** (se cuenta en «N para luego») o **No enseñar**.
@@ -2431,7 +2440,8 @@ que no tiene permitido, sale **en el chat** (con los botones debajo del mensaje)
 - **Denegar**: no lo hace; sigue con lo que pueda sin eso y, si sin eso no se puede, acaba «BLOQUEADA».
 - **Permitir una vez**: lo hace esta vez.
 - **Permitir siempre en esta sesión**: no vuelve a preguntarlo ese agente en ese proyecto hasta que kywai se reinicie.
-  En un comando cuenta el programa (permitir `npm install` permite también `npm run build`, no `rm`).
+  En un comando vale solo para ese comando, igual escrito (desde la 1.497.1): permitir `npm test` no permite
+  `npm run build` ni `npm test && otra-cosa`. Las reglas fijas de antes, que valían para el programa entero, se quitaron.
 
 Contestar en un sitio cierra los otros. Mientras espera, el agente sale «Esperando tu permiso» y **no se le corta**
 por estar callado (el aviso de los 3 minutos y el corte de los 20 no cuentan mientras espera). Si detienes la
@@ -2627,7 +2637,7 @@ agentes ya reciben completa), así que se escriben antes.
 Ideas de OpenWorker (la app de escritorio de código abierto de Andrew Ng), adaptadas a kywai:
 - **Comandos de solo lectura sin preguntar** (Ajustes → Agentes → Permisos, encendido de fábrica). En «Preguntarme
   antes», `ls`, `cat`, `grep`, `find`, `git status/log/diff/show`… pasan solos. Es conservador: nada de `>`, `$( )`,
-  intérpretes, red, rutas a programas ni opciones que escriban (`find -delete`, `sort -o`, `git diff --output`…).
+  intérpretes, red, rutas a programas ni opciones que escriban (`find -delete`, `sort -o`, `git diff --output`, `git grep -O`…).
 - **«Permitir siempre en este proyecto»**: un cuarto botón que deja una **regla fija** (se recuerda tras reiniciar).
   Las reglas se ven y se quitan una a una en Ajustes → Agentes.
 - **Revisor automático de permisos** (apagado de fábrica): antes de preguntarte, quien coordina compara la acción con
@@ -2696,12 +2706,12 @@ como consulta rápida (que solo lee) y el agente te mandaba a «Mis agentes». A
   Los dos últimos (de seguridad) **siempre los confirmas tú**.
 
 **Manos libres** (botón de la mano junto al micrófono). En la app de escritorio, activa el micrófono y, si
-usas kywai Cloud, conecta «Este PC» con ratón y teclado. El núcleo de tu espacio transcribe y el ordenador ejecuta.
+usas kywai Cloud, conecta «Este PC» con ratón y teclado (solo con el espacio que la app tiene puesto en «Usar kywai Cloud en esta app»). El núcleo de tu espacio transcribe y el ordenador ejecuta.
 Puedes decir «Pestaña nueva», «Abre una pestaña nueva y busca montañas de Asturias», «Pulsa Calendario» o
 «Enséñame los números» y luego «Clic en el cinco». La búsqueda directa usa Google. La orden combinada de abrir
 el correo y su primer mensaje usa Gmail. Para otros proveedores, abre primero la bandeja correspondiente.
 La lectura de accesibilidad empieza mientras hablas. La app usa controles visibles de la ventana activa y, si la
-extensión 0.2.2 está conectada, también puede consultar la pestaña activa en sitios permitidos. Si la lista sigue
+extensión 0.2.2 o posterior está conectada, también puede consultar la pestaña activa en sitios permitidos. Si la lista sigue
 igual, «no, el de abajo» elige la fila siguiente. Desde la 1.382.0 también rellena campos por su nombre, sin
 coordenadas: «Escribe Nos vemos el lunes en asunto», «Rellena nombre con Ana», «Elige España en el desplegable
 país», «Marca recordarme» o «Desmarca recordarme». Sin nombre de campo, «Escribe hola» usa el campo activo. El texto
@@ -6551,6 +6561,8 @@ amigo está apagado le llega cuando vuelve.
   permiso, quitarle o **Dejar de compartir**. Un invitado ve quién lo compartió y puede **Salir del proyecto**. En
   todos los casos cada uno conserva su copia, que deja de sincronizarse.
 - **Quitar a un amigo** de Amigos también le saca de los proyectos que le compartías.
+- **Si un colaborador elimina su cuenta** (1.498.0), los demás conservan lo compartido sin su nombre: sale como «Cuenta
+  eliminada», sus proyectos y pizarras pasan a alguien que ya estuviera dentro y sus mensajes siguen, pero ya no se le escribe.
 - **Topes por plan**: kywai Cloud 1 proyecto compartido con 2 amigos; Pro 5 con 5; Pro Max 20 con 15.
 - **Colaboradores en vivo** (1.128.0): en un proyecto compartido, el menú del proyecto trae **Colaboradores en vivo…** con un grafo de
   las personas y sus agentes, qué hace cada uno (acción, archivo del proyecto, tarea y una frase que dejó en la
@@ -7404,7 +7416,23 @@ mini y el código de `browse pair`. Solo por Tailscale: la conexión no va cifra
 lo puede usar **también al coordinar** (`HERMES_HOME_PACKAGES` en `src/main/hermesHomeMcp.ts`; solo ese paquete de npx,
 no cualquiera). Probado el 20 nov 2026: el servidor arranca y lista sus herramientas (`execute`, `tabs`, `status`…).
 
-**Obscura (navegador sin ventana para agentes).** Es un navegador hecho en Rust para IA (github.com/h4ckf0r0day/obscura,
+**Blood Browser (el navegador por defecto de los agentes).** Desde la 1.499.0 (27 dic 2026) es lo primero que usan los agentes
+y la app para una web pública. Es un navegador sin ventana con motor propio (github.com/context-dot-dev/blood-browser, MIT).
+Medido ese día contra Obscura con 48 páginas de documentación guardadas en el equipo: 13 ms por página contra 128 ms, y 21 MB
+contra 39 MB. Cómo está puesto: (1) kywai lo instala solo a los 75 segundos de abrir la app, en versión fija y comprobando su
+huella (`autoInstallBlood` en `src/main/blood.ts`, `bloodInstallCommand`, `BLOOD_VERSION` y `BLOOD_SHA256` en `src/main/setup.ts`; se
+apaga con `KYWAI_NO_BLOOD=1`); (2) «leer_pagina» y la lectura de webs de los modelos locales lo abren cuando una página con
+JavaScript sale vacía o con menos de 40 palabras y, si sigue casi vacía, prueban con Obscura (`cleanOrRender` en
+`src/main/cleanPage.ts`); (3) la habilidad de serie **«navegador-blood»** enseña a los agentes a leer, sacar enlaces, hacer capturas y
+dar unos pocos clics. **Dónde no está**: Mac con Intel, Windows con ARM y procesadores sin AVX2; ahí sigue Obscura.
+**Lo que no cambia**: la pestaña «Navegador» (con las cuentas de la persona) y agent-browser siguen con Chrome, porque Blood no
+tiene ventana ni reproduce vídeo. **Seguridad**: es muy nuevo y nadie lo ha auditado. Solo se usa su orden `run`, que corta las
+direcciones locales y privadas (las órdenes sueltas no lo hacen); se presenta con su nombre y no recibe las claves del entorno cuando
+lo abre la app. En kywai Cloud, `blood-browser` es un lanzador (`nube/docker/blood-aislado.py`) que lo encierra con Landlock: no puede
+leer los archivos del espacio ni recibe sus variables, y rechaza las opciones que abren la red interna. Si el servidor no tiene
+Landlock, no arranca y se usa Obscura. En los equipos de escritorio no hay ese encierro de archivos.
+
+**Obscura (navegador sin ventana para agentes, el respaldo de Blood Browser).** Es un navegador hecho en Rust para IA (github.com/h4ckf0r0day/obscura,
 Apache-2.0). Ejecuta el JavaScript de verdad (V8), lee las webs en Markdown, saca enlaces y datos, rellena formularios y
 hace capturas y PDF. Gasta unos 35 MB de memoria frente a los más de 200 de Chrome (medido el 20 nov 2026: 35 MB y
 0,35 s para abrir una página). Sustituye a Lightpanda desde el 20 de noviembre de 2026: es más ligero y también funciona
@@ -7415,7 +7443,7 @@ Windows x64, que se añade al PATH del usuario.
 **De serie para leer webs** (desde la 1.394.0, 21 dic 2026). Ya no hace falta encenderlo en Extensiones: (1) kywai lo instala
 solo, 75 segundos después de abrir la app y como mucho una vez al día si falla (`autoInstallObscura` en `src/main/obscura.ts`;
 se apaga con `KYWAI_NO_OBSCURA=1`), comprobando la huella de la descarga (`OBSCURA_SHA256`); (2) «leer_pagina» y la lectura de
-webs de los modelos locales lo usan solas cuando una página con JavaScript sale vacía o con menos de 40 palabras
+webs de los modelos locales lo usan solas si Blood Browser no está o deja la página con menos de 40 palabras
 (`cleanOrRender` en `src/main/cleanPage.ts`); (3) la habilidad de serie **«navegador-obscura»** enseña a los agentes sus
 órdenes. Va sin modo sigilo ni proxies y con el mismo nombre con el que kywai lee cualquier web; si una web rechaza la
 petición, no se reintenta con él. No recibe claves del entorno y no abre direcciones privadas. En kywai Cloud viene en la
