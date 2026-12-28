@@ -717,11 +717,12 @@ Resultados; cerrar otro panel vuelve al chat. Quien quiera ver a los agentes en 
 General → **«Ver el espacio 3D»**: entonces Órbita es como se describe abajo. En el escritorio el 3D sigue igual.
 Lo decide `Preferences.space3d` (`chatOnly` en `OrbitaModel`).
 
-**Cómo es Órbita con el espacio 3D.** El mundo 3D ocupa toda la pantalla y todo lo demás flota encima en cristal, sin
-recuadros que lo corten:
+**Cómo es Órbita con el espacio 3D.** El mundo 3D ocupa toda la pantalla y todo lo demás flota encima en
+paneles lisos y opacos, con los mismos colores y letras que el escritorio (`OrbitaTheme.kt` y `Surfaces.kt`; desde la 1.502.0 ya no hay
+cristal ni «Fondo de cristal», tampoco en el iPhone):
 
 - **Barra lateral**, como en el escritorio: «Nuevo chat», el buscador (busca en los títulos y en los mensajes de todos
-  los chats, con filtros y salto al mensaje), «Historial» (todos los chats por fechas, ver [Historial](#historial)), «Fijados» (en el escritorio se llama «Favoritos»), los proyectos con sus chats retomables (toca uno para seguirlo), «Música» y «Ajustes». **Plegada no desaparece:** queda una columna de cristal a lo largo de la izquierda
+  los chats, con filtros y salto al mensaje), «Historial» (todos los chats por fechas, ver [Historial](#historial)), «Fijados» (en el escritorio se llama «Favoritos»), los proyectos con sus chats retomables (toca uno para seguirlo), «Música» y «Ajustes». **Plegada no desaparece:** queda una columna a lo largo de la izquierda
   con el logo de kywai arriba y los accesos usables sin desplegarla (Nuevo, Buscar, Historial, Más, tus proyectos y
   Ajustes abajo). **Menos cosas en pantalla, como el escritorio (1.30.36):** Chat, Tareas y Resultados ya no se repiten
   en la barra (están en las pestañas de arriba), «Te necesita» solo sale cuando hay algo pendiente (si no, está en
@@ -736,7 +737,7 @@ recuadros que lo corten:
   - **Proyecto:** Nuevo chat en este proyecto, Fijar (o Soltar de Fijados), Cambiar nombre y Eliminar proyecto (pide
     confirmación; todo lo suyo va a la Papelera del ordenador).
   - **Chat:** Fijar, Cambiar nombre, Bifurcar (se abre la copia), Mover a otro proyecto (sale la lista de proyectos)
-    y Eliminar (pide confirmación; va a `conversaciones/borradas/`). También se elimina el chat abierto: antes se
+    y Eliminar (pide confirmación; se borra con todo lo que entregó, ver «Eliminar» en la barra lateral). También se elimina el chat abierto: antes se
     empieza uno nuevo en su proyecto.
   - Lo fijado sale arriba en **Fijados**, igual que en el escritorio y el navegador.
   - «Abrir carpeta del proyecto» no está en el móvil. Mientras el equipo trabaja en un proyecto no se puede eliminar
@@ -764,12 +765,12 @@ recuadros que lo corten:
   de código y los botones rojos usan los colores del tema; antes tenían un azul oscuro fijo y con un tema claro las
   letras oscuras no se leían.
 - **Controles de la cámara** (acercar, alejar, centrar) flotando abajo a la derecha en la tableta.
-- **Música sin anuncios:** ☰ → Música abre las radios de SomaFM con buscador y volumen. Mientras suena
+- **Música sin anuncios** (solo con el espacio 3D encendido, como en el escritorio): ☰ → Música abre las radios de SomaFM con buscador y volumen. Mientras suena
   queda un reproductor pequeño en la barra de arriba; se para al salir de la app.
-- **Ajustes en pestañas:** General (idioma, tema, tacto y mundo 3D), Agentes (planes de Hermes, ver el equipo), Conexión
+- **Ajustes en pestañas:** General (idioma, tema, tacto y mundo 3D), Agentes (planes de Hermes, acceso del equipo, ver el equipo), Conexión
   (ordenador, servidor y este móvil) y Acerca de (actualizaciones de Órbita y apoyar kywai).
-- **Mismo tema que el escritorio:** el tema que eliges en kywai (⚙ → Ajustes → General → Tema) se guarda en el
-  servidor y Órbita lo aplica sola: colores de la interfaz y del mundo 3D (los robots conservan los suyos). También
+- **Claro u oscuro, como el móvil:** la interfaz es grafito y cobre, clara u oscura según el modo del móvil. El tema que eliges en kywai (⚙ → Ajustes → General → Tema) se guarda en el
+  servidor y Órbita lo aplica sola al mundo 3D (los robots conservan los suyos). También
   se puede elegir desde Órbita (Ajustes → General → Tema) y cambia en todos los dispositivos, o marcar «Tema propio en
   este móvil» para tener otro solo en Órbita (ver [Temas](#temas)). Los mapas con escenario propio no se pasan al
   móvil, solo sus colores. Para desarrolladores: `config.uiTheme`
@@ -1625,7 +1626,10 @@ habló. Dentro puedes oír el audio ahí mismo (reproducir, pausar y moverte por
 transcripción o el resumen, y borrarla. Si es muy corta o no se oyó bien, no lleva nombre de Nia sino su
 fecha («Grabación del 24 dic, 00:20»), nunca la transcripción tal cual. Lo que no se oyó bien sale marcado como «Dudoso». La duración es la
 del archivo de audio, la misma en la lista y en el reproductor (`src/main/duracionAudio.ts`). Si falló la transcripción o el resumen, sale un botón para repetirlo. Al estar
-lista llega un aviso a «Te necesita». La sección solo sale en kywai Cloud, y todavía no está en Órbita.
+lista llega un aviso a «Te necesita». La sección solo sale en kywai Cloud.
+En Órbita (Android) está en el menú ☰ → «Grabaciones» (1.502.0): la lista por días, el audio, el resumen, la transcripción (tocar una
+frase salta a ese momento), decir quién es cada voz, cambiar el nombre, repetir lo que falló y borrarla. Sale cuando el espacio anuncia
+`capabilities.recordings` (`ui/orbita/PanelsRecordings.kt`; rutas `/recordings` de la API móvil).
 Por dentro: la placa manda trozos de 8 s (`POST /pocket/grabaciones/{id}/trozos/{n}` y `/fin`); `src/main/grabaciones.ts` los
 guarda en la carpeta del proyecto «kywai pocket» (`grabaciones/<fecha>-<id>/` con `audio.m4a`, `transcripcion.md` y
 `resumen.md`), transcribe con Whisper mientras se graba, en tramos de unos 40 s cortados en un silencio, y
@@ -3576,6 +3580,21 @@ para volver. Hoy tiene el borde azul.
   navegador y los clientes (no está aún en Órbita). La elección «lista o calendario» no se recuerda al cerrar.
 - Para desarrolladores: `routineSlots` y `monthGrid` en `src/shared/routines.ts`, el componente en
   `RoutinesCalendar.tsx`; pruebas en `routines.test.ts` y `RoutinesCalendar.test.tsx`.
+
+### Calendario: avisar si las cuentas van atrasadas (1.504.0)
+
+Observación de Yil (27 dic 2026): avisar si los calendarios llevan más de una hora sin sincronizar. En **Calendario →
+Mis calendarios** sale un aviso con **Sincronizar ahora** cuando:
+
+- **alguna cuenta falló** (fondo rojo suave): dice cuál y desde cuándo son sus eventos;
+- **lo traído tiene más de una hora** (fondo ámbar): dice cuándo fue la última vez, contando la cuenta más vieja.
+
+Google y Outlook se siguen trayendo solos **una vez al día**, porque cada vuelta gasta acciones de Apps conectadas; por
+eso el aviso ofrece el botón en vez de sincronizar por su cuenta. Los calendarios por **enlace iCal** no gastan nada y se
+ponen al día solos al abrir el Calendario si tienen más de una hora.
+
+- Para desarrolladores: `avisoCalendarios` y `vaAtrasada` en `src/shared/googleCalendario.ts`, `refrescarEnlaces` en
+  `src/main/googleCalendario.ts` (`googleCalendarioSincronizar({ enlaces: true })`) y el aviso en `RemolinoPortada.tsx`.
 
 ### El orquestador lee cada mensaje (1.451.0)
 
@@ -11201,9 +11220,18 @@ misma tarjeta y con el color del tema que tengas.
   original; se abre sola y los agentes empiezan sesión nueva en ella), **Mover a otro proyecto** (M; los agentes
   empiezan sesión nueva allí; si era la abierta, su proyecto queda con una conversación nueva), **Copiar session id**
   (S; ver debajo) y **Eliminar** (D,
-  pulsa dos veces; va a `conversaciones/borradas/` dentro del proyecto, no se pierde del todo; si es la abierta,
-  antes se empieza una nueva). Mover y eliminar no se puede mientras el equipo trabaja en esa conversación (la del
-  punto azul), esté abierta o en segundo plano.
+  pulsa dos veces; si es la abierta, antes se empieza una nueva). Mover y eliminar no se puede mientras el equipo
+  trabaja en esa conversación (la del punto azul), esté abierta o en segundo plano.
+- **Qué se borra con un chat** (1.503.0): sus hilos, los archivos que entregó, sus adjuntos, las notas y capturas de
+  trabajo, lo que kywai apuntó de él en la memoria, el registro de pasos, su resumen y sus avisos. Los archivos van a la
+  Papelera del equipo donde corre kywai (si no hay, se borran del todo). Se queda: lo que otro chat también usa (una
+  carpeta en la que trabajó otro chat se conserva entera), el código de la carpeta del usuario (solo se quita lo de
+  `.ai-cowork/`), lo que él escribió o corrigió en la Memoria, los documentos de referencia y, en un proyecto compartido,
+  los archivos. Si el equipo está trabajando en el proyecto, los archivos se borran al acabar; si kywai se cierra antes,
+  sigue al arrancar. Lo que dejaron chats borrados antes de esta versión no se toca solo.
+- **Cada chat, con lo suyo** (1.503.0): a los agentes solo se les enseñan los archivos de ese chat (y sus hilos). Los de
+  otros chats del proyecto salen si la petición los nombra o habla de algo hecho antes; si no, se les dice que no los
+  abran. Las decisiones y preferencias de la Memoria siguen valiendo para todo el proyecto.
 - **ID de sesión** (1.70.0): cada conversación tiene un identificador propio (un UUID) que se le da al crearla y no
   cambia nunca: ni al renombrarla, abrir otra y volver, moverla de proyecto (aunque cambie su `id` interno) ni al
   reiniciar. Una bifurcación es otra conversación y lleva el suyo; una importada de otra app recibe uno al importarla;
