@@ -971,8 +971,12 @@ lo que falta, en ⚙ → Actualizaciones y en el aviso de la esquina (sigue aunq
 (`src-tauri/src/bajar.rs`): la que en 5 s va a menos de 100 KB/s, se para o se corta se cambia por otra, que sigue desde el último
 byte recibido (en una línea lenta de verdad espera cada vez más antes de cambiar). Al final se comprueba la firma. Si no llega nada
 por ninguna, vuelve a empezar hasta tres veces (`INTENTOS_SEGUIDOS` en `src-tauri/src/actualizar.rs`); si no hay manera, lo dice y el
-botón vuelve. `ventana.log` apunta cuántas conexiones hubo que cambiar. Con todo bajado, en Windows guarda antes una copia de la versión de ahora (unos 2 min en el equipo del dueño) y la barra
-lo dice; `ventana.log` apunta lo que tardó cada parte. Una app anterior a esto no
+botón vuelve. `ventana.log` apunta cuántas conexiones hubo que cambiar. Con todo bajado, en Windows cierra kywai y, antes de instalar, aparta
+la versión de ahora cambiando su carpeta `nucleo` de sitio (un momento), para devolverla si algo falla (`src-tauri/src/relevo.rs`). Las
+apps hasta la 2.496.0 copiaban sus 26.000 archivos, y lo que hubiera al lado: de 2 a 5 min en el equipo del dueño (27 dic). Si
+«Preparando la instalación» pasa de 10 min, la página lo dice y manda al instalador de kywai.app. Ese instalador, con otra versión ya
+puesta, escribe encima sin desinstalar y no borra los datos (`src-tauri/instalador.nsh`): antes ofrecía «Eliminar los datos de
+aplicación». Una app anterior a esto no
 dice que está guardando esa copia: a los 10 s sin moverse la página avisa de que no se cierre kywai (cerrarla obliga a empezar
 de cero) y solo a los 8 min pide cerrar y abrir. Con el
 diálogo de Actualizaciones abierto no sale a la vez el aviso de la esquina.
@@ -1631,6 +1635,9 @@ charla, así que nota que ha cambiado quien habla aunque no conozca a nadie. A l
 que aprenda su voz; si dice que sí, le vale lo que ya ha dicho. Las voces de la charla solo están en memoria y se olvidan al colgar. Si no
 está segura, no da por hecho que eres tú. Las frases de menos de un segundo no se pueden comparar. Si preguntas «¿qué voces reconoces?» y
 el reconocimiento no arranca en tu espacio, te lo dice.
+Desde la 1.493.2, si sueltas el botón antes de que Nia sepa quién eres, espera un instante (unas décimas como mucho, y solo en ese caso)
+para no contestar sin saberlo. Si nadie ha enseñado la voz de la persona dueña, se da por hecho que es la primera sin nombre que habla; en
+cuanto alguien enseña su voz, lo que dijo antes en esa charla también queda a su nombre. Para que no haya dudas, enseña primero la tuya.
 Por dentro: `src/main/vocesMotor.ts` (sherpa-onnx con CAM++ y pyannote, en un proceso aparte que se apaga solo), `src/main/quienHabla.ts`
 (voces guardadas en `pocket-voces.json`, dentro de los datos de tu espacio, y los umbrales) y `src/main/grabacionVoces.ts` (palabras de Whisper repartidas entre
 las voces). En la charla, el espacio manda el nombre a la voz propia (`pocketQuien`) y `servidor_pipecat.py` lo pone delante de lo que lee
@@ -2279,7 +2286,7 @@ documentación no confirma y pueden necesitar ajustes.
   y la interfaz entre ellas se puede fijar de antemano; si falta alguna, una sola tarea (dividir trabajo acoplado lo
   empeora). Si una petición trae **varios encargos distintos** que no se necesitan entre sí («arregla el login y además
   escribe el README»), cada uno es su tarea sin dependencias y, si varios agentes sirven igual de bien, para agentes
-  distintos: así empiezan a la vez (dos tareas del mismo agente van una detrás de otra). Solo encadena una tarea a
+  distintos: así empiezan a la vez y no se gasta la cuota de uno solo. Solo encadena una tarea a
   otra si necesita de verdad su resultado o sus archivos. Y nunca reparte una **continuación** («no funciona…», «ahora añade…»): va entera al mismo agente que
   hizo ese trabajo. Puedes forzarlo escribiendo **«en equipo»** o **«un solo agente»** en la petición. No añade revisiones, auditorías ni correcciones encadenadas salvo que lo pidas (escribe **«con
   revisión»**), y entonces van con el modelo normal. El agente local no recibe trabajo pesado. (Medido en la prueba
@@ -2316,8 +2323,10 @@ documentación no confirma y pueden necesitar ajustes.
   becarios. La copia sale en el 3D con el color y el robot de su agente, en un puesto de apoyo, y se va al terminar.
   Trabaja en una **copia aparte de la carpeta** y sus cambios se integran al acabar, como cuando coinciden dos
   tareas; si chocan, se resuelve igual. En el chat su trabajo sale con su agente y la marca **«Claude · Claude 2»**.
-  - **Cuántas a la vez**: ⚙ → Ajustes → **Avanzado** → **Tareas a la vez** → **«Tareas a la vez de …»**, de 1 a 4 por agente (2 si no lo
-    cambias; con 1 hace sus tareas de una en una, como antes). Ahí mismo está **«Tareas a la vez en todo el
+  - **Cuántas a la vez**: ⚙ → Ajustes → **Avanzado** → **Tareas a la vez** → **«Tareas a la vez de …»**, de 1 a 4 por agente. En
+    **Automático** (lo normal) lleva 2 encargos distintos a la vez, o hasta 4 partes si son de un mismo encargo que
+    quien coordina ya repartió («revisa todo el proyecto»): así funciona también con un solo programa conectado. Si
+    eliges un número, manda ese (con 1 hace sus tareas de una en una, como antes). Ahí mismo está **«Tareas a la vez en todo el
     equipo»** (de 1 a 10, 3 por defecto), que cuenta a todos los agentes y sus copias. En **kywai Cloud** el plan pone
     el tope: **Cloud 3, Pro 6 y Pro Max 10** agentes a la vez. El espacio lo pregunta al portal (`GET /api/plan`) al
     arrancar y cada 10 minutos, así que al subir de plan los huecos nuevos llegan sin reiniciar (`src/main/cloudPlan.ts`).
@@ -2326,7 +2335,7 @@ documentación no confirma y pueden necesitar ajustes.
     agente está usando en ese momento (una sesión no se puede retomar dos veces a la vez); o si no queda puesto libre.
   - **El coordinador lo sabe**: en la ficha de cada agente ve «ocupado…, pero puede llevar 2 tareas a la vez», así que
     le da la tarea al más adecuado aunque esté ocupado, en lugar de pasársela a otro peor solo por ir más rápido.
-  - Para desarrolladores: `src/shared/instances.ts` (`instancesFor`), `twinBlock`, `busyTwins` y `spawnBecario(…, twin)`
+  - Para desarrolladores: `src/shared/instances.ts` (`instancesFor`, `planInstancesFor`), `twinBlock`, `busyTwins` y `spawnBecario(…, twin)`
     en `orchestrator.ts` (`AgentConfig.twin`, `AgentConfig.maxInstances`) y `setParallel` en `config.ts`. Prueba
     «Y» de `src/main/__checks__/orchestrator.check.ts`.
 - **Fichas y modelos con datos verificados**: el coordinador ve de cada agente qué se le da mejor, qué evitar, qué
@@ -10687,6 +10696,15 @@ agente, igual que cualquier petición. También valen órdenes como `/video …`
   la cola; **«Hacerla así»** la lanza sin contestar. Las demás tarjetas siguen mientras tanto. Lo decide con reglas
   (`src/shared/tarjetaVaga.ts`), **sin gastar cuota**, y ante la duda no pregunta. Las que añade kywai solo (arreglos de PR,
   issues, siguiente paso) no preguntan.
+- **Turno de noche** (1.495.0), apagado de fábrica: en su panel del Tablero se enciende y se eligen las horas (de 23:00 a 7:00)
+  y el **tope de cuota por agente** (20 %). Vale para todos los proyectos. Solo salen las tarjetas que marques con la
+  **luna** o añadas con «Para la noche»; con el turno apagado se quedan quietas. Cada una va en su propio hilo, así que sus
+  cambios acaban en una rama con PR en borrador si el proyecto tiene GitHub. Van con la regla de «No estoy»: no se borra,
+  paga, publica ni envía nada. La cuota se mira cada dos minutos, también si la gastas tú; al llegar al tope no se cogen más
+  y la que está en marcha se pausa. Por la mañana hay **un solo resumen** en «Te necesita». El equipo tiene que estar
+  encendido (kywai evita que se duerma desde cuatro horas antes si hay tarjetas). Los agentes que no dicen su cuota no
+  cuentan para el tope. «Reintentar» la hace ya, sin esperar a la noche. Para desarrolladores: `src/main/turnoNoche.ts`
+  (lo gastado, en `turno-noche.json`) y `src/shared/turnoNoche.ts`.
 - **Pausar el tablero**: el equipo termina la que tiene y no coge más hasta «Reanudar».
 - Al arrancar kywai, lo que estaba en marcha queda en «Te espera» como no terminado: no se relanza solo, para no
   repetir cambios a medias.
