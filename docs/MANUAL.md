@@ -5380,6 +5380,31 @@ Desde la 1.458.0, además (`src/main/conversationContext.ts`):
   respuesta larga también llega.
 - Un archivo mandado sin texto sale con su nombre, y una conversación por voz cuenta como hablada.
 
+### Repositorios, archivos, apps y permisos de un proyecto (29 dic 2026, 1.506.0)
+
+La columna «Contexto» de «Nuevo proyecto» (y después **«Ajustes del proyecto…»**, en el selector de proyectos o con clic
+derecho en la barra lateral) reúne lo que se le da al equipo para trabajar:
+
+- **Repositorios de GitHub** (hasta 10): se eligen de la cuenta conectada, también los privados, o se pega la dirección de
+  otro. Sin sesión de GitHub se conecta ahí mismo, igual que en «Revisar código». Se traen en segundo plano y la primera
+  petición los espera.
+  - El **primero es la carpeta de trabajo**: `~/proyectos/<nombre>` en kywai Cloud, `~/kywai-proyectos/<nombre>` en un equipo.
+    Así valen tal cual la rama y el pull request en borrador de cada hilo, el Tablero y «Revisar código».
+  - Los demás van en `repos/` de la carpeta interna del proyecto; ahí el agente hace la rama y el pull request.
+  - Antes de cada petición (como mucho cada 10 minutos y sin otra en marcha) se trae lo nuevo de GitHub, sin pisar cambios
+    propios: si chocan, se queda como estaba.
+  - Quitar uno no borra su carpeta. Con trabajo en marcha no se puede quitar.
+- **Archivos y carpetas** de referencia, que ahora también se añaden y se quitan después.
+- **Apps conectadas**: son de toda la cuenta; se ven aquí y «Conectar» abre Ajustes → Conectores.
+- **Permisos de los agentes** en este proyecto. En kywai Cloud no se eligen: trabajan libres dentro del espacio.
+
+Si el repositorio es el de kywai, el orquestador sabe que ahí sí se cambia kywai (`esRepoDeKywai`), sin confundirlo con la app
+instalada. La clave la da siempre `gh`: en el repositorio solo queda apuntado a quién pedirla. Para cambiar los archivos de
+`.github/workflows`, GitHub puede exigir un permiso (`workflow`) que la sesión normal de `gh` no pide.
+
+Código: `src/shared/reposDeProyecto.ts`, `src/main/reposDeProyecto.ts`, `nuevoProyecto.ts`; interfaz
+`src/renderer/src/ui/sidebar/ContextoProyecto.tsx` y `NewProjectDialog.tsx`.
+
 ### Memoria e instrucciones del proyecto
 
 La pestaña **Memoria** (o el edificio «Memoria» del espacio) guarda lo que el equipo debe recordar en ese
@@ -11851,6 +11876,14 @@ algún agente aún tiene margen, o si lo más justo es una cuota baja; sin aviso
 cuando ningún agente tiene margen. Código: `summarizeQuotas` y `agentsInUse` en `src/renderer/src/ui/quota/quotaView.ts`
 (con su prueba) y `CompactQuotas.tsx`.
 
+Con **«Usar kywai Cloud en esta app»**, mientras la ventana enseña tu espacio y nadie usa este equipo (ni otra ventana, ni
+un móvil o un kywai pocket conectado aquí, ni una tarea en marcha), kywai deja el equipo **en reposo**: no pregunta la
+cuota ni comprueba los agentes, no instala ni actualiza programas, apaga el OmniRoute que encendió y no empieza rutinas,
+tarjetas del Tablero, turno de noche, calendarios ni vigilancia de pull requests. Lo de la nube lo hace tu espacio. Al
+volver a «Este equipo» sigue todo, y las rutinas que tocaban salen entonces. Sigue encendido el núcleo, sin trabajo: hace
+falta para volver, para «Manos libres» y para actualizar la app; también los bots de Telegram, Slack, Teams o WhatsApp
+que hayas conectado aquí (`src/main/reposo.ts`).
+
 | Indicador | Fuente |
 |---|---|
 | GPT (Codex) | **Dato real**: se pregunta a Codex al abrir la app y cada 5 min (su `app-server`, no gasta uso), y tras cada tarea |
@@ -12906,7 +12939,8 @@ los agentes»**, con su propio volumen; no dependen de «Sonidos», cada uno se 
 
 El botón **Música** del espacio digital abre un reproductor con tres fuentes (se recuerda la última elegida). Desde la
 1.42.0 no hay barra de pestañas: la fuente elegida sale junto al título «Música» como una etiqueta con una flecha, y al
-pulsarla se abre una tarjetita con las otras dos y lo que es cada una (Esc o pulsar fuera la cierra). Desde la 1.43.2 la cabecera ya no
+pulsarla se abre una tarjetita con las otras dos y lo que es cada una (Esc o pulsar fuera la cierra). Se abre dentro del
+panel, en su propia fila, para que un panel bajo o estrecho no la recorte. Desde la 1.43.2 la cabecera ya no
 dice «Música» (basta la nota musical) y el buscador va recogido: la **lupa** junto a la fuente lo saca (con el botón
 «Buscar») y lo vuelve a guardar. El icono **«i»**
 de la cabecera guarda lo que antes ocupaba el pie del panel (de dónde sale el sonido de ytm-rs con el enlace a su
@@ -12920,6 +12954,8 @@ Código: `SourcePicker` e `InfoTip` en `ui/space/MusicPanel.tsx`. Las fuentes:
   Desde la 1.153.0 la pestaña solo enseña ytm-rs: el reproductor de YouTube de kywai (vídeo, cola y luces) queda escondido y se pausa al
   pasar a ella (antes salían dos reproductores a la vez). ytm-rs suena siempre en el equipo de la persona (la app de escritorio o
   el cliente); en kywai cloud no corre (`KYWAI_CLOUD=1` la desactiva), y el vídeo de YouTube también se reproduce en tu equipo.
+  Por eso, desde la 1.505.1, en kywai cloud (navegador o dentro de la app) ytm-rs no se ofrece y quien la tuviera elegida pasa a
+  YouTube, que suena en la propia ventana (`ytmrsDisponible` en `ui/space/YtmrsBox.tsx`).
 
 La pestaña **Audius** se quitó en la 1.33.0 (lo pidió el dueño). Las canciones de Audius que quedaran en la cola salen
 de ella al abrir kywai, y quien la tuviera elegida vuelve a la pestaña YouTube. Órbita deja de enseñarla; un Órbita
