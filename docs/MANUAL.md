@@ -1146,11 +1146,15 @@ valen las órdenes «/», «@Agente», «Responder» y los adjuntos. La ✕ quit
 - **El micrófono se apaga solo** tras 45 segundos sin oír a nadie, a los 10 minutos o si se desconecta.
 - **Todo en el propio equipo**, con Whisper (faster-whisper), en el idioma de la app: sin servicios externos, y el audio
   se borra al terminar. Whisper no trabaja en directo, así que se hace en dos pasadas (`src/renderer/src/lib/dictadoVivo.ts`):
-  un **borrador** con el modelo rápido («base») cada poco mientras hablas y, al cerrar cada trozo (una pausa larga, una
+  un **borrador** cada poco mientras hablas («small» con 12 GB de memoria y 6 procesadores o más; «base» en los demás, o
+  si ese equipo no puede con «small») y, al cerrar cada trozo (una pausa de 1,6 segundos, una
   corta con más de 12 segundos, o 28 segundos), un **repaso** con el modelo bueno que corrige lo que ya se veía:
   «large-v3-turbo» con 12 GB de memoria o más y «small» en los demás (en kywai cloud, «small»). `KYWAI_WHISPER` fuerza
-  uno. Los dos modelos están cargados a la vez en procesos distintos (`src/main/whisperCaliente.ts`) y se apagan tras 10
+  uno. Los modelos están cargados a la vez en procesos distintos (`src/main/whisperCaliente.ts`) y se apagan tras 10
   minutos sin usarse.
+- **Para que no invente:** el micrófono se recoge en el hilo del audio (`microfono.worklet.js`), así no se pierde voz
+  aunque la app esté ocupada; Whisper recibe los nombres que no conoce (kywai, Claude, Codex, GitHub…); y un borrador
+  del que está poco seguro no se enseña: se espera al repaso.
 - Al enviar, lo que ya se ve escrito espera al repaso 4 segundos como mucho. Si los borradores fallan en ese equipo, el
   texto sale igual, pero al cerrar cada trozo.
 - La primera vez se prepara solo (instala `uv` si falta y descarga los modelos) y tarda unos minutos; lo que digas
@@ -2268,6 +2272,12 @@ Añadido en diciembre de 2026:
   completo con `master`. Sin telemetría ni aviso de versión (`DO_NOT_TRACK=1`, `ALTER_ZERO_UPDATE_CHECK=0`). Claude
   solo con clave de API, no con la suscripción; el inicio de sesión de Google Antigravity es no oficial y puede
   bloquear la cuenta. Probado con alter-zero 0.23.0.
+
+**No releer el repositorio en cada petición (1.506.4).** Lo siguiente que pides en un hilo lo sigue el mismo agente en su
+sesión de Claude Code o Codex, con lo que ya leyó, aunque quien coordina no lo marque como continuación (`hiloSession` en
+`orchestrator.ts`). Empiezan de cero: un hilo de otro tema (arrastrar la charla de otro gasta más), otro agente, las demás
+tareas de la misma petición, las consultas rápidas y lo que se hace en una copia aparte porque otra tarea usa la carpeta.
+Prueba: `retomarEnHiloFlow.test.ts`.
 
 Ninguno de los de catálogo retoma su sesión anterior en una continuación (eso solo lo hacen Claude y Codex): aunque
 sus programas tengan `--continue` o `--resume`, kywai les da cada encargo con el contexto completo. Un agente que
@@ -3746,7 +3756,8 @@ el foco y el trabajo se hace en hilos aparte. Antes dependía de que quien coord
 pequeños (`soloEncargo.ts`) ni le llegaban. Ahora cualquier plan con trabajo se lleva a su hilo con el plan ya hecho, sin
 planificarlo otra vez (`moveToHilo` en `orchestrator.ts`; el título es `hiloTitle`). En el chat queda una frase y la
 tarjeta. El hilo empieza con tus palabras y el equipo lee lo hablado antes en el chat (`HiloInfo.asContext`); quien
-continúa algo suyo conserva su sesión. Se quedan en el chat las respuestas, las consultas rápidas, lo corto que
+continúa algo suyo conserva su sesión (desde la 1.506.4 se busca también en los demás hilos del chat, donde de verdad
+está: en el chat principal no quedaba ninguna y siempre se empezaba de cero). Se quedan en el chat las respuestas, las consultas rápidas, lo corto que
 hace quien coordina él mismo, los mensajes directos
 («@Agente») y las órdenes «/» que escribes tú. Un «sí» justo debajo de «El hilo … te necesita» aprueba el plan de ese
 hilo. Pruebas: `unirCambios.test.ts`.
@@ -5880,7 +5891,9 @@ El mapa queda en `<carpeta>/graphify-out/` (`graph.json` para consultar, `graph.
 con el resumen) y se aparta de git en `.git/info/exclude` (solo en ese equipo: el `.gitignore` no se toca).
 - **Los agentes** lo consultan con la herramienta de kywai **`consultar_mapa`** antes de abrir archivos: `pregunta`
   (en palabras: qué funciones y archivos tocan algo, con archivo y línea), `explicar` (qué usa y quién usa una pieza) o
-  `desde` + `hasta` (el camino entre dos piezas). Luego abren solo los archivos que les nombra. Los agentes sin las
+  `desde` + `hasta` (el camino entre dos piezas). Luego abren solo los archivos que les nombra. Desde la
+  1.506.4 también Codex, Gemini y los demás que llevan el servidor de kywai (antes se les mandaba a un programa de la
+  terminal, que en una copia aparte no encuentra el mapa). Los agentes sin las
   herramientas de kywai reciben en el encargo los comandos `graphify query/explain/path`. En la tarea se ve «Mapa del
   proyecto: …». La regla del encargo solo sale si el mapa existe.
 - **Verlo** (1.29.1): pestaña **Memoria → «Mapa del proyecto»** dice cuántas piezas, conexiones y grupos tiene y
