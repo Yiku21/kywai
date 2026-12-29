@@ -1965,8 +1965,9 @@ kywai no es solo para los agentes de fábrica: es una plataforma donde conectas 
     Aider `OPENAI_API_BASE` y el modelo `openai/<modelo>`; gptme `OPENAI_BASE_URL` y `local/<modelo>`; Goose
     `GOOSE_PROVIDER=openai`, `OPENAI_HOST` y `OPENAI_BASE_PATH`. La clave va cifrada (en la nube como `cloud:<id>`) y
     llega como `OPENAI_API_KEY`; sin clave se le pone una de relleno para que el programa arranque. Probado con los
-    cuatro programas reales contra un servidor compatible. Guardar otra clave, entrar con la cuenta o «Quitar cuenta o
-    clave» lo devuelve a su forma normal (`withoutEndpoint`). En la nube solo OpenRouter u otra dirección
+    cuatro programas reales contra un servidor compatible. Guardar otra clave o entrar con la cuenta lo devuelve a su
+    forma normal (`withoutEndpoint`) y deja la dirección guardada en «Uso y modelos» → «Proveedores»; «Quitar cuenta o
+    clave» borra también las de esa lista. En la nube solo OpenRouter u otra dirección
     pública (127.0.0.1 sería el propio espacio); la clave guardada solo se reenvía a su misma dirección.
   - **Gemini con clave en la nube**: si `~/.gemini/settings.json` quedó en «oauth-personal» (un inicio de sesión con
     Google empezado y no terminado), Gemini CLI ignoraba la clave de AI Studio y salía «Con fallos». Ahora, en la nube,
@@ -2024,6 +2025,11 @@ kywai no es solo para los agentes de fábrica: es una plataforma donde conectas 
     - **Falsos «Activado»** (`exitZeroFailure`): Aider y Junie terminan con código 0 aunque la clave no valga
       (`litellm.AuthenticationError`, «Please authenticate…») o no haya saldo (`RateLimitError`, «Insufficient
       Balance»); se miran las últimas líneas y ya no se toman como respuesta. Goose «add more credits» = sin saldo.
+    - **Encargos que no caben en el modelo de Aider** (1.506.9, 29 dic 2026): Aider abre solo cada archivo que se nombra en
+      el encargo, y con varios enormes la petición pasaba de un millón de tokens, fallaba y la tarea contaba como hecha.
+      Ahora `agents/aiderArchivos.ts` deja fuera los más grandes (con `--aiderignore`, y se lo dice a Aider y al registro);
+      si aun así no cabe, o el proveedor rechaza la petición, la tarea falla con su motivo y pasa a otro agente
+      (`RunAgentResult.tooBig`). Su ficha dice que no sirve para integrar, compilar ni pasar pruebas: no tiene terminal.
     - **Motivo correcto** (`NOT_CONNECTED_RE`, `NO_BALANCE_RE`): frases de no conectado de Goose, Grok, Cursor, Kimi,
       Qwen, Kilo, Qoder, Crush y dsh (HTTP 401) cuentan como «falta conectar» aunque el agente tenga su propio
       `authPattern`; 402, «Insufficient credits», «payment required» y «credit balance is too low» cuentan como «sin
@@ -3370,7 +3376,7 @@ queda abierto.
 | **Bloqueada** («necesita algo para terminar») | «Contestarle aquí»: escribes lo que le falta y la tarea se retoma con tu respuesta (`Task.userAnswer`, que el agente lee como «Respuesta del usuario» en su encargo y queda dicho en el chat). También «Darla por buena así» y «Pasársela a otro agente». |
 | **Fallo** («No se pudo hacer …») | «Reintentar», «Pasársela a otro agente» o «Decirle qué hacer» (reintenta con tu indicación); «Ver el detalle» abre el motivo entero. |
 | **Agente parado** (3 min sin señales) | «Pasarlo a otro agente» (lo corta y lo hace otro ya, aunque lo nombraras tú), «Parar la petición» (queda en pausa, con «Reanudar» en «Te necesita») o «Seguir esperando». |
-| **Requiere intervención** (la verificación sigue viendo fallos) | «Decirle qué corregir» (va directo a ese agente, que retoma su sesión), «Deshacer la tarea» o «Lo reviso yo». |
+| **Requiere intervención** (la verificación sigue viendo fallos) | «Que lo intente otra vez» (con otro agente, si lo hay), «Decirle qué corregir» (va directo a ese agente, que retoma su sesión), «Deshacer la tarea» o «Dejarlo así». |
 | Plan, permiso de un agente, pausa, presupuesto, guion… | Los botones de siempre, y «Ir al chat» si el aviso es de otro proyecto. |
 
 Detalle técnico: un botón puede llevar `reply` (se contesta escribiendo; la app enseña el cuadro con su texto de ayuda,
@@ -4518,7 +4524,9 @@ pide ceñirse a la corrección y a lo pedido, nada de gustos. **Solo un «CUMPLE
 | Tampoco lo da la segunda vez | La tarea queda **«sin verificar»**: «⚠ Sin verificar» en el resultado y no cuenta como aprobada ni como suspendida en las cifras |
 | Veredicto «FALLOS» | El autor corrige sobre lo que ya hay (recibe la lista), **hasta 2 veces**, y cada corrección se vuelve a verificar |
 | Sigue fallando tras las 2 correcciones | **Un relevo** a otro agente fuerte libre (nunca el autor ni un modelo local para lo que no es fácil), con las notas del verificador, los archivos que cambió el autor y lo que contó (sus pruebas). No retoma la sesión del autor: es otro CLI |
-| El relevo tampoco supera la revisión (o no hay a quién pasársela) | **«Requiere intervención»**: aviso en la campana [«Te necesita»](#te-necesita-lo-que-espera-una-decisión-tuya) con las notas y queda en la memoria como pendiente |
+| El relevo tampoco supera la revisión (o no hay a quién pasársela) | **kywai la retoma una vez más** al acabar las demás tareas (1.506.9), con lo que hay entonces en la carpeta: comprueba qué fallos siguen (otra tarea pudo arreglarlos) y corrige solo esos. Va a un agente que no la intentó o, si no hay, al mismo empezando de nuevo (`retakeFailed`) |
+| Esa última vuelta tampoco la supera | **«Requiere intervención»**: aviso en la campana [«Te necesita»](#te-necesita-lo-que-espera-una-decisión-tuya), sin tecnicismos arriba y con el detalle debajo, y queda en la memoria como pendiente. Si hay otro agente fuerte que ahora no está libre, el aviso lo nombra y kywai lo retoma solo cuando vuelva, durante 24 h y una vez (`retakeWhenFree`). «Que lo intente otra vez» lo pide ya. Al arreglarse, el aviso y el pendiente se quitan |
+| El último que corrigió no pudo ser revisado de nuevo (1.506.9) | **«Sin volver a revisar»**: hecha, con el aviso de mirarla. No se deja el «Requiere intervención» de una revisión anterior al arreglo (`settleOldVerdict`); si las pruebas del proyecto siguen en rojo, sí se dice |
 | Veredicto «CUMPLE» | Terminada y verificada. No se anuncia en el chat (no hay nada que tengas que mirar): «Claude: cumple», con lo que dicen las pruebas, queda entre los pasos de la tarea. Solo sale en el mensaje si las pruebas fallan |
 
 Las correcciones **cuentan por tarea**: el relevo no reinicia la cuenta, ni retomar la tarea tras cerrar la app, así
@@ -4873,6 +4881,11 @@ pasó la revisión sigue a la vista, y sin respuesta final no se pliega nada. Si
 coordina contesta en una frase y sale el botón «Ver el resultado de «…»», que lleva al mensaje original, también si está en
 otro hilo del mismo chat. Por dentro: `TaskWork.folded`, `ChatMessage.about`, `foldReports` en `orchestrator.ts` y
 `src/main/resultRef.ts` (la marca `VER_RESULTADO: título`, que nunca se enseña).
+
+**Preguntar justo cuando el equipo está cerrando (1.506.9).** Si escribes mientras se redacta la respuesta final, quien
+coordina espera a que salga (90 s como mucho) y la lee antes de contestarte. Si ya responde a lo que pides, no manda una
+segunda; si pides algo más, contesta solo lo que falta. Lo decide leyendo, no por palabras: `src/main/cierreEnCurso.ts` (la
+marca `YA_CONTESTADO`, que nunca se enseña).
 
 ### Errores pasajeros (503, «mucha demanda»)
 
@@ -5251,7 +5264,7 @@ y sección del encargo en `buildTaskPrompt`), `proposeRoutineForTask` y `namedAd
 ### Uso y modelos: consumo, modelos locales y claves en una ventana (1.447.0)
 
 Una sola ventana, que junta el panel «Uso y coste» de siempre con lo nuevo de modelos. Se abre en **Inicio** (abajo) o
-en ⚙: **«Uso y coste…»** entra por «Uso» y **«Modelos…»** por «Modelos locales». Tiene cinco pestañas; las tres
+en ⚙: **«Uso y coste…»** entra por «Uso» y **«Modelos…»** por «Modelos locales». Tiene seis pestañas; las tres
 primeras comparten arriba el periodo (Hoy, 7, 30, 90 días o **Todo**), «Solo este proyecto», el botón **«kywai pocket»** (solo lo
 suyo: minutos hablados, créditos y lo que hizo tu equipo por encargo suyo) y «Exportar CSV»:
 
@@ -5267,16 +5280,24 @@ suyo: minutos hablados, créditos y lo que hizo tu equipo por encargo suyo) y «
   recomendados para ese equipo y un buscador de Hugging Face. La raya de cada barra marca lo que aguanta el equipo.
   «Descargar» instala Ollama si falta y añade el agente local si no lo tienes; si ya trabajabas con un modelo, no lo
   cambia: el nuevo aparece en «Tus modelos» con su botón «Usar».
+- **Proveedores** (1.507.0): para Qwen Code, Aider, Goose y gptme, los proveedores guardados de cada agente. «Usar» cambia
+  de uno a otro con un clic, sin volver a pegar la clave. Si el que está en uso falla (sin saldo, clave rechazada, caído
+  o saturado), el mismo agente sigue con el siguiente que tenga «De reserva» encendido, por el orden de la lista, y lo
+  dice en los pasos de la tarea. Solo si fallan todos la tarea pasa a otro agente. El elegido no cambia: se aparta media
+  hora (dos minutos si solo estaba caído o saturado) y luego se vuelve a él. Los de reserva pueden cobrar lo que se use.
+  Funciona en la app de escritorio y en kywai Cloud (allí, sin Ollama ni OmniRoute de tu equipo).
 - **Claves**: los agentes que van por clave y, al lado, añadir una (OpenAI, Anthropic, Gemini, OpenRouter, Groq,
   DeepSeek, Mistral, Together, xAI u otro servidor compatible con OpenAI). kywai comprueba la clave, enseña sus
   modelos, añade el agente, instala su programa y prueba que contesta. La clave se guarda cifrada en ese equipo y nunca
   se pone en el Claude o el Codex de tu suscripción, que pasarían a cobrarse por uso.
 
-Desde el navegador, el móvil o kywai Cloud no se escriben claves en esta ventana: el botón lleva a «Añadir un agente».
+Desde el navegador, el móvil o kywai Cloud no se escriben claves en la pestaña «Claves»: el botón lleva a «Añadir un agente».
 
 Para desarrolladores: `src/renderer/src/ui/modelos/`, `src/shared/keyProviders.ts` (proveedores y qué agente lleva cada
 uno), `src/main/providerKey.ts` (comprueba la clave: solo en cabeceras y sin seguir redirecciones),
-`src/main/modelSearch.ts` (buscador). `tryProviderKey`, `savedAgentKeys` (solo ids), `setupInstall`, `setupLogin`,
+`src/main/modelSearch.ts` (buscador). Proveedores: `src/shared/agentProviders.ts` (la lista, en `cli.providers`, sin
+claves), `src/main/agentProviders.ts` (cambios y claves, cifradas una a una como `<id>|<dirección>`) y
+`src/main/agents/providerReserve.ts` (seguir con la reserva; las pruebas de conexión van con `onlyProvider`). `tryProviderKey`, `savedAgentKeys` (solo ids), `setupInstall`, `setupLogin`,
 `setAgentKey`, `setAgentEndpoint`, `agentEndpointModels`, `connectHermesEndpoint`, `omniRouteState` y
 `prepareOmniRoute` van con `desk(…)`: responden a la ventana de kywai 2.0 de ese mismo equipo, no a la web ni al
 móvil. `enEsteEquipo` (`lib/api.ts`) dice si la interfaz corre en esa ventana.
