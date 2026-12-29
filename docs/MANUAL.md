@@ -3766,7 +3766,8 @@ equipo mixto, la pizarra y la revisión cruzada como estaban:
 1. *Turnos por hilo*: cada trabajo activo sin nada corriendo recibe primero un turno; un encargo de una tarea ya no
    espera a que acabe uno de seis que llegó antes (`turnosGarantizados` en `turnos.ts`, `schedule()` en dos pasadas).
 2. *Equipo visible*: la tarjeta y la cabecera de cada hilo dicen qué agente lleva cada parte, quién la revisa y, si
-   kywai cambió el agente del orquestador, por qué (`hiloTeamOf`, `Task.why`).
+   kywai cambió el agente del orquestador, por qué (`hiloTeamOf`, `Task.why`); un relevo ya empezado sale como
+   «en lugar de …» (`Task.passedFrom`), y si el cambio es anterior, el anuncio del chat lleva el reparto de verdad.
 3. *Planificar una vez*: con varios encargos, quien coordina pone en cada hilo sus `tasks` ya repartidas y el hilo
    empieza con ellas, sin volver a planificar (`ReadyHilo`, `hiloSeed`).
 4. *Orden entre hilos*: un hilo con `"after": [1, 2]` se abre pero no empieza hasta que terminen esos hilos, y arranca
@@ -3781,6 +3782,9 @@ equipo mixto, la pizarra y la revisión cruzada como estaban:
    hilo vuelve a trabajar (2 veces como mucho) y el arreglo se sube encima. Nunca se fusiona nada. Va siempre así: no
    es un ajuste (decisión de Yil, 26 dic) (`hiloRama.ts`, `hiloEntrega.ts`).
 7. *Hasta 6 hilos por mensaje* (antes 3).
+8. *Quien coordina sabe qué está subido* (1.506.2): en el chat principal ve la rama y el PR de cada hilo (`hiloDelivered`),
+   así que «¿lo subiste a GitHub?» se contesta con el enlace. Y si contesta que él no tiene terminal, GitHub o
+   herramientas, esa respuesta no sale: se planifica y lo hace un agente (`saysNoTools`). Prueba: `recordarConversacion.test.ts`.
 Siempre hay un solo orquestador, el del chat principal (decisión de Yil). Pruebas: `turnos.test.ts`,
 `turnosFlow.test.ts`, `hilosUnPlanFlow.test.ts`, `hiloRama.test.ts`, `hiloTeam.test.ts`. Límite conocido: la espera
 entre hilos vive en memoria; si cierras kywai con un hilo esperando, al abrir deja de esperar y se lanza escribiendo en él.
