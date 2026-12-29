@@ -5277,7 +5277,7 @@ suyo: minutos hablados, créditos y lo que hizo tu equipo por encargo suyo) y «
   cuota gastada de tus suscripciones.
 - **Peticiones**: cada petición con sus pasos. Al pulsar el contador de una petición en el chat se abre solo esa.
 - **Modelos locales**: tu equipo y la memoria que puede dar a un modelo, los modelos que ya tienes («Usar»), los
-  recomendados para ese equipo y un buscador de Hugging Face. La raya de cada barra marca lo que aguanta el equipo.
+  recomendados para ese equipo (con su inteligencia y a cuánto escribirían y leerían) y un buscador de Hugging Face. La raya de cada barra marca lo que aguanta el equipo.
   «Descargar» instala Ollama si falta y añade el agente local si no lo tienes; si ya trabajabas con un modelo, no lo
   cambia: el nuevo aparece en «Tus modelos» con su botón «Usar».
 - **Proveedores** (1.507.0): para Qwen Code, Aider, Goose y gptme, los proveedores guardados de cada agente. «Usar» cambia
@@ -7051,12 +7051,22 @@ que ya hay en el espacio.
 - Sin `mode` (una self host anterior) es fusionar. Cambiar de modo abre otro paso (es parte del plan de la subida).
 
 Antes de elegir modelo, la configuración del agente local (su indicador de cuota) mira **el equipo donde va a correr**:
-este mismo o, en kywai Cloud, el PC que presta sus modelos. Enseña en una línea la RAM, la tarjeta gráfica (NVIDIA con su
-memoria, o el chip de Apple con memoria unificada) y el disco libre, y recomienda el **modelo de Ollama más capaz que va
-con soltura** (familia Qwen3, de 1,7B a 32B):
+este mismo o, en kywai Cloud, el ordenador que presta sus modelos. Enseña en una línea la RAM, la tarjeta gráfica (NVIDIA o
+una Radeon compatible con su memoria, o el chip de Apple con memoria unificada) y el disco libre, y recomienda el modelo de
+Ollama con el mejor equilibrio entre **inteligencia** y **velocidad de escritura y de lectura** en ese equipo. Nunca
+recomienda uno que ahí escribiría a menos de 8 tokens por segundo (sale «Lento aquí»). Por ejemplo (dic 2026):
 
-- **NVIDIA de 5 GB o más**: cuenta la memoria de la tarjeta (8 GB → `qwen3:8b`, 12 GB → `qwen3:14b`, 24 GB → `qwen3:32b`).
-- **Mac con Apple Silicon**: unos 2/3 de la memoria unificada (16 GB → `qwen3:8b`, 24 GB → `qwen3:14b`, 32 GB o más → `inkling-2-mini`).
+| Equipo | Recomendado |
+| --- | --- |
+| Sin tarjeta, 8 / 16 / 32 / 64 GB de RAM | `qwen3:1.7b` / `qwen3.5:4b` / `gpt-oss:20b` / `qwen3.6:35b` |
+| Tarjeta de 8 / 12 / 16 / 24 GB | `qwen3.5:9b` / `gemma4:12b` / `gpt-oss:20b` / `qwen3.6:27b` |
+| Mac con Apple Silicon, 16 / 24 / 32 / 64 GB | `gemma4:12b` / `gpt-oss:20b` / `inkling-2-mini` / `qwen3.6:35b` |
+
+- **La inteligencia** (de 0 a 100) es una nota propia de kywai para ordenar esta lista, no una puntuación oficial.
+- **La velocidad** con «~» es un cálculo con el ancho de banda de la memoria de la tarjeta o del equipo
+  (`src/shared/modelSpeed.ts`). Con **«Medir»** (modelos de Ollama que ya tienes) kywai hace una petición de verdad y guarda
+  a cuántos tokens por segundo lee y escribe en ese equipo.
+- **Radeon**: cuentan como tarjeta las que usa Ollama (RX 6800 o más, 7600 o más, serie 9000 y los Ryzen AI Max).
 - **Inkling 2 Mini** (Thinking Machines, Apache 2.0, 20 nov 2026): 26B con 3,4B activos, 1M de contexto y el mejor en
   código de los modelos abiertos de menos de 100B. Ollama lo sirve con MLX, así que kywai solo lo ofrece en un Mac con
   32 GB o más (unos 20 GB de descarga); en Windows, Linux o NVIDIA no sale en la lista.
@@ -7064,14 +7074,30 @@ con soltura** (familia Qwen3, de 1,7B a 32B):
   [Gall](https://github.com/ltrgoddard/gall) (MIT), que lo sirve comprimido (unos 13 GB) y suelta la memoria un segundo
   después de cada respuesta. La recomendación lo dice con un enlace; al abrir Gall, kywai la encuentra sola en la
   tarjeta de Colibri («Encontrados en este equipo», puerto 9940) y con «Usar» el agente local trabaja con ella.
-- **Sin tarjeta compatible** (o AMD/Intel): corre en el procesador; evita los modelos densos grandes, que irían lentos,
-  y con mucha RAM prefiere `qwen3:30b` (mezcla de expertos, rápido sin tarjeta).
+- **Sin tarjeta compatible**: corre en el procesador; evita los modelos densos grandes, que irían lentos, y con 32 GB de
+  RAM o más prefiere las mezclas de expertos, que van bien sin tarjeta.
 - Si el disco no tiene sitio para la descarga, ese tamaño sale «Sin espacio». Con menos de ~5 GB útiles avisa de que
   para tareas grandes es mejor un agente en la nube.
 
 «Ver los demás tamaños» lista todos con «Recomendado», «Cabe», «Lento aquí», «No cabe» o «Sin espacio»; pulsar uno
 lo deja listo para descargar. El cálculo está en `src/shared/modelAdvisor.ts` y la detección en `src/main/hardware.ts`
 (`nvidia-smi`, el chip del Mac y el disco de la carpeta personal; se mira como mucho cada 10 minutos).
+
+### Modelos locales de tu ordenador con tu cuenta de la nube (1.508)
+
+Con tu espacio de kywai Cloud abierto en la **app de escritorio**: **Modelos → Modelos locales → «Usar los modelos de este
+ordenador»**. El modelo local corre en ese ordenador (nunca en el servidor) y los demás agentes siguen en la nube.
+
+- **Apagado de fábrica.** Con la nube abierta, kywai no usa nada de tu PC; esto es la excepción y solo la enciendes tú. Se
+  apaga con «Dejar de usarlos», y deja de prestarse si cierras kywai o vuelves a «Este equipo».
+- Al encenderlo, la ventana enseña qué ordenador es, su memoria y su tarjeta, y el modelo recomendado para él.
+  «Descargar» instala y enciende Ollama en ese ordenador si hace falta, y lo descarga allí.
+- Desde el móvil o un navegador se puede usar ese modelo mientras la app siga abierta en el ordenador; encenderlo, solo
+  desde la app.
+- Por dentro: la página pide un pase (`modelosPase`) y se lo da a la ventana (`kywai-equipo.invalid/modelos`), que llama a
+  `equipoModelos` del núcleo de ese ordenador (`src/main/puenteNucleo.ts`). La orden solo vale desde el espacio que la app
+  tiene puesto. Por el puente solo pasan las peticiones a Ollama, LM Studio y Colibri, y desde la nube solo se pueden
+  instalar Ollama y LM Studio (`src/main/motorLocal.ts`). Hace falta la app de escritorio 2.508 o posterior.
 
 ### Conectar kywai cloud con este PC (1.17)
 
