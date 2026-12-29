@@ -2283,8 +2283,17 @@ Añadido en diciembre de 2026:
 **No releer el repositorio en cada petición (1.506.4).** Lo siguiente que pides en un hilo lo sigue el mismo agente en su
 sesión de Claude Code o Codex, con lo que ya leyó, aunque quien coordina no lo marque como continuación (`hiloSession` en
 `orchestrator.ts`). Empiezan de cero: un hilo de otro tema (arrastrar la charla de otro gasta más), otro agente, las demás
-tareas de la misma petición, las consultas rápidas y lo que se hace en una copia aparte porque otra tarea usa la carpeta.
-Prueba: `retomarEnHiloFlow.test.ts`.
+tareas de la misma petición y las consultas rápidas. Prueba: `retomarEnHiloFlow.test.ts`.
+
+**Tampoco con varios hilos a la vez ni al cambiar de agente (1.508.8).** Con otro hilo usando la carpeta, el trabajo va en
+una copia aparte y ahí el agente empezaba de cero aunque fuera su mismo hilo; ahora sigue su sesión también en la copia y
+después de ella. Y quien empieza de cero recibe en su encargo **«Dónde mirar»**: los archivos que otros agentes cambiaron o
+consultaron de verdad en su misma petición, en su hilo o en trabajos que hablan de lo mismo (kywai los apunta mientras
+trabajan, sin gastar ningún modelo, en `workspace/donde-mirar/<proyecto>.json`; hasta 60 trabajos por proyecto). A todos se
+les pide no recorrer el proyecto entero para situarse; quien aconseja antes de una tarea difícil mira cinco o seis archivos y
+los que abre le llegan a quien la hace; de los dos que revisan el plan, solo el del encaje con el proyecto abre archivos. Además, en
+una copia aparte ya no salen en el chat imágenes y documentos del proyecto que nadie tocó (parecía que lo estaba leyendo
+todo). Código: `src/main/dondeMirar.ts`; pruebas: `dondeMirar.test.ts` y `noReleerTodoFlow.test.ts`.
 
 Ninguno de los de catálogo retoma su sesión anterior en una continuación (eso solo lo hacen Claude y Codex): aunque
 sus programas tengan `--continue` o `--resume`, kywai les da cada encargo con el contexto completo. Un agente que
@@ -4123,7 +4132,7 @@ corregir algo: corrige en su misma sesión. Se le avisa de que otros pueden habe
 que compruebe el estado actual antes de cambiar nada.
 
 La última sesión de cada agente en cada proyecto se guarda en `workspace/agent-sessions/<proyecto>.json` y vale
-catorce días, solo para el mismo CLI y la misma carpeta de trabajo. Si la sesión ya no existe o no se puede retomar,
+catorce días, solo para el mismo CLI y la misma carpeta del proyecto (también si trabajó en una copia aparte de ella). Si la sesión ya no existe o no se puede retomar,
 la tarea se repite desde cero sin más. Solo Claude Code y Codex saben retomar sesiones; los demás agentes siempre
 empiezan de nuevo. Para que esto funcione, las sesiones de trabajo de Claude Code ya no se lanzan con
 `--no-session-persistence` (el CLI las limpia solo a los 30 días); planificar y verificar siguen sin dejar rastro.
@@ -4717,7 +4726,7 @@ proyecto con una fusión a tres bandas y la copia se borra. Si los dos cambiaron
 quedan con las marcas `<<<<<<< actual / ======= / >>>>>>> tarea` y **la misma tarea vuelve a su agente** para
 resolver el choque (una vez; si aún queda algo, avisa en el chat). Lo ves en el registro de la tarea («Trabaja en
 una copia aparte…») y bajo su mensaje («(en una copia aparte, ya integrada)»). Las tareas que trabajan en una copia
-no retoman la sesión de su CLI (era de otra carpeta). Si la tarea se cancela o falla del todo, su copia se descarta.
+también retoman la sesión de su CLI, salvo los intentos de «/explorar». Si la tarea se cancela o falla del todo, su copia se descarta.
 
 **Si sus cambios no se pueden pasar a la carpeta** (disco lleno, un archivo abierto por otro programa, un candado de
 git), kywai lo reintenta unos segundos y, si sigue sin poder, **no la da por hecha**: la tarea queda como fallida
@@ -7252,6 +7261,12 @@ Zero, Claude Code como arriba; sin ninguno, su bucle de siempre.
   más por orden); con acceso completo, `master`. Los «no» del portal dicen lo mismo que en el bucle: sin créditos (402)
   queda como sin cuota y la tarea pasa a otro; el tope por minuto (429) se repite al rato (Alter Zero lo reintenta 3
   veces, y un 429 no se cobra). Sin telemetría.
+- **En kywai Cloud viene en el espacio** (1.508.9, `nube/docker/Dockerfile`, versión fija). Allí trabaja en `master`, porque
+  todos los agentes tienen acceso completo dentro de su espacio.
+- **Quien coordina lo sabe** (1.508.9): la ficha del Agente kywai dice si ahora tiene terminal (`kywaiHasTerminal`), y el
+  encargo también (`hasTerminal` en `orchestrator.ts`). Antes ponía siempre «sin terminal», y Hermes le negaba arreglos
+  pequeños de código. Lo difícil, lo largo y las interfaces siguen yendo a otros agentes. Con la pizarra, con el
+  ordenador y en la respuesta rápida va por su bucle, sin terminal.
 - Código: `src/main/agents/kywaiAlterZero.ts` y `withTerminal`/`kywaiCliResult` en `kywai.ts`.
 
 **En la app de tu equipo (1.73.0).** Quien usa kywai instalado en su ordenador (sin kywai Cloud) también puede tener
