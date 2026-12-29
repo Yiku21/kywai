@@ -5662,6 +5662,16 @@ y la deja en `habilidades/kywai-default-skills/<fuente>/<habilidad>/SKILL.md`. S
 que bloquea (coincidencia YARA) no se queda y la de «con cuidado» se queda con aviso en el registro. Si una fuente falla (sin red), se reintenta al día siguiente; las fuentes nuevas que se
 añadan a `PACK_SOURCES` llegan solas al arrancar. El estado va en `habilidades/.kywai-default-skills.json`.
 
+**Versiones fijas (`ref`, v1.506.8, 29 dic 2026).** Casi todas las fuentes se bajan en su última versión, pero tres se
+estropearon al crecer y van con un commit fijo: Auditoría de seguridad (`c1c8a8c`, la última antes de que la rehicieran:
+el repositorio añadió copias de laboratorio y se instalaba una de ellas en vez de la buena; ahora además solo se mira
+su carpeta `skills`), Taste Skill (v2.1.5: 39 archivos; la de hoy pasa de 3.500 y no cabía) y Archify (v3.4.0; la
+v3.5.0 la marca una regla YARA de SkillSpector y, además, trae más de 400 archivos y llegaba cortada: `maxFiles` sube
+ese tope; su compilador de TypeScript, de 10 MB, no entra, así que su análisis de código TypeScript no va). Un equipo que tenga otra versión la vuelve a poner sola al arrancar; si la descarga falla, se queda con la
+que tenía, y lo que quitó el usuario no vuelve. Para subir una de versión: cambiar su `ref` y mirar que «Habilidades
+seguras» salga en verde. Esa revisión nocturna también dice qué habilidades se quedaron **sin revisar** porque el
+escáner no terminó, y falla si es una de versión fija.
+
 Trae 41 fuentes: Superpowers, Anthropic Skills, Knowledge Work (Anthropic), Agent Skills de Addy Osmani, Vercel Agent
 Skills, Impeccable, Hallmark, Modern Web Guidance, Liquid Glass, Diagram Design, Stitch Skills, Page Mascot, Auditoría
 de seguridad (Cloudflare), Open Code Review, Graphify, REA, Reverse API Engineer, agent-browser, Scrapling,
