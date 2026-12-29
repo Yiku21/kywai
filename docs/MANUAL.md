@@ -1296,8 +1296,9 @@ cuando habla, crece y mengua como si fuera su voz. Debajo, «Silenciar micro» y
   - **Hablando** (el logo crece y mengua como su voz): le puedes interrumpir.
   En el escritorio y la web, los sonidos se apagan con «Efectos y avisos» en Ajustes. En Órbita se ve y suena igual.
   **Orbe de cristal (v1.126.0, escritorio y web):** con la Interfaz **Vidrio líquido** (y WebGL, sin «Reducir efectos
-  ambientales»), un orbe de cristal azul, verde y naranja rodea las tres gotas del logo (`ui/glass/GlassOrb.tsx`, componente «Liquid Glass Orb» de
-  ReactDrops): al escuchar se abre, al pensar ondula y al hablar late con el volumen de la voz de kywai (al oírte, con el de tu micro).
+  ambientales»), un orbe de cristal azul, verde y naranja rodea las tres gotas del logo
+  (`ui/glass/GlassOrb.tsx` y `orbe.ts`, dibujado por kywai desde la 1.508.3): al escuchar se mueve despacio, al pensar gira más
+  deprisa, al hablar se aviva con el volumen de la voz de kywai (al oírte, con el de tu micro).
   «Silenciar» y «Colgar» llevan refracción de cristal en el canto. Sin WebGL o con Interfaz Normal, la llamada se ve como antes.
 - **No caduca a mitad**: Gemini corta cada conexión a los ~10 minutos y kywai la retoma sola. Si Gemini ya había
   olvidado la conversación («session not found or expired»), kywai abre otra sin que lo notes, con lo último del chat
