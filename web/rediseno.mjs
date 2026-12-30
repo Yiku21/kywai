@@ -75,7 +75,7 @@ export function renderRediseno(o) {
     .replace(/\{\{url:([\w-]+)\}\}/g, (_, k) => url(k))
     .replace(/\{\{(diasJson|viejo|ultima)\}\}/g, (_, k) => extra[k] ?? '')
     .replaceAll('{{lang}}', lang).replaceAll('{{version}}', esc(o.version)).replaceAll('{{releases}}', o.releases)
-    .replaceAll('{{registro}}', o.registro).replaceAll('{{assets}}', assets)
+    .replaceAll('{{registro}}', o.registro).replaceAll('{{assets}}', assets).replaceAll('{{base}}', base)
     .replace(/%(CAMBIOS|DIAS|PRIMERA)%/g, m => extra[m] ?? m)
     .replace(/%VERSIONES%/g, () => numero(lang, Number(o.version.split('.')[1]) || 0))
   // Enlaces de la maqueta (x.html) y Mi cuenta: a las páginas reales del idioma.
