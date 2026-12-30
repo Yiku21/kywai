@@ -6,6 +6,7 @@
 // Estilos y scripts comunes: assets/rediseno/ (estilo.css, comun.js, three-kywai.js, logo-svg.js).
 import { readFileSync } from 'node:fs'
 import { terminar } from './frases.mjs'
+import { DIAS } from './cambios.mjs'
 
 export const REDISENO = ['inicio', 'funciones', 'precios', 'descargas', 'actualizaciones', 'ayuda']
 const leer = ruta => readFileSync(new URL(ruta, import.meta.url), 'utf8')
@@ -15,7 +16,6 @@ export const TEXTOS_REDISENO = Object.fromEntries(IDIOMAS.map(l => [l, JSON.pars
 // Scripts que cada página necesita antes del suyo propio (comun.js va siempre primero).
 const SCRIPTS = { inicio: ['three-kywai.js', 'cuerpos.js', 'marco3d.js'], funciones: ['cuerpos.js', 'marco3d.js'], precios: ['three-kywai.js', 'logo-svg.js'], descargas: ['three-kywai.js', 'logo-svg.js'] }
 const LIBRE = new Set(['actualizaciones', 'ayuda']) // scroll normal, como documentación (sin diapositivas)
-const DIAS = JSON.parse(leer('./actualizaciones.json')).dias
 
 /** Claves que faltan en un idioma y que sí deberían traducirse (las que no están en NO_TRADUCIR). */
 export function faltanRediseno() {
