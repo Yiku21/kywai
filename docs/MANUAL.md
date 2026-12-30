@@ -1,13 +1,11 @@
 # Manual de kywai
 
 > **15 dic 2026:** kywai es para desarrolladores y para llevar todos tus proyectos en un solo lugar. Ya no crea vídeos,
-> imágenes ni música, no publica en redes y no tiene «Clientes nuevos», «Tu negocio» ni el equipo de marketing. Las
-> partes de este manual que hablan de eso describen funciones retiradas (su código está guardado aparte). La voz
-> (leer en voz alta y hablar con kywai) sigue.
+> imágenes ni música, no publica en redes y no tiene «Clientes nuevos», «Tu negocio» ni el equipo de marketing. Esos
+> apartados se quitaron de este manual y su código está guardado aparte; si queda alguna mención suelta, es historia.
+> La voz (leer en voz alta y hablar con kywai) sigue.
 
 Todo lo que hace kywai, en detalle. Para una presentación rápida, ver el [README](../README.md).
-
-El [vídeo de 30 segundos](https://kywai.app/es/#video) muestra un proyecto repartido entre varios agentes, cuatro escenarios y un prototipo funcionando dentro de la app, con música original y textos en inglés. Las tomas resumen distintas fases del trabajo. El MP4, la portada y los detalles de la grabación están en [docs/video](video/README.md).
 
 kywai (se pronuncia «ki-wai»; web: https://kywai.app) se llamaba antes **AI Cowork**. El nombre nuevo sale en todo lo
 que se ve: interfaz, avisos, Órbita, ventana, instalador de Windows, accesos directos, «Aplicaciones
@@ -68,7 +66,6 @@ el nombre del paquete de npm (`ai-cowork`).
   - [Extensiones: catálogo de servidores MCP y de habilidades](#extensiones-catálogo-de-servidores-mcp-y-de-habilidades)
   - [Extensiones: plugins](#extensiones-plugins)
   - [Extensiones: mods](#extensiones-mods)
-  - [Crear vídeos con solo pedirlo (/video)](#crear-vídeos-con-solo-pedirlo-video)
   - [Todas las órdenes al escribir / o @](#todas-las-órdenes-al-escribir--o-)
   - [Plantillas de tareas: lo que repites, con un toque](#plantillas-de-tareas-lo-que-repites-con-un-toque)
   - [Rutinas: peticiones que se lanzan solas](#rutinas-peticiones-que-se-lanzan-solas)
@@ -191,6 +188,8 @@ Electron, se retiró el 27 dic 2026: ni se compila ni se publica, y su código y
 - **Se actualiza desde dentro.** La app lee `latest.json`; si hay una versión más nueva lo dice en ⚙ → «Buscar
   actualizaciones…» y con la rueda en amarillo. «Descargar actualización» la baja con su barra e «Instalar y reiniciar» la
   cambia y la vuelve a abrir (`src-tauri/src/actualizar.rs`, `src/main/selfUpdate.ts`). Nunca se instala sola.
+  En Mac la vuelve a abrir el sistema (`/usr/bin/open -n`, `lanzar` en `src-tauri/src/ventana.rs`), no la propia kywai: si
+  la nueva nace de la de antes, macOS no da la de antes por cerrada y el Dock pone un icono más en cada actualización.
 - **Quien sigue en la 1.x** instala la nueva desde [kywai.app](https://kywai.app) (o con la orden de arriba). La nueva guarda
   sus datos en otra carpeta y empieza de cero; los de la 1.x se quedan donde estaban. Para seguir con ellos: en la vieja,
   ⚙ → Ajustes → General → **Guardar copia…**, y en la nueva, en el mismo sitio, **Cargar copia…**. Con kywai Cloud no hace falta:
@@ -331,7 +330,7 @@ kywai oscurece la ventana e ilumina, uno a uno, los sitios de la app con una exp
   cuadro de escribir (lo sencillo se contesta al instante, lo grande se convierte en plan y quien coordina lanza él las
   herramientas de kywai; «@» y «/»), adjuntar y dictar, enviar, estado del equipo, cuota (en Hermes, el % real de
   OmniRoute o su uso de hoy), «Te necesita», Resultados (las imágenes salen ya en el propio chat), el espacio (cada
-  agente con su forma y la cotorra de quien coordina) y la rueda ⚙ (tema, también Vidrio líquido). El último paso,
+  agente con su forma y la cotorra de quien coordina) y la rueda ⚙ (tema). El último paso,
   en el cuadro de escribir, lleva **«Enseñarme todo»**.
 - **Todo lo demás** (con «Enseñarme todo»): proyecto, barra lateral (Nuevo chat, Buscar, Historial, Amigos, Tareas,
   Tablero, Rutinas, Proyectos e importar chats), las secciones del proyecto, esfuerzo, hablar con kywai, 3D o 2D,
@@ -1295,11 +1294,11 @@ cuando habla, crece y mengua como si fuera su voz. Debajo, «Silenciar micro» y
     de hablar y prepara la respuesta. Si no llega a entender nada y en 12 segundos no dice nada, vuelve a «Lista».
   - **Hablando** (el logo crece y mengua como su voz): le puedes interrumpir.
   En el escritorio y la web, los sonidos se apagan con «Efectos y avisos» en Ajustes. En Órbita se ve y suena igual.
-  **Orbe de cristal (v1.126.0, escritorio y web):** con la Interfaz **Vidrio líquido** (y WebGL, sin «Reducir efectos
-  ambientales»), un orbe de cristal azul, verde y naranja rodea las tres gotas del logo
+  **Orbe de cristal (v1.126.0, escritorio y web):** con WebGL y sin «Reducir efectos
+  ambientales», un orbe de cristal azul, verde y naranja rodea las tres gotas del logo
   (`ui/glass/GlassOrb.tsx` y `orbe.ts`, dibujado por kywai desde la 1.508.3): al escuchar se mueve despacio, al pensar gira más
   deprisa, al hablar se aviva con el volumen de la voz de kywai (al oírte, con el de tu micro).
-  «Silenciar» y «Colgar» llevan refracción de cristal en el canto. Sin WebGL o con Interfaz Normal, la llamada se ve como antes.
+  «Silenciar» y «Colgar» llevan refracción de cristal en el canto. Sin WebGL, la llamada se ve como antes.
 - **No caduca a mitad**: Gemini corta cada conexión a los ~10 minutos y kywai la retoma sola. Si Gemini ya había
   olvidado la conversación («session not found or expired»), kywai abre otra sin que lo notes, con lo último del chat
   como contexto. Los fallos que no tienen arreglo salen en tu idioma y dicen qué hacer.
@@ -1717,7 +1716,7 @@ desactiva las otras.
 
 En «¿En qué redes estás o quieres estar?» cada botón lleva el icono oficial de su red sobre una pastilla blanca:
 glifos de Simple Icons (CC0) con el color de cada marca, el degradado de Instagram y la «G» de cuatro colores de
-Google; «Mi web» lleva un globo. Están en `src/renderer/src/assets/redes/` (app) y `nube/portal/static/redes/` (Mi
+Google; «Mi web» lleva un globo. Están en `nube/portal/static/redes/` (Mi
 cuenta, en la lista de `desplegar-cuenta.py`).
 
 **Espacios de antes de 1.218.0 (3 dic 2026, v1.231.0; Yil: «pusimos lo de que preguntara si era para uso personal o de negocio»).** Las preguntas de la entrevista del portal las manda el espacio (`getInterviewForm`), así que un espacio sin actualizar seguía con las 7 de antes. Ahora, si el formulario no trae la pregunta `use`, la entrevista enseña «Actualizar mi espacio» (`POST /configurar/actualizar`, llama a `applyUpdate` del espacio como su «Actualizar ahora»); mientras se actualiza, la bienvenida espera sola («Estamos actualizando tu espacio») y luego sigue en la entrevista con la pregunta nueva. Si el espacio ya tenía la última versión publicada, lo dice (`config=al-dia`). La bienvenida también tiene el selector de idioma (sale en el idioma del navegador si no se eligió otro).
@@ -1787,6 +1786,11 @@ kywai no es solo para los agentes de fábrica: es una plataforma donde conectas 
     `cloudAgentForget` borra la clave `cloud:`, la sesión guardada (Gemini/Codex) y cancela inicios a medias, y si hay
     otros agentes que funcionan lo deja desactivado (si era el principal, pasa a serlo otro); en self host borra la
     clave (`setAgentKey(id, '')`). El agente sigue en el equipo. La cuenta en la web del proveedor no se toca.
+  - **El modelo, en la tarjeta** (`CardModels.tsx`, 29 dic 2026): cada tarjeta enseña el modelo de cada día y, al abrirla,
+    deja elegir el de lo fácil, lo normal y lo difícil (el mismo ajuste que el panel del agente). Los de terminal se
+    escriben y Hermes abre su lista. Los de Claude se le preguntan a Claude Code al arrancar, sin gastar uso
+    (`src/main/claudeModels.ts`): «Opus (último: 5.6)» sigue siempre al más nuevo y «Opus 5.6» se queda en esa versión. Un
+    modelo nuevo sale solo; si el programa no contesta, sale una lista de respaldo.
   - **Hermes: elegir proveedor** (desde el 21 nov 2026, `src/main/hermesEndpoint.ts`). En **1 · Conéctalo**, la
     pestaña «Clave de API» de Hermes tiene tres opciones: **OpenRouter** (su clave; modelo `openrouter/free`),
     **OmniRoute** ([OmniRoute](https://github.com/diegosouzapw/OmniRoute), MIT: una pasarela que corre en tu equipo y
@@ -2314,18 +2318,14 @@ documentación no confirma y pueden necesitar ajustes.
   aunque esté planificando otra conversación a la vez. Solo coordina otro si Hermes no puede (apagado, sin
   sesión, sin respuesta o apartado tras fallar), y entonces el chat lo dice con una línea como «Hermes no
   coordina esta vez (motivo): lo hace Claude».
-- **La calidad manda**: el coordinador busca el mejor resultado posible y que cumpla exactamente lo pedido; el
-  tiempo y el gasto son secundarios (así está escrito en sus reglas, y es el comportamiento por defecto, sin
-  interruptor). Elige para cada parte al agente y la dificultad que den el mejor resultado, y en la duda sube la
-  dificultad (en las tareas que crean o cambian archivos). Un trabajo pequeño o muy enlazado va entero a un agente, que lo hace y lo prueba. Uno grande con partes separables
-  (motor, interfaz, servidor…) se reparte **en paralelo** entre los agentes más adecuados, con un **contrato común**
-  que escribe el coordinador (qué archivos son de cada uno y cómo se comunican las partes), y al final una tarea
-  «Integrar y probar» que ejecuta las pruebas y comprueba el conjunto contra lo pedido. Solo reparte si se cumplen
-  las tres condiciones: cada parte tiene trabajo de sobra, las partes van en archivos distintos sin estado compartido
-  y la interfaz entre ellas se puede fijar de antemano; si falta alguna, una sola tarea (dividir trabajo acoplado lo
-  empeora). Si una petición trae **varios encargos distintos** que no se necesitan entre sí («arregla el login y además
-  escribe el README»), cada uno es su tarea sin dependencias y, si varios agentes sirven igual de bien, para agentes
-  distintos: así empiezan a la vez y no se gasta la cuota de uno solo. Solo encadena una tarea a
+- **La calidad manda, sin esperas de más** (29 dic 2026): el coordinador busca el mejor resultado posible y que cumpla
+  exactamente lo pedido; a igual resultado, lo que acabe antes. Lo que un solo agente termina en menos de unos **20
+  minutos** (un servicio pequeño con su página, sus pruebas y su README son 2 a 5) va entero a un agente, y otro lo revisa
+  después. Medido con `scripts/velocidad`: repartido tardaba de 2 a 8 veces más. Uno grande de verdad con partes
+  separables (motor, interfaz, servidor…) se reparte **en paralelo**, con un **contrato común** (qué archivos son de cada
+  uno y cómo se comunican) y al final una tarea «Integrar y probar». Lo mismo para muchos elementos independientes también
+  se reparte. En la duda entre dificultad media y difícil, media. Si una petición trae **varios encargos distintos** que no
+  se necesitan entre sí («arregla el login y además escribe el README»), cada uno es su tarea y empiezan a la vez. Solo encadena una tarea a
   otra si necesita de verdad su resultado o sus archivos. Y nunca reparte una **continuación** («no funciona…», «ahora añade…»): va entera al mismo agente que
   hizo ese trabajo. Puedes forzarlo escribiendo **«en equipo»** o **«un solo agente»** en la petición. No añade revisiones, auditorías ni correcciones encadenadas salvo que lo pidas (escribe **«con
   revisión»**), y entonces van con el modelo normal. El agente local no recibe trabajo pesado. (Medido en la prueba
@@ -2419,6 +2419,16 @@ documentación no confirma y pueden necesitar ajustes.
   Cada respuesta del modelo se espera el tiempo que haga falta (un modelo local que razona mucho puede tardar más de
   5 minutos en una sola respuesta); solo se dice «Servidor de LM Studio apagado» cuando LM Studio rechaza la conexión.
   Si la corta a mitad, la tarea dice «LM Studio cortó la respuesta» con el motivo.
+- **Los modelos locales, con terminal (1.511.0).** Si en el equipo está Alter Zero (`alter-zero`), LM Studio, Colibri y
+  Ollama trabajan con él: ejecutan comandos, pasan pruebas y editan archivos con el modelo de siempre.
+  - LM Studio y Colibri, solo con **acceso completo**; sin él siguen con sus herramientas de antes. Ollama, que solo
+    escribía texto, también trabaja con archivos si su modelo sabe usar herramientas; los comandos, con acceso completo.
+  - Hace falta un contexto de 16.384 tokens o más. Si no llega, si el modelo no sabe usar herramientas o si Alter Zero no
+    está, se trabaja como antes. AirLLM no lo usa.
+  - Las charlas directas, la respuesta rápida, la pizarra y el ordenador van por el camino de siempre.
+  - En kywai Cloud, Alter Zero ya viene en el espacio y habla con el modelo de tu PC por el puente. Los comandos corren
+    en el espacio, nunca en tu PC. En la app de escritorio hay que tenerlo instalado (Añadir un agente → Alter Zero).
+  - La ficha de cada modelo dice si ahora tiene terminal. Código: `src/main/agents/localAlterZero.ts`.
 - **LM Studio se enciende solo**: si su servidor está apagado, kywai lo enciende (con `lms server start`) al
   arrancar, al pulsar ⟳ en las cuotas (o pedir /cuota) y, si se apagó entre medias, antes de que el agente local
   empiece una tarea; y deja el modelo cargándose
@@ -2621,8 +2631,9 @@ lleva `permission` con su estado.
   programa o apagado), la tarea pasa al siguiente que aún no la intentó, y si ese también está sin cuota, al otro, hasta
   3 relevos seguidos (`MAX_ACCOUNT_RELAYS`), como los enrutadores que saltan de un modelo gratis a otro cuando se acaba
   el cupo. Los fallos de la propia tarea siguen teniendo un solo relevo.
-- **Codex** en modo protegido usa el entorno estándar de Windows (`windows.sandbox=unelevated`): el «elevated» que
-  configura la app de escritorio de Codex no funciona fuera de ella y le impedía ejecutar comandos.
+- **Codex** en modo protegido usa en Windows la caja «elevated» si ya la tienes puesta en `~/.codex/config.toml`, y si no,
+  la básica (`unelevated`). Con la básica lee, pero `node --test`, npm y vitest fallan («spawn EPERM»). Si «elevated» no
+  arranca, repite con la básica hasta reiniciar kywai (`codexWinSandbox`).
 - **Pegar imágenes**: Ctrl+V en el cuadro de texto adjunta las capturas del portapapeles.
 - **El menú «+»** (1.463.0, 26 dic 2026, Yil, tomando como modelo el «+» de Claude): un solo botón redondo a la
   izquierda de la caja de escribir sustituye al botón «Funciones» y al clip. Al abrirlo, la cruz gira y sale encima:
@@ -3213,7 +3224,7 @@ siempre Claude) hacía todo, tardaba más y agotaba su cuota. Desde la 1.48.0 **
 - Si un agente falla o se queda sin cuota a mitad, su tarea pasa a otro como siempre (reasignación del planificador).
 - **Ajustes del reparto (1.107.1).** Las fichas de fábrica ya no comparan con otros agentes («Claude es mejor», «plan B»): solo dicen lo que hace cada uno. Las fichas guardadas con el texto anterior se actualizan solas. Una cuota que no se mide (Gemini, NVIDIA, Copilot…) cuenta como media, no como «sin dato». La consulta rápida («mirar») primero elige al agente que no está trabajando y tiene más cuota libre, y solo después el orden de antes. Código: `src/shared/defaults.ts` (`LEGACY_STRENGTHS`), `quotaLine` en `src/main/agentProfile.ts`, `rankLookCandidates` en `src/shared/loadSpread.ts` y `lookAgent` en `orchestrator.ts`. 
 - **Responder y agentes sin historial (1.109.3).** «Responder» bajo la respuesta de un agente sigue yendo directo a ese agente, salvo que esté trabajando y no le quepa otra tarea a la vez: entonces la petición la planifica el coordinador con la respuesta citada y la nota «viene de X». Un agente con menos de 5 tareas en 30 días ya no queda descartado por eso: el coordinador le da tareas normales de su especialidad para que tenga historial. Código: `src/main/orchestrator.ts` (bloque de «Responder») y `src/main/coordinatorGuide.ts`.
-- **Piezas a la vez (1.107.0).** El coordinador parte la petición en cuanto hay 2 o más piezas separables de más de unos 5 minutos, sin dependencias entre ellas y en archivos distintos: cada pieza a un agente distinto según su ficha, para que empiecen juntas. Si todas caen en un solo agente, kywai pasa las que sobran a otro con cuota libre (mismo criterio que el reparto de tareas iguales; lo que nombraste o lo que ya va al Agente kywai no se mueve) y lo cuenta en el chat («Repartí las N piezas…»). Si una pieza falla, pasa a otro como siempre; si el agente falla y lo nombraste tú, la tarea se para en «Te necesita» sin reasignarla en silencio. El trabajo encadenado (cada paso necesita el anterior) sigue yendo entero a un solo agente.
+- **Piezas a la vez (1.107.0).** El coordinador parte la petición cuando tiene 2 o más piezas separables, en archivos distintos y sin dependencias entre ellas, y así se acaba antes que con un solo agente (más de unos 2 minutos de trabajo): cada pieza a un agente distinto según su ficha, para que empiecen juntas. Al final kywai junta las partes, pasa las pruebas y un agente de otra familia revisa el trabajo completo y lo pone en marcha, con el contrato común delante (`joinWithoutAgent`, `Task.joins`): solo vuelve a un agente si algo falla. La parte que hizo alguien de la familia de ese revisor la revisa otro, a la vez que el conjunto (`reviewWhole`) (1.509.0, Yil, 29 dic 2026). Si todas caen en un solo agente, kywai pasa las que sobran a otro con cuota libre (mismo criterio que el reparto de tareas iguales; lo que nombraste o lo que ya va al Agente kywai no se mueve) y lo cuenta en el chat («Repartí las N piezas…»). Si una pieza falla, pasa a otro como siempre; si el agente falla y lo nombraste tú, la tarea se para en «Te necesita» sin reasignarla en silencio. El trabajo encadenado (cada paso necesita el anterior) sigue yendo entero a un solo agente. Entre dos agentes que encajan igual va el que aquí ha ido bastante más rápido (`agentPace`, con tres tareas o más); todos lanzan las pruebas con límite de tiempo y nadie cambia el formato del proyecto por el reparto; y si la página se abre sin su servidor, se le dice a quien revisa que lo arranque (`UiShots.backend`).
 
 ### El plan se ve mientras se escribe
 
@@ -3458,8 +3469,7 @@ Cuando entra algo nuevo en «Te necesita» (en cualquier proyecto), kywai te avi
   arranca el audio); en un navegador solo suena si ya hiciste algún clic en la página.
 - **En el espacio 3D el coordinador te llama**: una campanita dorada palpita sobre su cabeza y sobre su etiqueta
   (con el borde de la etiqueta latiendo) y, al llegar el aviso, se vuelve hacia ti, saluda con la mano unos segundos
-  (con «Personajes» hace su movimiento de saludo; con los robots «Clásico» o «Refugio Kywai» se balancea de lado a
-  lado) y dice «¡Te necesito! Hay algo nuevo en «Te necesita».» con su voz. La voz va con el interruptor
+  y dice «¡Te necesito! Hay algo nuevo en «Te necesita».» con su voz. La voz va con el interruptor
   **«Voces de los agentes»**. Hacer clic en la campanita (la de su cabeza o la de su etiqueta) abre «Te necesita»;
   mientras lleva la campanita, hacer clic en el coordinador o en cualquier parte de su etiqueta también abre
   «Te necesita» (y no su ficha). Cuando ya no la lleva, hacer clic en él abre su ficha, como con cualquier agente.
@@ -3645,8 +3655,11 @@ encendía a mano):
 5. Conectar con AWS en kywai cloud (PR 1067) lo entiende quien coordina al leer el mensaje. Solo el código que pega
    el usuario mientras espera un inicio de sesión va directo, porque caduca.
 6. Lo sencillo no monta el plan del equipo (1.479.0, Yil, 27 dic 2026). Al leer, quien coordina puede contestar «DIRECTO»:
-   una sola pieza pequeña, clara y sin riesgo va a un agente, sin plan ni revisión (`soloTask`). Con trabajo en marcha,
-   hilos abiertos o recientes, «Pedir plan» o el equipo elegido, no se le ofrece y va al plan (`soloAllowed`). Un correo o
+   una sola pieza pequeña, clara y sin riesgo va a un agente, sin plan (`soloTask`); si cambia archivos, otro lo revisa. O «UNO: título»: un encargo
+   claro que no gana nada repartiéndose (arreglar un fallo, una función, varios módulos cortos) va a uno sin plan, y otro lo
+   revisa al acabar. O «EQUIPO»: si las partes se ven ya en la petición, esa misma lectura las reparte en segundos entre dos
+   agentes o más, con sus archivos y lo que comparten, sin pasar por el plan (`teamTasks`); si dice PLAN por si acaso, se comprueba una vez, en un segundo (`secondLook`). Con trabajo en marcha, dentro de un hilo, «Pedir plan» o el equipo elegido, no se le ofrecen y va al plan
+   (`soloAllowed`). Los hilos del chat los ve en ese encargo (`chatHilosLines`): si el mensaje toca uno, dice PLAN. Un correo o
    una lista cortos los escribe él en el chat. El encargo de esa lectura es corto a propósito, porque se paga en cada
    mensaje: `CHAT_STYLE_SHORT`, `OPENUI_SHORT`, `adhdShortLines`, `coordinatorIdentityShort` y `capabilityShort`. Si añades
    una regla ahí, que sea en pocas palabras; las de trabajar van en el plan.
@@ -4182,10 +4195,6 @@ trabajo del estudio se comprueba en el disco antes de darlo por hecho**:
 
 | Qué | Qué se comprueba antes de decir «Aquí tienes» | Si no vale |
 | --- | --- | --- |
-| `/video`, `/serie`, `/doblar` (en tu equipo, en la nube o en el equipo conectado) | Que el MP4 esté entero | La tarea falla: «No se pudo montar el vídeo: kywai comprobó el resultado antes de entregarlo y no vale: «…» está dañado o a medias…» |
-| `/editar` y `/recortes` | El vídeo editado y cada clip | Igual |
-| `/demo` | El MP4 de la demo | Igual |
-| `/miniatura` | Cada portada (que exista, no esté vacía y abra) | «No se pudieron hacer las portadas: …» |
 | Portadas de un reel (`/instagram`, `/tiktok`) | La imagen de cada portada | Esa portada no se propone: queda el fotograma del vídeo |
 | Películas con estilo | Que el MP4 del agente esté entero, antes de revisarlo | Vuelve al agente como cualquier otro fallo de la película («el render se cortó: vuelve a renderizarla») |
 | Imágenes («hazme una imagen») | Que lo que dejó el motor abra como imagen | Se prueba con el **siguiente motor**; si ninguno deja una imagen, se dice por qué |
@@ -7250,11 +7259,23 @@ Agente kywai trabaja con Alter Zero y el modelo de kywai detrás, por la **misma
 Claude Code** (Yil, 18 dic 2026): manda menos al modelo antes de empezar (unos 4.000 tokens frente a 6.000). Sin Alter
 Zero, Claude Code como arriba; sin ninguno, su bucle de siempre.
 
-- **Cómo se lanza**: `alter-zero -p` con el encargo por stdin y un archivo de proveedores solo con el de kywai
-  (`ALTER_ZERO_PROVIDERS_FILE`, en la carpeta temporal `kywai-alter-zero`, sin el token); el token va solo en el entorno
-  del programa (`KYWAI_MODELO_TOKEN`). Su propia carpeta de ajustes (`ALTER_ZERO_CONFIG_DIR`): nada de tus ajustes,
-  ganchos ni servidores MCP. `ALTER_ZERO_CONTEXT_WINDOW` = el contexto que da el portal (16.384), para que resuma a
-  tiempo; lo que manda antes de empezar son unos 4.000 tokens.
+- **Cómo se lanza**: `alter-zero -p` con el encargo por stdin y dos archivos propios de cada ejecución, que se borran al
+  acabar: el de proveedores (`ALTER_ZERO_PROVIDERS_FILE`) y el de herramientas (`ALTER_ZERO_MCP_FILE`). Su propia carpeta de
+  ajustes (`ALTER_ZERO_CONFIG_DIR`): nada de tus ajustes, ganchos ni servidores MCP. `ALTER_ZERO_CONTEXT_WINDOW` = el
+  contexto que da el portal, para que resuma a tiempo.
+- **Pasa por un relevo local** (1.511.0, `withBridgeRelay`): el programa habla con `127.0.0.1` y una ruta secreta, y kywai
+  pone el token de la cuenta. El token no llega al programa ni a los comandos que ejecuta. Solo deja pasar el chat y la
+  lista de modelos.
+- **Con las herramientas de kywai** (1.511.0): el navegador, leer webs, el calendario y lo demás de `kywai-navegador`, y tus
+  apps conectadas solo si la tarea las nombra. Con `ALTER_ZERO_TOOL_SEARCH=1` el modelo recibe los nombres (unos 500 tokens)
+  y carga la que necesita; enteras serían unos 14.000 y no cabrían. Lo que devuelven se recorta a 8.000 caracteres.
+- **Sigue donde lo dejó** (1.511.0): guarda sus conversaciones en `agent-sessions/alter-zero` de la carpeta de trabajo (14
+  días) y las retoma con `--resume`, como Claude Code (`canResume` en `orchestrator.ts`).
+- **Ve capturas** (1.511.0, `kywaiImagenes.ts`): el modelo de kywai no ve, así que el relevo cambia cada imagen por lo que
+  ve el modelo con visión (una vez por imagen; cuenta como una respuesta). Con la visión apagada, se le dice que no pudo
+  verla para que no se la invente.
+- **Lo difícil también** (1.511.0): si el portal tiene el modelo experto encendido, trabaja con él y con terminal.
+- **Se ve trabajar en «En vivo»** (1.511.0): sus pasos salen de `--output-format stream-json` (`alterZeroSteps`).
 - **Créditos**: no cambia nada. El portal cobra cada `POST …/chat/completions` (1 crédito cada 20 respuestas) y pone el
   tope por minuto venga de donde venga; ver la lista de modelos es gratis. Para no gastar respuestas de más: sin título
   del hilo (`ALTER_ZERO_THREAD_TITLE=0`) y trabajando en modo `edit`, no `auto` (el revisor de `auto` sería una respuesta
@@ -7995,204 +8016,6 @@ Idea de las habilidades que «se mejoran solas» de los rivales (20 nov 2026). *
 La primera vez que la escribes deja la rutina **«Repaso de habilidades»**, los **domingos a las 03:30**. Código:
 `src/main/skillTuneUp.ts` (`sendSkillTuneUp`/`tuneUpFinished` en el orquestador, `confirmLearnedSkill` en `skills.ts`).
 
-### Editar tus grabaciones (`/editar`) y sacar clips (`/recortes`)
-
-`/video` crea vídeos desde cero; estas dos órdenes editan **lo que grabaste tú**. Adjunta el vídeo al mensaje.
-
-**«/editar [lo que quieres]»** deja la grabación lista para publicar:
-
-- Quita las **muletillas** («eh», «em», «mmm», «um»; palabras de verdad como «este» o «pues», no), los **silencios
-  largos** (más de 0,45 s se quedan en un respiro), las **tomas repetidas** (deja la última buena), los **arranques en
-  falso** («hoy os enseño, perdón, hoy os enseño…») y lo que no es para el público («¿se oye?»). Lo que pidas quitar
-  («/editar quita la parte del café»), también.
-- Cada corte lleva un **fundido de 30 ms**: no se oyen chasquidos.
-- **Voz limpia y nivelada**: sin zumbidos graves, sin ruido de fondo y al volumen de las redes (−14 LUFS).
-- **Color** retocado suave; con `color:cálido`, `color:frío`, `color:contraste` o `color:ninguno` cambia.
-- **Subtítulos** quemados en grupos de hasta 3 palabras, la que suena en amarillo (`sin subtítulos` los quita).
-  Desde la 1.57.0 se elige el estilo con `subtítulos:naranja` (la palabra que suena en naranja), `subtítulos:blanco`
-  (el grupo entero en blanco, sin palabra marcada) o `subtítulos:palabra` (una sola palabra gigante cada vez, en el
-  tercio de abajo, como en los reels de historias; idea de un reel de aidylikestech). Sin nada, el amarillo de
-  siempre. Vale igual en `/recortes`. Código: `CaptionStyle` y `buildAss` en `src/main/footage.ts`.
-- Sale con el formato de la grabación; con `vertical` o `cuadrado`, recortada siguiendo a quien habla.
-
-**«/editar con gráficos»** (1.137.0, idea de un reel de motionconia) añade, encima del vídeo ya editado, **textos
-animados grandes** con las frases clave, **cifras** que golpean (un «3 errores» sale con el 3 enorme) y un **desenfoque
-con golpe de zoom en cada corte**. Con los **colores de kywai** (azul #207efe, verde #08ba7d y naranja #fe7c13) o, con
-`marca:#ff5500` (o `marca:#ff5500,#0044ff`), los de tu marca. Se pide de tres maneras, que son lo mismo: escribir
-«/editar con gráficos», pulsar **«Con gráficos animados»** en la barra que sale encima del cuadro al escribir «/editar »
-(ahí también están el estilo de los subtítulos, el formato y el color de tu marca) o decirle a Hermes que edite tu
-grabación con gráficos.
-
-Cómo va, paso a paso:
-1. El mismo agente que decide qué sobra elige también **las frases que merecen salir en grande** (campo `highlights` de su
-   JSON: de qué palabra a qué palabra, el texto corto de 1 a 7 palabras y si es «frase», «cifra» o «palabra»). Es un solo
-   encargo: no cuesta nada más. kywai descarta lo que no vale (palabras quitadas, muletillas, frases que se pisan; como
-   mucho 10) y las coloca en el tiempo del vídeo ya montado (cada una dura de 1,6 a 3,4 s).
-2. kywai monta el vídeo editado **sin subtítulos** y enseña la **vista previa**: una tarjeta en el chat (y en «Te necesita»)
-   con la lista de frases, cuándo sale cada una, el botón **«Ver vista previa»** (el vídeo suena con los textos y los
-   desenfoques encima, sin renderizar nada, como un reproductor), cada texto con su casilla para **quitarlo** y su cuadro
-   para **corregirlo**, y la línea «Se hace en este equipo: sin créditos».
-3. **«Exportar con gráficos»**: HyperFrames (GSAP + Chrome sin cabeza, en tu equipo: sin GPU y sin créditos) anima los
-   textos sobre el vídeo y ffmpeg quema encima los subtítulos de siempre (así quedan nítidos, no desenfocados). Sale como
-   `…-editado-con-graficos.mp4` en `videos/`. **«Entregar sin gráficos»** deja el vídeo editado de siempre
-   (`…-editado.mp4`) con sus subtítulos: nunca se pierde lo ya montado. Tarda más o menos medio segundo por segundo de vídeo.
-4. Si el equipo no tiene HyperFrames (y no se puede instalar), no hay vista previa: el vídeo sale sin gráficos y lo dice.
-
-**En Órbita (Android) y en el iPhone** se pide con el mismo «/editar con gráficos» (y la grabación adjunta) y se aprueba
-desde **«Te necesita»**: la tarjeta lleva las frases en el detalle y los botones «Exportar con gráficos» y «Entregar sin
-gráficos» (los mismos del escritorio, con su traducción). Sin barra de botones ni casillas por frase en el móvil todavía:
-ahí se exporta con las frases que eligió el agente; para quitar o corregir alguna, hazlo en el escritorio. No hace falta
-actualizar las apps móviles: el aviso sale de la misma bandeja que el del guion.
-
-Los textos de pantalla no llevan HTML (se escapan) y se quedan en la franja de arriba, sin tapar los subtítulos de abajo.
-`/recortes` no lleva gráficos todavía. Código: `src/main/footageGraphics.ts` (frases, colocación, composición y vista
-previa), `editWithGraphics` y `decideGraphicsReview` en `src/main/orchestrator.ts`, `GraphicsReviewBlock` en
-`src/renderer/src/ui/left/Messages.tsx` y `EditarBar.tsx` (marcas en `src/shared/footageTags.ts`). Pruebas:
-`footageGraphics.test.ts`, `graphicsFlow.test.ts` y `footageTags.test.ts`.
-
-**«/recortes [n] [lo que buscas]»** con un vídeo largo (una charla, un pódcast, un directo) saca los **n mejores
-momentos** (3 por defecto, hasta 8) como clips de 15 a 60 s para Reels, TikTok y Shorts: cada uno empieza con un gancho y
-acaba con la idea cerrada, sin muletillas ni pausas largas, en **vertical** (o `cuadrado` / `horizontal`), con
-subtítulos y **su título arriba** los primeros 3 segundos. Al entregarlos dice por qué engancha cada uno; para publicar
-uno, adjúntalo a `/instagram` o `/tiktok`.
-
-**Desde un enlace** (22 nov 2026, idea de neonclipping): en vez de adjuntar el vídeo, pega su enlace de YouTube u
-otra web que entienda yt-dlp: «/recortes 5 https://youtu.be/… los consejos más útiles». kywai lo baja (hasta 1080p,
-con `uvx yt-dlp`, sin shell) a la carpeta de trabajo de la tarea, usa su título como nombre y sigue igual que con un
-adjunto. Si la web pide iniciar sesión, lo dice y hay que adjuntarlo. Código: `downloadVideo` en `src/main/learn.ts`.
-
-**El encuadre que sigue a quien habla** (como Clipify, sin reconocer caras): kywai compara cada fotograma con el
-anterior y busca la franja de la imagen con más movimiento (quien habla mueve la boca y la cabeza). Si en una
-entrevista habla el otro durante 2 s seguidos, el encuadre salta a él con un corte seco. Si casi nada se mueve (una
-pantalla, un plano fijo), usa dónde dijo el agente que está la persona al mirar los fotogramas. Una grabación más
-estrecha que el formato (un vídeo vertical que pides horizontal) va encajada sobre su propia imagen desenfocada.
-
-Cómo funciona (una sola tarea, sin plan del coordinador):
-1. kywai saca el audio con ffmpeg y lo **transcribe palabra a palabra con Whisper en el propio equipo**
-   (whisper-ctranslate2, el mismo modelo que el dictado, `--word_timestamps`), y saca 4 fotogramas (8 en `/recortes`). Queda en
-   `.ai-cowork/edicion/<id>/` (`palabras.json`, `fotogramas/`).
-2. Un agente lee la transcripción (en `/editar`, cada palabra con su número: `{12}hola`; en `/recortes`, cada frase
-   con su primera y última palabra: `#120-#135`) y responde solo un JSON: los tramos que sobran (`"cut": [[40, 52]]`)
-   o los clips (`"clips": [{"title", "from", "to", "why"}]`). Si no vale (o quitaría más del 70 % del vídeo), se
-   reintenta con otro agente.
-3. kywai corta cada tramo con su fundido, los une limpiando la voz, encuadra, retoca el color y quema los subtítulos
-   (ffmpeg con libass; si el del equipo no lo trae, en un Mac kywai instala antes el suyo, y donde no puede entrega
-   sin subtítulos y lo dice). Después lo repasa (pantallas negras,
-   silencios) y lo cuenta en la respuesta. Se entrega en `videos/<título>-editado.mp4` o
-   `videos/recortes-<grabación>/<n>-<título>.mp4`.
-
-Nada sale del equipo: sin claves de pago. Ideas de [video-use](https://github.com/browser-use/video-use) y
-[Clipify](https://github.com/louisedesadeleer/clipify) (las dos MIT), reimplementadas. Código: `src/main/footage.ts`
-(y `sendFootage`/`prepareFootage`/`completeFootage` en el orquestador).
-
-### Vídeo de presentación de una web (`/demo`)
-
-**«/demo <web> [vertical] [presentador] [lo que quieres destacar]»** hace un anuncio corto (de 18 a 35 s) de una web **con fotos
-reales de la página**, no con imágenes inventadas: se ve la web de verdad, nítida y con su marca. Por defecto sale
-horizontal (1920×1080); con «vertical» (o «reel», «tiktok», «9:16») sale para Reels y TikTok (1080×1920). Ejemplo:
-«/demo kywai.app vertical que se vea el espacio 3D».
-
-**Con poca memoria (1.5.5).** Cada plano se monta con ffmpeg con los hilos contados (`X264_LEAN`: x264 con 2 hilos y
-10 fotogramas de antelación; `FILTER_LEAN` y `LOOP`: filtros y fotos repetidas con 2 hilos). Sin tope, x264 y el
-descodificador de PNG abrían un hilo por núcleo de la máquina (no del contenedor) y un plano vertical llegaba a 1 GB;
-en kywai Cloud (2 GB por cuenta) el sistema cerraba ffmpeg sin decir nada y salía «No se pudo montar el plano 3». Ahora
-el peor plano gasta unos 550 MB y el resto unos 300 MB, con el mismo tiempo. Si aun así el sistema lo cierra sin motivo,
-el plano se repite una vez y, si vuelve a pasar, el fallo dice qué hacer (`ffmpegFailure`): cerrar lo que no se use y
-lanzar la misma orden, probar sin presentador o en horizontal, o hacerlo desde la app de escritorio.
-
-**En tu equipo desde kywai cloud (1.5.6).** Con la app de escritorio conectada y «Hacer aquí los vídeos de kywai
-cloud» encendido (Ajustes → Multimedia → Estudio de vídeo), el «/demo» pedido en la nube se monta en tu equipo, como
-los vídeos de `/video`: la nube hace las fotos de la web, el guion de planos y la voz del presentador, y manda el
-encargo por el mismo puente (`deviceBridge.video`, JSON con las fotos y las voces, como mucho 16 MB). El equipo lo
-monta con su ffmpeg (`runDemoJob` en `demoOnDevice.ts`, llamado desde `runVideoJob` en `videoWorker.ts`) y sube el MP4.
-Si el equipo no está, falla o su app es de antes, se monta en la nube como siempre y el registro de la tarea lo dice.
-
-**El guion se ve como progreso (1.8.4).** Mientras el agente escribe el guion de planos en JSON, el chat no enseña ese código: una sola línea dice «Escribiendo el guion de planos: plano 3 · «texto del plano»» y se actualiza sola. Igual con /video y las portadas («Escribiendo el guion»). Lo hace src/main/planStream.ts.
-
-1. kywai abre la web en una ventana oculta (sesión aparte, sin permisos ni ventanas nuevas, sin salir de esa web), baja
-   hasta el final para que cargue todo y la fotografía entera en **ordenador** (1440 de ancho) y en **móvil** (390 de
-   ancho a doble resolución). Lee el título, la descripción, las secciones y el **color de la marca** (el
-   `theme-color` o el de sus botones). Queda en `.ai-cowork/demo/<id>/` (`escritorio.png`, `movil.png`, `pagina.json`).
-2. Un agente mira las fotos y hace el **guion de planos** eligiendo de las **fichas de planos**: `portada` (el gancho
-   sobre el color de la marca), `recorrido` (la web bajando de una sección a otra), `acercamiento` (de una sección
-   entera a un detalle), `detalle` (plano cerrado con rótulo), `foco` (la sección entera y, a los 0,35 s, todo se
-   oscurece menos un recuadro sobre lo importante, con un borde del color de la marca), `inclinado` (la sección como
-   un cartel inclinado en 3D que se endereza despacio sobre el color de la marca; una vez como mucho), `movil` (la web
-   en un teléfono sobre la web desenfocada), `pareja` (ordenador y móvil a la vez), `rotulo` (una frase a pantalla completa) y `cierre` (llamada a
-   la acción y la dirección). Responde solo un JSON; si no vale, se reintenta con otro agente.
-3. kywai monta cada plano con ffmpeg (movimientos de cámara suaves sobre las fotos, rótulos que suben 26 px mientras
-   aparecen), los une con fundidos, les pone un **grano de película** muy suave (`GRAIN`, `noise=alls=3`: más fuerte
-   multiplica el peso del vídeo por diez) y música. Se entrega en `videos/<título>-demo.mp4` (o `-demo-vertical.mp4`).
-
-Hace falta Edge o Chrome en el equipo (las fotos las hace ese navegador). Idea de las fichas de planos de
-[video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) (Apache-2.0) y del acabado de
-[claude-remotion-skill](https://github.com/haidrrrry/claude-remotion-skill) (MIT: grano, rótulos con movimiento),
-reimplementadas sin Remotion (su licencia obliga a pagar a las empresas de más de 3 personas). El foco es un PNG
-transparente con un hueco (`spotlightHtml`, `spotBox`) sobre un empuje lento que deja el detalle quieto en pantalla;
-el inclinado es el filtro `perspective` de ffmpeg con las esquinas en función del fotograma (`tiltCorners`).
-Código: `src/main/webDemo.ts` y `src/main/htmlShot.ts` (y `sendDemo`/`prepareDemo`/`completeDemo` en el orquestador).
-
-**Con presentador.** Añade «presentador» y un robot de kywai cuenta la web desde la esquina de abajo a la derecha, como
-en los reels de «mira esta herramienta»: entra desde abajo, flota y da saltitos mientras habla. Encima van un **rótulo
-rojo fijo arriba** (p. ej. «REPO DE GITHUB», lo elige el agente) y **subtítulos palabra a palabra** (la que suena en
-amarillo). Ejemplos: «/demo kywai.app vertical presentador», «/demo kywai.app presentador:claude voz:kokoro-af_bella».
-
-- Quién presenta: `presentador` (Hermes), `presentador:claude`, `presentador:codex` o el id de **un personaje tuyo**
-  de la biblioteca de «/video» (sale su primera imagen en un círculo con el borde del color de la marca).
-- Qué dice: el agente escribe una frase por plano (`"say"`, de 6 a 18 palabras, la primera engancha y la última es la
-  llamada a la acción). kywai graba cada frase con la voz elegida (`voz:<id>`, las mismas del selector de «/video») o,
-  sin elegir, con la del idioma (Álvaro en español, Bella en inglés); si esa voz no sale, con la del sistema.
-- Cada plano dura lo que su frase (como mínimo lo de su ficha) y la música va baja por debajo de la voz.
-- Si no sale ninguna voz, el vídeo se hace igual pero sin presentador. Si ffmpeg no tiene libass, en un Mac kywai
-  instala antes el suyo; donde no puede, sale sin subtítulos ni rótulo.
-
-**Repositorios de GitHub.** Con un enlace a un repositorio («/demo github.com/dueño/repo vertical») kywai fotografía su
-portada (los datos y el README) y pide a la **API pública de GitHub** sus datos reales: estrellas, forks, licencia,
-lenguaje, temas y último cambio. El guion solo puede usar esas cifras y tiene una ficha más, **`repo`**: la tarjeta del
-repositorio (dueño / nombre, descripción y pastillas con ★ estrellas, forks, licencia y lenguaje). Con GitHub el
-presentador va **por defecto**; «sin presentador» lo quita.
-
-Código: `githubRepo`, `fetchRepoFacts`, `repoCardHtml`, `presenterHtml`, `spokenWords` y `finishWithPresenter` en
-`src/main/webDemo.ts`; la voz de cada frase con `speakLine` (`src/main/videoStudio.ts`) y el presentador con
-`demoVoices`/`demoPresenterInfo` en el orquestador. Idea del formato de los reels de «alerta de repo»; nada copiado.
-
-**Enlace para compartir** (desde el 18 de noviembre de 2026, idea de Cap, github.com/CapSoftware/Cap, AGPL-3.0,
-reimplementada sin su código). Cada vídeo de «/demo» sale con un enlace `/v/<código>` en el mensaje: abre una página
-sencilla con el vídeo (se puede adelantar), su título, hasta cuándo vale y **Descargar**, en claro u oscuro según el
-dispositivo. Así se pasa el vídeo sin mandar el archivo.
-- **Quién lo abre.** En **kywai Cloud**, cualquiera que tenga el enlace (es la dirección pública del espacio,
-  `https://<id>.nube.kywai.app/v/…`; Caddy deja pasar `/v/*` sin la sesión de Mi cuenta). **En casa**, los
-  dispositivos de tu Tailscale (`http://<equipo>:<puerto>/v/…`). Si el acceso desde otros dispositivos está apagado,
-  el mensaje dice cómo encenderlo.
-- **Qué da y qué no.** El código es al azar (144 bits), solo sirve para ese archivo (nunca para la app, la API ni otras
-  carpetas), caduca a los **30 días** y no hace falta el código de acceso de kywai. La página no carga nada de fuera
-  (CSP `default-src 'none'`) y pide no salir en buscadores. Los enlaces se guardan en `compartidos.json` del espacio de
-  trabajo (`src/main/shareLinks.ts`; la ruta, en `serveShare` de `webServer.ts`, antes de la comprobación de acceso).
-- **Compartir cualquier resultado** (20 nov 2026, idea de Manus). Clic derecho en una respuesta de un agente →
-  **«Compartir con un enlace»** (atajo `l`): crea un enlace `/v/<código>` igual de seguro con una página de solo
-  lectura que tiene el título (la petición), la **respuesta** (títulos, listas y negritas; todo escapado), los
-  **entregables** de esa petición (hasta 10: imágenes, vídeos y audios se ven ahí, todos con **Descargar**) y **cómo se
-  hizo** (cada tarea con el agente que la hizo). El enlace se copia solo y dura 30 días. Solo da esos archivos
-  (`/v/<código>/f/<n>`), nunca otros del proyecto ni la app. Código: `createResultShare` y `resultPage` en
-  `shareLinks.ts`, `shareMessage` en `index.ts`.
-
-### Portadas para tu vídeo (`/miniatura`)
-
-**«/miniatura [vertical|horizontal] [lo que quieres]»** hace **tres portadas distintas** para el vídeo que adjuntes o,
-si no adjuntas ninguno, para el último vídeo del chat. Sale del tamaño del vídeo (vertical 1080×1920 para Reels y
-TikTok; horizontal 1280×720 para YouTube) salvo que digas otro. También vale «/portada» o «/thumbnail».
-
-1. kywai saca 8 fotogramas del vídeo a buena resolución (en `.ai-cowork/miniaturas/<id>/`).
-2. Un agente los mira y, para cada portada, elige el fotograma, el texto (de 2 a 5 palabras, cada portada con un
-   ángulo distinto), una línea opcional debajo, el color y el diseño: **grande** (texto enorme con contorno sobre el
-   fotograma), **lateral** (el fotograma a un lado y el texto en un bloque de color) o **caja** (el texto en franjas de
-   color inclinadas). En vertical deja libre el tercio de abajo, donde la app pone sus botones.
-3. kywai hace cada portada como una página y la fotografía (letra nítida; el titular se encoge solo si no cabe). Se
-   entregan en `videos/miniaturas-<vídeo>/1-<texto>.png`, `2-…` y `3-…`.
-
-Hace falta la app de escritorio. Código: `src/main/thumbnail.ts` (y `sendThumbnail`/`prepareThumbnail`/
-`completeThumbnail` en el orquestador).
-
 ### Sprites de pixel art para juegos (`/sprite`)
 
 **«/sprite [tamaño] [4|8 direcciones] [animaciones] [qué personaje]»** hace un personaje en pixel art listo para un
@@ -8233,140 +8056,6 @@ abajo), comprueba que la pieza es un sólido cerrado con sus medidas reales y mi
 de entregar. Entrega en `piezas3d/<pieza>-<id>/`: `pieza.step`, `pieza.stl`, `pieza.3mf`, `modelo.py`, `vistas.png` y
 `LEEME.md` con medidas, supuestos y cómo imprimirla. No hace armas ni piezas de armas. Órbita tiene la orden en su
 lista del «/».
-
-### Música con Lyria (`/musica`)
-
-**«/musica [segundos] [instrumental] cómo suena»** hace una canción o una pieza de música de fondo de una frase con
-Lyria, el generador de música de Google: «/musica rock suave para un reel de cocina», «/musica 30 s instrumental jazz de
-cafetería», «/musica balada en español sobre el mar». También valen `/cancion`, `/song` y `/music`. Con «instrumental»
-(o «sin voz», «sin letra») sale solo música; sin él, Lyria canta con letra propia en el idioma en que lo escribas. Sin
-duración, sale una canción de un par de minutos (Lyria 3.5); con «2 min» se lo pide en el texto; hasta 30 s se usa
-Lyria 3 Clip, que siempre hace 30 s y es más barato. Dentro del texto valen las etiquetas `[Verse]`, `[Chorus]`… y tu
-propia letra.
-
-Lo hace kywai directamente, sin gastar ningún agente ni pasar por el plan (`sendSong` en el orquestador, `lyriaCompose`
-en `src/main/lyria.ts` y el análisis de la orden en `src/main/songRequest.ts`): guarda el MP3 en `musica/<primeras-palabras>.mp3`
-del proyecto y, si Lyria escribió letra, un `.txt` al lado con la letra y la estructura; quien coordina los deja en el chat
-para escucharlos y dice cuánto tardó y cuánto costó. **En kywai Cloud (desde la 1.87.0) la hace el portal y se cobra en créditos kywai:** 16 una canción y 8 un clip de 30 s (`portal/musica.py` en kywai-cloud, `src/main/kywaiMusic.ts`); si Lyria no responde se devuelve el cobro, y si no hay créditos el chat lo dice. Sin créditos, o fuera de la nube, usa **tu clave de Gemini** (la misma de las imágenes y de Cine IA, en Ajustes → Multimedia →
-Estudio de vídeo) y **tiene que tener la facturación activada**: Lyria no tiene capa gratis. Precio de Google (26 nov
-2026): 0,08 USD una canción de Lyria 3.5 y 0,04 USD un clip de Lyria 3 Clip; una pieza que sale mal también se cobra.
-Se pide con `POST /v1beta/interactions` (cabeceras `x-goog-api-key` y `Api-Revision: 2026-05-20`, cuerpo `{model, input}`)
-y el audio llega en base64 dentro de `steps → model_output → audio`. La clave nunca va a ningún agente.
-
-Límites: Google no admite pedir la voz de un artista concreto ni letras con derechos de autor (el mensaje lo dice); cada
-pieza lleva una marca de agua SynthID inaudible; no se puede retocar una pieza ya hecha (se pide otra); y los resultados
-varían entre llamadas. **Licencia:** Google no publica una frase de licencia comercial específica para Lyria: la pieza cae
-bajo los términos generales de la API de Gemini (con la facturación activada, tu uso no se usa para mejorar sus
-productos); si vas a monetizar, léelos. **Sin probar contra el servicio real al escribir esto** (no había clave con
-facturación): el formato de la respuesta sigue la documentación de Google y la lectura es tolerante.
-
-**Música de fondo con IA en `/video`.** En Ajustes → Multimedia → Imágenes y vídeos, la casilla **«Música de fondo con IA
-(Lyria de Google) en los vídeos»** (apagada de fábrica: gasta de tu clave de Gemini) cambia los acordes sintetizados de
-siempre por una pieza de Lyria hecha para ese vídeo: instrumental, con el ánimo que eligió el guion («calma», «normal» o
-«energia») y su título, a la duración exacta (se repite si el vídeo es más largo) y con fundidos. Hasta 30 s usa Lyria 3
-Clip (0,04 USD) y si dura más, Lyria 3.5 (0,08 USD). La mezcla de siempre la baja cuando habla la voz. Si Lyria o ffmpeg
-fallan (sin clave, sin facturación, límite…) el vídeo no se pierde: lleva la música sintetizada y el progreso lo dice.
-Código: `src/main/videoMusic.ts` (`aiBackgroundMusic`), llamado desde `renderVideoNow` en `videoStudio.ts`; la preferencia
-es `aiMusic` en `generar-con.json` (`shared/mediaEngines.ts`). Solo vale en el estudio de vídeo (Reel, explicativo,
-charla…); Cine IA y los vídeos hechos en el equipo conectado no la usan.
-
-### kywai Avatar (galería, voz clonada y `/avatar`; 1.101.0, apagado)
-
-**«Avatar»** (barra lateral, y la pestaña «Avatar» del selector de Video/Imagen/Música) hace un vídeo de un personaje de tu
-imagen **diciendo** el texto que escribas, con una voz de kywai o la tuya clonada. Solo existe en **kywai Cloud** y se paga con
-créditos kywai. **Sale APAGADO** (1.101.0): sin `KYWAI_AVATAR_ENDPOINT` en el portal, o con él pero sin `KYWAI_AVATAR=1`, el
-botón no sale (solo lo ve una cuenta de administración, para medir) y `/avatar` contesta que aún no está disponible.
-
-- **Galería.** Subir una imagen cuesta **5 créditos UNA vez** y se queda en tu galería (hasta 30, 12 MB cada una, PNG, JPG o WebP,
-  borrables); usarla en más avatares **no vuelve a costar**. Al subirla marcas que es tuya o tienes permiso y que no es una
-  persona famosa, otra persona sin su permiso ni un menor; el portal apunta la hora del permiso con la imagen y la revisa
-  **antes de cobrar** (lo que no pasa no cuesta nada).
-- **Voces.** Las de kywai (Kokoro, Apache-2.0) salen por idioma (español, inglés, portugués, francés, chino, hindi; en español
-  Dora, Álex y Santa). **«Clonar mi voz · 20 cr»**: el portal da una frase al azar (vale 10 min), tú la lees en voz alta (hasta 14 s,
-  con el micrófono de la app: no se acepta un audio cualquiera), le **pones nombre** y marcas que es tu voz; se guarda en tu cuenta
-  y la usas en todos tus avatares sin volver a pagar. Se puede borrar. La primera vez que se usa, el trabajador comprueba con Whisper
-  que la grabación dice la frase; si no, rechaza la voz y devuelve el avatar y el guardado.
-- **Precio y límites.** **5 créditos por segundo** de avatar (480p), con la cuenta del texto a 2,5 palabras por segundo (en
-  chino, japonés y coreano, 4 signos), máximo **15 s** por avatar, **90 s al día** y 2 a la vez por cuenta. Si el avatar no sale,
-  los créditos se devuelven. El vídeo lleva siempre el rótulo «Hecho con kywai Avatar · IA».
-- **Orden.** `«/avatar imagen=<id> voz=<id> idioma=es texto»` (la pantalla la arma sola; `src/shared/avatar.ts`). Lo hace kywai, sin
-  agentes (`sendAvatar` en el orquestador y `src/main/kywaiAvatar.ts`): lanza el trabajo, pregunta cada 6 s hasta que está,
-  guarda el MP4 en `avatar/` del proyecto y quien coordina lo deja en el chat con lo que costó.
-- **En el portal** (`portal/avatar.py` en kywai-cloud): tablas `avatar_galeria`, `avatar_voces`, `avatar_trabajos`; la imagen y la
-  muestra de voz llegan a RunPod por enlaces secretos de un solo uso; el modelo es **LongCat-Video-Avatar 1.6 (MIT)** en un
-  endpoint serverless propio de RunPod (`avatar-worker/`, **borrador sin probar**). Coste medido en una prueba: unos 49 s de GPU por
-  segundo de vídeo (~0,9 USD por minuto en una L40S).
-- **Lo que falta antes de abrirlo:** tope de gasto de RunPod para construir la imagen y medir (720p, español y otros idiomas, el
-  robot como personaje, arranque en frío), una comprobación de «esta cara es mía» (insightface/ArcFace solo vale para
-  investigación), confirmar la licencia del separador de voz que trae LongCat, `KYWAI_REVISOR_VISION=1` para que el revisor mire
-  las imágenes, y la revisión de los Términos por un abogado. Al abrirlo hay que añadir su nota de novedades.
-
-### Imágenes con una orden (`/imagen`)
-
-**«/imagen [vertical|horizontal] [alta calidad] [aspecto:<estilo>] qué quieres»** dibuja una imagen sin pasar por ningún agente: «/imagen
-un perro en la playa al atardecer», «/imagen vertical alta calidad retrato de una bruja». También valen `/imagenes`,
-`/image`, `/foto` y `/dibujo`. Sin forma sale cuadrada. `aspecto:<id>` (los 15 estilos de Cine IA, p. ej. `aspecto:anime-cine`, y desde la 1.88.0 otros 36 propios de la imagen,
-p. ej. `aspecto:oleo` o `aspecto:pegatina`; los pone **kywai Imagen** al elegir un estilo) añade el estilo al encargo;
-un id que no existe se ignora. `modo:referencia` o `modo:rehacer` (con una imagen adjunta) usa tu imagen de inspiración
-o la vuelve a dibujar en otro estilo conservando lo que sale en ella (desde la 1.88.0). Usa el motor de imágenes del usuario (`imageMaker.ts`, la misma
-cadena que las imágenes pedidas hablando, con «Rehacer con…» y la pregunta de con qué motor la primera vez); en kywai
-Cloud, Imágenes kywai, con tres calidades (`kywaiQualityOf`): la **Normal** con Qwen-Image (5 créditos); la **Alta**, si el texto
-dice «alta calidad», «hd» o «2k», con Nano Banana Pro a 2K (27 créditos); y la **Máxima**, con «4k», «8k» o «ultra hd», con Nano
-Banana Pro a 4K (48 créditos, desde la 1.88.0). Se ve en el chat con Abrir y Descargar y se guarda en `imagenes/` del
-proyecto. Código: `parseImageRequest` en `src/main/imageRequest.ts`, `sendImage` en el orquestador (reusa
-`drawPlannedImages`); Órbita tiene la misma orden en `ChatCommands.kt` (desde la 1.71.0; la 1.70.0 y anteriores no la tenían,
-y por eso al escribir «/imagen» no salía en la lista).
-
-**La pantalla «kywai Imagen»** (`ImagenPanel.tsx`, desde la 1.88.0): la idea; **Tu imagen** (añadir una imagen, o arrastrarla, de
-referencia o para rehacerla en otro estilo: `modo:referencia` / `modo:rehacer`; solo dibujan Gemini con la clave del usuario o
-Imágenes kywai, con Nano Banana Pro, así que con una imagen la Normal cuesta lo mismo que la Alta y no se vuelve a preguntar
-con qué motor); la forma; **tres calidades con su precio** (Normal 5, Alta 27, Máxima 4K 48 créditos, `IMAGEN_QUALITIES` en
-`src/shared/imagenStyles.ts`); y **51 estilos** por familias (Fotografía, Pintura y dibujo, Artesanía, 3D, Diseño gráfico,
-Ilustración y animación, Retro y urbano, Fantasía y ciencia ficción) con buscador y una muestra real en cada tarjeta
-(`assets/imagen/estilos/estilo-<id>.webp`, la misma escena en todos, hecha con Nano Banana Pro; los 15 de Cine IA usan las
-suyas de `assets/aspecto/`). Un estilo nuevo es una entrada más en `EXTRA` de `imagenStyles.ts` y su `.webp` de 640×360. La
-imagen del usuario se reduce a un JPEG de hasta 1600 px antes de enviarse (`imageRefs.ts`). «Rehacer con…» bajo la imagen
-no conserva la imagen adjunta (pide de nuevo solo con el texto).
-
-### Efectos de sonido (`/sonido`)
-
-**«/sonido [segundos] [bucle] qué suena»** hace un efecto de sonido de una frase con ElevenLabs: «/sonido puerta vieja
-que cruje», «/sonido moneda de videojuego», «/sonido 10 s bucle lluvia en la ventana». También valen `/efecto`, `/sfx`
-y `/sound`. La duración va de 0,5 a 30 s (sin ella la elige ElevenLabs); con «bucle» (o «loop») el sonido se puede
-repetir sin que se note el corte, para ambientes, motores o música de fondo de un juego. La idea sale de un reel que
-añadía efectos de sonido a una app con una frase.
-
-Lo hace kywai directamente, sin gastar ningún agente ni pasar por el plan (`sendSound` en el orquestador y
-`elevenSound` en `src/main/elevenlabs.ts`): guarda el MP3 en `sonidos/<primeras-palabras>.mp3` del proyecto y quien
-coordina lo deja en el chat para escucharlo. Usa la misma clave de ElevenLabs que las voces del vídeo (Ajustes →
-Multimedia → Estudio de vídeo); sin ella, la orden lo dice. La clave nunca va a ningún agente. Gasta créditos de tu
-cuenta de ElevenLabs. Código del análisis de la orden: `src/main/soundEffects.ts`.
-
-### Mascota animada (`/mascota`)
-
-**«/mascota [qué es] [bucles]»** crea la mascota de tu marca o de tu app, que sale siempre igual y se mueve en bucle:
-«/mascota zorro azul con gafas que saluda y piensa», o adjuntando tu logo o un boceto. También vale `/mascot`. Los
-bucles se entienden en español o inglés (reposo, saludo, salto, celebra, piensa, habla, cargando, triste, duerme); por
-defecto, reposo y saludo. La idea sale de un reel que hacía una mascota animada con IA para una app; para un personaje
-de pixel art de videojuego está «/sprite».
-
-No pasa por el plan: va directa al agente que mejor dibuja y anima (`bestAgentFor`) con el encargo de
-`src/main/mascot.ts`. Si hay ComfyUI en el equipo, kywai lo enciende ya y le da su dirección al agente. El agente, por
-pasos y mirando cada resultado:
-
-1. **Ficha** (`ficha.md`): formas, proporciones, 3–5 colores en hex y qué la hace reconocible a 64 px.
-2. **Referencia** de frente (`referencia.png` y sin fondo `referencia-transparente.png`), con lo primero que tenga: su
-   propia generación de imágenes, ComfyUI, el motor gratis de internet (Pollinations) o dibujada con código en SVG.
-3. **Hoja de poses** (`poses.png`): la misma mascota en 6 poses, comparadas entre sí para que no cambie.
-4. **Bucles** de 2–4 s que empiezan y acaban igual: con Wan 2.2 en ComfyUI si lo tiene, si no por piezas a 24 fps
-   (botar, anticipación, parpadeo). Cada bucle en GIF y WebM con fondo transparente y MP4 con el color de la marca.
-5. **La mascota que mira**: dos hojas de 3×3 (`mira-direcciones.png`, nueve giros de la cabeza, y `mira-caras.png`,
-   nueve caras) y `mascota-que-mira.html`, una página de prueba donde la mascota sigue el ratón y pone caras al
-   tocarla, como la cotorra del chat vacío (ver «La cotorra que te mira»). Las hojas tienen el formato de page-mascot
-   (MIT), así que en una web con React valen con `npm i page-mascot`.
-
-Todo queda en `mascota/<nombre>-<id>/` con un ZIP. Si el proyecto tiene `cliente-ideal.md`, la mascota se piensa para
-esa persona. Nada de copiar mascotas ni logos de otras marcas. Órbita tiene la orden en su lista del «/».
 
 ### Presentaciones de PowerPoint (`/presentacion`)
 
@@ -8532,34 +8221,6 @@ código de 6 cifras para emparejar se anula tras 10 fallos en total (además del
 `PAIRING_PIN_MAX_MISSES` en `mobileAuth.ts`) y se actualizó `fast-uri` (fallo moderado). Queda propuesto, sin hacer,
 Turnstile de Cloudflare en el registro de kywai Cloud (hoy cada cuenta nueva la aprueba el administrador).
 
-### SEO y marketing de una web o una app (`/seo`, `/marketing`)
-
-**«/seo <web, repositorio o carpeta> [qué cuidar]»** (también `/posicionamiento`, `/posicionar`, `/geo`; 25 nov 2026,
-pedido del dueño: «pones /seo y la web que quieras y te lo hace») y **«/marketing <web o app> [para quién]»** (también
-`/promocionar`, `/difundir`, `/mkt`) juntan en una orden lo que kywai ya tenía suelto para el SEO y el marketing. Van
-directos a un agente, sin plan, como `/cliente-ideal`. Sin nada detrás usan el proyecto abierto.
-
-- **`/seo`**: un agente audita el SEO y el GEO (si ChatGPT, Gemini, Perplexity y las demás IA pueden citar la web y la
-  citan) con la habilidad de serie `web-auditoria-seo-geo` (si la borraste, el encargo lleva su método) y, si están
-  puestas, las guías Claude SEO, OpenSEO y Marketing Skills del paquete kywai default skills. Si el agente tiene el
-  servidor OpenSEO o Search Console, los usa; si no, las cifras de tráfico salen «sin dato», nunca inventadas. Deja
-  `seo/informe-<fecha>.md` con las dos notas (salud SEO y preparación GEO), los arreglos P0/P1/P2 y las preguntas con las
-  que miró si le citan las IA. **Si la web es la carpeta del proyecto (o una carpeta tuya) y es un repositorio git**, hace
-  los arreglos seguros en una rama nueva `seo-<fecha>`, un commit por arreglo, **sin subirla ni fusionar**; con una
-  dirección de fuera no toca nada y deja cada cambio listo para copiar.
-- **`/marketing`**: un agente lee la web o el proyecto, y escribe para tu cliente ideal (`cliente-ideal.md`; si no lo
-  hay, lo deduce, lo marca «(supuesto)» y te recomienda `/cliente-ideal`). Deja en `marketing/<fecha>/`: `posts.md`
-  (5 posts para Instagram y TikTok, cada uno con su gancho, texto, hashtags y la orden `/video …` lista), `blog.md` (un
-  artículo de 800 a 1.200 palabras pensado para Google y para que lo citen las IA), `anuncio.md` (un anuncio con tope
-  siguiendo la habilidad `anuncios-campana`, en estado «preparado») y `plan.md` (2 semanas de publicaciones). **Todo
-  queda en borrador**: no publica, no envía nada y no crea campañas ni gasta. Para publicar, `/video` con el post y
-  luego `/instagram` o `/tiktok` con tu visto bueno.
-
-Para que lo haga solo cada día está el equipo listo «📈 Más clientes para mi negocio» (pestaña Rutinas → «Equipos
-listos»). Código: `src/main/seoMarketing.ts` (`parseGrowthRequest`, `seoPrompt`, `marketingPrompt`) y el bloque de
-`parseGrowthRequest` en `orchestrator.ts`; está en la lista del «/» del escritorio, la web y Órbita, y Hermes lo propone
-si se lo piden con otras palabras (`coordinatorGuide.ts`).
-
 ### Vigilar una web (`/vigilar`)
 
 **«/vigilar <web> [cada N horas] [condición]»** vigila una página y te avisa en **«Te necesita»** cuando cambia lo que te
@@ -8636,37 +8297,6 @@ En todos los manuales (con agente o «yo»):
   (data-testid, rol y nombre, id, name, placeholder o CSS), los mismos textos y teclas, y comprueba que acaba en la misma
   dirección. Los secretos salen de `KYWAI_SECRETO_<paso>`. Se le pide a un agente «ejecuta la prueba …».
 
-### Radar de temas (`/radar`)
-
-**«/radar [N días] [N temas] [nicho]»** busca qué temas están subiendo ahora para tu nicho y te deja una ficha de
-cada uno: «/radar agentes de IA», «/radar últimos 3 días 10 temas Claude Code». También vale `/tendencias`. Sin nicho,
-el agente lo saca de las instrucciones y archivos del proyecto. Por defecto, 7 días y 8 temas. La idea sale de un reel
-en el que un agente vigila YouTube cada 4 horas y pinta cada tema como una estrella con su nota.
-
-No pasa por el plan: va directa al agente que mejor investiga (`bestAgentFor`) con el encargo de `src/main/radar.ts`:
-
-1. Busca en YouTube con **yt-dlp** (sin claves ni cuentas; lo instala con uv o pipx si falta), lo más reciente y lo
-   más relevante, y contrasta en la web (GitHub trending, Hacker News, Reddit, noticias del nicho). Para contrastar
-   usa **Agent-Reach** (MIT, github.com/Panniantong/Agent-Reach, versión fija `AGENT_REACH_COMMIT`; lo instala con uv
-   desde GitHub si falta, nunca desde PyPI, donde hay otro paquete con ese nombre): `agent-reach github|web|youtube
-   search …` devuelve JSON con título, enlace, fecha y cifras, sin claves. Solo sus canales sin sesión: el encargo le
-   prohíbe `setup`, `login`, `add` y `configure`, así que nunca copia la sesión de tu navegador.
-2. Agrupa por tema y puntúa de 0 a 100: **impulso** (hasta 50: vídeos que rinden por encima de su canal),
-   **amplitud** (hasta 30: cuántas fuentes distintas) y **hueco** (hasta 20: pocos vídeos buenos en tu idioma).
-   Copia las cifras de las herramientas y nunca las inventa.
-3. Compara con los 3 últimos radares del proyecto y marca cada tema como nuevo, sigue subiendo o se enfría.
-
-Deja `radar/AAAA-MM-DD-HHMM.md` con el ranking. De cada tema pone la puntuación, la señal más fuerte (vídeo, canal,
-vistas, cuándo y enlace), por qué sube, **5 títulos**, **3 ángulos** y la orden `` `/video …` `` lista. Al final
-añade los temas que se enfrían. En el chat contesta con el top 5.
-
-**Órdenes que se pulsan**: cuando un agente escribe una orden de kywai entre comillas invertidas
-(`` `/video …` ``, `` `/radar …` ``, `` `/rutina …` ``…), el chat la enseña con ▶ y un borde. Al pulsarla queda escrita
-en el cuadro del chat, lista para enviarla o cambiarla, pero no se envía sola. Vale para cualquier orden de la lista
-del «/» (`isKywaiCommand` en `src/shared/chatCommands.ts`).
-
-Para que vigile solo: «/rutina cada 4 horas: /radar agentes de IA». Órbita tiene la orden en su lista del «/».
-
 ### Explorar: varios intentos y gana el que pasa las pruebas (`/explorar`, 23 nov 2026)
 
 **«/explorar [2-3] encargo»** (también `/explora` y `/explore`) da el mismo encargo de código a 2 o 3 agentes de
@@ -8700,522 +8330,6 @@ que depende de todas, para el agente más fuerte: escribe `consejo/sintesis.md` 
 discrepan y quién tiene razón, lo que solo vio uno y la respuesta final. En el chat se ve lo que escribiste. Es una
 petición normal: pasa por el plan (con tu visto bueno si lo pides), el reparto y la verificación, y nunca se toma
 como un cambio a un plan que espera. Órbita tiene la orden en su lista del «/».
-
-### Doblar un vídeo a otro idioma (`/doblar`)
-
-**«/doblar <idioma> [lo que quieres]»** pasa el último vídeo hecho con `/video` (o el que adjuntes, si salió de este
-proyecto) a otro idioma: «/doblar inglés», «/doblar al portugués más informal». Idiomas: español, inglés, portugués,
-francés, italiano, alemán, catalán, neerlandés, polaco, ruso, turco, árabe, hindi, chino, japonés y coreano.
-
-1. kywai busca la carpeta de trabajo del vídeo (`.ai-cowork/videos/<id>/`, con su `guion.json` y sus imágenes). Cada
-   vídeo de `/video` deja ahí un `entregado.json` con el archivo que entregó; en los de antes, se busca por el nombre.
-2. Un agente traduce el guion (la voz, los rótulos, el cierre y los textos de las animaciones de Manim) como lo diría
-   alguien nativo, con las mismas marcas de emoción y de quién habla y el mismo número de escenas.
-3. kywai lo vuelve a montar con **las mismas imágenes** (y el mismo presentador y clips de FreeVideo, sin hacerlos otra
-   vez): cambian la voz (la del idioma), los subtítulos y los rótulos. El doblado también se puede doblar.
-
-Las películas con estilo y los vídeos de fuera no se pueden doblar (no hay guion de kywai). Código: `src/main/dub.ts` y
-`reuseFrom` en `renderVideo` (`src/main/videoStudio.ts`).
-
-### Series por episodios (`/serie`)
-
-**«/serie <idea> [en 5 episodios]»** cuenta una historia en vídeos cortos con **los mismos personajes**, para subirlos
-uno a uno (por defecto 5, de 2 a 10; vertical salvo que digas «horizontal»). Vale todo lo de `/video`: un estilo de
-película («/serie estilo acuarela una bruja novata»), «personajes fijos» con imágenes adjuntas, etc.
-
-- Hace el **episodio 1** al momento. Cada episodio **acaba en suspense** y la última frase de la voz es una **pregunta
-  para votar en los comentarios** con dos opciones («¿Abre la puerta o huye? Comenta A o B»). El último episodio cierra
-  la historia, sin pregunta.
-- **«/serie siguiente ganó B»** (o «/serie siguiente ganó: abre la puerta», o solo «/serie siguiente») hace el que toca:
-  el agente lee lo que pasó en los anteriores y sigue la historia por lo que votó la gente. Empieza con un «previamente»
-  de una frase.
-- **Personajes**: los de la carpeta `personajes/` del proyecto si los hay; si no, el primer episodio se inventa de 1 a 3
-  protagonistas y su descripción se repite igual en todos los demás.
-- **«/serie»** solo dice cómo va (cuántos episodios lleva y la última pregunta).
-- Lo que pasa en cada episodio (título, resumen, cómo quedó, pregunta, lo votado y el vídeo) se guarda en
-  `.ai-cowork/serie.json`. Una serie a la vez por proyecto: empezar otra guarda la anterior como `serie-<fecha>.json`.
-
-Código: `src/main/series.ts` y `sendSeries` en el orquestador.
-
-### Publicar en todas las redes (`/publicar`)
-
-La forma simple de publicar: **un vídeo, un botón, todas tus redes**. Bajo cada vídeo del chat sale **«Publicar en redes»**
-(o escribe `/publicar [qué quieres en los textos]`, también `/publica` y `/subir`; sin vídeo adjunto usa el último del
-chat). kywai (v1.136.0) hace tres cosas:
-
-1. Un agente escribe **un solo texto** que vale para todas las redes conectadas (Instagram, TikTok, YouTube y Facebook),
-   con sus hashtags al final; en YouTube, además, el título (100 letras como mucho). El idioma es el del vídeo.
-2. Deja **una sola tarjeta**, como cualquier gestor de redes: una **descripción** y los **hashtags aparte** (cada uno se
-   quita con la ×, y se añaden escribiéndolos), con el contador del límite de las redes marcadas (2200 en Instagram y
-   TikTok), las redes como botones que se marcan o desmarcan y, para YouTube, el título. El interruptor **«Por red»**
-   deja un texto distinto en cada una; **«Todas las redes»** vuelve al texto común. También sale en «Te necesita».
-3. Un paso **«Cuándo»**: **«Programar solo (recomendado)»** (kywai elige la mejor hora de cada red, nunca dos redes con
-   menos de 2 horas, como en `/instagram` y `/tiktok`), **«Publicar ya»** o **«Elegir fecha y hora»**. El botón dice
-   «Programar en todas» o «Publicar en todas» según lo elegido.
-4. **El botón** sube el vídeo a Zernio **una sola vez** y lo publica (o programa) red a red; cada red cuenta su resultado en
-   la tarjeta (con el enlace, o con la hora si está programado) y una que falle no para las demás. Si alguna falla, el botón pasa a «Reintentar los que
-   fallaron» y solo repite esas. **Nada sale hasta que lo pulsas.**
-
-Cómo sale en cada red:
-- **Instagram**: reel (también en el muro), como `/instagram`.
-- **TikTok**: en público si la cuenta lo permite; si no, como borrador en la bandeja de TikTok. Se marca como hecho con IA.
-- **YouTube**: público, con el título de la tarjeta (un vídeo vertical de 3 minutos o menos sale solo como Short).
-- **Facebook**: como reel si el vídeo es vertical y dura 60 segundos o menos; si no, como vídeo normal de la página.
-
-Para conectar YouTube y Facebook: ⚙ → Ajustes → Multimedia → Estudio de vídeo → **«Redes de kywai»** → «Conectar YouTube» /
-«Conectar Facebook» (con la clave de Zernio, como Instagram y TikTok; en Facebook hay que elegir la página y ser
-administrador o editor de ella). Solo cuentan las redes conectadas **por Zernio**: lo conectado únicamente en Apps conectadas
-no sirve para `/publicar`. Las 2 primeras cuentas son gratis en Zernio; con las 4 redes, las otras 2 tienen coste en Zernio.
-*(Hasta 1.194.0. Desde 1.195.0, ver «Con Apps conectadas» justo debajo.)*
-
-**Con Apps conectadas, sin Zernio, y LinkedIn y X (1.195.0):** una red que no está en Zernio sale por **Mi cuenta → Apps conectadas**
-(Composio) si está conectada con **«Leer y escribir»**. Zernio sigue teniendo preferencia en la red donde esté. Cada espacio
-usa sus propias Apps conectadas, así que cada cliente publica con sus cuentas. Cómo sale cada red:
-- **Instagram**: reel, como antes con «con tu cuenta» (`publishReelWithApps`, enlace público al vídeo).
-- **Facebook**: reel en la primera página que administra la cuenta (`FACEBOOK_PUBLISH_PAGE_REEL`); si el vídeo no es
-  vertical de 60 s o menos, vídeo de la página (`FACEBOOK_CREATE_VIDEO_POST`).
-- **YouTube**: público, con el título de la tarjeta (`YOUTUBE_UPLOAD_VIDEO`, categoría 22).
-- **TikTok**: siempre como borrador en la bandeja de TikTok (`TIKTOK_UPLOAD_VIDEO` sin publicar); la persona lo
-  termina y lo publica desde la app de TikTok. Desde 1.195.1 kywai no publica en público por su cuenta (antes lo hacía si
-  la cuenta lo permitía): publicar directo pide a TikTok el permiso `video.publish` y una pantalla con sus reglas.
-- **LinkedIn** (solo por Apps conectadas): vídeo en el perfil de quien conectó la cuenta, público
-  (`LINKEDIN_UPLOAD_VIDEO` y `LINKEDIN_CREATE_VIDEO_POST`), con el texto común (3000 letras como mucho).
-- **X** (solo por Apps conectadas; en Composio se llama `twitter`): post con el vídeo (`TWITTER_UPLOAD_LARGE_MEDIA` y
-  `TWITTER_CREATION_OF_A_POST`). El agente escribe una versión corta aparte («X:», 260 letras como mucho); si aun así no
-  cabe, se corta en la última palabra entera antes de 280. Composio no trae X listo (sin OAuth gestionado): hace falta una
-  app de X propia y su Auth Config en Composio, como TikTok.
-LinkedIn y X no salen en el aviso de «Sin conectar» (son opcionales). Facebook, YouTube, TikTok, LinkedIn y X reciben el vídeo como archivo de Composio: kywai pide al portal dónde dejarlo
-(`POST /mcp/apps/archivo`, con el token del espacio; solo para esas herramientas y si la app tiene «Leer y escribir»), el
-portal pide a Composio la dirección firmada (`/files/upload/request`, la clave solo la tiene el portal) y kywai sube el
-vídeo él mismo con `PUT`. El vídeo nunca pasa por el portal. Programar no vale por esta vía: esas redes salen al momento
-(si se eligió una hora, la tarjeta pide «Ahora» para esa red). Cada acción cuenta en el límite diario de Apps conectadas.
-**TikTok necesita una app propia:** Composio no trae TikTok listo (sin OAuth gestionado). Hay que crear la app en
-developers.tiktok.com (Login Kit y Content Posting API; permisos `user.info.basic`, `video.upload`, `video.publish`; como vuelta,
-la «Redirect URI» que enseña Composio al crear la Auth Config con «Use your own developer authentication») y una Auth Config de TikTok en Composio con su Client Key y
-Secret. Sin eso, el portal dice «TikTok todavía no se puede conectar desde kywai». Código: `src/main/appsPublicar.ts`,
-`publishAll` en `orchestratorSocial.ts` y `mcp_upload` en `nube/portal/composio_apps.py`.
-
-**Cuando hay un vídeo nuevo (1.149.0):** al terminar kywai un vídeo (o al subir uno al chat **sin escribir nada**), pregunta
-**«¿Lo publico o lo edito?»** con dos botones: «Publicar en redes» (`/publicar`) y «Editar vídeo» (`/editar`, que quita
-muletillas, silencios y tomas repetidas, limpia la voz y pone subtítulos; necesita que el vídeo tenga voz). Un vídeo subido
-sin texto no se manda a ningún agente: kywai contesta con esa pregunta (mensaje con `videoNext`; Órbita para Android y la app de
-iPhone enseñan los mismos dos botones bajo ese mensaje y mandan la orden con ese vídeo). Si el vídeo va con texto, se hace lo que pides como siempre.
-
-**Redes que faltan y cristal (1.151.0):** antes de ofrecer las redes, `/publicar` vuelve a leer en Zernio qué cuentas hay
-conectadas (si conectaste YouTube o Facebook después de abrir kywai, ya salen); si una sigue sin conectar, el mensaje de la
-tarjeta dice cuál y dónde conectarla («Redes de kywai»). Con Frost Glass, Amatista o Vidrio líquido la tarjeta es un
-cristal esmerilado (mucho desenfoque y un tinte denso del tema, clase `.pubCard`), con los grises más claros y las letras con contorno suave, para que se lea sobre cualquier fondo.
-
-Código: `src/main/publicar.ts` (orden, encargo al agente y lectura de la respuesta), `orchestratorSocial.ts`
-(`completePublicar`, `decidePublicarPost`, `publishAll`), `zernio.ts` (YouTube y Facebook) y `PublicarPostBlock` en
-`Messages.tsx`. En Órbita la orden sale en la lista del «/», pero la tarjeta solo se ve en escritorio y web.
-
-### Instagram y TikTok con un clic (Zernio)
-
-La forma fácil de conectar las redes de kywai, en ⚙ → Ajustes → Multimedia → Estudio de vídeo → **«Redes de kywai:
-Instagram y TikTok»**. kywai publica a través de **Zernio** ([zernio.com](https://zernio.com), antes Late), un servicio
-de publicación con las apps oficiales de Meta y TikTok ya aprobadas. Así no hace falta token de Meta, ni app en
-developers.tiktok.com, ni esperar la auditoría de TikTok, y nunca se pide la contraseña de ninguna red.
-
-1. Crea una cuenta gratis en [zernio.com/signup](https://zernio.com/signup). No pide tarjeta: las **2 primeras cuentas
-   conectadas son gratis** (después, entre 1 $ y 6 $ por cuenta y mes).
-2. En el panel de Zernio, **API keys** → **Create API key**, y copia la clave **entera en ese momento** (empieza por
-   `sk_` y tiene 67 caracteres; Zernio no la vuelve a enseñar y la lista solo muestra una vista previa, que no sirve).
-   Pégala en kywai → **Guardar**. kywai quita solo los espacios, saltos de línea, comillas o «Bearer» que se cuelen al
-   copiar, y si pegas la vista previa o algo que no es una clave te lo dice antes de probarla. La guarda cifrada en el
-   llavero; nunca la enseña ni la manda a los agentes.
-3. Pulsa **Conectar Instagram** y **Conectar TikTok**: se abre la página oficial de cada red, entras con tu cuenta y
-   vuelves. kywai mira cada pocos segundos y lo detecta solo. Si ya conectaste las cuentas en el panel de Zernio, kywai
-   las encuentra al guardar la clave (o con **Comprobar**).
-
-Qué cambia al publicar:
-- **Instagram (`/instagram`)**: el reel se sube a Zernio y se publica al momento, con la portada que prepara kywai. No
-  hace falta enlace público ni Tailscale Funnel. La cuenta tiene que ser profesional (empresa o creador). Desde la
-  1.15.4 el **reel de prueba** (`/instagram prueba`) también va por Zernio (`trialParams` con
-  `graduationStrategy: SS_PERFORMANCE`, y sin salir en el muro); antes se publicaba como reel normal si no había token.
-  «/instagram resultados» sigue necesitando el token de Meta de las opciones avanzadas.
-- **TikTok (`/tiktok`)**: «Enviar como borrador» lo deja en la bandeja de la app de TikTok; «Publicar» lo publica
-  **en público** desde el primer día (con la app de TikTok for Business de Zernio, el vídeo directo solo puede ser
-  público: para otro público, envíalo como borrador y elígelo en la app). TikTok a veces tarda unos minutos en
-  procesarlo; la tarjeta lo dice.
-- «Publicar sin preguntar» (Instagram) y «Enviar borradores sin preguntar» (TikTok) están en la misma tarjeta.
-- **Desconectar** quita la cuenta de Zernio; **Quitar la clave de Zernio** vuelve a lo de antes.
-
-Si la clave está puesta y la red conectada, Zernio tiene preferencia. Lo de antes (token de Meta, Apps conectadas y la
-app propia de TikTok) sigue en **«Opciones avanzadas»**, plegado debajo, y se abre solo si ya lo usabas.
-
-Código: `src/main/zernio.ts` (cliente), la tarjeta `ZernioPanel` en `ExtensionsTab.tsx` y los backends de Instagram y
-TikTok del orquestador (`zernio()`).
-
-### El Instagram de kywai (`/instagram`)
-
-kywai puede llevar **su propia cuenta de Instagram** (la de kywai, no la tuya) y publicar ahí los reels que hace.
-Se conecta con la **API oficial de Instagram**: nunca se pide ni se guarda la contraseña.
-
-**Conectar la cuenta** (una vez, en ⚙ → Ajustes → Multimedia → Estudio de vídeo → «El Instagram de kywai»). El botón
-**«¿Cómo lo hago?»**, junto al título, despliega estos pasos con un botón que abre la web de Meta:
-1. La cuenta de Instagram tiene que ser **profesional** (de empresa o de creador; se cambia gratis en la app de
-   Instagram → Configuración → Tipo de cuenta).
-2. En [developers.facebook.com](https://developers.facebook.com) crea una app de tipo «Empresa» y añade el producto
-   **Instagram** («API de Instagram con inicio de sesión de Instagram»). Añade la cuenta como probadora, acepta la
-   invitación en Instagram y **genera un token** con los permisos `instagram_business_basic` e
-   `instagram_business_content_publish` (empieza por `IG…`). También vale un token de Facebook (`EAA…`) de una página
-   unida a la cuenta, con `instagram_content_publish`.
-3. Pega el token y pulsa **Conectar**: kywai lo comprueba, dice de qué cuenta es (@nombre) y lo guarda **cifrado** con
-   el llavero del sistema (como las claves de los agentes). Los tokens duran unos 60 días: cuando caduque, kywai lo dice
-   al publicar y pegas uno nuevo.
-
-**Con tu cuenta (la forma fácil).** Conecta tu Instagram profesional en **Mi cuenta → Apps conectadas** y pulsa
-**Permitir que actúe** en Instagram. No hace falta app de Meta ni token: kywai publica con las herramientas de Instagram
-de Apps conectadas (Composio), en kywai Cloud y en un kywai de casa enlazado con tu cuenta kywai. Cada reel gasta 3
-acciones de Apps conectadas (leer la cuenta, preparar el reel y publicarlo) y usa el mismo enlace público al vídeo que
-se explica abajo. Si Instagram está en Apps conectadas, se usa esto antes que el token; si falta «Permitir que actúe»,
-Ajustes y la tarjeta lo dicen. El token de abajo queda como opción avanzada (y lo siguen usando «/ig-reply» y
-«/instagram resultados»).
-
-**Publicar.** **«/instagram [qué quieres en el texto]»** coge el último vídeo del chat (o el MP4 que adjuntes) y un
-agente escribe el texto: gancho en la primera línea, una llamada a la acción y de 3 a 6 hashtags (si es un episodio de
-`/serie`, repite la pregunta para votar). Sale una tarjeta con el vídeo y el texto, que puedes **cambiar** antes de
-pulsar **Publicar** (también desde «Te necesita», en el escritorio, la web y Órbita). kywai le da el MP4 a Instagram:
-con un token de Facebook (EAA…) lo sube desde el equipo (subida reanudable de Meta); con uno de Instagram (IG…, el
-habitual), Meta no admite esa subida y solo acepta un **enlace público** (y lo mismo si rechaza la subida directa con un
-token EAA, como pasa con los de usuario del sistema). Ese enlace sale:
-
-0. **Del propio kywai** (enlace `/v/…`, el mismo de «/demo»), si kywai tiene una dirección pública con https: en
-   **kywai Cloud** siempre (`https://<espacio>.nube.kywai.app`) o en casa si pones `KYWAI_PUBLIC_URL`. Dura 1 hora y
-   se quita en cuanto Instagram termina; el vídeo no pasa por nadie más. Es lo primero que se prueba.
-1. **Del propio equipo con Tailscale Funnel**, si Tailscale está conectado y la red permite Funnel. kywai arranca un
-   servidor diminuto que solo entrega ese vídeo en una dirección con un código al azar (todo lo demás da «no
-   encontrado»), lo abre con Funnel en el puerto 8443 (o 10000 si está ocupado) y lo cierra en cuanto Instagram
-   termina. Nunca abre el 443, que es el acceso privado a kywai. Para permitirlo, una vez: en
-   [login.tailscale.com](https://login.tailscale.com) → **Access controls**, añade el atributo `funnel` al equipo (el
-   enlace exacto sale en el error si falta). Ojo: el nombre del equipo en Tailscale (`algo.ts.net`) es visible en
-   internet mientras dura la publicación. Si Funnel solo se abre «dentro de tu red» (`tailscale funnel status` dice
-   «tailnet only»), Instagram no llegaría al vídeo: kywai lo cierra, lo dice y pasa al siguiente.
-2. Si no, de un **alojamiento temporal** que lo borra solo (Litterbox 1 hora, Uguu 3 horas o tmpfiles.org 1 hora: el
-   primero que responda, cada uno con un reintento). Los que el DNS del equipo bloquea se saltan.
-
-Si no sale ningún enlace, el error lo dice en una frase con el arreglo (publicar desde kywai Cloud o permitir Funnel).
-**Filtros de DNS:** antes de publicar, kywai mira si el DNS del equipo bloquea la API de Instagram (la manda a
-`0.0.0.0` o a una dirección privada, como hacen NextDNS, el DNS de Tailscale con filtro, Pi-hole o un router). Si es
-así, no intenta nada y te dice qué dirección permitir en ese filtro (`graph.instagram.com` con tokens IG…,
-`graph.facebook.com` con tokens EAA…). La API es la versión v23.0 de Meta.
-
-Después espera a que Instagram lo procese y deja el **enlace** en el
-chat. Si falla, la tarjeta dice por qué y tiene **Reintentar**: el error nombra el paso (preparar la publicación,
-subir el vídeo, comprobarlo o publicar el reel), lo que contestó Meta y su código o `fbtrace_id`. Los errores 500
-pasajeros de la subida se reintentan solos dos veces. Ninguna petición se queda colgada: cada paso tiene un tope de
-tiempo (1 minuto; la subida, 2 minutos más 1 por cada 5 MB). Si cierras kywai a mitad de una publicación (de Instagram
-o de TikTok), al volver a abrirlo la tarjeta queda como fallida, con **Reintentar**, en vez de seguir dando vueltas.
-
-**Portada con gancho.** Sin portada, Instagram pone el primer fotograma, que en los vídeos de kywai suele salir negro
-(así salieron los primeros reels de kywai_app). Ahora, antes del texto, kywai saca **12 fotogramas** del vídeo y hace
-con ellos una **hoja numerada** (`.ai-cowork/portadas/<tarea>/hoja-de-fotogramas.jpg`) que se le **adjunta al agente
-como imagen**, igual que una foto tuya: así la ve de verdad (con solo las rutas en el texto, Codex elegía a ciegas y
-salía un robot con un letrero en vez de la protagonista). El mismo agente que escribe el texto propone **3 portadas**
-en una última línea `PORTADAS: […]` que no acaba en el texto: para cada una, el fotograma que mejor cuenta de qué va
-el vídeo (la persona o el objeto del que habla, sin subtítulos ni letreros si se puede) y un **gancho** de 2 a 5
-palabras con un ángulo distinto (un número o resultado, una pregunta, una sorpresa). Tiene prohibidas las etiquetas que
-solo describen («DE TARJETA A CAMPAÑA»), el título y la primera línea del texto. kywai hace cada portada como en
-«/miniatura» (diseño «grande» o «caja», 1080×1920 en JPG, `<vídeo>-portada-1.jpg`…), con el texto dentro del
-**recorte 3:4 de la cuadrícula del perfil** (Instagram quita 240 px arriba y abajo), y la tarjeta las enseña para
-**elegir una** (va marcada la primera; con «Publicar sin preguntar» va la primera). Al publicar, la elegida va a
-Instagram como `cover_url`, con un enlace de un **alojamiento temporal** (Funnel solo si ninguno responde: Instagram
-baja la portada en el mismo momento de crear la publicación y un Funnel recién abierto en otro puerto aún no contesta,
-lo que daba «Media download has failed»), y su fotograma como `thumb_offset`. Si la imagen no se puede subir o
-Instagram no consigue bajarla, kywai vuelve a crear la publicación sin ella y el reel sale igual con ese fotograma.
-Los errores de Instagram nunca enseñan la dirección del equipo en Tailscale (se cambia por «enlace de este equipo»). **Si adjuntas una imagen**
-a «/instagram», esa es la portada (se recorta a 1080×1920) y el agente no diseña ninguna. Sin la app de escritorio (no
-hay ventana para hacer la imagen) queda solo el fotograma. Instagram no deja cambiar la portada de un reel ya publicado
-por la API: los publicados antes se cambian a mano en la app.
-
-**Idioma.** El texto, los hashtags y los ganchos de las portadas van en el **idioma del vídeo**, no en el de la app:
-si el vídeo salió de «/video», kywai lo sabe por su guion (`lang`); si no, el agente lo saca de los subtítulos o de la
-voz. Lo mismo en «/tiktok».
-
-**Publicar sin preguntar.** Con ese botón activado, lo que prepara «/instagram» se publica solo al terminar el texto,
-también desde una **rutina** («/rutina cada día a las 18:00: /serie siguiente» y otra «… /instagram»). «Volver a pedir
-mi visto bueno» lo desactiva. Por defecto está apagado.
-
-**Reel de prueba.** **«/instagram prueba [qué quieres en el texto]»** hace lo mismo, pero lo publica como **reel de
-prueba** (trial reel): Instagram lo enseña primero solo a quien **no** sigue la cuenta y, si funciona bien, lo pasa
-solo a los seguidores (`trial_params` con `SS_PERFORMANCE` en la API). La tarjeta dice «Reel de prueba». **Instagram
-solo lo permite a cuentas con 1.000 seguidores o más** («Trial Reels require an Instagram account with 1,000+
-followers»), así que desde la 1.44.2 «/crecer» ya **no** lo usa: publica reels normales. Úsalo a mano solo si tu cuenta
-llega a ese número.
-
-**Resultados.** **«/instagram resultados»** lee los números de los últimos reels (con Instagram conectado con un clic,
-las analíticas de Zernio; si no, la API con el token: los últimos 12) (vistas, alcance, me
-gusta, comentarios, guardados, envíos y tiempo medio de visionado), los guarda en
-`<carpeta de trabajo>/instagram/resultados.md` (los mejores, los peores y una tabla con todos) y te dice en el chat
-cuáles funcionaron mejor. Con **3 reels o más**, los guiones de `/video` y los textos de `/instagram` leen ese archivo:
-copian la forma de los ganchos que funcionaron y evitan lo que tienen en común los que no. Vuelve a pedirlo de vez en
-cuando (o en una rutina: «/rutina cada lunes a las 9: /instagram resultados») para que aprendan de lo último.
-
-**Avisos de los resultados** (`resultAlerts` en `src/main/instagramLearn.ts`). Encima de todo, el archivo y el chat
-dicen dos cosas cuando las hay:
-- 🚀 **Ya funciona**: un reel que pasa de **100.000 vistas** (`PROVEN_VIEWS`) ya demostró que gusta a gente que no te
-  conoce. kywai sugiere promocionarlo desde Instagram (por ejemplo, unos 20 $ al día unos días). **Nunca pone dinero
-  solo**: lo decides tú.
-- ✂️ **Se van en el gancho**: con 100 vistas o más y menos de **3 s** de visionado medio (`HOOK_DROP_SECONDS`). Instagram
-  no da el segundo exacto en que se va cada persona, así que se mira la media. Los guiones de `/video` y el turno de
-  noche (`/crecer`) leen el aviso y cambian el tipo de gancho en el siguiente.
-
-Código: `src/main/instagram.ts` (la API), `src/main/instagramLearn.ts` (resultados) y
-`sendInstagram`/`sendInstagramResults`/`publishPost` en el orquestador.
-
-**Llevar la cuenta: las órdenes `/ig-…`.** kywai trae las habilidades de
-[Instagram Agent Skill](https://github.com/postzen-dev/instagram-agent-skill) (licencia MIT, versión fija): la
-primera vez que usas una, kywai descarga el paquete en `<carpeta de trabajo>/instagram/instagram-agent-skill/`, y un
-agente con terminal (primero Claude) la sigue entera, sin pasar por el plan del coordinador:
-
-| Orden | Qué hace |
-| --- | --- |
-| `/ig-plan [qué quieres esta semana]` | Plan de la semana: qué publicar, en qué formato, cuándo y con qué 10 cuentas interactuar. |
-| `/ig-viral [nicho o cuentas]` | Los reels que funcionan en tu nicho, ordenados por cuánto superan lo normal de su cuenta, con la fórmula de cada gancho. |
-| `/ig-reel idea` | Tres ganchos puntuados, guion, texto en pantalla y tiempos; acaba con la orden `/video …` para hacerlo. |
-| `/ig-profile` | Nota del perfil sobre 100 y cómo reescribirlo, por prioridad. |
-| `/ig-audit` | Qué publicaciones funcionaron de verdad (envíos y guardados por alcance, no solo vistas). |
-| `/ig-reply` | Las respuestas a los comentarios sin contestar de las últimas 10 publicaciones, por orden de importancia, en una tarjeta (ver abajo). |
-| `/ig-comment post` | Dos comentarios buenos para un post de **otra** cuenta. Los pegas tú: la API de Instagram no deja comentar ahí y hacerlo con un navegador automático incumple sus normas. |
-
-También valen `/ig-caption`, `/ig-carousel`, `/ig-story`, `/ig-dm`, `/ig-repurpose` e `/ig-human` (no salen en la
-lista del «/» para no llenarla). Con la cuenta conectada, kywai saca antes con la API oficial el perfil y las últimas
-25 publicaciones (con vistas, alcance, guardados y envíos de las 12 más recientes) y se las da al agente en
-`.ai-cowork/instagram/cuenta-<fecha>.md`: así no te pregunta tus números. La **voz de la cuenta** (cómo habla kywai, a
-quién, qué evita) va en `<carpeta de trabajo>/instagram/voice.md`; si no existe, el agente la crea con la plantilla
-del paquete la primera vez que la necesita. Nada de esto publica, comenta ni manda mensajes: lo que sale se publica con
-`/instagram`, con tu visto bueno. Del paquete se quita PostZen (un servicio que pide tu contraseña de Instagram).
-Código: `src/main/igSkills.ts` y `sendIgSkill` en el orquestador.
-
-Cuatro órdenes más vienen de [Claude Content Skills](https://github.com/ootto-ai/claude-content-skills) (licencia
-MIT, versión fija), que se descarga aparte en `<carpeta de trabajo>/instagram/claude-content-skills/`:
-
-| Orden | Habilidad | Qué hace |
-| --- | --- | --- |
-| `/ig-hook [idea o reel]` | Virality | Ganchos y guion con lo que funcionó y lo que no en 262 publicaciones reales (3,5 millones de vistas): qué hacer en los 3 primeros segundos. |
-| `/ig-analyze enlace o vídeo` | Reel Analyzer | Desmonta un reel viral fotograma a fotograma y con su transcripción: gancho, estructura, ritmo y lo que se ve. Mejor con un vídeo adjunto o un Short de YouTube: Instagram no deja bajar sin sesión. |
-| `/ig-mine` + CSV adjunto | Hook Mining | De un CSV de ganchos que funcionaron (tus números o los de la competencia), variantes que conservan la estructura y cambian solo las palabras clave. |
-| `/ig-factory [nicho o idea]` | Content Factory | Todo el proceso de un reel de una vez: formato probado, estudio, gancho, guion, montaje, texto y la respuesta a los comentarios. Acaba con la orden `/video …` y, si quieres repetirlo, propone la `/rutina`. |
-
-Funcionan igual que las otras: no publican ni escriben a nadie, y se salta lo que el paquete dice de Ootto (su servicio
-de pago) y de Obsidian (se usa la memoria del proyecto).
-
-**Responder a los comentarios (`/ig-reply`).** Con la cuenta conectada, kywai trae con la API oficial los comentarios
-sin responder de las últimas 10 publicaciones (sin los de la propia cuenta ni los que ya tienen respuesta suya, como
-mucho 40) y un agente los clasifica (palabra clave, posible cliente, con fondo, pregunta, apoyo, ruido) y escribe cada
-respuesta. Salen en una **tarjeta**: cada comentario con su respuesta editable y **«Responder»** o **«Saltar»**, y
-**«Responder todas»** si hay varias; el ruido sale ya como «Sin responder». También aparece en «Te necesita». **Nada se
-envía sin pulsarlo**, y la tarjeta dice cuáles salieron y cuáles fallaron (con «Reintentar»). Hace falta el permiso de
-comentarios del token (`instagram_business_manage_comments` o `instagram_manage_comments`). Los comentarios en posts de
-**otras** cuentas no se pueden enviar desde kywai (la API no lo permite): `/ig-comment` te los escribe para pegarlos.
-Código: `unansweredComments`/`replyToComment` en `src/main/instagram.ts` y `completeIgReply`/`decideInstagramReply` en
-el orquestador; la tarjeta, `InstagramRepliesBlock` en `Messages.tsx`.
-
-**Turno de noche (`/turno-noche`).** La cadena entera del Instagram de kywai en una sola orden, pensada para dejarla
-en una rutina de madrugada («/rutina cada día a las 3:00: /turno-noche IA y productividad»). También vale `/crecer`
-(desde la 1.15.4), `/maquina`, `/turno` o `/noche`. Es el bucle para que gente nueva descubra tu app sin salir en cámara:
-estudiar lo que funciona en tu nicho, rehacerlo con tu voz, publicarlo y afinar con los números. Detrás va el nicho, unas cuentas o enlaces que quieras que mire (si no pones nada, lo saca de la
-voz de la cuenta). Lo que pasa:
-1. Un agente con terminal sigue la habilidad `ig-viral` y busca los vídeos cortos del nicho que han superado **3 veces
-   o más** lo normal de su creador (la mediana de sus últimos vídeos). Mira YouTube Shorts y TikTok públicos (con
-   yt-dlp lee las vistas sin bajar nada) y la web; de Instagram solo los enlaces que pongas tú. Nunca inicia sesión.
-2. Del mejor: lo baja, lo transcribe con Whisper en el equipo y saca un fotograma cada 2 s, y escribe `desmontaje.md`
-   (gancho literal y su tipo, estructura con tiempos —gancho, contexto, pasos, prueba, llamada—, cada cuánto cambia el
-   plano, texto en pantalla, subtítulos y por qué funcionó).
-3. Escribe un reel **nuevo** para la cuenta de kywai con la estructura y la fórmula del gancho, **nunca** su texto,
-   sus imágenes ni su voz, siguiendo `ig-reel` (tres ganchos puntuados) y **el método viral de la cuenta**
-   (`<carpeta de trabajo>/instagram/metodo-viral.md`): la primera noche lo crea con reglas cortas y numeradas, y cada
-   noche le añade lo que aprenda. Puedes editarlo tú: manda sobre todo lo demás.
-   Si el proyecto tiene un **radar de temas** («/radar», carpeta `radar/`), empieza por los temas del último.
-4. **Aprende de lo tuyo**: si `instagram/resultados.md` tiene 3 reels o más («/instagram resultados») y uno superó el
-   doble de la mediana de la cuenta, el reel de esa noche va del mismo tema con otro gancho.
-5. Su respuesta (de qué reel salió, cuántas veces su normal y el gancho elegido) sale en el chat, y kywai lanza él
-   mismo el vídeo vertical con la orden que dejó (`/video vertical estilo:… guion`): tu voz si la clonaste, subtítulos
-   palabra a palabra, música y efectos. El estilo lo elige el agente entre los que mejor quedan en reels
-   (Detrás de la máquina, Lista contrarreloj, Robots de bloques, Lista de comprobación, Anuncio de app, Garabatos) o
-   ninguno.
-6. Con el vídeo hecho (desde la 1.44.2), kywai lo deja listo para publicar en **Instagram** (un **reel normal**, no de
-   prueba: la cuenta aún no llega a los 1.000 seguidores que pide Instagram) y en **TikTok** (si tienes la cuenta
-   conectada; sin ella sigue solo con Instagram, sin avisos). Al acabar, **en el chat salen solo esas dos tarjetas**, que
-   esperan tu decisión: eliges la **portada** (en Instagram, de las que propuso el agente; en TikTok va el fotograma que
-   eligió) y pulsas **Publicar** (o «Enviar como borrador» en TikTok). Sin eco de la orden, sin la tarea con «Hecha» y sin
-   «Texto del reel listo» (`instagram.quiet` en la tarea; `postNightShiftReel`, `orchestrator.ts`): los errores sí salen.
-   Con «Publicar sin preguntar» se publican solos. Con «sin publicar» detrás («/turno-noche IA sin publicar») se queda en el
-   vídeo. Un vídeo que ya salió a TikTok desde aquí no se vuelve a preparar como «ganador a TikTok» (`markSentToTikTok`).
-   Una **tanda** de varios reels va a su mesa de revisión de Instagram y no a TikTok (sus ganadores pasan después).
-
-**Varios reels de una vez.** Con un número («/crecer 20 reels IA», «/turno-noche IA x3», «tres al día» o
-«veinte reels», **hasta 20**, `NIGHT_SHIFT_MAX`) el turno hace una **tanda**: cada reel sale de un vídeo fuente distinto
-y prueba otro tipo de gancho (pregunta, cifra, contradicción, antes y después, error común), para saber antes qué
-funciona. Deja `desmontaje-1.md`, `guion-1.md`, `desmontaje-2.md`… y una orden `/video` por reel.
-
-**El selector de `/crecer` (1.36.0).** Al escribir «/crecer» (o `/turno-noche`, `/maquina`…) sale encima del cuadro un
-selector **en acordeón**, como el de `/video`: al elegir en un paso, ese se pliega con lo elegido y se abre el siguiente (se
-puede volver a abrir cualquiera). Los siete pasos y «Lanzar» (que envía la orden):
-1. **Número de vídeos** (1 a 20, `CRECER_MAX`).
-2. **Tipo de vídeo:** rápido, presentador, mixto, charla o sketch, y una tarjeta **«Todos»** que da un tipo distinto a cada
-   vídeo de la tanda (sin «Sorpréndeme» ni «Escenario 3D», que deciden o tardan demasiado).
-3. **Personaje:** ninguno, los robots de kywai o los tuyos (para crear uno nuevo, `/video`).
-4. **Estilo de animación:** el catálogo de `/video` (películas, aspectos de imágenes con IA), «Lo elige el agente» (como
-   antes: uno de los estilos de kywai para reels) y una tarjeta **«Aleatorio»**: cada vídeo toma un estilo distinto al azar
-   entre todos los que hay (los de película, menos los que piden material real, más los aspectos de imágenes con IA y el
-   estilo de kywai), sin repetir hasta que se acaban.
-   **Varios estilos a mano:** con más de un vídeo, el paso deja **marcar varios estilos, hasta tantos como vídeos** (películas y
-   aspectos; se pulsa «Listo»): la tanda reparte los vídeos solo entre los marcados, sin repetir hasta que se acaban (marca
-   `estilos:watercolor+ink-wash+plastilina`). Con menos estilos que vídeos, se reparten entre ellos.
-5. **Voces:** automática, **«Aleatoria»** (una distinta del idioma elegido en cada vídeo) o una concreta, con ▶ para oírla.
-   Al elegir una voz con idioma, el paso 6 se pone en ese idioma.
-6. **Idioma** de los vídeos y de todos sus textos (gancho, subtítulos, rótulos): los de la app y los de las voces que haya.
-   Sin una voz que lo fije, la orden lleva «en francés» (`videoLang` lo entiende desde la 1.36.0).
-7. **Dónde hacerlos:** en kywai cloud, «En la nube» o «En mi equipo» (el equipo conectado, `equipo:si`); en la app de
-   escritorio, «En este ordenador». Si falta algo (el estudio de vídeo, el agente que dirige las películas…), lo dice y
-   ofrece «Instalarlo solo» (misma comprobación que `/video`, `checkVideoChoice`).
-
-Lo elegido va **en el texto como marcas** (`tipo:todos`, `personaje:…`, `estilo:aleatorio` o `estilo:<película>`,
-`aspecto:…`, `voz:aleatoria` o `voz:<id>`, `idioma:fr`, `equipo:si`, más «5 reels»), así que también vale escribirlo a mano,
-desde la web o en una rutina («/rutina cada día a las 3:00: /crecer tipo:todos estilo:aleatorio 5 reels IA»). Sin marcas todo
-sigue como antes (el agente elige el estilo). Con marcas, el agente solo escribe el tema y el guion de cada reel; **kywai pone
-en cada orden «/video …» el tipo, el personaje, el estilo y la voz** en lugar de lo que escribiera el agente
-(`applyReelOverride`) y reparte lo aleatorio entre los vídeos con `planReels` (`src/shared/crecerChoice.ts`, con pruebas). El
-reparto solo usa lo que este equipo puede hacer (`src/main/crecerPlan.ts`: misma comprobación que `/video` y, con
-`equipo:si`, lo que sabe hacer el equipo conectado); lo que aun así no salga va en **versión ligera** y el chat lo dice. En el
-chat sale el «Reparto de la tanda» (tipo, estilo y voz de cada vídeo). Los vídeos llegan a la **mesa de revisión** de siempre
-(portada de cada reel, un «Ve» y a la tabla de publicación): no se publica nada sin tu visto bueno salvo con «Publicar sin
-preguntar». Código: `CrecerPicker.tsx` (interfaz, enganchada en `Composer.tsx`), `crecerChoice.ts`, `crecerPlan.ts`,
-`nightShift.ts` y `completeNightShift` en el orquestador. Órbita (Android) no tiene el selector: las marcas escritas a mano
-valen igual.
-
-**Aprende qué estilos y voces funcionan (1.36.0).** Cada reel que sale de «/crecer» apunta en el registro de la máquina
-(`instagram/maquina.json`) con qué se hizo: tipo, estilo (la **familia**: la categoría de la película, el aspecto de
-imágenes o «Estilo de kywai»), voz e idioma (`traits`, de `Task.video` por `postNightShiftReel` → `sendInstagram` →
-`recordPublishedReel`; las segundas vidas no cuentan). Cuando llegan los números (`/instagram resultados` o el refresco
-automático), `updateTastes` (`reelMachine.ts`, lo puro en `src/shared/reelTastes.ts`, con pruebas) compara la **mediana de
-vistas de cada familia y de cada voz con la mediana de toda la cuenta** y lo guarda en `instagram/gustos.json`. Con menos de
-3 reels con números un grupo sale como «pocos datos» y no cuenta; «los que mejor funcionan» son los que tienen datos y
-superan la mediana (como mucho 3). Sale en la sección «Qué funciona» de `resultados.md` y en el mapa de reels de
-`/instagram resultados`. En el selector, los pasos 4 (estilo) y 5 (voz) tienen una tarjeta **«Los que mejor funcionan»**
-(solo si ya hay datos; marcas `estilo:populares` / `voz:populares`): `planReels` reparte 7 de cada 10 vídeos entre lo popular
-(que el equipo pueda hacer) y 3 entre lo demás, para seguir probando cosas nuevas. Sin datos, «populares» se comporta como
-«aleatorio» y el chat lo dice. Cuando el agente elige el estilo (sin marcas de estilo), el encargo lleva esa lista como regla
-(`learned` en `nightShiftPrompt`). El selector la lee con `api.reelTastes()`.
-
-**La máquina de reels (1.23.0–1.23.3).** Lo que enseñaba un vídeo de una «máquina de reels» hecha con Claude (50 reels,
-un «Ve», 5 al día, los ganadores a todas las redes y cada tanda aprende de la anterior), hecho con kywai y solo para
-Instagram y TikTok:
-
-- **Mesa de revisión (1.23.0).** Una tanda que se publica abre en el chat una tarjeta con todos sus reels en una
-  **rejilla** (portada, gancho y estado). Van llegando según se hace cada vídeo («Haciéndose…» mientras tanto). Cada
-  reel sigue teniendo su tarjeta de Instagram más abajo para cambiar el texto o la portada; en la rejilla se **quita**
-  con la ✕. Un solo **«Ve»** (también en «Te necesita») los manda todos; «Descartar la tanda» descarta los pendientes.
-  Los reels de una tanda no llenan «Te necesita» uno a uno: hay un solo aviso por tanda. Con «Publicar sin preguntar»
-  la tanda entra directamente en la tabla. Código: `addToReelBatch`/`decideReelBatch` en el orquestador,
-  `ReelBatchBlock.tsx`, tipos `ReelBatch` y `InstagramPost.batch`.
-- **Tabla de publicación (1.23.1).** Con «Ve», los reels se reparten **N al día** (5 por defecto, de 1 a 10 en la
-  tarjeta) entre las **10:00 y las 21:00** hora del equipo, siguiendo después del último ya programado
-  (`src/shared/reelBatch.ts`: `daySlots`, `reelSlots`). Se **programan en Zernio** (`scheduledFor` en
-  `zernioPublish`) como reels normales: Zernio los publica solos a su hora aunque el equipo esté apagado. La tarjeta
-  pasa a enseñar la tabla por días con la hora y el estado de cada uno. Sin Zernio no hay programador: salen ahora los
-  de hoy y el resto espera en la mesa (lo dice el chat).
-- **Ganadores a TikTok (1.23.2).** Un **ganador** es un reel que hace **3 veces o más** la mediana de vistas de la cuenta
-  (con 4 reels con números como mínimo; `winners` en `src/main/reelMachine.ts`). «/instagram resultados» (y el inicio
-  de cada `/crecer`) lee los números con **las analíticas de Zernio** (`zernioReelStats`; si la cuenta de Zernio no
-  tiene analíticas, con el token si lo hay) y, si TikTok está conectado, prepara cada ganador hecho por kywai para
-  **TikTok** con su tarjeta de siempre (texto adaptado, enviar como borrador o publicar). Cada ganador se prepara una
-  sola vez. Para saber qué vídeo es cada reel, kywai apunta lo que publica o programa en
-  `<carpeta de trabajo>/instagram/maquina.json` (vídeo, gancho, duración e ids de Zernio e Instagram; sin el texto
-  entero). Solo Instagram y TikTok por ahora (el dueño, 24 nov): YouTube, LinkedIn y X quedan para más adelante.
-- **Mapa de reels (1.23.3).** «/instagram resultados» enseña en el chat un **gráfico**: cada reel es un punto (vistas
-  hacia arriba, segundos de visionado medio hacia la derecha), los ganadores en dorado y la línea del triple de la
-  media. Debajo, **qué funciona**: el tipo de gancho que más gana, si los ganadores retienen más, su duración y sus
-  ganchos literales (`reelLessons`). Eso mismo se guarda como sección «Qué funciona» en `instagram/resultados.md`, y el
-  encargo de `/crecer` lo trata como la regla número uno de la tanda siguiente (la mayoría de los reels siguen esa
-  fórmula y uno o dos prueban algo distinto). Al empezar cada `/crecer`, kywai actualiza los números antes de escribir.
-- **Segunda vida del ganador (1.26.5; idea de Clip Drop).** Un ganador publicado hace **7 días o más** vuelve a salir
-  **una vez** en Instagram con **otro texto y otra portada**: «/instagram resultados» (y el inicio de cada `/crecer`)
-  prepara su tarjeta de siempre con «Publicar» (hasta 2 a la vez, los de más vistas primero; `pendingSecondLives` en
-  `src/main/reelMachine.ts`). El agente recibe el gancho de la primera vez para no repetirlo. En el registro la
-  segunda vida es otra entrada (`secondLife`) y el ganador queda marcado (`second`) para no repetirla. Con Zernio, al
-  pulsar «Publicar» se programa a la mejor hora de Instagram de la cuenta (si ya se sabe).
-- **Cada red a su mejor hora (1.26.6).** Con los números de cada red (Zernio da la hora de publicación de cada reel),
-  `bestHour` (`src/shared/reelBatch.ts`) busca la hora entre las 10:00 y las 21:00 con más vistas (mediana; hace falta
-  un mínimo de 6 publicaciones y 2 en esa hora) y la guarda en `<carpeta de trabajo>/instagram/horas.json`. Instagram:
-  la tabla de publicación de `/crecer` mueve su hueco más cercano a esa hora (con uno al día, va a ella). TikTok:
-  «Publicar» directo (con un clic) se programa a la mejor hora de TikTok y **nunca a menos de 2 horas** de cuando ese
-  mismo vídeo sale en Instagram (`nextHourSlot`); la tarjeta dice «Programado en TikTok para el …». Un borrador de
-  TikTok no se puede programar y va al momento. «/instagram resultados» dice las horas que ya sabe. Solo Instagram y
-  TikTok por ahora.
-
-Todo queda en `<carpeta de trabajo>/instagram/turno-noche/<fecha>/` (`elegidos.md`, `fuente/`, `desmontaje.md`,
-`guion.md` y los datos de la cuenta). Código: `src/main/nightShift.ts` (el encargo y la orden del vídeo) y
-`sendNightShift`/`completeNightShift`/`postNightShiftReel` en el orquestador; el vídeo lleva `afterwards: 'ig-trial'`.
-
-**Tu cliente ideal (`/cliente-ideal`).** «/cliente-ideal dueños de cafeterías que no tienen tiempo para redes» (también
-`/cliente` o `/publico`) hace que un agente escriba la ficha de la persona para la que escribes en `cliente-ideal.md`,
-en la carpeta del proyecto: quién es, qué le duele, qué quiere conseguir, cómo habla (palabras que usa y que nunca
-usaría), qué ha probado, qué le frena, dónde está y cinco ganchos para él. Sin nada detrás, propone una a partir del
-proyecto y marca con «(supuesto)» lo que se inventa. Si ya existe, la pone al día sin borrar lo que escribiste tú. Puedes
-editar el archivo a mano. Desde que existe, la leen solos los guiones de `/video` (también los de estilo de película),
-las órdenes `/ig-…`, el `/turno-noche` y el texto de `/instagram`: el gancho nombra un problema o un deseo suyo, con sus
-palabras. Código: `src/main/idealCustomer.ts` (+ test).
-
-**«Comenta PALABRA y te mando el enlace» (`/instagram palabra`, 1.34.0).** Muchos reels acaban con «comenta X y te
-mando el enlace». «/instagram palabra KYWAI https://kywai.app» lo activa: cada 10 minutos, mientras kywai está abierto,
-mira los comentarios de las 10 últimas publicaciones y a quien comente esa palabra (suelta, sin importar mayúsculas ni
-tildes) le manda por privado «¡Gracias por comentar! Aquí tienes el enlace: …». Una vez por comentario, como mucho 20
-por vuelta, nunca a la propia cuenta y solo a comentarios hechos después de activarlo (nadie que comentó hace meses
-recibe nada). «/instagram palabra» dice la palabra, el enlace, cuántos lleva y el último fallo; «/instagram palabra
-quitar» lo apaga. Usa la «respuesta privada» de la API de Instagram (una por comentario, en los 7 días siguientes), así
-que hace falta la cuenta conectada con el **token de Meta** (opciones avanzadas) con el permiso de mensajes
-(`instagram_business_manage_messages`, o `instagram_manage_messages` con un token de Facebook); con solo Zernio o Apps
-conectadas no funciona y lo dice. Sale de los reels de Prism y vgpu que acaban así. Código: `keywordComments`,
-`privateReply` y `parseKeywordRequest` en `src/main/instagram.ts` y `checkInstagramKeyword` en `orchestratorSocial.ts`.
-
-### El TikTok de kywai (`/tiktok`)
-
-Igual que con Instagram, kywai puede llevar **su propia cuenta de TikTok** (la de kywai, no la tuya). Usa la **API
-oficial de TikTok** (Content Posting API): nunca se pide ni se guarda la contraseña.
-
-**Crear la app** (una vez, en [developers.tiktok.com](https://developers.tiktok.com) con la cuenta de kywai). El botón
-**«¿Cómo lo hago?»**, junto al título «El TikTok de kywai» en Ajustes, despliega estos pasos con un botón que abre la web:
-1. Crea una app y añade los productos **Login Kit** y **Content Posting API** (con «Direct Post» activado).
-2. Pide los permisos `user.info.basic`, `video.upload` y `video.publish`.
-3. En Login Kit → **Desktop**, registra la dirección de vuelta que enseña kywai en Ajustes
-   (`http://localhost:3455/tiktok/callback`).
-4. Copia el **Client key** y el **Client secret**. Mientras TikTok no revise la app, usa los del **Sandbox** (crea uno y
-   añade la cuenta de kywai en «Target users»). Cuando la aprueben, pulsa **Desconectar** → **Cambiar la app**, pega la
-   clave y el secreto de producción y vuelve a iniciar sesión. «Cambiar la app» sirve también si te equivocaste al pegar.
-
-**Conectar la cuenta** (⚙ → Ajustes → Multimedia → Estudio de vídeo → «El TikTok de kywai»): pega la clave y el
-secreto y pulsa **Guardar**; luego **Iniciar sesión en TikTok**, autoriza la cuenta de kywai y, cuando el navegador
-llegue a la página de localhost (que no carga, es normal), **copia esa dirección entera** y pégala en kywai →
-**Conectar**. Funciona aunque kywai corra en el servidor y tú estés en otro equipo. El acceso dura 24 horas y kywai lo
-renueva solo durante un año; todo se guarda **cifrado** con el llavero del sistema. Si dejas el inicio de sesión a
-medias (cierras kywai antes de pegar la dirección), al volver a Ajustes sigue el cuadro para pegarla durante 30 minutos;
-pasado ese tiempo un aviso te dice que lo repitas.
-
-**Dos modos.**
-- **Borrador (desde el primer día):** «/tiktok [qué quieres en el texto]» coge el último vídeo del chat (o el MP4
-  adjunto), un agente escribe el texto y sale una tarjeta. **Enviar como borrador** lo deja en la bandeja de la app de
-  TikTok (notificación «tienes un vídeo»): ahí lo abres, **pegas el texto** (TikTok no lo deja enviar con el borrador;
-  la tarjeta lo tiene listo para copiar) y lo publicas. Con **«Enviar borradores sin preguntar»**, se envía solo, también
-  desde una rutina.
-- **Publicar directo:** la tarjeta pide elegir **quién puede verlo** (sin opción por defecto, como exige TikTok),
-  si se permiten comentarios, dúos y «stitch», y si es contenido promocional. Hasta que TikTok **apruebe la app**
-  (la auditoría se pide en developers.tiktok.com), solo deja publicar en **privado** («Solo yo») y además **la cuenta de
-  TikTok tiene que ser privada** (en la app: Ajustes y privacidad → Privacidad → Cuenta privada); si no, TikTok lo
-  rechaza y kywai lo explica en la tarjeta. Los borradores no tienen esa limitación. Cuando la aprueben,
-  pulsa **«TikTok ya aprobó la app»** en Ajustes y aparecen las opciones públicas. Publicar directo siempre necesita tu
-  clic en la tarjeta (regla de TikTok). Los vídeos van marcados como **hechos con IA**.
-- **Portada:** el agente que escribe el texto elige también el fotograma de portada entre 12 del vídeo, que ve en la
-  hoja numerada que se le adjunta (sin eso TikTok pone el primero, que suele salir negro). Al publicar directo va como `video_cover_timestamp_ms` y la tarjeta dice de
-  qué segundo es. La API de TikTok no admite una imagen aparte, así que no lleva texto encima; en un **borrador** la
-  portada se elige en la app al publicarlo.
-
-Si TikTok falla, la tarjeta dice **en qué paso** (preparar, enviar el vídeo, comprobarlo) y qué contestó, con su
-`log_id` si lo trae. Los errores 500 pasajeros se reintentan solos dos veces.
-
-Código: `src/main/tiktok.ts` (la API) y `completeTikTok`/`decideTikTokPost` en el orquestador.
 
 ### Hermes te ayuda a conectar los agentes desde el chat
 
@@ -9254,1461 +8368,20 @@ cierra la tarjeta.
 
 Código: `proposeSkills` y `decideSkillProposal` en el orquestador, y `src/main/skillSuggest.ts`.
 
-### Crear vídeos con solo pedirlo (`/video`)
-
-Pides un vídeo y te llega **solo el vídeo**: un MP4 que sale en el propio chat como miniatura con ▶ (clic para verlo en grande; flecha de descargar al pasar el ratón). Sin
-plan que aprobar, sin informes ni archivos sueltos.
-
-**Cómo se pide** (en el escritorio, la web, Órbita y las rutinas):
-
-- **Con «kywai Video», la pantalla completa** (escritorio y web; desde la 1.75.0): al escribir `/video ` (o con la entrada
-  **Video** de la barra lateral, bajo «Te necesita», para quien no usa las órdenes «/») se abre una pantalla que cubre
-  toda la app, como una aplicación dentro de kywai, con su propio logo y su nombre arriba («kywai Video»; desde la 1.94.3 las tres pantallas se llaman con «kywai» primero y la función después: «kywai Video», «kywai Imagen» y «kywai Música», con «kywai» en los colores de la marca), el fondo de
-  puntos con un **oleaje continuo** y los colores de la marca (azul, verde y naranja de las tres gotas del logo): franjas
-  de luz cruzan la pantalla y los puntos de la cresta crecen y brillan un poco; al pasar la ola vuelven a su tamaño. Es un
-  lienzo común a las tres pantallas (`StudioBackground` + `studioWave.ts`: dos olas que avanzan en direcciones distintas,
-  30 cuadros por segundo, se para con la pestaña oculta; con «reducir movimiento» queda una imagen fija). Arreglo 1.91.3:
-  antes eran puntos casi quietos (una máscara CSS que apenas se notaba). **Sin cortes bruscos** (1.94.1): las líneas que
-  separaban la cabecera, el cuerpo y la barra de abajo eran bordes duros; ahora la cabecera y la barra llevan un velo
-  degradado en vez de borde y una línea fina que se apaga en los extremos, y las dos columnas que se desplazan se
-  desvanecen con una máscara de degradado arriba y abajo (en móvil lo hace el cuerpo entero), así lo que se desplaza no
-  se corta contra la barra: pasa de una parte de la pantalla a la otra sin escalón (`Studio.module.css`, igual en
-  Video, Imagen y Música). A la izquierda: **Tu idea**, el **tipo** (Cine IA, Dibujos con presentador, Charla y
-  tutorial y Sketch de humor con su dibujo; «Más tipos» enseña el rápido, el mixto y el Escenario 3D) y el **personaje**; a
-  la derecha, el **estilo visual** con una vista previa grande (en Cine IA, los 15 aspectos con su imagen y «Que elija
-  kywai»; en los demás tipos, la galería de siempre). Abajo, **Sorpréndeme** y el botón que lo envía («Ver el guion
-  gráfico» en Cine IA). **Ajustes** y los chips de debajo de los tipos («Vertical», «Voz de kywai», el idioma, «En tu equipo»…)
-  abren su paso del asistente (duración y formato, voz, idioma, calidad y dónde se hace) en la zona grande de la derecha, con el
-  mismo cristal que el resto de la pantalla (desde la 1.94.0; antes salían como un cajón plano en una esquina). **Más sitio
-  (1.96.1):** la imagen grande de cabecera de cada paso («Estilo visual», «Escenario 3D»…) se quitó, porque no aportaba nada y
-  ocupaba mucho; ahora es una cabecera de una línea (nombre y explicación, con «Volver» cuando se llegó desde un chip o
-  «Ajustes») y las tarjetas de estilos, formato, duración y personajes son más pequeñas, así cabe más sin tanto scroll. El
-  **estilo elegido se ve en grande** (`style-big` en `VideoPanel.tsx`): en el hueco libre de debajo de los chips a la
-  izquierda, o, en Cine IA (donde la galería es corta), debajo de la galería a la derecha; es la imagen del estilo o, si ya
-  se hizo «Probar con mi escena», la foto de tu escena con ese estilo (`onTrials` de `VideoPicker`). En pantalla estrecha
-  esa tarjeta se oculta. El **fondo de puntos** de las tres pantallas va **difuminado** (1.96.1, `filter: blur(3.5px)` en `.bg`) para que no compita con las tarjetas; los avisos de lo que falta (instalar, versión ligera, hacerlo en tu equipo) salen sobre la barra de
-  abajo. Escribe las mismas marcas en el texto (`tipo:`, `aspecto:`, `personaje:`…), así que vale igual que el asistente
-  por diapositivas, que sigue saliendo sobre el cuadro si cierras la pantalla con Escape o la X. Arriba, un selector
-  lleva a **kywai Imagen** y **kywai Música** (con la misma presentación, desde la 1.79.0): en **Imagen**, la idea, la
-  forma, alta calidad y una galería con los 15 estilos con su imagen (más «Sin estilo (libre)»); en **Música**, la idea,
-  la duración, «solo instrumental» y 8 géneros con su imagen (pop, rock, electrónica, lo-fi, épica de cine, acústica, hip
-  hop y jazz; «Que elija kywai»), con su logo cada una; al enviar, la pantalla se cierra y el chat hace el encargo como si
-  hubieras escrito la orden (el borrador que hubiera en el cuadro se queda como estaba). `src/renderer/src/ui/studio/`.
-  **Los pasos en la zona de la derecha (1.94.0).** `VideoPanel` guarda qué paso ocupa esa zona (`view`: duración, voz, idioma,
-  calidad, dónde, personaje o estilo; sin elegir, la vista de siempre: la galería de estilos o, en Escenario 3D, sus opciones a la
-  vista) y `VideoPicker` se pinta ahí con `stage`: pestañas con el nombre de cada paso (Formato y duración · Voz · Idioma · Calidad ·
-  Dónde quieres hacerlo), tarjetas de cristal con los azules y verdes de kywai, y la cabecera de imagen la pone la pantalla (un
-  robot de kywai con su micrófono, sus globos de idioma, su mini PC…; imágenes `src/renderer/src/assets/aspecto/hero-*.webp`). La
-  cabecera cambia con el paso (`sec`/`onSec` del selector) y «Volver» devuelve la vista de siempre. «Personaje → Nuevo» y «Probar
-  con mi escena» también abren su paso aquí, ya no en un cajón. En una ventana estrecha, al elegir un chip la pantalla baja hasta
-  ese paso. Las tarjetas de formato (vertical/horizontal), duración (Reel/Vídeo/Largo) y dónde (tu ordenador/kywai Cloud) llevan
-  una imagen de verdad, no un recuadro con un icono (`formato-*.webp`, `duracion-*.webp`, `donde-*.webp`, hechas con Nano Banana
-  Pro en la paleta de kywai); la imagen de **Escenario 3D** muestra al robot de kywai, no la cotorra. Ojo: el vídeo que Blender
-  pinta de verdad (`cotorra.glb`) sigue siendo la cotorra mientras no se cambie ese modelo.
-  El asistente llena el alto de la zona (prop `fill` de `VideoPicker`): la lista de cada paso (la de voces, por
-  ejemplo) se desplaza por dentro y la barra de abajo («Atrás» / «Siguiente») queda siempre a la vista, también en ventanas
-  pequeñas (arreglo 1.87.2; antes el pie se salía de la pantalla y no se podía bajar).
-  En **Cine IA**, «Ver el guion gráfico» ya no cierra la pantalla (1.87.2): manda la orden al chat y se queda con el cartel
-  «Preparando tu guion gráfico» (`storyboardWait` del store; `sendCommand(text, { waitStoryboard: true })`); en cuanto llega un
-  mensaje nuevo con `cineReview`, `StudioHost` abre solo el guion gráfico con las imágenes y el coste exacto. «Seguir en el chat»
-  cierra la pantalla y lo deja en la tarjeta del chat como antes. Si tras pedirlo llega al chat un mensaje de error, el cartel lo cuenta («No se pudo preparar el guion
-  gráfico») con «Volver a intentarlo» (1.87.3).
-- **Con el asistente por diapositivas** (escritorio y web; desde la 1.67.0; antes eran desplegables, 1.43.0): al escribir
-  `/video` se abre encima del cuadro un asistente que enseña **una diapositiva cada vez**, con «Paso 2 de 8» y una barra
-  de pasos arriba. En este orden: **Dónde quieres hacerlo** (**Tu ordenador**, con lo que cumple el equipo, o
-  **kywai Cloud**; en kywai Cloud, «Tu ordenador» es el equipo conectado y escribe `equipo:si`, y si no hay ninguno
-  conectado sale apagado con la razón; en la app de escritorio sin la nube solo está «Tu ordenador» y «kywai Cloud» sale
-  apagado), **Formato y duración** (la **relación de aspecto**, Vertical 9:16 u Horizontal 16:9, que escribe
-  `formato:vertical|horizontal`, y la **duración**, Reel, Vídeo o Largo; elegir el formato no cambia de diapositiva y
-  elegir la duración sí; sin elegir el formato, Reel sale vertical y Vídeo y Largo horizontales; la marca `formato:`
-  manda sobre la duración, el tipo y las palabras del tema, `src/main/videoScript.ts`), **Tipo de vídeo**
-  (rápido con texto animado, dibujos con presentador, mixto, «Charla y tutorial», «Sketch de humor», «Escenario 3D»,
-  «Cine IA» o «Sorpréndeme»; cada tarjeta lleva un **dibujo de referencia** de cómo se compone y su descripción),
-  **Personajes** (ninguno, los robots de kywai, los que hayas creado o «Agregar personaje»),
-  **Estilo** (todos juntos por orden alfabético, con su muestra: los de película y los aspectos de «Imágenes con IA», que
-  puedes probar antes con tu escena; ya no existe «El de kywai (rápido)»), **Voz** (una voz o un diálogo de dos; las voces
-  de todos los idiomas juntas, en femeninas y masculinas, con ▶ para oírlas; las de **Kitten TTS** salen ya en la
-  lista, y arriba, «**Quién narra**»: **Chatterbox** (con emoción) o **Ming** (más natural), que copian el timbre de la voz
-  elegida y, si falta el motor, se instala al elegirlo; solo en un equipo con estudio completo, no en la nube ligera),
-  **Idioma** (español, inglés, portugués, francés, chino, hindi, alemán, italiano o japonés para las voces y los
-  textos en pantalla; escribe `idioma:xx`, manda sobre el idioma de la voz y quita una voz de otro idioma; sin elegir, el
-  de la voz o el de la app; `src/shared/videoChoice.ts`, `videoLang`) y **Calidad** (**Rápida, Media o Alta** en
-  todos los tipos, `calidad:rapida|media|alta`: en el Escenario 3D cambia el pintado del decorado —Media es el nivel
-  normal— y en los demás tipos cómo se monta el vídeo con HyperFrames: Rápida `draft`, Media `looks`, Alta `delivery`, lo
-  de siempre; los estilos de película no cambian; además el nivel de Cine IA con créditos y las opciones: repasar el
-  guion, estructura de reel, versión ligera…).
-  **Al elegir algo pasa solo a la siguiente diapositiva**; «Atrás» (abajo a la izquierda) vuelve a la anterior y «Siguiente»
-  salta sin elegir; la barra de arriba lleva a cualquier paso, y un aviso en un paso lo marca con un halo. Con «Sorpréndeme»,
-  o «Escenario 3D» no hay Personajes ni Estilo (ya vienen puestos); en «Cine IA» sí hay Personajes (ninguno o los que creaste; no los robots de kywai) y una diapositiva de Estilo con quince aspectos con imagen de muestra (1.69.0, 1.71.0 y 1.72.0). En la última diapositiva, junto a «Listo:
-  escribe de qué va», sale **cuántos créditos kywai gastará** (en kywai Cloud: lo de Cine IA con créditos según el nivel y
-  unos 30 s; el resto del estudio, 0). Después solo escribes de qué va. **Responsive**: el asistente no pasa de 980 px y va centrado en pantallas anchas, y sus tarjetas se reordenan según el ancho del propio asistente (container query `video-panel` en `VideoPicker.module.css`), no el de la ventana; los tipos van a cuatro por fila en ancho. Órbita (Android) conserva su selector. Ver «Elegir tipo, personaje, estilo y voz» más abajo.
-
-- `/video cómo nace una estrella`, o con palabras: «créame un vídeo de…», «hazme un vídeo corto sobre…», «make a
-  video about…».
-- **Vertical** para TikTok, Reels o Shorts: `/video vertical …`, «…para TikTok», «…para reels». Si no se dice nada,
-  sale horizontal (16:9, YouTube).
-- **De un mensaje**: el botón **«Crear vídeo de esto»** bajo cualquier respuesta con texto, o escribir «créame un vídeo
-  de esto» (usa la última respuesta del chat).
-- **Periódico**: con una rutina, por ejemplo `/rutina cada lunes a las 9: /video las novedades de la semana`.
-
-**Duración: Reel, Vídeo y Largo (1.43.0).** La diapositiva «Formato y duración» del asistente elige cuánto dura. La marca de texto es
-`duracion:video` o `duracion:largo` (con o sin tilde, en cualquier sitio de las marcas; el selector la pone la primera);
-**sin marca es un Reel**, y un Reel sale exactamente igual que antes (la prueba `videoReelUnchanged.test.ts` guarda las
-huellas de sus encargos y de cómo se lee su guion).
-
-| | Reel (por defecto) | Vídeo | Largo |
-|---|---|---|---|
-| Dura | 30 a 100 s | 2 a 4 min | 5 a 10 min |
-| Escenas | de 5 a 9 (tope 10) | de 12 a 24 (tope 30) | de 32 a 60 (tope 80) |
-| Narración por escena | 1 frase de 8 a 20 palabras | 2 o 3 frases, de 18 a 40 palabras (8 a 12 s) | igual que Vídeo |
-| Formato por defecto | el que se pida (vertical en Charla, Sketch y Escenario) | horizontal 16:9 | horizontal 16:9 |
-| Guion | una sola respuesta del agente | por capítulos (de 3 a 5) | por capítulos (de 6 a 10) |
-| Imágenes | hasta 3 planos por escena | una por escena | una por escena |
-| FreeVideo / Manim | 3 / 3 escenas | 4 / 3 | 8 / 6 |
-
-- **Vertical solo si se pide** («vertical» o «9:16»; en Vídeo y Largo una palabra suelta como «reels» o «TikTok» en el tema
-  no lo cambia).
-- **Tipos que valen**: rápido, presentador, mixto y Escenario 3D (con el aviso de abajo). **Solo en Reel**: «Charla y
-  tutorial», «Sketch de humor», «Sorpréndeme», los estilos de película de la biblioteca y la estructura «Reel en 3 pasos».
-  Si se piden con una duración larga no se bloquea nada: el selector enseña la etiqueta «Duración Reel» (y, en la diapositiva de estilos, una nota con el porqué y el botón «Cambiar a Reel», que conserva el formato), el chat lo dice al
-  empezar y el vídeo sale como rápido con el estilo de kywai (`longChoice` en `src/shared/videoPreflight.ts`).
-- **Escenario 3D en Vídeo y Largo**: se permite, con un aviso visible del tiempo (Blender pinta unos 2 s por fotograma a
-  24 fps, unos 45 s de pintado por segundo de vídeo: un Vídeo, de 1 h 36 min a 3 h 12 min; un Largo, de 4 h a 8 h). Nunca se
-  preselecciona al elegir Largo y Hermes no lo elige por su cuenta.
-- **Estimación de tiempo** debajo de la fila Duración (`estimateVideoTime` en `src/shared/videoLength.ts`; Órbita tiene su
-  copia en `VideoTimes.kt`): suma el guion, la voz de cada escena, las imágenes (con Gemini, Draw Things o ComfyUI unos 14 s
-  cada una; con el motor gratis, una cada 46 s) y el montaje (unos 0,5 s por segundo de vídeo, medido en un Mac mini).
-  Con el motor gratis un Largo tarda más de una hora; el selector dice qué manda en el tiempo.
-- **Guion por capítulos** (`src/main/videoLongScript.ts`): un guion de 60 escenas no cabe en una respuesta del agente, así
-  que son varias llamadas. Primero el **esquema** (título, aspecto común y de 3 a 10 capítulos, cada uno con una línea de
-  qué cuenta y cuántas escenas lleva); después **un capítulo por llamada**, con el esquema entero, los titulares de lo ya
-  escrito y las últimas frases dichas, para que enlace y no se repita. El primer capítulo abre con el gancho, los del medio
-  avanzan con algo nuevo y el último cierra con las ideas clave y una llamada a la acción. Cada respuesta se valida (número
-  de escenas, narraciones ni muy cortas ni pasadas) y, si no vale, el mismo agente la repite una vez con el motivo y luego
-  pasa a otro, como en un Reel. En el chat sale el esquema («Esquema de …: 7 capítulos») y la tarea muestra «Escribiendo el
-  guion: capítulo 3 de 7».
-- **Si se corta, se retoma.** El esquema y los capítulos ya escritos viven en la tarea (`Task.video.long`): tras un cierre de
-  kywai o un fallo, el guion sigue por el capítulo que falte. El montaje usa una carpeta de trabajo fija (`Task.video.renderDir`):
-  las imágenes ya dibujadas se reutilizan y las voces ya hechas con el mismo texto y la misma voz tampoco se repiten
-  (`savedVoice` en `src/main/videoLongWork.ts`).
-- **Disco y memoria**: antes de empezar se mira el espacio libre (2 GB para un Vídeo, 4 GB para un Largo) y, si falta, se dice
-  y no se empieza; las voces se unen una detrás de otra con ffmpeg (no con un `amix` de decenas de entradas); el tope de
-  tiempo de las imágenes (`longImagesMaxMs` en `imagePlan.ts`) y el del montaje (`renderTimeoutMs`) crecen con la duración;
-  y al terminar se borran las voces, la música, la mezcla y el vídeo intermedio de la carpeta de trabajo (`cleanLongWork`):
-  quedan el guion y las imágenes.
-- **Para Hermes** (`src/main/coordinatorGuide.ts`): «un vídeo de 5 minutos / completo / largo / tipo YouTube» es
-  `duracion:largo`, «de 2-3 minutos» es `duracion:video`, y un Reel sigue siendo lo por defecto.
-
-**Tu equipo y calidad: lo mejor para cada equipo (1.45.0).** kywai mira el equipo que va a montar el vídeo y recomienda lo
-mejor para él, con la calidad primero y sin pasarse de tiempo. Pedido del dueño el 26 nov 2026: «que kywai analice el equipo y
-recomiende lo mejor para ese equipo». Todo lo puro está en `src/shared/videoAdvisor.ts` (con pruebas con equipos de
-ejemplo: Mac mini M4, RTX 4070 de 12 GB, RTX 3060 de 6 GB, AMD sin soporte y un PC de 8 GB sin gráfica) y lo que solo sabe
-el motor (el equipo, lo que hay listo para las imágenes y lo aprendido) en `src/main/videoAdvice.ts`.
-
-- **Qué equipo se analiza**: el de aquí (`detectHardware`, `src/main/hardware.ts`: chip de Apple, NVIDIA con su VRAM por
-  `nvidia-smi`, nombre de AMD/Intel, RAM, núcleos y disco) o, con `equipo:si` en kywai cloud, el equipo conectado, con el
-  hardware que ya manda por el puente para el Estudio Pro. En la nube sin equipo conectado, el espacio de la nube (sin
-  gráfica). Si no se pudo mirar, el selector lo dice («No se pudo analizar el equipo») y se usan los valores de siempre
-  (EEVEE, 32 muestras, 1080 p). Al montar el vídeo en el equipo conectado, ese equipo elige el nivel con su propio hardware.
-- **Marca `calidad:auto|alta|rapida`** (sin marca, igual que `auto`; `videoChoice.ts`, `withVideoChoice` la escribe tras
-  `estructura:`). Solo cambia el **Escenario 3D**: `videoEscenario.ts` ya no fija EEVEE, 32 muestras y 1080 p, usa el nivel
-  del asesor. `auto` es el mejor nivel que cabe en el tiempo razonable de la duración (Reel 90 min de Blender, Vídeo 2 h 30 min,
-  Largo 4 h; si ninguno cabe, el más rápido); `alta`, lo mejor que da el equipo; `rapida`, lo más ligero.
-- **Niveles del Escenario 3D** (segundos por fotograma en 1080 p horizontal; el reel va en vertical y tarda 0,8 veces):
-
-  | Equipo | rápida | normal | alta |
-  |---|---|---|---|
-  | Chip de Apple (**medido** en el Mac mini M4, Blender 5.3) | EEVEE 16 m: 1,0 s | EEVEE 32 m: 1,65 s | EEVEE 64 m a 1440 p: ≈5,3 s |
-  | NVIDIA de 8 GB o más (*sin medir*) | EEVEE 32 m: ≈0,8 s | Cycles con la gráfica, 64 m con quitaruido: ≈3 s | Cycles 128 m a 1440 p: ≈9 s |
-  | NVIDIA de menos de 8 GB (*sin medir*) | EEVEE 16 m | EEVEE 32 m | EEVEE 64 m a 1440 p |
-  | AMD, Intel, sin gráfica o menos de 8 GB de RAM (*sin medir*) | EEVEE 16 m a 720 p: ≈2 s | EEVEE 16 m a 1080 p: ≈3,5 s | EEVEE 32 m a 1080 p: ≈6 s |
-
-  Lo medido en el Mac mini M4 (equipo tranquilo, 26 nov 2026): EEVEE a 1080 p tarda 1,0 s con 16 muestras, 1,65 con 32, 3,0
-  con 64 y 5,8 con 128; a 1440 p cuesta 1,75 veces más y el vertical (1080×1920) 0,8 veces. **Cycles con Metal** tardó de 16 a
-  150 s por fotograma con solo 16 muestras (con el equipo ocupado) y no se ve mejor: por eso en un Mac se queda EEVEE. A simple
-  vista, EEVEE con 16, 32 y 128 muestras y Cycles con 16 y quitaruido se ven prácticamente igual en esta escena (la luz es
-  casi toda emisiva): lo que más cambia la nitidez es el tamaño (1440 p). **Lo de las NVIDIA no se pudo probar** (no hay una en
-  el Mac mini): las cifras son conservadoras y quedan marcadas «sin medir» en el selector hasta probarlas en un PC con RTX.
-- **Aprende**: tras cada render del Escenario (de 24 fotogramas o más) se guardan los segundos por fotograma medidos de ese
-  equipo en `escenario-tiempos.json` de la carpeta de datos (`rememberFrameTime`, media que pesa más lo reciente). Las
-  estimaciones siguientes usan lo medido («aprendido de tus vídeos»); si ese equipo pintó otro nivel del mismo motor, la
-  tabla se corrige con lo que le ha costado de más o de menos.
-- **`escenario.py`**: con `CYCLES` usa solo las gráficas (OptiX, CUDA, Metal, HIP, oneAPI; la CPU mezclada con la gráfica
-  frena) y, si no encuentra ninguna, pinta con EEVEE y 32 muestras como mucho (antes habría pintado con la CPU durante
-  horas). Escribe `KYWAI_MOTOR <motor> <muestras>` para que el aprendizaje apunte el motor que de verdad se usó.
-- **Imágenes**: ComfyUI si el equipo lo aguanta (las reglas de `adviseStudio`: NVIDIA de 6 GB o un Mac de 16 GB; unos 8 s
-  por imagen con una NVIDIA, unos 25 en un Mac) y ya está instalado; si está pero falta instalarlo, lo dice; si no, Draw
-  Things o la clave de Gemini (unos 14 a 20 s) y, al final, el motor gratis (una imagen cada ~46 s: avisa del tiempo).
-- **Voz**: la más natural que aguanta: con 16 GB (o una NVIDIA de 12 GB con 12 de RAM), la voz con emoción (Chatterbox, es la
-  automática: no hace falta `voz:`); si no, la sencilla del idioma (Edge en español, Kokoro en inglés).
-- **Duración recomendada**: la más larga que sale en un tiempo razonable (Escenario: el nivel automático cabe en el tiempo de
-  Blender de esa duración; el resto: unos 90 min como mucho). Ejemplo: en el Mac mini, un Escenario Largo sale con el nivel
-  rápido (≈3 h); en un PC de 8 GB sin gráfica, un Largo no sale y se recomienda un Vídeo.
-- **Selector** (`VideoEquipo.tsx`, en la app y en la web, que usa el mismo): la diapositiva **Calidad**
-  (la última) enseña el equipo en una línea, lo recomendado (Escenario 3D con sus segundos, imágenes, voz y duración),
-  la calidad (Automática, Alta, Rápida, cada una con su nivel y lo que cuesta) y **Usar lo recomendado**: pone `calidad:auto`,
-  la voz y, solo si la duración elegida no sale en tiempo razonable, la más larga que sí sale (nunca sube la que elegiste).
-  Las estimaciones del selector usan las tasas del equipo (`estimateVideoTime` con `escenarioPerVideoSecond` e
-  `imageSeconds`). Con `equipo:si` dice qué equipo conectado analizó. **Órbita**: lee y escribe la marca `calidad:` en sus
-  `VideoTags`, pero no enseña el análisis del equipo (la API móvil no lo manda todavía; el servidor sí lo calcula en
-  `checkVideoChoice`).
-- **Para Hermes** (`src/main/coordinatorGuide.ts`): «la mejor calidad» o nada es `calidad:auto` (el asesor elige);
-  `calidad:rapida` solo si piden rapidez.
-
-**Reels y vídeos siempre por el estudio, nunca como tarea a mano (1.5.4).** Un vídeo o un reel lo monta el Estudio de
-vídeo en minutos. Si quien coordina lo encarga como una tarea normal («Producir vídeo de lanzamiento…»: un agente que
-abre un navegador para grabar la app, instala programas y monta el vídeo de cero), kywai se lo devuelve una vez para
-que use la orden del estudio: `/video vertical … usa el guion de <archivo>` para un tema, o
-`/demo <web> vertical [presentador] [qué destacar]` para un reel de una app o una web con sus pantallas reales
-(`kywai.app` para la propia kywai). Si aun así sale como tarea, lleva tiempo tasado: aviso en el chat a los 10 min sin
-novedades y a los 15 min de trabajo, y a los 30 min kywai la corta con la orden rápida lista para pulsar; lo que llevaba
-hecho se queda en la carpeta del proyecto. Escribir antes el guion en una tarea sí vale. Código:
-`src/shared/videoByHand.ts` (qué tarea cuenta, el aviso a quien coordina y la orden rápida), `planRun` y
-`videoByHandGuard`/`videoByHandCut` en `orchestrator.ts`. Origen: el 23 nov un reel de lanzamiento llevaba 43 minutos
-así y sin vídeo.
-
-**Vídeo explicativo con los personajes de kywai (1.14.0).** Con los robots de kywai como personaje, los tipos
-«Dibujos con presentador» y «Mixto» ya no generan imágenes con IA: salen como un **vídeo de motion graphics**, el
-estilo de los buenos reels de producto. Fondo oscuro con foco, anillos finos y puntitos; arriba la sección de la escena
-(«01 — EL PROBLEMA»); un **titular grande que cambia con cada frase** y es exactamente lo que dice la voz, con la palabra
-clave en el color de quien habla (verde la cotorra **kywai**, naranja la gota **Claude**, verde esmeralda el cubo
-**Codex**); en el centro, los personajes con sus formas de la app, que **botan con cada palabra** y respiran cuando
-callan; y una **pieza de interfaz animada** por escena que ilustra lo que se dice: el cuadro de petición que se escribe
-solo (`prompt`), fichas que se amontonan (`chips`), tareas que se completan (`tasks`), una lista que se marca
-(`checklist`) o se tacha (`strike`), una cifra que sube (`counter`), antes y después (`compare`), una ventana «LIVE» con
-el equipo trabajando (`window`), el archivo terminado (`result`), el enlace final (`link`), el equipo junto (`team`) o
-nada (`none`). La pieza la elige el agente que escribe el guion, frase a frase (`explainerScriptPrompt` en
-`videoScript.ts`), y kywai la valida (`src/main/explainerProps.ts`). En pantalla nunca sale «Hermes»: la cotorra es
-kywai. Va en vertical y en horizontal, con o sin «Diálogo» (kywai y Claude). Código: estilo `explicador`
-(`VIDEO_STYLES`), `buildExplainerComposition` en `src/main/videoExplainer.ts`, `robotForms` en `videoCharacters.ts` y el
-cambio de estilo en `sendVideo` (`orchestrator.ts`). Origen: el 23 nov un vídeo de presentador con los robots salió con
-imágenes feas e inapropiadas que no casaban con lo que se decía, «HERMES» como nombre y la cotorra en una tarjeta que se
-balanceaba sin parar; el dueño pidió el estilo de un reel de referencia (la medusa).
-
-**Siempre con peluches y atrezo (1.30.2).** El 24 nov un reel «What is kywai?» salió sin ningún personaje y sin ninguna
-pieza animada: un titular arriba y la pantalla vacía 67 s. Dos causas: (1) las imágenes de los peluches las ponía en
-marcha solo `index.ts`, y el **modo cliente** (el equipo que monta los vídeos de kywai cloud, `videoWorker.ts`) arranca
-por `bootClient` y nunca llegaba ahí, así que `robotForms()` volvía vacío; ahora lo hace `src/main/videoAssets.ts`
-(`initVideoAssets`, también el decorado del Escenario 3D) desde los dos caminos, y si aun así faltan, `renderVideo` para
-con el motivo en vez de entregar un fondo vacío. (2) El guion llegó sin `prop`: ahora `completeVideo` devuelve una vez
-al agente el guion explicativo con atrezo en menos de 3 de cada 4 escenas (`explainerPropsProblem`, «team» y «none» no
-cuentan) y, si vuelve igual, rellena lo que falta (`fillExplainerProps`: la primera escena presenta al equipo y el resto
-saca a los personajes en grande).
-
-**Titular al centro (1.30.3).** El titular va arriba porque debajo están los personajes y el atrezo. Si en una escena no
-hay ni lo uno ni lo otro, `buildExplainerComposition` lo baja al centro de la pantalla y lo hace un 45 % más grande, en
-vez de dejar un fondo vacío.
-
-**«Sorpréndeme» (1.15.0).** Un tipo más de vídeo en el selector de «/video» (marca `tipo:sorprendeme`, o escribirlo:
-«/video sorpréndeme …», «/video surprise me …»): el usuario solo da el guion o el tema y **la IA decide cómo hacer el
-vídeo**. La tarea tiene dos pasos con el mismo agente: primero lee el texto y elige (`surprisePrompt` en
-`src/main/videoSurprise.ts`) el **tipo** —vídeo explicativo con los personajes de kywai, texto animado con imágenes,
-charla y tutorial o sketch de humor; en kywai cloud no se ofrecen los dos últimos (plató 3D)—, el **formato** (si el
-usuario no dijo vertical u horizontal), si va en **diálogo**, las **voces** (de las del idioma del vídeo), la
-**música** (`calma`, `normal` o `energia`: cambia el tempo y el bombo de `synthMusic`) y el **ritmo** y el tono, con una
-frase de por qué. kywai lo valida (`parseSurprisePlan`: lo que no vale queda por defecto, nunca falla), lo pasa por la
-comprobación del equipo (`preflightVideo` en versión ligera), lo cuenta en el chat («Sorpréndeme: lo hago como…») y la
-tarea vuelve a la cola para escribir el guion de ese tipo con la dirección elegida (`completeSurprise` en
-`orchestrator.ts`). Lo que el usuario sí eligió (la voz, el formato) no se cambia. En el selector, con «Sorpréndeme» se
-ocultan personaje, estilo y estructura; la voz se puede elegir igual. Órbita (Android) aún no lo tiene en su selector.
-Origen: el dueño, 23 nov: «una plantilla que se adapte al guion… solo le damos el guion y ya».
-
-**«Escenario 3D» (1.18.1).** Otro tipo del selector de «/video» (marca `tipo:escenario`, o escribirlo: «/video
-escenario …», «estilo escenario», «escenario 3D»). Es el vídeo explicativo de siempre (mismo guion, voz, titulares y
-atrezo de interfaz), pero **dentro del monitor de un decorado 3D fijo y acogedor**: un escritorio de madera de noche,
-ventana con la ciudad desenfocada, flexo cálido, libros con una planta y una taza, y **la cotorra de kywai sobre unos
-libros, que abre el pico con la voz** (el volumen de cada voz, fotograma a fotograma: `mouthEnvelope` en
-`src/main/escenarioPlan.ts`), respira, se balancea y parpadea. Fluye porque el decorado no cambia: solo **cortes secos
-entre cuatro planos** (general, cerca, más cerca y final) al empezar cada escena y a mitad de las de más de 7 s, con un
-leve empuje de cámara (`escenarioShots`). Va en vertical salvo que se pida horizontal (las cámaras cambian para cada
-formato). Cómo se hace (`src/main/videoEscenario.ts`): el explicativo se monta en horizontal con HyperFrames, pasa a
-24 fps y es la textura del monitor; **Blender** (gratis) pinta cada fotograma con EEVEE (`src/main/escenario/escenario.py`,
-vale para Blender 4.2 y 5.x; modelos de Meshy reducidos: `cotorra.glb` y `atrezo.glb`, y `ciudad.png`) y ffmpeg lo junta
-con el audio del explicativo. Tarda: unos 1,7 s por fotograma en un Mac M4 con Blender 5.3 (medido; un reel de 45 s, ~35 min). **Sin Blender**, en
-el equipo kywai lo instala solo con el primer vídeo (`installProgram('blender')`, el paquete oficial por winget,
-Homebrew o Flathub; el selector lo avisa) mientras se hacen la voz y las imágenes. **En kywai cloud** va al equipo
-conectado con «Conectar kywai cloud con este PC» (`deviceBridge.video(…, 'blender')`: antes uno que ya tenga Blender);
-sin equipo conectado sale el explicativo sencillo y el chat dice cómo tener el escenario. Si Blender falla a mitad, el
-vídeo sale igual como explicativo en el formato pedido (`escenario: false` en el resultado y una nota en el chat).
-
-*Arreglos de la 1.30.14.* En kywai cloud sin equipo conectado ya no se niega: el selector solo avisa (nota, no
-bloqueo) y sale el explicativo con los personajes. Dentro del monitor ya no salen los personajes 2D (la cotorra 3D
-está delante) y los titulares son un 40 % más grandes para que se lean en la pantalla pequeña (`screen: true` en
-`buildExplainerComposition`). Si el equipo que lo montó tiene una kywai anterior a la 1.18.1 (no conoce el estilo y
-devuelve el explicativo sin decir nada), el chat lo dice y pide actualizar ese equipo (⚙ → Ajustes → Acerca de).
-Origen: el dueño, 23 nov, con un reel de referencia: «se ve bonito, fluido, interesante… con volumen»; la muestra con Meshy y
-Blender en su Mac mini le gustó («mucho mejor»).
-- **Dibujos con personaje** (tutoriales): «créame un vídeo estilo cartoon de…», «…de dibujos animados…», «hazme un
-  vídeo tutorial de…», «…con un personaje…». Ver más abajo.
-- **Con un estilo de película** (acuarela, Pixel RPG, años 30, ukiyo-e… 73 en total): eligiéndolo en el selector con
-  muestras que sale al escribir `/video`, o «/video estilo acuarela sobre…». Ver «Estilos de película» más abajo.
-
-**En kywai cloud: el estudio ligero.** Desde el 19 de noviembre de 2026, cada cuenta de kywai cloud vive en un espacio
-pequeño (2 CPU, 2 GB de memoria, sin gráfica). Ahí no cabe todo el estudio, así que la nube usa el **estudio ligero**:
-HyperFrames con su navegador, la voz Kokoro, Edge y Gemini, Manim, la música y los efectos. Viene **ya instalado en la
-imagen** y lo comparten todas las cuentas en solo lectura (`/opt/kywai-video`, variable `KYWAI_VIDEO_COMPARTIDO`), así
-que una cuenta no descarga nada para hacer vídeos. Al arrancar, la app enlaza esos programas en la carpeta
-`estudio-video` de la cuenta (`src/main/videoCloud.ts`). Si la cuenta ya tenía algo instalado, lo deja apartado con el
-nombre `….antes-compartido` y no borra nada. En la nube **no se instalan ni se usan Chatterbox (la voz con emoción) ni los
-estilos de película**: se cortaban por falta de memoria. Los **vídeos van de uno en uno** y el render usa el modo de
-poca memoria (`PRODUCER_LOW_MEMORY_MODE`). Cada despliegue hace un **vídeo de prueba de 10 s** con el mismo límite que
-una cuenta (`/opt/kywai-video/prueba-video.sh`) y no despliega si no sale. Lo pesado va en el **estudio Pro**, en la
-app de escritorio del equipo de cada uno (abajo).
-
-**El estudio Pro: kywai mira tu equipo y le instala lo que aguanta** (21 nov 2026, `src/shared/studioAdvisor.ts`).
-⚙ → Ajustes → Multimedia → Estudio de vídeo tiene la tarjeta **«Tu equipo»**: la memoria, la tarjeta gráfica y el
-disco libre del equipo (`hardware.ts`), el nivel que le toca (**ligero**, **completo** o **Pro**) y, pieza a pieza, si le
-va bien o por qué no. El botón **«Instalar el estudio Pro (N GB)»** lo instala todo de un clic (`installVideoStudioPro`
-en `videoStudio.ts`). Reglas de `adviseStudio`:
-
-| Pieza | Le va bien con |
-|---|---|
-| Motor, voz Kokoro y efectos | 4 GB de RAM |
-| Manim y estilos de película | 8 GB |
-| Plató 3D con los robots | 8 GB y 4 núcleos (o una gráfica) |
-| Voz con emoción (Chatterbox) | 16 GB (o 12 GB con una NVIDIA de 12 GB) |
-| Imágenes con tu gráfica (ComfyUI) | NVIDIA de 6 GB, o Mac con chip de Apple y 16 GB |
-| Clips con movimiento (Wan 2.2 TI2V 5B) | NVIDIA de 8 GB y 32 GB de RAM (en el Mac va demasiado lento) |
-
-Todo junto debe caber en el disco con 10 GB de margen; si no, se deja fuera lo más pesado primero (Wan, ComfyUI,
-Chatterbox…). Wan baja sus tres archivos oficiales de Comfy-Org (≈18 GB, Apache-2.0) a la carpeta de ComfyUI y sigue
-donde se quedó si se corta. Lo que no le cabe al equipo **tampoco se instala solo** al arrancar ni con el primer vídeo
-(antes, un portátil de 8 GB instalaba Chatterbox y se quedaba colgado), y no cuenta como «falta» para reintentarlo cada día.
-
-**Al pedir un vídeo o una imagen, kywai ofrece el estudio** (`src/shared/studioOffer.ts`, `src/renderer/src/ui/left/StudioOffer.tsx`).
-Cuando escribes `/video …` o una frase clara como «hazme un vídeo de…», «créame una imagen de…», «dibújame…» o «make an
-image of…», encima del cuadro de escribir sale un aviso con lo que kywai ha visto del equipo (memoria, gráfica, disco),
-el estudio que le va bien y lo que falta, con el botón **«Instalarlo solo»** (un clic; la app de escritorio con kywai
-cloud pregunta antes). Para un vídeo cuenta todo lo que le cabe; para una imagen, solo dibujar con la gráfica (ComfyUI;
-no sale si ya dibuja con ComfyUI o Draw Things, ni si el equipo no tiene gráfica que aguante). Solo sale si falta algo;
-una vez que sale se queda aunque envíes el mensaje (para no cortar la instalación) hasta cerrarlo. **«Ahora no»** lo
-esconde para ese tipo de petición (se guarda en el navegador o la app); la tarjeta entera sigue en Ajustes → Multimedia → Estudio de vídeo. En kywai cloud desde el navegador no sale: el navegador no puede mirar el equipo.
-Mientras instala, el aviso y la tarjeta de Ajustes enseñan una **barra con el %** (`src/shared/studioProgress.ts`):
-cada paso de la instalación tiene su peso (lo que suele tardar), los de piezas que no caben no cuentan, el «45%» de
-una descarga mueve la barra dentro del paso, y debajo salen el paso en curso, cuánto lleva y la última línea, para ver
-que no se ha quedado parado. Se pregunta cada segundo (`videoStudioInstallProgress`, o `client:videoStudioProgress`
-en la app con kywai cloud). Nunca va hacia atrás y solo llega al 100 % al terminar.
-
-**Vídeos de kywai cloud hechos en tu equipo** (`src/main/videoOnDevice.ts` en la nube, `src/main/videoWorker.ts` en
-la app). Con kywai cloud, la misma tarjeta sale en la app de escritorio como **«El estudio Pro en este equipo»**: analiza
-ESTE equipo, instala aquí su estudio (la app pregunta antes) y enciende **«Hacer aquí los vídeos de kywai cloud»**
-(apagado de serie; se guarda en `videos-en-este-equipo.json` de la carpeta de la app). Así funciona:
-
-1. En la nube, el agente escribe el guion como siempre.
-2. Si el vídeo se pidió para hacerlo en tu equipo (botón **«Hacerlo en {equipo}»** del aviso del selector de `/video`
-   cuando la nube no puede, o la marca `equipo:si`), el montaje no se hace en el espacio: el encargo (guion, formato,
-   voz, aspecto y hasta 4 imágenes de referencia, 12 MB como mucho) viaja al equipo por el **mismo puente** que presta
-   los modelos locales (`deviceBridge.ts`, la conexión sale siempre del equipo, no se abre ningún puerto).
-3. El equipo lo monta con su estudio Pro y va contando el avance (sale en la tarjeta de la tarea como siempre). Usa la
-   gráfica, así que espera su turno con las peticiones a los modelos.
-4. Sube el MP4 en trozos de 8 MB (`POST /api/mobile/v1/bridge/file/<id>?offset=N`, solo con la llave de ese
-   dispositivo; si un trozo falla, pregunta dónde se quedó y sigue) y la tarea entrega el vídeo con el nombre del título.
-
-Si el equipo se apaga o se desconecta a mitad, la tarea falla diciendo qué pasó. Por el puente solo va el encargo y
-vuelve el MP4: ni archivos del equipo ni órdenes. «Hacer los vídeos» funciona aunque «Prestar los modelos de este
-equipo» esté apagado: entonces el equipo no contesta ninguna petición a sus motores.
-
-**Estilos de película hechos en tu equipo** (1.30.63, 25 nov 2026, `src/main/filmOnDevice.ts`). En la nube los estilos
-de película (blueprint, acuarela, urban sketch…) no caben: los dirige un agente con terminal que renderiza con la
-biblioteca del estudio Pro. Hasta la 1.30.62 la nube quitaba el estilo y, con «equipo:si», el vídeo salía siempre igual
-(el dueño: «me da el mismo vídeo continuamente, no toma el estilo visual»). Ahora:
-1. Con un estilo elegido y el equipo conectado con la biblioteca de películas instalada (`films` en lo que cuenta el
-   equipo), el selector ofrece «Hacerlo en {equipo}» y, sin tocar nada, la orden se manda allí (como el plató 3D).
-2. La tarea no lanza un agente en la nube: manda el encargo por el puente (`deviceBridge.video(…, 'films')`, antes un
-   equipo con la biblioteca): estilo, tema, formato, idioma, tipo (charla, sketch…), voces, diálogo, estructura, el
-   personaje (los robots los tiene el equipo; uno guardado viaja con hasta 4 imágenes), el episodio de la serie y hasta
-   4 imágenes adjuntas.
-3. En el equipo, su propio agente (el primer Claude encendido, si no Codex, si no otro con terminal que no sea un modelo
-   local) la dirige con el mismo encargo que en el escritorio (`filmPrompt`) en `.ai-cowork/peliculas-nube/<carpeta>` de
-   su carpeta de trabajo, y devuelve el MP4 y su respuesta («Título: …»). Necesita permiso para trabajar sin preguntar a
-   cada paso: «Acceso completo» en Ajustes → Agentes o, con la app en modo nube, «Películas con estilo» en Este PC (ver
-   abajo); si falta eso, la biblioteca o un agente, lo dice antes de empezar.
-4. La nube deja el MP4 como `pelicula.mp4` en la carpeta de la película y sigue como siempre (`completeFilm`): kywai lo
-   comprueba (negro, congelado, silencio), otro agente lo revisa y, si hay que corregir, la corrección vuelve al mismo
-   equipo y a la misma carpeta (la ruta de la nube se cambia por la del equipo). Las carpetas de más de 3 días se borran
-   al empezar otra.
-Lo que gasta el agente del equipo va con la cuenta de ese agente en el equipo, no con los créditos de la nube.
-
-**Con la app en modo kywai cloud** (1.31.0, 25 nov 2026, `src/main/videoWorker.ts`). En la 1.30.63 el equipo buscaba el
-director solo entre los agentes de su configuración, y la app en modo nube (un MacBook conectado a kywai cloud) no tiene
-agentes propios ni dónde añadirlos: la película fallaba siempre con «En este equipo no hay un agente con terminal», y la
-nube se la pasaba a Codex, que iba al mismo equipo y fallaba igual (el dueño, 25 nov). Ahora:
-- **Quién dirige** (`deviceFilmDirector`): el agente de la configuración del equipo si lo tiene; si no, el **Claude
-  Code, Codex o Gemini instalado** en él (en ese orden; antes de buscarlos lee el PATH de la terminal, que la app en
-  modo nube no leía al arrancar).
-- **El permiso** es el interruptor **«Películas con estilo»** de ⚙ → Ajustes → Este PC → «Elegir qué hace» (archivo
-  `peliculas-desde-la-nube.json` de la carpeta de datos). Va dentro de «Vídeos» (las películas viajan por el mismo
-  puente, que con «Vídeos» apagado no acepta ningún vídeo): sin elegirlo nunca va con él, y «Conectar kywai cloud con
-  este PC» lo enciende y apaga con lo demás. Sustituye en modo nube al «Acceso completo», que allí no existe.
-- **El equipo solo anuncia películas si puede de verdad** (`withFilmDirector`): biblioteca, permiso y director. Si no,
-  manda `films: false` con el motivo (`filmsMissing`: `library`, `permit` o `agent`), la nube no se la manda y
-  `/video` dice antes de empezar qué le falta a tu equipo (`FILM_MISSING_TEXT` en `src/shared/videoPreflight.ts`).
-- **Sin relevo inútil**: si el equipo dice que no puede o no está conectado, la tarea falla una vez con el motivo
-  (`noRelay` en el resultado); solo un corte a mitad del envío se vuelve a intentar con otro agente.
-- **La corrección vuelve al mismo equipo** (1.47.1, 26 nov 2026). Con varios equipos conectados, `deviceBridge.video()`
-  elige cada vez «el que antes terminaría», y una corrección podía caer en otro equipo distinto del de la primera ronda:
-  allí la carpeta estaba vacía y el agente contestaba «BLOQUEADA: no hay película ni proyecto previo», que salía como
-  «MacBook-Pro no pudo hacer la película: la carpeta de la película está vacía» (el dueño, 26 nov, un `/video tipo:sketch
-  personaje:robots-kywai estilo:blueprint … equipo:si`; no era un vídeo nuevo, era la corrección automática de ese
-  mismo vídeo tras ver cabezas cortadas en los planos generales). Ahora la respuesta del puente trae qué equipo recogió
-  el trabajo (cabeceras `x-kywai-device-id` y `x-kywai-device-name`), la tarea lo apunta (`meta.filmDevice`) y la
-  corrección se pide a ese equipo (`pin` en `video()`); el nombre de los avisos es el del equipo que de verdad la
-  recibió. Si ese equipo ya no está o su carpeta no tiene nada (equipo distinto, carpeta borrada a los 3 días), el
-  equipo no se bloquea: `fromScratchNote` convierte la corrección en «hazla entera de cero cuidando esto».
-- **El aviso del selector dice la verdad** (`onDeviceNote` en `src/shared/videoPreflight.ts`, 25 nov 2026). Con «en tu
-  equipo» elegido y el equipo conectado pero sin poder hacerlo, antes decía «Tu equipo no está conectado» (el selector
-  solo recibía el nombre del equipo si podía hacerlo) y el dueño buscó el fallo en la conexión. Ahora `checkVideoChoice`
-  devuelve también `connected` (el equipo conectado aunque no pueda) y `filmsMissing`, y dice «MacBook-Pro está
-  conectado, pero no puede hacer este vídeo tal cual:» con lo que le falta.
-- **Si falta el agente**, el aviso dice qué instalar (Claude Code o Codex) en ese equipo. El botón que lo instalaba desde
-  el selector era de la app 1.x y se retiró con ella.
-
-**Antes de empezar: ¿se puede hacer aquí?** (21 nov 2026, `src/shared/videoPreflight.ts`). Un sketch con los robots se
-quedó casi 4 horas «trabajando» en la nube: el estilo de película se quitaba sin avisar, los robots pasaban al plató 3D y
-ese 3D, sin gráfica y con 2 GB, no terminaba nunca. Ahora el selector de `/video` mira lo elegido contra lo que tiene el
-equipo y lo dice **antes de enviar**, debajo de la barra del vídeo:
-- **No se puede aquí** (en la nube: los estilos de película, que llevan «Se hace en tu ordenador» en su tarjeta y, en la diapositiva de estilos, una nota con el botón «Hacerlo en mi ordenador», y los robots
-  de kywai en el plató 3D): explica qué y ofrece **«Hacerlo en versión ligera»**, que cambia solo eso por lo más
-  parecido que sí sale (sin película: estilo de kywai; robots: dibujados en cada plano si hay con qué dibujar, o un vídeo
-  rápido sin ellos). Elegirla añade la marca `ligero:si`.
-- **Falta instalar algo** (el estudio de vídeo en el equipo): «Instalar ahora». Si no se pulsa, se instala solo con el
-  primer vídeo, como siempre.
-- Desde la 1.30.61 el estilo de película **sí se usa en charla y sketch** (antes se ignoraba y salía siempre el plató 3D;
-  el dueño: «cada vídeo tiene que salir con el estilo que el usuario seleccionó»): ya no hay nota de «no se usa».
-El motor lo vuelve a mirar al recibir la orden (vale igual escrita a mano, desde la web, Órbita o una rutina): si algo
-no se puede y no lleva `ligero:si`, **no empieza** y dice qué pasa y cómo seguir. En la nube el plató 3D no se usa nunca.
-Los avisos ocupan su propio sitio entre la barra del vídeo y el cuadro de escribir, uno debajo de otro (1.13.1, 23 nov):
-antes salían flotando encima del texto de la orden, de enviar y de «Hablar con kywai» porque su clase CSS se llamaba
-igual que la marca redonda de las tarjetas (`.check`, posición absoluta). Ahora es `.preflight` en
-`VideoPicker.module.css`; no reutilizar `.check` para otra cosa en ese archivo.
-
-**Cine IA: cortos con calidad de película** (`tipo:cine`, 1.49.0, 26 nov 2026). Pedido por el dueño después de ver dos
-referencias: un corto vertical de 29 s al estilo Pixar con personajes iguales en todos los planos y diálogo con labios, y
-el anuncio de la habilidad `claude-animated-shorts` (personajes 2D en un mundo 3D con three.js). El primero es de IA de
-imagen a vídeo; kywai lo hace así (`src/shared/videoCine.ts`, `src/main/videoCine.ts`, `src/main/videoCineEngines.ts`):
-1. **Un agente escribe solo el plan de planos** (JSON: título, de 1 a 3 personajes con su aspecto en inglés, y de 2 a 12
-   planos de 3 a 10 s, máximo 75 s en total, cada uno con imagen, movimiento, diálogo, sonido y quién sale).
-   `parseCinePlan` lo valida y, si falla, el mismo agente lo repite una vez (como el guion de un reel).
-2. **kywai dibuja a cada personaje** (hoja de personaje con Gemini) **y la imagen de arranque de cada plano**, con las
-   imágenes de los personajes del plano como referencia para que salgan iguales. Si el usuario eligió un personaje con
-   imágenes, se usan esas.
-3. **Guion gráfico antes de gastar** (`approveCineStep`): una hoja con todas las imágenes sale en el chat y en «Te necesita»
-   con el coste (≈0,10 USD por segundo de vídeo; unos 3 USD por 30 s, 5-6 con repeticiones) y espera «Seguir» o «Parar»
-   (las mismas acciones `film-go`/`film-stop` que la película de producto). Con «Parar» no se gasta nada en vídeo.
-4. **Cada plano se anima con sonido** con **Gemini Omni 1.1 Flash** por la API de Interacciones (`omniClip`), con la misma
-   clave de Gemini que ya usa kywai para imágenes pero **con la facturación activada** (en el plan gratis da error y se
-   explica). Se repite una vez; si no sale, **el corto se para y se dice por qué** (desde 1.199.0; antes ese plano quedaba
-   como imagen con un acercamiento lento y sin voz, y Yil recibió un «vídeo» que desde el segundo 13 era un pase de fotos).
-   Antes de dibujar y otra vez tras «Seguir», `budgetProblem` (`cineBudgetProblem`) comprueba con `/api/video/estado` que
-   llegan los créditos, los segundos del día y, en las cuentas sin límite, los dólares que quedan del tope diario
-   (`usdLeft`, con `usdPerSecond` de cada nivel); si no llegan, para sin gastar en vídeo. La imagen de arranque se
-   recorta al 9:16 o 16:9 justo (`fitFrameArgs`): Qwen-Image da 1140×1472 y el vídeo salía con franjas negras.
-   Veo 3.1 en la API de Gemini se cerró el 22 oct 2026; los motores son intercambiables (`CINE_ENGINES`), y Kling o
-   Seedance por fal.ai son el siguiente paso.
-5. **Montaje con ffmpeg**: todos los planos al mismo formato (1080×1920 o 1920×1080, 30 fps, 48 kHz), unidos y con el
-   volumen de las redes (−14 LUFS). **Desde 1.201.0 entre plano y plano hay un fundido corto** de imagen y sonido
-   (`CINE_FADE_S`, 0,35 s, `crossfadeGraph` con `xfade` y `acrossfade`) en vez del corte seco; Yil (3 dic 2026): «los planos
-   son cortes abruptos directos». El corto dura la suma de los planos menos un fundido por cada unión.
-   **Planos con diálogo** (1.201.0): Yil (3 dic 2026) vio frases cortadas a media palabra porque el plano duraba 5 s y la
-   frase no cabía. Ahora un plano con voz dura al menos lo que tarda la frase (`cineSpeechSeconds`: unas 2 palabras por
-   segundo más 2,5 s de margen, entre 3 y 10 s), tanto al leer el plan (`parseCinePlan`, también al recortar a 75 s) como al
-   cambiar el texto en el guion gráfico (`setSpeech`), y el encargo pide frases de 12 palabras como mucho. La carpeta de trabajo (`.ai-cowork/videos/…-cine`) conserva personajes, imágenes
-   y planos, así que repetir no vuelve a gastar en lo ya hecho.
-- Solo **Reel** (con una duración larga sale como vídeo rápido, con aviso). Vertical por defecto. No usa el estudio de
-  HyperFrames: `videoPreflight` no pone pegas y el motor, al enviar, solo exige la clave de Gemini. Tiempo estimado: de 8 a
-  20 minutos (`estimateVideoTime`).
-- **Lo que NO está comprobado** (se escribió sin una clave de Gemini de pago): cómo se pide la duración del plano (va en el
-  texto y el plano se recorta con ffmpeg), la forma exacta de la parte de texto de la petición y si el diálogo con labios
-  sale bien en planos nuevos. La lectura de la respuesta es tolerante y la entrega lo avisa. Antes de prometer calidad,
-  hacer un primer plano real y mirar la respuesta.
-- Fase 2 (no hecha): «Corto animado» en three.js (personajes 2D en mundo 3D, sin generador de IA) con las habilidades
-  Motion Skills y Three.js Skills (MIT) como fuentes opcionales; un tipo de créditos `video` para cobrarlo en el portal.
-
-**Sin elegir nada, /video cuenta una historia (1.69.0).** Pedido por Yil (27 nov 2026): quien escribe solo `/video el tema`
-recibía un vídeo rápido de texto animado, no una historia con personajes, voz y sonido como los de ComfyUI. Ahora, **si no se
-elige tipo** (no hay marca `tipo:` en el texto), el encargo pasa a **Cine IA** (vertical salvo que el texto diga el formato) siempre
-que haya con qué pagarlo (`storyByDefaultCheck` en `src/main/orchestrator.ts`): tu clave de Gemini o, en kywai Cloud con el vídeo
-con IA puesto, créditos para un corto de unos 15 s con el nivel (`storyMinCredits`, unos 710 créditos en «Calidad»). Si no hay clave
-ni créditos suficientes, sale el vídeo rápido de siempre y, si la razón la puede arreglar el usuario (le faltan créditos), el chat lo dice.
-- **Manda lo elegido a mano**: cualquier `tipo:` (también `tipo:rapido`; por eso el selector escribe `tipo:rapido` si el usuario
-  pulsa «Rápido» a propósito, `VideoChoice.kindSet`), un estilo de película, Vídeo o Largo, la estructura de 3 pasos, un diálogo,
-  repasar el guion, «ligero» o «en tu equipo», la película de producto o un personaje de los robots de kywai.
-- **Nunca por su cuenta** (para no gastar créditos sin que alguien lo pida): «Crear vídeo de esto» (se cuenta lo que dice ese texto),
-  las rutinas, las tandas, las series y las publicaciones automáticas. La regla vive en `storyByDefaultOk` (`src/shared/videoCine.ts`).
-- **En el selector**: sin elegir tipo, «Cine IA» sale ya marcado si en este equipo se puede (`checkVideoChoice` devuelve
-  `storyByDefault`); el nivel que sale marcado es «Calidad» (`CINE_DEFAULT_LEVEL`). Elegir otro tipo, o «Rápido», lo cambia.
-- Antes de gastar en vídeo, el flujo es el de siempre: guion gráfico con el coste en créditos y «Seguir» o «Parar» (las imágenes del
-  guion, unos 170 créditos en un corto, ya están cobradas cuando se enseña). **Desde la 1.80.0 el guion gráfico se repasa y se
-  edita dentro de «kywai Video»**: la tarjeta del chat («Repasar y animar», `cineReview` del mensaje) abre una pantalla con
-  una imagen por plano, lo que dice cada uno (editable: se guarda al salir del cuadro y es lo que se anima), **«Repetir este
-  plano»** (dibuja otra imagen de ese plano; se cobra otra vez la imagen, 27 créditos, y si no sale queda la de antes), el
-  desglose del coste (imágenes ya cobradas, animar los planos, voces y sonido incluidos, total y lo que te quedaría) y
-  «Seguir y animar» o «Parar aquí». Los botones «Seguir»/«Parar» de «Te necesita» siguen valiendo. Al terminar, la misma
-  pantalla pasa a ser el **resultado**: el vídeo, la tira de planos, «Descargar el vídeo», «Otra versión» (misma idea y
-  estilo) y «Repetir un plano» (pide al chat rehacer ese plano). Código: `StoryboardPanel.tsx`, `editCineReview` y
-  `decideCineReview` en el orquestador, `CineEditor` en `src/main/videoCine.ts`.
-- Hermes lo sabe (`coordinatorGuide.ts`): para un vídeo explicativo o barato pone `tipo:rapido` en la orden.
-
-**Cine IA: estilo visual y música de fondo (1.69.0).** Pedido por Yil (27 nov 2026): los cortos de ComfyUI tienen un aspecto
-elegido y música; los de kywai salían todos con el mismo dibujo 3D y sin música bajo las voces.
-- **Estilo**: el selector de Cine IA lleva una diapositiva «Estilo» con «Que elija kywai» y quince aspectos (`CINE_LOOK_IDS` en
-  `src/shared/videoCine.ts`, sus textos en `src/shared/imageLooks.ts`): 3D de estudio (`cine-3d`, el de siempre, el «tipo Pixar»;
-  «pixar» sigue valiendo como palabra al escribir), anime, cartoon 2D, 2.5D de capas, realismo de cine, realista de móvil
-  (podcast o UGC), acuarela de cuento, plastilina, ganchillo, chibi 3D, cómic, pixel art, papel recortado, low-poly 3D y neón
-  cyberpunk. **Cada tarjeta lleva una imagen de muestra real** (1.72.0, pedida por Yil: «somos un software que cobra a clientes»):
-  la misma escena inventada (una niña de pelo rizado rojo con impermeable amarillo y un zorrito en una colina al atardecer) en cada
-  estilo, hecha una vez con Nano Banana Pro (Meshy, 9 créditos por imagen, ~180 en total con las dos imágenes de tipo) y guardada
-  como `src/renderer/src/assets/aspecto/look-<id>.webp` (640×360, ~35 KB); `LOOK_THUMBS` en `VideoPicker.tsx` las carga solas por el
-  nombre. Un aspecto sin imagen sigue con su degradado. Con «Probar con mi escena» (solo con ComfyUI, Draw Things o clave de
-  Gemini en este equipo, no en kywai Cloud) cada tarjeta pasa a ser tu propia escena. Las tarjetas «Cine IA» y «Escenario 3D» del
-  paso de tipo llevan también una imagen (`tipo-cine.webp`, `tipo-escenario.webp`, en `VideoKindArt.tsx`); las demás siguen con
-  su dibujo. Para cambiar una muestra: vuelve a generarla con el mismo texto del aspecto y deja el .webp con el mismo nombre. Se escribe como
-  `aspecto:<id>` (o «estilo plastilina de…») y manda sobre lo que escriba el agente: `completeCine` pone `plan.look` con lo elegido.
-  Sin elegir, el agente pone `"estilo"` en su plan (el que mejor cuente la historia) y, si falta o no vale, `cine-3d`. El mismo
-  aspecto va en la hoja de cada personaje, en la imagen de cada plano y en el texto que se le da al modelo de vídeo
-  (`cineLookOf`, `cineKeyframePrompt`, `cineShotPrompt`).
-- **Música**: desde 1.199.0 Cine IA **no pone música de fondo**: suena lo que hace el modelo de vídeo (voces, efectos y
-  ambiente). Yil (3 dic 2026): «la música de fondo es horrible, es la misma genérica que usa todo el mundo». Antes se pedía
-  una pista a `deps.music` (Lyria o los acordes sintetizados de `synthMusic`). `deps.music` y `joinWithMusicArgs` siguen
-  para cuando haya música elegida por el usuario de sus fuentes (YouTube oficial, SomaFM, ytm-rs): la mezclan al 55 % y la
-  bajan sola mientras alguien habla (`sidechaincompress`).
-- **Realista** (1.199.0): con los aspectos `realismo-cine` y `realista-ugc` (`isRealCineLook`) el encargo, la imagen de cada
-  plano y el texto del modelo de vídeo dicen «acción real, personas reales, nada de animación ni 3D»; antes decían «película
-  de animación» y un vídeo pedido realista salía con aspecto de Pixar.
-- **Personaje** (1.71.0): en el selector de Cine IA vuelve la diapositiva de Personajes (antes se saltaba y Yil no podía elegir; 28 nov 2026): «Ninguno» (kywai inventa los personajes) o un personaje guardado, que va al encargo con su aspecto y sus imágenes (`cinePrompt`). Elegirlo marca el tipo como puesto a mano, así no se vuelve a «Rápido» solo.
-- Sigue pendiente (Yil lo sabe): que «Sorpréndeme» pueda elegir Cine IA; el nivel propio con LTX-2.3 en RunPod y «Repetir este plano».
-
-**Cine IA con créditos kywai** (`nivel:`, desde la 1.67.0). En la nube, quien no tiene clave de Gemini también puede hacer
-cortos, pagando con créditos (1 crédito = 1 centavo de USD). Cuatro formas de hacerlo, en el selector de /video → Cine IA
-(marca `nivel:api|heygen|heygen-rapido|heygen-alta|rapido|medio|calidad|premium`, solo con `tipo:cine`):
-- **Mi API** (`api`, la de siempre): tu clave de Gemini, a cargo de tu cuenta de Google. No gasta créditos.
-- **HeyGen / Rápido / Medio / Calidad / Premium**: los clips se animan en la nube de kywai y se cobran por segundo de vídeo: HeyGen Estándar 3
-  créditos por segundo (HeyGen Video 768p, el de por defecto desde la 1.225.0), HeyGen Rápido 2 (480p), HeyGen Alta 6 (1080p), Rápido 3
-  créditos por segundo (Pruna P-Video 720p), Medio 15 (Wan 2.6 720p), Calidad 23 (Veo 3.1 Fast 1080p), Premium 135
-  (Seedance 2.5 1080p). Tabla en `CINE_CREDIT_LEVELS` (`src/shared/videoCine.ts`): cada nivel solo admite ciertas duraciones
-  por plano (Rápido de 1 a 10 s, Medio 5, 10 o 15, Calidad 4, 6 u 8, Premium de 4 a 30) y se cobra la más cercana por
-  arriba (`cineBilledSeconds`). El portal de kywai Cloud (repositorio aparte) lleva la animación y el cobro; los precios de
-  la tabla y los del portal deben cambiar a la vez.
-- **El flujo no cambia**: el agente escribe el plan, kywai dibuja personajes y planos (con referencias: 27 créditos el plano
-  con Nano Banana Pro, 5 la hoja de un personaje con Qwen-Image; desde la 1.68.0; el selector de nivel enseña ese precio y calcula el corto de 30 s con `roughCineCredits`, desde la 1.68.1), enseña el guion gráfico y **espera «Seguir» o «Parar»**. Con créditos,
-  el aviso dice cuántos cuesta animarlo (y hasta cuántos con repeticiones, ×1,5 sobre los clips), cuántos ya se cobraron en
-  imágenes y cuántos le quedan; si no llegan, lo avisa antes de pulsar «Seguir».
-- **Imágenes con el formato real (1.68.2)**: los motores de imagen dan PNG, JPEG o WebP según el caso, pero se guardan con
-  nombre `.png`. Antes de montar el guion gráfico, `runCine` mira los primeros bytes de cada imagen de plano y de personaje
-  (`realImageFormat`) y, si no es PNG, la pasa a PNG de verdad con ffmpeg (`toPngArgs`). Sin esto, ffmpeg lee
-  `plano-%02d.png` con el descodificador de PNG y falla con «No se pudo montar la hoja del guion gráfico: Error marking
-  filters as finished». También arregla las imágenes que ya estaban en la carpeta de trabajo de un intento anterior.
-- **Sin elegir nivel**: si hay clave de Gemini, `api`; si no (y es kywai Cloud), `calidad` (Veo 3.1 Fast, 1080p con sonido; era `rapido` hasta la 1.68.x: Yil, 27 nov 2026, «lo que se paga con créditos, la mejor calidad»; `CINE_DEFAULT_LEVEL`). Fuera de la nube solo existe `api`
-  (`cineLevelFor` en `orchestrator.ts`).
-- Órbita (Android) todavía no conoce la marca `nivel:`.
-
-Ajustes → Multimedia → «Generar vídeos con…»: en kywai Cloud sale una nota que manda al Estudio de vídeo → Cine IA para
-los clips que se pagan con créditos; fuera de la nube no sale nada (los créditos solo existen en la nube).
-
-**Nunca colgado.** El render se para solo si pasa **10 minutos sin avanzar** o **40 minutos** en total, y entonces se
-cierra **con todo lo que abrió** (el navegador oculto y ffmpeg, que antes se quedaban vivos y dejaban a kywai esperando
-para siempre); «Detener» también lo cierra todo. Si lo que se trabó era el plató 3D, se intenta **una vez** sin plató
-(«El plató 3D no salió: lo intento en versión ligera»); si tampoco sale, la tarea pasa a **Falló** con el motivo en
-palabras normales. Mientras monta, la tarjeta enseña el porcentaje («Animando y montando el vídeo (45 %)»), y el guion
-que escribe el agente sale como «Guion listo: título» en vez del JSON en bruto.
-
-**Qué pasa por dentro.** Un agente (el mejor para redactar que esté libre; mejor uno en la nube que un modelo local)
-escribe solo el **guion** en JSON, pensado para enganchar a quien tiene poca paciencia: título, de 5 a 9 escenas cortas
-(la primera, un gancho de menos de 3 segundos) con su etiqueta, una frase de voz por escena con sus palabras clave
-marcadas entre *asteriscos*, una descripción de la imagen de cada escena, un tema de color y la frase final. Si el guion no vale (por ejemplo, el agente lo
-escribe como un guion de cine en vez de en JSON), primero el mismo agente lo repite una vez sabiendo qué falló; si vuelve a
-fallar, pasa a otro agente, aunque la tarea ya viniera de un relevo. Para el relevo de un guion se prefieren los agentes
-que no dicen evitar el vídeo: Aider y los demás agentes de código del catálogo solo si no queda nadie más. kywai encuentra
-el JSON aunque venga con texto alrededor, entre varios bloques, dentro de una edición de Aider o con comas de más. El nombre de la
-tarea (y de sus avisos) sale limpio aunque el tema venga en Markdown: «Vídeo: The Wrong Address», sin «#» ni «**». Lo demás lo
-hace kywai siempre igual (`src/main/videoStudio.ts`):
-
-1. **Voz** de cada escena con Voicebox o Gemini si los hay (ver «Voz» más abajo) y si no con **Kokoro** (natural, gratis, en el propio equipo; español, inglés, francés, portugués,
-   italiano, japonés, chino e hindi). Sin Kokoro, la voz del sistema (`say` en macOS, la de Windows, espeak-ng en Linux).
-2. **Imágenes.** Si **Draw Things** está abierto en el Mac con su API Server, va primero (ver «Imágenes con Draw
-   Things»); tras dos fallos seguidos, sigue con lo de abajo. Si no, por defecto, con **ComfyUI** (comfy.org) si está encendido en el equipo donde corren los agentes:
-   gratis, sin clave y sin salir del equipo. kywai lo busca en `http://127.0.0.1:8188` y, si no, en
-   `http://127.0.0.1:8000` (el de la app de escritorio; otra dirección con la variable `KYWAI_COMFYUI_URL`), usa el primer modelo SDXL que tenga (o SD 1.5; otro con `KYWAI_COMFYUI_CHECKPOINT`;
-   FLUX y SD3 necesitan otro flujo y se saltan; **Qwen-Image** (Apache-2.0) sí tiene el suyo: si ComfyUI tiene su modelo
-   —safetensors o el GGUF oficial con el nodo ComfyUI-GGUF—, su codificador `qwen_2.5_vl_7b` y su VAE, dibuja con él
-   cuando no hay checkpoint o con `KYWAI_COMFYUI_CHECKPOINT=qwen`, a 1664×928; es más lento y escribe mejor.
-   **FLUX.2 [klein] 4B** (Apache-2.0, `pickFlux`/`fluxWorkflow`) también: si ComfyUI tiene el destilado
-   (`flux-2-klein-4b.safetensors` o `flux-2-klein-4b-fp8.safetensors`, unos 4 GB, en `models/diffusion_models`), su
-   codificador `qwen_3_4b.safetensors` (`models/text_encoders`) y `flux2-vae.safetensors` (`models/vae`), dibuja con él
-   antes que con SDXL (salvo que `KYWAI_COMFYUI_CHECKPOINT` pida otro modelo): 4 pasos, cabe en ~13 GB de gráfica y
-   da mejor calidad; a 1344×768. El «base» y el 9B no se usan (más lentos; el 9B es no comercial). kywai no lo
-   descarga solo por su tamaño) y le pide las imágenes de una en una en el formato del vídeo, con una
-   semilla fija por texto (el mismo guion da las mismas imágenes). Si ComfyUI no está, no tiene modelo o una imagen
-   falla, la pide **Gemini** (`gemini-2.5-flash-image`) si hay clave de API (la del asistente, en `~/.gemini/.env`),
-   tres a la vez; tras dos fallos seguidos de ComfyUI, el resto va directo a Gemini. Si la clave de Gemini no puede
-   dibujar (plan gratis, clave mala o API apagada; `geminiImagesBlockedBy`), durante una hora no se le piden más
-   imágenes. **Sin ComfyUI ni Gemini que dibuje, va el motor gratis de internet** (Pollinations,
-   `src/main/freeImages.ts`): sin clave ni cuenta, pero **una imagen cada 45 s** (el límite del plan gratis por
-   conexión; kywai las pide de una en una para toda la app y, si el servidor pide esperar, espera lo que dice) y
-   lleva una marca pequeña en una esquina. Desde nov 2026 su plan gratis da un modelo pequeño (Sana, ~0,6 MP),
-   así que es un borrador. El texto de la imagen sale del equipo. Para apagarlo:
-   `KYWAI_NO_FREE_IMAGES=1` (entonces, sin ComfyUI ni Gemini, cada escena lleva un fondo de diseño animado). Los
-   robots dibujados de «Charla y tutorial» no usan el motor gratis (no sabe mantenerlos iguales): sin ComfyUI ni
-   Gemini siguen en el plató 3D.
-   **Botón «Instalar ComfyUI»** (Ajustes → Multimedia → Estudio de vídeo, sale mientras las imágenes no van por
-   ComfyUI; «Encender ComfyUI» si ya está instalado): `installComfyUI` en `videoStudio.ts` lo instala en
-   `~/ComfyUI` (con git, o el `.tar.gz` de GitHub si no hay git), con su Python 3.12 aparte en `~/ComfyUI/venv`
-   (uv), PyTorch (en Mac, con la gráfica de Apple; en Windows con NVIDIA, la versión CUDA; sin NVIDIA en Windows o
-   Linux deja la marca `kywai-cpu` y ComfyUI arranca con `--cpu`, lento pero funciona) y el modelo **DreamShaper 8**
-   (SD 1.5, 2 GB, CreativeML OpenRAIL-M; la descarga sigue donde se cortó si se pulsa otra vez), y lo enciende. Si ya
-   hay un ComfyUI en carpeta, solo le pone el modelo si no tiene ninguno; la app de escritorio de ComfyUI no se toca.
-   Son varios GB: tarda. Una sola instalación a la vez (`ensureComfyUI`), también desde la web o el cliente.
-   **No hace falta dejarlo abierto**: si está instalado
-   y apagado, kywai **lo enciende solo al pedir un vídeo** (`ensureComfy`/`startComfy`: abre la app de escritorio en
-   macOS o Windows, o arranca `python main.py --port 8188` en su carpeta, con el Python de su `venv`/`.venv` o el
-   portable de Windows; la busca en `KYWAI_COMFYUI_DIR` o en ComfyUI dentro de la carpeta personal, Documentos,
-   Escritorio o Descargas) mientras el agente escribe el guion, y espera hasta 3 minutos a que responda antes de
-   pedir las imágenes (el paso sale como «Encendiendo ComfyUI para las imágenes»). También al «Probar con mi
-   escena». Se queda encendido después. Para que no lo encienda: `KYWAI_NO_COMFY_AUTOSTART=1`. ComfyUI es GPL-3.0: kywai solo le
-   habla por HTTP (`src/main/comfyui.ts`).
-3. **Música** propia generada para cada vídeo (acordes con pulso; sin derechos de nadie) que **baja sola cuando habla
-   la voz**, y **efectos de sonido** de verdad: «whoosh» en cada transición, golpes en la portada y el cierre, un
-   «pop» al entrar cada etiqueta, una subida antes de la primera escena y un «boing» en las bromas, turnando varios
-   sonidos de cada tipo para que no suene siempre igual (ver «Efectos de sonido» más abajo). Todo normalizado a -16 LUFS.
-4. **Animación y montaje** con **HyperFrames** (Apache 2.0) y GSAP, con ritmo pero **sin agobiar** (desde el 10 de
-   noviembre de 2026 es más tranquilo: antes resultaba demasiado intenso): el título entra palabra a palabra, sin
-   sacudidas; la voz sale **a pantalla grande en golpes de hasta 4 palabras** que entran con movimientos cortos y
-   suaves (aparecer, subir, girar un poco, deslizarse), con la palabra que suena resaltada y las clave en otro color
-   (que crecen un poco); un acercamiento suave al empezar cada escena; fondo siempre en movimiento lento (la imagen con
-   un zoom lento, o manchas de color, anillo que gira despacio, número de escena gigante y franjas); etiqueta de
-   escena; tres transiciones que se turnan (zoom con un destello suave, franjas y círculo); barra de progreso y
-   cierre. La voz de Gemini se pide animada pero a ritmo natural.
-5. **Comprobación** con ffprobe (imagen, sonido y duración) antes de entregarlo.
-
-**Estilo cartoon (tutoriales con personaje).** Si la petición dice cartoon, dibujos, personaje, presentador o
-tutorial, sale un **tutorial visual**: lo que se ve manda. Cada paso ocupa **toda la pantalla** con 1 a 3 planos
-ilustrados por ComfyUI o Gemini (general, primer plano de la acción y detalle; siempre en el mismo estilo de dibujo plano con
-contorno y con lo importante en el centro), que entran con un golpe de zoom, se acercan despacio y el último lleva un
-**círculo de «mira aquí»** que late. Arriba, la insignia «PASO n» y la instrucción; abajo, subtítulos con la palabra
-que suena resaltada. En una esquina, **el peluche de kywai** (desde la 1.30.15, `plushHost`: el mismo peluche de la app,
-de pie y sin tarjeta, que rebota con la voz, respira y saluda; antes era un chico chibi dibujado, que solo queda si
-faltan las imágenes de los peluches; `src/main/videoCartoon.ts`) que mueve la boca con la voz, parpadea, respira, brinca en
-cada cambio y hace el gesto de la escena (explica, señala al centro, se sorprende, se ríe, se encoge de hombros, pulgar
-arriba, piensa, saluda); en las bromas, «¡JA, JA!» y un «boing». El agente escribe de 6 a 10 escenas: gancho, los
-pasos en orden con sus avisos de seguridad, 2 o 3 bromas cortas y un resumen. Sin ComfyUI ni clave de Gemini no hay ilustraciones:
-cada paso muestra su instrucción en grande.
-
-**Voz.** En los vídeos **en español**, la voz por defecto es **Álvaro** (Microsoft Edge, es-ES-AlvaroNeural, con
-edge-tts: gratis, necesita internet), y **en inglés**, **Bella** (Kokoro, af_bella); si no sale, el orden de siempre. En otros idiomas, el orden es Voicebox, Gemini, Kokoro:
-- **Voicebox** (voicebox.sh, MIT) va primero si su app está abierta en el equipo donde corren los agentes y tiene
-  un perfil de voz en el idioma del vídeo: gratis, sin salir del equipo y con **tu propia voz** si la clonas en
-  Voicebox (las clonadas van antes que las predefinidas; una concreta con `KYWAI_VOICEBOX_VOICE`, nombre o id). kywai
-  la pide por su API compatible con OpenAI (`POST /v1/audio/speech` en `http://127.0.0.1:17493`, otra dirección con
-  `KYWAI_VOICEBOX_URL`), una escena detrás de otra, con el tono como instrucción (lo usan los motores que lo
-  entienden, como Qwen). kywai no instala Voicebox: se descarga de voicebox.sh.
-- Si no, con clave de Gemini, la de **Gemini** (se le pide el tono: cercano y con energía en los tutoriales, de broma
-  en los chistes, animado pero sin prisa en los de texto animado).
-- Si una escena no sale, todo el vídeo se rehace con la siguiente (al final Kokoro) para no mezclar voces.
-- Si se eligió una voz en el paso 4 del selector (`voz:…`), se usa esa y se salta el orden: con una de Gemini, Gemini
-  con esa voz (si falla, Kokoro); con una de Kokoro, Kokoro con esa voz; con una de Voicebox, ese perfil; con «Voz del
-  sistema», la del sistema operativo.
-
-**Voces de VoiceStudio.** VoiceStudio (github.com/debpalash/VoiceStudio, AGPL-3.0) es una app gratis aparte que hace
-voces en más de 600 idiomas y clona la tuya. kywai **no la trae ni copia su código**: si está abierta en el equipo
-donde corren los agentes, le habla por su API local (`http://127.0.0.1:3900`, otra dirección con
-`KYWAI_VOICESTUDIO_URL`). Entonces, en el paso 4 del selector de «/video» sale el grupo **VoiceStudio** con las voces
-que creaste o clonaste en ella y su voz por defecto, cada una con ▶ para oír una muestra (marca
-`voz:voicestudio-<id>`). Con una elegida, kywai pide cada frase por `POST /v1/audio/speech` en WAV, con el idioma del
-vídeo y el tono de esa frase como instrucción (alegre, triste, en susurro…), una detrás de otra porque usa la gráfica.
-Si VoiceStudio se cierra o una frase no sale, todo el vídeo va con la voz por defecto del idioma (para no mezclar
-voces). Si no está abierta, el selector lo dice: «Abre VoiceStudio…».
-
-**Voz con emoción (Chatterbox).** Para que la voz no suene igual de principio a fin, **cada frase del guion lleva su
-emoción** entre corchetes: `[neutral]`, `[alegre]`, `[emocionado]`, `[sorprendido]`, `[triste]`, `[susurro]`,
-`[firme]`, `[calma]` o `[gracioso]` («[triste] Tres horas después… [emocionado] ¡Y en diez minutos!»). El agente del
-guion las pone (regla `EMOTION_RULE` de `src/main/videoScript.ts`); kywai las quita de los subtítulos y guarda la
-narración frase a frase (`scene.lines`, lo lee `narrationLines` de `src/shared/voiceEmotion.ts`, que también entiende
-las emociones en inglés y otras palabras como «feliz» o «excited»).
-- **Que no balbucee (1.30.1).** Con frases muy cortas («You get more work.») Chatterbox a veces no para y sigue
-  varios segundos con sílabas sin sentido; como la escena dura lo que dura la voz, el titular se quedaba quieto 8 a 11 s
-  (reel «What is kywai?» del 24 nov). Ahora kywai mide cada frase al salir (`chatterboxRunaway` en
-  `src/main/chatterbox.ts`: más de 0,7 s por palabra + 1,6 s de margen, o 3,2 s como poco): las que se pasan se repiten
-  una vez y, si vuelven a pasarse, el vídeo entero va con la voz normal (Kokoro, Edge…), sin mezclar dos voces.
-- **El oído (1.30.4).** La duración no lo pilla todo: Chatterbox también repite palabras («We split the work. We split
-  the work.») o se come el principio. Ahora Whisper (`faster-whisper`, modelo «base», en el procesador; se instala solo
-  en el entorno de Chatterbox, `ensureChatterboxEar`) escucha cada frase en `voz.py` y la compara con el texto
-  (palabras sin acentos, `difflib`): por debajo de 0,8 la dice otra vez, hasta 3 veces, y se queda con la que más se
-  parece; si ni así llega a 0,6 avisa («dudosa») y kywai la trata como una frase que se alargó (se repite una vez y, si
-  no, voz normal). Probado con el guion del reel malo: el balbuceo y las repeticiones desaparecen.
-- Quien la interpreta es **Chatterbox Multilingual** (Resemble AI, licencia MIT, `src/main/chatterbox.ts`): en el propio
-  equipo, gratis, 23 idiomas. No cambia la velocidad ni el tono del audio (eso suena robótico: el dueño lo probó con Edge y
-  lo descartó); el modelo actúa la frase con más o menos emoción (`exaggeration` y `cfg_weight`, tabla
-  `CHATTERBOX_EMOTION`). **Copia el timbre de la voz elegida**: kywai hace una vez una muestra de 15 s con esa voz
-  (Álvaro, Jorge, Carmen, Bella…) en `<studio>/chatterbox/muestras/` y Chatterbox habla con ese timbre, así que la voz
-  sigue siendo la elegida pero actuando. Dice todas las frases del vídeo de un tirón (el modelo tarda en cargarse), en
-  la gráfica de Apple o NVIDIA si la hay; aquí, en un procesador de 4 núcleos sin gráfica, unos 2 minutos por cada 20
-  segundos de voz. Entre frase y frase deja la pausa de su emoción (más larga tras una triste) y los subtítulos siguen
-  a cada frase (`scene.lineTimes`, `sceneWords`).
-- Va en su propio entorno de Python 3.11 (`<studio>/chatterbox/.venv`, con uv y torch 2.6) y el modelo (unos 3,5 GB)
-  en `<studio>/chatterbox/modelos` (no en la caché general). Lo instala «Instalar lo que falta» o la instalación
-  automática del estudio al arrancar (cuenta para que el estudio esté completo); ocupa unos 5 GB. Se fija
-  `setuptools<81`: su marca de agua (resemble-perth) usa `pkg_resources`, que setuptools quitó en la 81.
-- Se usa con las voces de Edge, macOS y Kokoro (y sin voz elegida). Con una voz de **Gemini** o de **Voicebox**
-  elegida, se queda esa: a Gemini se le manda la escena entera con la emoción marcada delante de cada frase
-  («[sad] …»), y a Voicebox, una instrucción por frase. Si Chatterbox falla, el vídeo sale con el orden de siempre, sin
-  emoción (Edge y las demás solo hacen la pausa de cada emoción).
-- Pega conocida: «kywai» lo pronuncia «chiwai».
-- En las **películas con estilo** (las dirige un agente), el encargo pide lo mismo: emoción por frase, nunca retocar
-  velocidad ni tono, y si Chatterbox está instalado, cómo usarlo (`<studio>/chatterbox/voz.py` con un JSON de frases).
-
-**Voz Ming, la otra voz que narra (1.30.51, solo en el equipo).** En Ajustes → Multimedia → Estudio de vídeo, «Voz que
-narra» deja elegir entre **Chatterbox (con emoción)**, la de siempre, y **Ming (más natural)**: Ming-3.0-tts 0.5B de
-inclusionAI (MIT, `src/main/mingVoice.ts`), que suena más natural y copia mejor el timbre de la voz elegida (las mismas
-muestras que Chatterbox: Álvaro, Jorge, Carmen, Bella…), pero lee sin emociones. Habla español, inglés, chino, francés,
-alemán, japonés y coreano. Al elegirla se instala sola (entorno de Python 3.11 con uv, su código fijado y el modelo, unos
-3 GB) en `estudio-video/ming`, y prueba dónde funciona (gráfica NVIDIA, Apple o el procesador). La elección se guarda en
-`estudio-video/narrador.json`. Medida el 24 nov en un procesador de 4 núcleos sin gráfica: 3,5 GB de memoria y unos 20 s
-por frase. Pide la misma memoria que Chatterbox (16 GB) y no se instala en kywai Cloud. Si Ming no saca el vídeo entero,
-va Chatterbox y luego el orden de siempre; las frases que se alargan sin parar se repiten una vez.
-
-**Repasar el guion antes de grabar.** Al final del selector (con el estilo de kywai, no en las películas con estilo),
-la casilla «Repasar el guion antes de grabar» (marca `guion:repasar`). El agente escribe el guion como siempre pero
-kywai **no graba todavía**: el guion sale en el chat como una tarjeta con cada escena (su rótulo y lo que se dice, con
-las marcas de emoción como «[alegre]») y también en «Te necesita». Cambias lo que quieras y pulsas **Grabar**: kywai
-pone la voz, las imágenes y el montaje con tu texto. **Descartar** termina la tarea sin grabar nada. Si se cancela la
-tarea mientras espera, la tarjeta dice que ya no espera respuesta. Desde Órbita se puede grabar o descartar en
-«Te necesita» (sin cambiar el texto).
-
-**Estructura «Reel en 3 pasos».** Al final del selector, la casilla «Estructura: reel en 3 pasos» (marca
-`estructura:pasos`, o con palabras: «estructura en 3 pasos»). Vale con el estilo de kywai y con cualquier estilo de
-película; no sale con «Charla y tutorial», que ya tiene su propio orden. El guion sigue los tramos de un reel de 56 s
-que mandó el usuario (solo su ritmo, nada de su contenido), de 45 a 60 s y con la voz seguida:
-1. **Gancho** (0–2 s): una orden en negativo con lo que el espectador hace mal («Deja de…»).
-2. **Autoridad** (2–9 s): quién lo dice, con una fuente real comprobada (si no la hay, se salta).
-3. **«¿Te suena?»** (9–16 s): el error del espectador amontonándose cosa a cosa hasta un mal resultado con número.
-4. **Giro** (16–25 s): «no es culpa tuya», el porqué y la idea nueva, con la palabra clave definida con algo que se ve.
-5. **Tres pasos numerados** (25–48 s, ~7 s cada uno, «1 · …» con 1/3, 2/3, 3/3) con un ejemplo y un remate.
-6. **Si sale mal** (opcional): qué hacer cuando falla.
-7. **Cierre** (6–8 s): «Comenta PALABRA» y una frase que recoge el número del principio.
-
-Las reglas están en `STEPS_STRUCTURE` (`src/main/videoScript.ts`): van en el encargo del guion (una escena por tramo
-y por paso, como mucho 10) y en el de las películas con estilo (cada tramo es un beat de `beats.md`). Combina muy
-bien con el estilo **Robots de bloques**.
-
-**Cinta «1/2» en los vídeos de lista (v1.29.13).** Cuando el vídeo es una lista («2 archivos que…», «3 errores
-al…», los pasos de un tutorial), el guion trae `strip` (el titular corto de la lista) y cada escena de un punto su
-`part` (1, 2…). Con el estilo de kywai (el dinámico), arriba sale fija una cinta de papel con ese titular y el punto
-por el que va («/2» en el gancho, luego «1/2», «2/2»; el número entra con un salto y un «pop»), desde la primera
-escena hasta el cierre. Sin `strip` o con un solo punto, no hay cinta. Sale de un reel de pablotapias.ia (24 nov
-2026); la regla es `LIST_RULE`, y `listStrip`/`listParts` y el bloque `#strip` de `buildComposition` en
-`src/main/videoScript.ts` (con su prueba). Los estilos con presentador, «Charla y tutorial» y el explicativo no la
-llevan.
-
-**Diálogo (dos personajes, dos voces).** En el paso 4 del selector, «Diálogo» (marca `dialogo:si`), o con palabras («un
-diálogo entre…», «una conversación entre…», «charlando»): el vídeo lo cuentan **dos personajes que se contestan**, como
-en los reels que más enganchan, con réplicas cortas («¿Yo?», «¿En serio?»). Con los robots de kywai elegidos, hablan
-Hermes y Claude; con otro personaje, ese y uno que le dé la réplica; sin personaje, dos que invente el agente. El
-guion trae `"speakers": [{"name", "gender"}]` y cada frase dice quién habla: «[Claude, sorprendido] ¿Diez minutos?
-[Hermes, alegre] Ni uno más.».
-- **Eliges las dos voces** (1.13.0): con «Diálogo» marcado salen dos pestañas, «Voz del personaje 1» y «Voz del
-  personaje 2», con la voz que lleva cada uno. Al pulsar una voz va al personaje de la pestaña activa; tras elegir la del
-  primero pasa sola a la del segundo, y en la lista la voz del otro personaje lleva su número. La del segundo va en la
-  marca `voz2:<id>` (solo cuenta con `dialogo:si`); «Automática» en la segunda deja que kywai elija una que le pegue. En
-  el vídeo de siempre, en Chatterbox, en ElevenLabs (si las dos son de ElevenLabs) y en las películas con estilo (el
-  encargo lleva la regla de cada voz) cada personaje habla con la suya. Si las dos son de distinto género, cada una va
-  al personaje de su género; si no, la 1 para el primero. Una de Mac fuera de un Mac no vale y se elige otra.
-- **Cada uno con su voz** (`speakerVoices` en `src/shared/videoChoice.ts`): sin segunda voz elegida, la elegida es para
-  el primer personaje de su género, y el otro lleva otra voz del idioma, de su género si la hay (en español en el Mac:
-  Álvaro y Carmen; sin Mac, Álvaro y Jorge). Con Chatterbox, cada uno con la muestra de su voz; con Gemini, la voz de varios hablantes de Gemini
-  (`multiSpeakerVoiceConfig`); con Kokoro, una voz de Kokoro de su género.
-- En los subtítulos sale **el nombre de quien habla** en una etiqueta de su color (`speakerChip`), y cada personaje
-  tiene sus propios golpes de texto.
-- En las películas con estilo, el encargo pide el diálogo y que la cámara corte al que habla y a la reacción del otro.
-
-**Voces de pago para comparar de oído: ElevenLabs v3 y Gemini Pro.** Si las voces gratis no convencen, en el paso
-«Voz» del selector salen también, debajo de las de cada idioma, **las voces de ElevenLabs** (las de tu cuenta) y **las
-de Gemini**, cada grupo solo si hay su clave. Así se puede pedir el mismo guion con una y con otra y quedarse con la
-que suene mejor.
-- **ElevenLabs** (`src/main/elevenlabs.ts`, modelo `eleven_v3`, el que más actúa): la clave se pega en Ajustes →
-  Multimedia → Estudio de vídeo → «Voz de ElevenLabs (de pago)» (con «¿Cómo lo hago?»), se comprueba y se guarda cifrada en el llavero
-  (`keys().set('elevenlabs')`); el panel dice cuántos caracteres quedan este mes. El plan gratis trae 10.000 al mes y
-  un reel de un minuto gasta unos 1.000. La marca es `voz:eleven-<id de la voz>`. Cada escena va de una vez con la
-  etiqueta de emoción de v3 delante de cada frase (`[excited]`, `[sad]`, `[whispers]`…, tabla `ELEVEN_TAG`), y un
-  **diálogo** va por su API de diálogos (`/v1/text-to-dialogue`): el personaje del mismo género que la voz elegida
-  habla con ella y el otro con otra voz de la cuenta de su género (`elevenPartner`). Para tener más voces, se añaden a
-  la cuenta desde la biblioteca de ElevenLabs y salen solas (la lista se guarda 10 minutos). Si ElevenLabs falla (sin
-  clave, sin caracteres), el vídeo sale con la voz por defecto del idioma y el orden de siempre.
-- **Gemini** usa primero el modelo **Pro** de voz (`gemini-2.5-pro-preview-tts`, actúa mejor) y, si no está o se acaba
-  la cuota, Flash (`GEMINI_TTS_MODELS`).
-- Con estas dos, los subtítulos se reparten por la duración de la escena (no frase a frase como con Chatterbox).
-
-La voz, las imágenes y las animaciones de Manim se generan **a la vez**.
-
-**Elegir tipo, personaje, estilo y voz (selector de cuatro pasos).** Al escribir `/video` aparece encima del cuadro una
-barra con lo elegido («Mixto · Robots de kywai · Acuarela · Kore») y, al empezar la orden, se abre el panel con los
-cuatro pasos (`src/renderer/src/ui/left/VideoPicker.tsx`). Lo elegido se escribe en el texto como marcas detrás de `/video`
-(`tipo:mixto personaje:robots-kywai estilo:watercolor voz:gemini-kore`), así vale igual escribiéndolo a mano, en la web, en Órbita y
-en las rutinas; lo de por defecto no lleva marca (`src/shared/videoChoice.ts`). Las marcas de antes
-(`estilo:cartoon`, `estilo:dinamico`) siguen valiendo como tipo.
-
-1. **Tipo de vídeo.** *Rápido: texto animado* (frases grandes con ritmo al compás de la voz), *Dibujos con
-   presentador* (el tutorial con presentador de más abajo) o **Mixto**: el presentador y golpes de texto grande
-   alternados (más o menos una escena de cada tres es de texto, nunca dos seguidas; en ellas el presentador se aparta
-   y las palabras del rótulo entran en grande mientras sigue la voz). Con un estilo de película, el tipo le dice al
-   agente cómo contarla.
-   **Charla y tutorial** (`tipo:charla`, o escribir «charla y tutorial» / «estilo charla»): el reel de Instagram en
-   el que **dos personajes charlan** (siempre diálogo; con los robots de kywai, Hermes y Claude, si no se elige otro;
-   vertical salvo que se pida horizontal) en una **maqueta 3D de juguete** con luz de cine (`CHARLA_LOOK`, el aspecto
-   por defecto si el guion no trae otro) mientras **arriba sale la tarjeta del paso**: «PASO 2/4», el título y de 1 a 4
-   puntos que se marcan uno a uno mientras hablan. El gancho saca las **preguntas típicas del público en burbujas de
-   comentario** (`comments`, sin nombres de usuario) y el cierre pide **«Comenta PALABRA»** con una frase corta
-   (`cta`). Cada escena trae de 1 a 3 planos (general de los dos y primeros planos) y **el plano cambia cuando cambia
-   quién habla** (`shotCuts`). La composición es `src/main/videoCharla.ts`; el encargo del guion,
-   `charlaScriptPrompt` en `src/main/videoScript.ts`. Este tipo no usa la biblioteca de películas (si se elige un
-   estilo, se ignora) y el agente inventa su propia maqueta: nunca copia la de otro vídeo.
-   **Con los robots de kywai, los personajes se mueven de verdad** (`src/main/charlaStage.ts`; el personaje «kywai»
-   lleva el robot de Hermes, que es su nombre de cara al usuario). **Desde la 1.30.15 son los peluches de la app**
-   (`StageData.plush`, las imágenes assets/forma-*.png) **con volumen**: una cabeza de fieltro redondeada en three.js
-   con el dibujo proyectado de frente (visor, ojos y mofletes), los lados y la espalda del color del fieltro, las orejas
-   como almohadillas y el adorno de arriba recortado del dibujo. Giran de verdad para mirarse, proyectan sombra y hablan
-   rebotando y estirándose con cada sílaba (no tienen boca ni manos). Primero fueron carteles planos y el dueño dijo que se
-   veían como una imagen 2D. **Desde la 1.30.33, si están, son sus modelos 3D de verdad**: kywai, Claude, Codex y
-   Gemini hechos con Meshy (imagen a 3D) a partir de sus peluches, en `src/main/peluches3d/*.glb` (texturas webp de
-   1024, sin compresión de malla). `robotModels3d()` (videoCharacters.ts) los encuentra, el estudio los copia como
-   assets/peluche-<robot>.glb junto con el cargador de GLB de three.js (`copyGltfLoader`, que cambia `from 'three'`
-   por el three.module.js de assets) y van en `StageData.models`. El plató los carga con
-   `window.__hf.buildReady.peluches3d` (HyperFrames espera a que estén antes del primer fotograma), los pone del mismo
-   alto que el peluche de caja (`MODEL_H`), de fieltro mate con un poco de luz propia, y hablan rebotando igual. Si
-   falta el modelo de alguno, sale el peluche de caja. Gemini solo existe en 3D: sin su modelo sale el robot de Hermes.
-   Los robots de antes (Hermes, Claude y
-   Codex están hechos en three.js dentro de un plató de juguete (salita con alfombra, papel pintado de rayas,
-   estantería, planta, lámpara, sofá, cuadros, una ventana con cielo de atardecer y cortinas, una guirnalda de
-   bombillas y una **pantalla gigante** que muestra la imagen de cada escena o, si no hay imagen, una tele
-   apagada con ambiente, sin texto, para no pisar el titular ni los subtítulos). El plástico de los robots brilla con
-   reflejos de verdad (un pequeño estudio de luz como mapa de entorno) y las sombras son suaves. Los robots se animan con la voz: la boca (una luz en el visor) y
-   el cuerpo rebotan con cada sílaba, parpadean, miran a quien habla, asienten al acabar una frase y reaccionan con la
-   emoción de cada frase (saltan al sorprenderse, se ríen, se agachan tristes, se inclinan para el susurro); en el
-   cierre saltan los dos. La **cámara** monta el diálogo como una serie (`planShots`): cada escena se abre con un
-   plano de situación distinto (general, los dos más cerca, contrapicado, picado o de lado; en un paso, la pantalla) y
-   luego va **plano y contraplano**, cada robot siempre desde su mismo lado: primero por encima del hombro del otro y,
-   según avanza la charla, más cerca. Las réplicas de menos de 1,5 s no cortan (se oyen sobre el plano de antes), en
-   un turno largo se corta a la cara de quien escucha, solo la primera emoción fuerte de la escena (sorpresa, risa,
-   pánico…) se remarca con un golpe de zoom a la cara y el remate vuelve al plano de los dos para ver la reacción. En
-   la charla la cámara casi no se mueve (respira con un temblor suave o se acerca muy despacio): nada de barridos,
-   giros ni planos inclinados, que cansaban y se notaban repetidos. Todo depende solo del tiempo de la línea de GSAP, así que
-   HyperFrames graba cada fotograma igual (graba WebGL). En este modo las imágenes son solo lo de la pantalla (el
-   encargo pide «image» con lo que explica el paso, sin personajes) y no se usan los clips de FreeVideo. Necesita
-   three.js en el estudio (`THREE_VERSION`, se instala con HyperFrames y GSAP; un estudio sin él se completa solo la
-   próxima vez). Con otro personaje, el vídeo va con las imágenes a pantalla completa de antes.
-   **Con un aspecto elegido** (`aspecto:chibi-3d`…) y algo con qué dibujar (ComfyUI encendido o instalado, que se
-   enciende solo, o clave de Gemini) al pedir el vídeo, **los robots se dibujan en ese aspecto** en cada plano en vez de salir en el plató 3D: el
-   encargo pide planos de los dos (`shots`) y Gemini ve sus imágenes (`drawCast` en la tarea). Si al final no sale
-   ninguna imagen (por ejemplo, una clave de Gemini del plan gratis, que no dibuja), el vídeo vuelve al plató 3D. Sin
-   motor de imágenes, el aspecto solo cambiaría la pantalla gigante, que entonces lleva fondos de diseño.
-   **Sin aspecto elegido, siempre van en el plató 3D animado** con los peluches de Meshy, aunque haya ComfyUI en el
-   equipo (ComfyUI dibuja entonces solo la pantalla de detrás). Hasta la 1.30.60 se dibujaban con ComfyUI en «Cine 3D»
-   y el vídeo salía de imágenes quietas; el dueño preguntó «¿dónde están los robotitos animados?».
-   **Con un estilo de película elegido** (`estilo:urban-sketch`…), la charla o el sketch **se hacen en ese estilo**: van
-   por el agente que dirige las películas (`filmPrompt`, con las reglas del tipo, el diálogo y los robots dibujados en el
-   estilo), en vertical salvo que se pida horizontal. Hasta la 1.30.61 `parseVideoRequest` tiraba el estilo y todo
-   salía en el plató 3D, eligieras el que eligieras. Sin estilo, el plató 3D de siempre.
-   **Encuadre** (1.30.61): los planos se calculan con el tamaño real de los personajes (`CH`, `CW` en charlaStage.ts,
-   medidos con su caja al cargar): cada plano mete de los pies a la cabeza (con sitio para los saltos) en su franja y a
-   lo ancho (el plano de los dos cabe entero). En vertical, entre el 9 % y el 46 % de la pantalla desde abajo, por debajo
-   del titular y los subtítulos; en horizontal, entre el 27 % y el 86 %, por encima de los subtítulos. El «muy de cerca»
-   enseña la cabeza y el cuerpo enteros, más grandes. Antes los números eran fijos, pensados para los robots de antes
-   (más altos): con los peluches 3D de Meshy el primer plano les cortaba media cabeza y en horizontal los subtítulos les
-   tapaban la cara.
-   **Sketch de humor** (`tipo:sketch`, o escribir «un sketch de humor» / «tipo sketch»): la misma charla de dos
-   personajes (plató, diálogo, vertical, burbujas en el gancho y «Comenta PALABRA»), pero **sin pasos, ni puntos, ni
-   tarjetas «PASO n/N»**: el encargo pide una situación cómica con conflicto, giros, réplicas rápidas, personalidades
-   distintas y un remate, y lo útil sale de pasada dentro de los chistes. Arriba solo sale un titular corto por
-   escena. Aunque el agente escriba pasos, kywai los quita. Para cuando se quiere entretener más que enseñar.
-2. **Personaje.** *Ninguno (genérico)*: sin personaje fijo. *Robots de kywai*: Hermes, Claude y Codex con el aspecto de «Formas animadas» (desde la 1.8.4: la cotorra verde para Hermes, la gota naranja para Claude (la forma «Gota» se rehízo: cuerpo redondo con la punta ladeada, antes parecía una bala) y el cuadrado redondeado verde para Codex, los mismos que en la app, con el acabado inflado y brillante de las formas (relieve, brillo y ojos que sobresalen); referencias en assets/robots/forma-*.png y su descripción en ROBOTS_LOOK de src/main/videoCharacters.ts). El plató 3D de «Charla y tutorial» sigue con sus muñecos propios. Los que hayas
-   creado. Y **«Agregar personaje»**: nombre y una descripción, imágenes (hasta 6) o las dos cosas; la interfaz reduce
-   las imágenes (1024 px, WebP) y hace una miniatura. **El botón es «Generar personaje» (desde la 1.80.0):** kywai dibuja
-   una **hoja de personaje** (desde la 1.99.0, según un vídeo-guía de Yil del 29 nov 2026: una imagen **16:9 en tres
-   paneles iguales**: la cara en primer plano, el cuerpo entero de frente **sin cara** y el cuerpo entero de espaldas;
-   **fondo gris liso**, nunca blanco, que cambia la iluminación; sin texto; antes eran cuatro vistas y tres gestos en una
-   sola imagen, con caras pequeñas) a partir de las fotos (hasta 3, para que la cara sea la misma) y la descripción, la enseña para aprobarla
-   («Usar este personaje» o «Generar otra versión», que parte otra vez de las fotos y no de la hoja anterior) y la guarda
-   como `imagen-0-hoja.jpg`, **siempre la primera referencia**: Cine IA manda las 3 primeras imágenes del personaje a cada
-   imagen de plano (`completeCine`), así que cada plano de cada vídeo parte de la misma hoja. Es el método de fijar la
-   identidad con una hoja de referencia que enseñan los tutoriales de personajes consistentes, sin entrenar nada. La imagen
-   se cobra donde se dibuje: en kywai Cloud, **27 créditos** (Nano Banana Pro con referencias, calidad alta; los cobra el portal,
-   `kywaiImage`); con tu propia clave, una imagen de Gemini. Sin créditos ni clave, el personaje se guarda con sus fotos y
-   se explica por qué no salió la hoja. Código: `src/main/characterSheet.ts` (`generateVideoCharacter`) y los encargos en `src/shared/characterSheetPrompt.ts`
-   (los comparte con las hojas automáticas de Cine IA, que antes eran una sola vista cuadrada y ahora usan la misma hoja de
-   tres paneles, con el estilo del corto y sin coste extra: 5 créditos por personaje). **Objeto importante (1.99.0,
-   opcional):** una vez hecha la hoja, un campo «Objeto importante» (un arma, un instrumento, un bolso…) dibuja la hoja
-   solo de ese objeto (tres vistas del objeto, gris liso, sin personas; otra imagen cobrada, 27 créditos); se guarda como
-   `imagen-0-objeto.jpg`, la segunda referencia después de la hoja (`generateVideoCharacter` con `id` y `object`).
-   Repetir la hoja del personaje no la toca. Sin probar con una generación real al subirlo: que Nano Banana Pro deje el
-   cuerpo de frente sin cara depende del modelo. **Que se parezca a la foto (1.108.0, 30 nov 2026; el dueño probó con su
-   foto y salió otra cara: sin barba, de adolescente y con orejas de gato):** el encargo se contradecía («la misma cara en
-   cada panel» y a la vez un panel sin cara) y la descripción pisaba a la foto. Ahora, con fotos, el encargo dice que **la
-   foto manda** en la cara, la barba, las gafas, el pelo y la edad y que la descripción solo añade ropa y extras (se ignoran
-   las palabras de edad como «joven»); las orejas son humanas salvo que la descripción pida otra cosa; y las negaciones de
-   orejas, cola, cuernos o alas («sin orejas de animal») se quitan de la descripción (`cleanCharacterAbout`) porque
-   nombrarlas hace que el modelo las dibuje. El **estilo** se elige aparte en el formulario (*Como lo describas*,
-   *Realista*, *Pixar 3D*, *Anime*, *Cómic*; `CHARACTER_STYLES`) y solo cambia cómo se dibuja, no el parecido. El panel del
-   cuerpo de frente pide recortar en el cuello. Sigue siendo **una sola imagen de 27 créditos** (el dueño eligió esta opción
-   y no la de cara primero y cuerpo después, 54): si aun así no se parece, el siguiente paso es dibujar la cara aparte.
-   **Orejas de zorro y letreros «Panel» (1.109.1, 30 nov 2026):** el dueño probó con solo su foto y salió una mujer con orejas
-   de zorro y las palabras «Panel 1/2/3» dibujadas bajo cada cuadro. Causas, ambas del encargo: pedía el detalle del «pelo
-   o **pelaje** y todo lo que lleve en la cabeza» (con una foto de persona, el modelo ponía orejas) y llamaba «Panel 1, 2,
-   3» a los cuadros y «hoja de referencia» a la imagen (las dibujaba como rótulos). Ahora, con fotos, el primer plano solo
-   nombra ojos, piel, pelo, barba y gafas, y se pide el mismo sexo y una persona normal con orejas normales; los cuadros son
-   «tercio izquierdo, central y derecho», sin números, sin franja de pie y a sangre. Sin fotos (una mascota) el pelaje y los
-   adornos de la cabeza se siguen pidiendo. Un LoRA entrenado
-   por personaje en RunPod (más fiel; unas 3 h y unos 6 USD por personaje según los tutoriales, sin medir por nosotros) queda
-   como siguiente paso, pendiente del visto bueno de Yil al gasto de RunPod. Se guardan en kywai **para todos los proyectos**, en
-   `<workspace>/personajes/<id>/` (`personaje.json`, `imagen-N.*`, `miniatura.jpg`; `src/main/videoCharacters.ts`), y
-   se borran con la papelera de su tarjeta. **El personaje se dibuja en el estilo elegido**: la primera vez que sale
-   en un vídeo, el agente del guion escribe su aspecto en inglés sin el estilo de dibujo (`cast`) y kywai lo guarda
-   (`aspecto.txt`); desde entonces va igual en el texto de cada imagen, y Gemini ve además sus imágenes. Los robots
-   traen su aspecto escrito y sus imágenes (las de la app, copiadas a `personajes/robots-kywai/` para que el agente de
-   una película pueda abrirlas). Con presentador o mixto, **el presentador es ese personaje**: kywai genera su imagen
-   en el estilo del vídeo (ComfyUI o Gemini; si no puede, usa su primera imagen) y la pone en una tarjeta en la
-   esquina que respira, rebota al hablar, se inclina al señalar y se ríe en las bromas; sin personaje, el presentador
-   dibujado de siempre. En una película con estilo, el encargo pide una hoja de personaje en ese estilo y le da sus
-   imágenes y su aspecto. El personaje elegido manda sobre los personajes fijos del proyecto.
-3. **Estilo de animación.** *El de kywai (rápido)*: lo de siempre, en unos minutos. O uno de los estilos de película,
-   con buscador (ver abajo), que tardan más.
-   Debajo de *El de kywai* está el grupo **Imágenes con IA**: nueve aspectos para las imágenes del vídeo de siempre
-   (rápido, presentador, mixto o charla), sin película de la biblioteca. Son **Animación 3D de cine**, **Plastilina**,
-   **Ganchillo de lana**, **Chibi 3D**, **Cómic**, **Pergamino**, **Objeto que habla**, **Explicador 3D con esqueleto**
-   y **Realista (podcast o UGC)**, sacados de un reel que enseñaba la misma escena en 15 estilos. Los nombres son
-   genéricos a propósito: ni estudios ni canales. Se marca con `aspecto:<id>` (`aspecto:plastilina`) y su bloque de
-   estilo en inglés (`src/shared/imageLooks.ts`) va al final de **todas** las imágenes del vídeo, también las del
-   presentador. El guion no escribe su propio «look» (el encargo le dice cuál eligió el usuario) y, aunque lo
-   escribiera, manda el elegido. Con un estilo de película elegido no cuenta: la película no usa esas imágenes.
-   El botón **«Probar con mi escena»** pinta el momento clave de lo que llevas escrito tras `/video`, con el personaje
-   que elegiste en el paso 2, en los nueve aspectos (dos a la vez; con ComfyUI, de una en una). Cada tarjeta cambia su
-   color de muestra por tu escena, y eliges viéndola. Va primero con ComfyUI de tu equipo (gratis) y, si no, con
-   Gemini y tu clave (gasta un poco por imagen) y, si tampoco, con el motor gratis de internet (una cada 45 s: los
-   nueve tardan unos 7 minutos). Cada prueba queda guardada en `<estudio>/pruebas-aspecto/` y no se
-   paga dos veces. Si cambias el tema o el personaje, las pruebas se vacían. Si no sale, el aviso dice el motivo de
-   cada motor, también si ComfyUI no está instalado o no arrancó a tiempo.
-   Órbita todavía no tiene este grupo.
-   **Clips de archivo** (21 nov 2026, idea de MoneyPrinterTurbo, `aspecto:clips-archivo` o «estilo clips de
-   archivo»): el último del grupo no pinta nada. En el vídeo **rápido**, kywai busca para cada escena un **clip de
-   vídeo real** en el banco gratuito de **Pexels** con lo que describe la escena, lo baja (el más cercano a 1080, de la
-   orientación del vídeo, que dure al menos lo que la escena y sin repetir clip) y lo recorta a lo que dura su voz y al
-   encuadre (`src/main/stockClips.ts`, `fitStock` en `videoStudio.ts`). La búsqueda empieza mientras se graba la voz;
-   las escenas que no encuentran clip llevan su imagen de siempre con un aspecto fotográfico, y con clips ComfyUI no se
-   enciende solo. Para que encuentre buenos clips, el guion escribe cada `image` como algo que una cámara filmaría en la
-   vida real, en inglés y corto («woman typing on laptop in cafe»). No necesita tarjeta gráfica ni gasta créditos de
-   imágenes: va igual en la nube. Pide una **clave gratis de Pexels**: ⚙ → Ajustes → Multimedia → Estudio de vídeo →
-   «Clips de archivo (Pexels, gratis)», con los pasos para sacarla (se guarda cifrada en el llavero; quien instala kywai
-   en su servidor puede ponerla para todos en `KYWAI_PEXELS_KEY`). Sin clave, el vídeo sale igual con imágenes y la
-   tarjeta lo dice. Al lado del MP4 queda `<título>-creditos.txt` con el autor y el enlace de cada clip (Pexels pide
-   decir de dónde salen). En presentador, mixto y charla este aspecto solo da imágenes de aspecto fotográfico.
-4. **Voz.** **En español solo salen tres voces**, elegidas por el dueño escuchando 28 muestras: **Álvaro** (Edge,
-   España, `voz:edge-es-ES-AlvaroNeural`, la de por defecto, sin marca), **Jorge** (Edge, México,
-   `voz:edge-es-MX-JorgeNeural`) y **Carmen** (Siri de macOS, México, `voz:mac-carmen`). Edge va con **edge-tts** en el
-   entorno de Python del estudio (lo instala «Instalar lo que falta» o la primera vez que se usa; necesita internet).
-   Carmen no sale con `say`: kywai compila una vez un programa pequeño en Swift (`<studio>/voz-mac/`, con `swiftc`)
-   que usa AVSpeechSynthesizer con `com.apple.siri.natural.Carmen`; hay que tenerla descargada en Ajustes del Sistema →
-   Accesibilidad → Contenido leído. **Ojo:** un programa compilado con `swiftc` no ve las voces de Siri (macOS solo se
-   las da a `swift`, firmado por Apple), así que Carmen se lee con el mismo programa **interpretado** (`swift voz.swift`,
-   tarda unos segundos más); las demás voces del Mac usan el compilado. En la lista de voces de macOS Carmen se llama
-   «Voice 2»: se busca por su identificador, no por el nombre. La muestra ▶ la prepara siempre el servidor, así que
-   desde un cliente (Linux, Windows) Carmen suena si funciona en el Mac servidor. Si una de estas falla en un vídeo,
-   el vídeo sale con el orden de siempre.
-   **En inglés salen solo 11**, elegidas por el dueño de 60 muestras: de Kokoro **Bella** (la de por defecto), Heart,
-   Nicole, Sarah, Adam (Estados Unidos), Isabella y George (Reino Unido), y de Edge **Aria**, **Guy** (Estados Unidos),
-   **Sonia** y **Ryan** (Reino Unido). Sin Kokoro instalado, la de por defecto se salta y va el orden de siempre. La
-   lista de cada idioma está en `LANG_VOICES` (`src/shared/videoChoice.ts`).
-   Con la app en español o en inglés, el paso Voz muestra **las dos listas** (primero la del idioma de la app, cada una
-   con su título), porque el vídeo puede ser en el otro idioma; sin elegir, el vídeo va con la primera voz de su idioma.
-   **La voz decide el idioma del vídeo**: con una voz de la lista inglesa (o cualquier voz inglesa de Kokoro o Edge),
-   el guion, los textos y la voz salen en inglés; con una de la lista española, en español. Sin voz elegida, vale lo
-   que diga el texto («en inglés», «in English», «en español») y, si no dice nada, el idioma de la app
-   (`videoLang` en `src/shared/videoChoice.ts`; vale igual para el vídeo rápido, las películas y cada vídeo de un
-   lote).
-   En otros idiomas: *Automática*: la mejor que haya (el orden de «Voz» de arriba). O una concreta, agrupadas por motor, solo
-   las que hay en el equipo: **tus voces de Voicebox** (si está abierto; también la tuya clonada), **12 voces de
-   Gemini** (con clave; hablan cualquier idioma: Puck, Fenrir, Charon, Orus, Enceladus, Achird, Kore, Aoede, Leda,
-   Zephyr, Sulafat y Gacrux, con una línea de cómo suena), **16 voces de Kokoro** (gratis y sin internet; primero las
-   del idioma de la app) y la **voz del sistema**. Cada tarjeta tiene un **▶**: pide una muestra corta («Hola, así
-   sonará la voz de tu vídeo…», en el idioma de la app) y la reproduce; otra vez ▶ (■) la para. La muestra se hace
-   una vez y se guarda en `<studio>/muestras-voz/` (MP3). Si falta un motor, una nota dice cómo tenerlo. La marca es
-   `voz:gemini-kore`, `voz:kokoro-ef_dora`, `voz:voicebox-<perfil>` o `voz:sistema` (`parseVoiceId` en
-   `src/shared/videoChoice.ts`); en una película con estilo, el encargo le dice al agente con qué herramienta poner
-   esa voz.
-
-**En Órbita (Android).** Lo mismo en el móvil: al escribir `/video ` (o elegirlo en la lista del «/») se abre a
-pantalla casi completa el selector con los cuatro pasos (`android/.../ui/orbita/VideoPicker.kt`), y encima del cuadro
-queda la barra «Vídeo · lo elegido», que al tocarla lo vuelve a abrir. Las muestras de los estilos, los personajes y
-las voces los da el ordenador (así un estilo nuevo sale en Órbita sin actualizarla): `GET /api/mobile/v1/video/picker`,
-`GET …/video/styles/{slug}/thumb` (la misma muestra WebP del escritorio, `src/main/filmThumbs.ts`), `POST
-…/video/voices/{voiceId}/preview` (el ▶, en MP3; se guarda en la caché del móvil), `POST …/video/characters` y `POST
-…/video/characters/{id}/delete` (capacidad `videoPicker`). «Agregar personaje» deja elegir hasta 4 fotos de la galería,
-que Órbita reduce antes de enviarlas. Las marcas se leen y se escriben como en el escritorio (`VideoTags`, copia de
-`src/shared/videoChoice.ts`: si cambian allí, cambian también aquí). Con un ordenador sin esta versión, `/video` sigue
-funcionando escribiendo las marcas a mano.
-
-**Estilos de película (131, con muestra).** En el paso 3 del selector, una tarjeta con **una muestra de cada estilo**
-(un fotograma de su película de ejemplo), por categorías y con buscador: **Pintado a mano (acuarela y tinta)** y los
-**los estilos propios de kywai** (ver más abajo) y los **66 estilos de la biblioteca Lemo-Opuscar** (MIT, github.com/lemomo-ai/lemo-opuscar): acuarela, tinta china, óleo, pizarra, años 30, anime de los
-80, Pixel RPG, HD-2D, diseño suizo, plano técnico, infografía isométrica, risografía, xilografía, ukiyo-e, teatro de
-sombras, piezas de construcción, maqueta en miniatura, cine mudo, noticiario de época… Elegir uno pone
-`estilo:<carpeta>` detrás de `/video` (p. ej. `/video estilo:watercolor el ciclo del agua`); también vale escribirlo
-con palabras: «/video estilo acuarela sobre…», «hazme un vídeo de… estilo pixel», en el escritorio, la web, Órbita y
-las rutinas. Los marcados **«Con material real»** (los documentales con datos y los de montaje) se hacen con imágenes,
-datos o archivo de verdad: usa lo que adjuntes y, si no hay, busca material libre y lo apunta en sus créditos.
-
-**Historia del arte (24) y Se pinta ante tus ojos (27).** Dos categorías más, de otras dos bibliotecas MIT:
-- **Historia del arte** (huashu-art-motion, github.com/alchaincyf/huashu-art-motion): pintura rupestre, mural egipcio,
-  vasija griega, mosaico romano, manuscrito iluminado, Renacimiento, impresionismo, remolinos de Van Gogh, art nouveau,
-  cubismo, Bauhaus, pop art, Klimt, expresionismo, Dunhuang, constructivismo, surrealismo, Hopper, vaporwave, Monet,
-  puntillismo, Matisse y el CGI de los 90, todos pintados y animados con código en el navegador; y **Viaje por la
-  historia del arte**, en el que un personaje cruza de un mundo a otro y cambia de estilo con él. El agente lee la ficha
-  del estilo (`references/风格配方/<id>.md`) y su escena de ejemplo, toma el pincel y la forma de animar, nunca su
-  composición ni sus personajes, y pasa el `qa.py` y el `film_gate.py` de la biblioteca antes de entregar.
-- **Se pinta ante tus ojos** (claude-drawing, github.com/cloveric/claude-drawing-skill): lápiz de grafito, lápices de
-  colores, ceras pastel, gouache, cianotipia, cartel de imprenta, cómic clásico, grafiti de plantilla, collage de
-  periódico, plastilina, punto de cruz, parches bordados, cuentas para planchar, cuaderno de Leonardo, azulejos de
-  Delft, dibujo de 1 bit, cámara térmica, rayos X, vídeo casero VHS, cuento animado, corrección de examen… Cada escena
-  se pinta en pantalla etapa a etapa (Python con numpy y Pillow, sin modelos de imagen) y, cuando está pintada, **la
-  cámara recorre el cuadro** (alejarse, acercarse a un detalle, travelling o grúa) en vez de quedarse quieta.
-Los dos usan además la voz y la música de Lemo-Opuscar. El encargo está en `artHead` y `drawingHead`
-(`src/main/filmLibrary.ts`).
-
-Con un estilo de película no hay guion en JSON: **un agente con terminal dirige y renderiza la película entera**
-(primero Claude, porque las guías de la biblioteca están pensadas para él; si no, Codex u otro con terminal que no sea
-local). Trabaja en una carpeta oculta del proyecto (`.ai-cowork/videos/<id>-pelicula/`), lee las guías de la
-biblioteca (`AGENTS.md`, `DIRECTOR.md`, `TECHNIQUE.md`) y la del estilo (`styles/<carpeta>/STYLE.md`), decide la
-historia, pone voz (Kokoro), música y efectos, se revisa con capturas y deja `pelicula.mp4`, que kywai copia a
-`videos/` y entrega en el chat. **Sin preguntas a mitad**: la petición es todo el encargo. Tarda más que el modo
-rápido (de 20 minutos a una hora, según el estilo y el equipo). El proyecto completo (tratamiento, código, `build.sh`
-y `CREDITS` con la licencia de cada cosa que usa) queda en esa carpeta. El encargo está en `src/main/filmLibrary.ts`
-(`filmPrompt`) y el catálogo en `src/shared/filmStyles.ts`.
-
-**Hoja de beats, acción viva y doble comprobación.** Antes de animar, el agente escribe `beats.md` en la carpeta de la
-película: el concepto en una frase, los fotogramas por segundo y cada beat con su tramo de fotogramas («0–22 flota ·
-22–44 carga · 44–48 latigazo · 64 impacto, 5 fotogramas quietos»). Todas las películas llevan la lista de **acción viva**
-(`ALIVE_ACTION` en `filmLibrary.ts`): anticipación, pausa en el impacto, solapamiento, aplastar y estirar, y pares
-«evita → haz» (línea recta → arco con gravedad, velocidad fija → curvas suaves, fundido al golpear → fotogramas de
-impacto, salto entre poses → fotograma de barrido); las de 3D, además, la de «escena 3D viva». Cuando el agente
-termina, **kywai comprueba el MP4 con ffmpeg** (`checkFilmFile` en `videoStudio.ts`, reglas en `src/main/filmCheck.ts`):
-pantallas negras de más de 0,8 s, imagen congelada 4 s o más, silencio total 4 s o más, sin pista de sonido o menos de
-5 s (se perdonan los fundidos del principio y del final y el cierre quieto de hasta 5 s). **Tamaño y cuadro lleno**
-(1.50.1, 26 nov 2026): mide el ancho y el alto reales (`sizeIssue`) y, si el formato pedido era vertical y el vídeo es
-horizontal (o al revés, o cuadrado), lo devuelve diciendo que hay que cambiar el lienzo **y** la captura del render, no
-solo el diseño; y mira un fotograma cada 2 s con `cropdetect` (`fillIssue`): si la zona no negra es siempre la misma y
-ocupa entre el 25 % y el 85 % del cuadro, devuelve «la imagen no llena el cuadro» con las medidas. Salió así en un sketch
-del dueño (`/video tipo:sketch personaje:robots-kywai estilo:blueprint … equipo:si`): un MP4 de 1920×1080 con una página
-vertical de 1080 px de ancho arriba a la izquierda y el 44 % en negro, con cabezas y títulos cortados; kywai solo
-miraba pantallas negras enteras y el revisor pedía «ajusta el encuadre», así que Codex movía el rótulo y el vídeo se
-entregó con el aviso de «requiere intervención». Una escena oscura no cuenta (su recuadro cambia de un fotograma a
-otro). La hoja de contacto toma su ancho de la forma real del vídeo, y el encargo de la película exige el tamaño exacto,
-sin franjas negras, y que el agente lo compruebe con `ffprobe`. En los estilos 3D
-(`FILM_3D`) mira además si **parece un dibujo plano**: saca 6 fotogramas de 96 px de ancho y, si en la mitad o más
-de los que no son casi negros los 12 colores más usados cubren el 65 % de la imagen o más (`FLAT_SHARE`, colores
-agrupados de 4 en 4 niveles), la devuelve pidiendo modelos con volumen, luz con sombras y materiales. El umbral se
-probó con un reel de comparación (sabodominik, «Normal Claude / Claude + Brism»): los dibujos de formas lisas dan
-0,73–0,85 y los renders 3D 0,13–0,55; acertó los 10 casos. El revisor también lo mira, y la lista de escena 3D viva
-pide «nada de dibujo plano». Si está limpio, **otro agente
-de otra familia que vea imágenes** revisa una hoja de contacto (`hoja-de-contacto.jpg`, 12 fotogramas repartidos)
-contra `beats.md` y las reglas, en solo lectura, y responde «VEREDICTO: CUMPLE» o «FALLOS». Con fallos, la película
-vuelve a quien la hizo, en su misma sesión, con la lista (hasta 2 correcciones, `MAX_FILM_FIXES`); si se agotan, se
-entrega igual con lo que aún se ve y el aviso de «requiere intervención». Sin otro agente que vea imágenes, solo cuenta
-la comprobación de kywai. Idea tomada de un reel de animación con IA («Good vs Bad AI animation»): prompt
-estructurado (concepto, beats, reglas, evitar, revisar) y comprobación por fotograma antes del MP4 final.
-
-**Pintado a mano (acuarela y tinta)** (antes «Robots de kywai pintados a mano»; sin otro personaje elegido, salen
-los robots) usa **Claude Animation Base** (MIT, github.com/JohnHeibel/ClaudeAnimationBase:
-p5.js + p5.brush, acuarela, tinta y línea que tiembla, sin texto) con los robots del equipo en lugar del personaje del
-kit (es la mascota de Anthropic y no sale nunca): kywai escribe en el kit `src/kywai-robots.js` (`kywaiRobot()` para
-Hermes, Claude, Codex u otro con sus colores, y `kywaiSpark()`, la chispa de una tarea) y `KYWAI.md`, la guía para
-usarlos. El agente copia el kit a la carpeta de la película y trabaja en la copia. Con otro personaje, el agente lo
-dibuja con las técnicas del kit; con «Ninguno», inventa los que pida la historia. Sin tarjeta gráfica renderiza lento.
-
-**Estilos propios de kywai.** Garabatos de tinta, Garabatos en primera persona, Oficina en plano, Siluetas de
-neón, Cristales 3D adorables, Tiempo profundo, **Papel recortado**, **Lista de comprobación**, **Robots de bloques**, **Anuncio de app**, **Circuito de canicas** (canicas de cristal que ruedan por rampas y embudos de madera: cada paso de la idea es una pieza de la máquina) **Onda de audio** (espectrograma y forma de onda sacados del audio de verdad, con las palabras clave encendidas al ritmo de la voz; para pódcast, citas y música) y **Por dentro a cámara lenta** (una máquina por dentro: empieza a velocidad real, frena a 256 veces más lenta con un rótulo y un contador de vueltas, explica cada pieza en un paso numerado mientras la velocidad se dobla, y vuelve a la velocidad real en el mismo plano del principio para que el reel se repita en bucle; vale con «estilo cámara lenta» o «por dentro») (inspirados en lo que se ve en vídeos de estilos de animación con IA,
-escritos por kywai sin prompts ni código de nadie; en el selector llevan la etiqueta «Estilo de kywai»). Cada uno
-tiene su guía en `src/main/kywaiFilmGuides.ts`, con los mismos apartados que una guía de la biblioteca (esencia,
-materiales, color, letra, movimiento, cámara, sonido, jugadas propias, errores, motor y variaciones), y en el catálogo
-(`base` en `src/shared/filmStyles.ts`) el estilo de la biblioteca cuyo motor usa (pizarra blanca, años 50, créditos de
-espías, producto de cristal, isla low-poly, concurso de la tele, diseño suizo, piezas de construcción o presentación tecnológica). Al empezar la película, kywai deja la guía en su carpeta
-(`ESTILO-kywai.md`) y el agente trabaja como con un estilo propio del usuario de Lemo-Opuscar (`MY-STYLES.md`): baja
-el código del estilo base con `setup.sh demo <base>` y manda la guía de kywai. Sus muestras son fotogramas hechos por
-kywai. Para añadir otro: su entrada con `base` en el catálogo, su guía, su alias y su muestra de 320×180.
-
-**Papel recortado** (`kywai-paper-diorama`, desde el 10 de noviembre de 2026) es un teatrillo de cartulina: decorados
-de papel en capas con bordes rasgados y sombras suaves, una mascota cuadrada de papel que cambia de disfraz en cada
-escena, un contador grande en una tarjeta, el titular en un banderín de papel y las palabras que se dicen en
-etiquetas de papel, de una en una. Va muy bien para listas y «top 5» («1/5 … 5/5», cada uno en su escenario). Usa el
-motor del «Concurso de la tele» (`game-show`). También se pide con «estilo papel recortado», «cartulina» o
-«papercraft»; «papel recortado rojo» sigue siendo el de la biblioteca.
-
-**Lista de comprobación** (`kywai-checklist`, desde el 12 de noviembre de 2026) es una tarjeta con una lista que se
-llena mientras habla: cada punto entra con su casilla vacía, un trazo de rotulador la marca con un «pop» y un «ding»,
-una barra de progreso sube («3/5») y al lado hay un dibujo o una captura de cada punto. Lo que no hay que hacer se
-tacha con una X roja. Va muy bien para «5 cosas que revisar antes de…», pasos y «haz / no hagas». Usa el motor del
-«Diseño suizo animado» (`swiss-motion`). También se pide con «estilo lista», «checklist» o «lista de tareas».
-
-**Robots de bloques** (`kywai-voxel-bots`, desde el 12 de noviembre de 2026) sale del ritmo de un reel vertical de
-56 s que mandó el usuario (solo su estructura y su aspecto, nada de su marca ni de su texto). Es un solo escenario
-azul noche, sin cortes duros, donde robots de bloques y objetos sencillos aparecen justo cuando se nombran: algo nuevo
-cada 1–1,5 s, el titular de dos líneas cambia cada 3–4 s con la palabra clave en un color que significa algo (rojo
-el problema, amarillo la pregunta, verde la solución, cian el concepto) y abajo un subtítulo de 1 a 3 palabras con la
-que suena en una pastilla cian. Robots grises son «la forma de antes», uno naranja la solución y un muñeco con gafas
-eres tú; en los pasos salen puntos de progreso (■■□). Usa el motor de «Piezas de construcción» (`brick-toy`) y lleva
-la lista de escena 3D viva. También se pide con «estilo robots de bloques», «voxel» o «bloques».
-
-**Vías de neón** (`kywai-neon-rails`, desde la 1.63.0) sale del ritmo de un reel vertical de 47 s que explicaba una
-herramienta de IA (solo su estructura y su aspecto, nada de su marca, sus logos ni su texto). Es una escena 3D de
-juguete, de noche, donde la idea viaja por **vías de neón amarillo** que se curvan, se parten en dos («tú» frente a «la
-herramienta», una vía lenta y otra rápida), acaban en una puerta de luz o en un pedestal, y la cámara las sigue.
-Tarjetas de reel y muñecos de madera beis son el reparto; contadores que suben (2/10 → 9/10, 53.863 → 100.000 vistas),
-un cable que conecta una cosa con otra, una lupa sobre una rejilla de ideas y una gráfica con la caída marcada «aquí se
-van». Los subtítulos salen palabra a palabra y la palabra clave se rodea con un recuadro amarillo. Un solo color de
-acento (amarillo) sobre negro. Una escena por idea, de 2 a 4 s; los datos inventados llevan la etiqueta «ILUSTRATIVO» y
-no se usan logos ajenos (símbolos sencillos propios). Usa el motor de «Piezas de construcción» (`brick-toy`) y lleva la
-lista de escena 3D viva. Se pide con «estilo vías de neón», «neon rails» o «reel explicativo», y «/crecer» lo tiene
-entre los estilos de reel vertical (`NIGHT_SHIFT_STYLES`). Guía en `src/main/kywaiFilmGuides.ts`.
-
-**Anuncio de app** (`kywai-app-promo`, desde el 12 de noviembre de 2026) sale de la estructura de un reel vertical de
-32 s que anunciaba una herramienta para convertir modelos 3D en sprites (solo su ritmo y sus recursos, nada de su
-marca, su arte ni sus textos). Es un anuncio rápido sobre fondo oscuro con estrellas: cada 3–4 s una frase de dos
-líneas (la primera en blanco, la segunda en el color de la marca) encima de una sola demostración del producto
-funcionando, y se cambia de una a otra al ritmo de la música. Las demostraciones son: la transformación del gancho
-(lo de entrada se convierte en el resultado bajo una línea que barre), «en un clic» (una entrada que se multiplica en
-una cuadrícula), el deslizador antes/después, el carrusel numerado «03/08» con su etiqueta, las pastillas de opciones
-(la elegida se enciende y la demo cambia), el editor en miniatura, la galería de resultados con los formatos de
-descarga y la pantalla real con 2–3 líneas que se marcan. Acaba siempre en una tarjeta de color liso con el logo, la
-dirección y un solo botón. Sin voz por defecto (los titulares cuentan la historia), 25–35 s. Usa el motor de la
-«Presentación tecnológica» (`dark-keynote`) y pide usar capturas y grabaciones reales del producto del usuario. Va muy
-bien para los reels de kywai. También se pide con «estilo anuncio», «promo» o «antes y después».
-
-**Detrás de la máquina** (`kywai-machine-room`, desde el 12 de noviembre de 2026) sale de la estética de un reel
-vertical que enseñaba a un agente trabajando de madrugada en una cuenta de Instagram (solo su aspecto y su ritmo, nada
-de su marca ni de su texto). Es un cuarto oscuro de noche, con la luna en la ventana, donde un solo personaje de
-píxeles en 3D (o el que elijas, hecho de bloques) trabaja en su mesa. Cada paso del trabajo es una ventana de la app
-que sale del monitor y lo enseña ocurriendo: un buscador con un contador que se dispara, una tabla con los ganadores
-recuadrados en naranja y su «×N», una barra de descarga, una transcripción que se escribe sola, una línea de tiempo
-partida en bloques, un guion, una onda de voz, un calendario que se llena. Abajo, subtítulos de 2–3 palabras en
-mayúsculas con una en naranja, y pegatinas naranjas inclinadas en los momentos clave («VIRALES»). Va muy bien para
-enseñar cómo trabaja kywai (es el estilo natural del «/turno-noche»). Usa el motor de «Piezas de construcción»
-(`brick-toy`) y lleva la lista de escena 3D viva. También se pide con «estilo detrás de la máquina» o «cuarto oscuro».
-
-**Lista contrarreloj** (`kywai-countdown-list`, desde el 12 de noviembre de 2026) sale del formato de un reel de «20
-principios de UX y animación en menos de 30 segundos» (solo el formato). Arriba, el título y una lista numerada en dos
-columnas que se llena a toda prisa, con el punto actual en naranja; a la izquierda, un cronómetro LED rojo de siete
-segmentos que corre hasta el último punto y entonces se para y parpadea; abajo, una tarjeta blanca con la regla en una
-franja negra y dos paneles **Antes** / **Después** con una demostración pequeña que se repite (el mismo botón, tarjeta o
-campo hecho mal y bien). 1–2,5 s por punto; la voz solo dice el nombre de cada uno. Usa el motor del «Diseño suizo
-animado» (`swiss-motion`). También se pide con «estilo lista contrarreloj», «contrarreloj» o «cronómetro».
-
-**Un personaje, diez estilos** (`kywai-ten-styles`, desde el 27 de noviembre de 2026, idea de un reel de tonistelk:
-solo la mecánica, nada de su marca ni de su texto) es un clip vertical de 16–20 s donde **el mismo personaje hace lo
-mismo en la misma habitación diez veces**, cada una en un estilo de animación: plastilina, anime, pixel art, vector
-plano, cómic, 3D, cartoon, low-poly, cuento y piezas de ladrillo. Al lado va una lista numerada con el estilo activo
-en brillante y el corte cae justo cuando apoya el pie, para que no se note el salto; al final, una rejilla con los diez
-y una tarjeta «Comenta «PALABRA» para los prompts». Por defecto el personaje es un oficinista con cajas, o el que pidas;
-con «diez estilos de <producto>» enseña tu producto en cada uno. Cada estilo toma su forma de dibujar de uno que kywai ya
-tiene (`cel-anime-80s`, `pixel-rpg`, `lowpoly-island`, `brick-toy`, plastilina, cómic y cuento animado de «pintar con
-código», y descripciones para vector plano y 3D). **Guarda `prompts.md` junto a la película**, con un prompt listo para
-pegar en un modelo de imagen o vídeo por cada estilo. Si pides menos estilos u otros, vale (de 3 a 12). Usa el motor del
-«Diseño suizo animado» (`swiss-motion`). También se pide con «estilo diez estilos», «10 estilos» o «un personaje».
-
-**Collage de revista** (`kywai-paper-collage`, desde el 16 de noviembre de 2026) sale de los explicadores en collage de
-papel de canales editoriales (tipo Vox; solo la gramática visual, la guía la escribió kywai). Toda la película es un
-tablero enorme de papel que la cámara recorre: recortes en trama de puntos con borde blanco y sombra, tiras de papel
-rasgado con titulares en serif, trozos de periódico, notas adhesivas con cifras, y lo que la voz subraya se marca a
-mano: subrayador amarillo, círculos y flechas de rotulador rojo, chinchetas con hilo rojo. Una tinta de acento para lo
-que importa y el resto en negro. Para «por qué pasa X», noticias, economía e historia. Usa el motor del «Expediente de
-trama» (`halftone-dossier`). También se pide con «estilo collage», «estilo tipo vox» o «collage de papel».
-
-**Tu propio estilo en un minuto (`/estilo-propio`).** «/estilo-propio Neon Night» con un vídeo o unas imágenes que te
-gusten adjuntos (o un enlace: «/estilo-propio Neon Night: https://… pero con verde»; también `/mi-estilo` o
-`/crear-estilo`) hace que un agente mire el material (un fotograma por segundo) y saque con números la paleta en hex,
-la letra y la fuente libre más parecida, la composición, el ritmo de los cortes, cómo entran y salen las cosas, la
-textura y los subtítulos. Elige el motor de la biblioteca que más se parece (diseño suizo, presentación tecnológica,
-pizarra, años 50, concurso, espías, producto de cristal, piezas de construcción, isla low-poly o gráficas) y escribe la
-guía con los mismos apartados que los estilos de kywai, más una muestra. Todo queda en
-`<carpeta de trabajo>/estilos/mio-<nombre>/` (`ESTILO.md`, `estilo.json` y `muestra.png`), compartido entre proyectos.
-Desde entonces se pide como cualquier otro: «/video estilo neon night cómo ahorrar tiempo» o `estilo:mio-neon-night`;
-kywai deja su guía en la carpeta de la película igual que con los de kywai. Se copia el aspecto, nunca los dibujos,
-los personajes, las marcas ni la música de nadie. Puedes retocar `ESTILO.md` a mano. Aún no salen en el selector de
-estilos ni en Órbita: se piden por su nombre. Código: `src/main/userStyles.ts` (+ test) y la lista de estilos del
-usuario en `src/shared/filmStyles.ts` (`setUserFilmStyles`).
-
-**Instalación.** «Instalar lo que falta» (Ajustes → Multimedia → Estudio de vídeo, fila «Estilos de película») o, si
-no, el primer vídeo con estilo, descarga con git a `estudio-video/lemo-opuscar` una **versión fija** de la biblioteca
-(sin las películas de ejemplo ni las imágenes grandes, ~30 MB) y lanza su instalador (`setup.sh deps voice`: paquetes
-de Node, el navegador del render, un Python propio y la voz Kokoro); y descarga a `estudio-video/animacion-pintada`
-el kit de animación pintada, con sus paquetes y los robots. Hace falta git; en Windows, Git para Windows (trae `sh`).
-Descarga también, en versión fija, `estudio-video/arte-en-movimiento` (huashu-art-motion, ~20 MB, sin sus imágenes de
-muestra ni el personaje del autor, que no son MIT; prepara el Chromium de Playwright con uv) y
-`estudio-video/pintar-con-codigo` (claude-drawing, ~7 MB, sin los cuadros de ejemplo; instala numpy y Pillow en el
-Python del estudio). Cada una deja `.kywai-ok` cuando está lista.
-La biblioteca pide ffmpeg 7 o más nuevo. Para subir de versión, cambia `LEMO_OPUSCAR_COMMIT`, `ANIMATION_BASE_COMMIT`,
-`ART_MOTION_COMMIT` o `DRAWING_COMMIT` en `src/main/filmLibrary.ts` después de probarla.
-
-**Muestras y licencias.** Desde la 1.95.0 (pedido por Yil, 28 nov 2026) las miniaturas del selector
-(`src/renderer/src/assets/estilos/<carpeta>.webp`, 640×360) son **todas la misma escena**, la niña de pelo rizado rojo con
-impermeable amarillo y botas rojas y el zorrito en una colina, dibujada en el medio de cada estilo (tiza, vidriera, píxeles,
-cianotipia, cubismo, pantalla de noticias…), para que quien elige compare de un vistazo cómo quedaría. Se hicieron una vez con
-Qwen-Image 2512 (ComfyUI en un pod A40 de RunPod, ~2 ¢ por imagen, ~2,35 USD en total las 135) y se guardan como imágenes
-propias de kywai: ya no son fotogramas de las películas de ejemplo de Lemo-Opuscar ni de huashu-art-motion o claude-drawing
-(esas bibliotecas siguen siendo las que hacen la película; su licencia y crédito siguen en el pie del selector). Las 4 tarjetas
-de «Imágenes con IA» que no tenían imagen (Clips de archivo, Pergamino, Objeto que habla, Explicador 3D) llevan ahora la suya en
-`assets/aspecto/look-<id>.webp`. `src/shared/videoMuestrasEstilos.test.ts` vigila que cada estilo y cada aspecto tenga su muestra
-y que, al elegirlo, se guarde y se lea bien en el comando `/video`. Para cambiar una muestra: misma escena, 640×360, nombre
-igual que la carpeta del estilo. Las películas que hace cada usuario son suyas: sin firma ni marca de agua de la
-biblioteca.
-
-**Estilo desde tus imágenes.** Si adjuntas imágenes a «/video …» (hasta 8; por ejemplo capturas de un estilo que te
-gusta), el agente que escribe el guion las abre y saca de ellas un **bloque de estilo** (`look` en el guion: 40-90
-palabras en inglés sobre cómo están hechas, técnica, línea, paleta, luz y textura, nunca lo que sale en ellas). Ese
-bloque se añade al final del texto de **todas** las imágenes del vídeo, en ComfyUI y en Gemini, así salen iguales.
-Gemini además ve hasta 3 de tus imágenes (de 7 MB como mucho) como referencia de estilo, con la orden de no copiar lo
-que sale en ellas. Sin imágenes, el guion trae igualmente un `look` único para todo el vídeo. En el estilo con
-presentador, el dibujo de siempre se cambia por el tuyo solo si diste referencias. Lo hace `imagePromptText` y
-`geminiImage` en `src/main/videoStudio.ts`.
-
-**Estilo de un reel que te gusta.** Si adjuntas un vídeo a «/video …» (hasta 2), kywai saca 4 fotogramas de cada
-uno (del 15 % al 85 % del vídeo, lejos de títulos y créditos) a `.ai-cowork/videos/referencias/` y los usa como
-imágenes de referencia de estilo, igual que las imágenes adjuntas (`videoFrames` en `videoStudio.ts`, con ffmpeg).
-
-**Personajes fijos (series).** Cada proyecto puede tener sus personajes en la carpeta **`personajes/`**: hasta 6
-imágenes (PNG, JPG o WebP) y `personajes.md` con su descripción en inglés. Para crearlos, adjunta sus imágenes a
-«/video … con estos personajes fijos» (o «guarda estos personajes», «estos son mis personajes»): kywai las copia a
-`personajes/` (sin duplicar la misma imagen) y no las usa como referencia de estilo. Desde entonces, en todos los vídeos
-del proyecto:
-- el agente del guion las abre y escribe `cast` («Nombre: cara, pelo, ropa exacta…»); la primera vez kywai lo guarda en
-  `personajes.md` y luego se copia tal cual, así salen iguales (puedes editarlo);
-- esa descripción va en el texto de cada imagen (ComfyUI y Gemini), y Gemini además ve hasta 3 imágenes de los
-  personajes (y, si hay, referencias de estilo hasta 4 en total);
-- en el estilo con presentador los planos pueden llevar sus caras;
-- en las películas con estilo, sus imágenes van en la lista de archivos del agente como «personaje fijo».
-`projectCast`, `saveCastImages` y `saveCastNotes` en `videoStudio.ts`.
-
-**Gancho.** Los guiones (y las películas con estilo) piden un gancho en los 2 primeros segundos, sin saludos, con una
-de estas formas: una pregunta, un dato que sorprende, lo contrario de lo que se cree, el resultado primero, un error
-común o una promesa con número; y que cada escena abra una pregunta pequeña que cierre la siguiente (`HOOK_RULE` en
-`videoScript.ts`).
-
-**Escenas 3D vivas.** En los estilos de película hechos en 3D (`FILM_3D` en `filmLibrary.ts`: isla low-poly,
-producto de cristal, maqueta, piezas, diorama, cristales, tiempo profundo…) el encargo lleva una lista de control
-(`ALIVE_3D`): bucles que nunca paran (humo, nieve, partículas), nada se mueve a la vez, arcos con estirar y aplastar,
-luz viva (fuego, farolillos), cámara que deriva, luz principal de lado con sombras, relleno frío y borde de luz, brillo
-y niebla.
-
-**Escenas con movimiento (FreeVideo).** Si en el equipo está instalado y abierto
-[FreeVideo](https://github.com/FlashML-org/FreeVideo) (vídeo local con el modelo MiniMax H3), el guion puede marcar con
-`motion` hasta 3 escenas (el gancho y los momentos fuertes) con una frase de qué se mueve. Después de hacer la imagen de
-la escena, kywai se la manda a FreeVideo como primer fotograma, con esa frase y el `look`, y pone el clip que devuelve
-en lugar de la imagen fija (`assets/freevideo-N.mp4`, ajustado a lo que dura la escena). De una en una, en calidad
-ligera (0,5 MP); cada clip tarda varios minutos (en un Mac M5 de 24 GB, unos 20 min por 10 s). Si FreeVideo está
-cerrado, falla o se pasa de 45 min, la escena se queda con su imagen y el vídeo sale igual. kywai habla con su API para
-agentes (`/freevideo/agent/v1`) con el token de su instalación (`agent/token`), solo en una dirección de este equipo;
-no copia su código. La fila «Escenas con movimiento (FreeVideo o Wan)» de Ajustes → Multimedia → Estudio de vídeo dice si
-está listo. Licencias: el código de FreeVideo es Apache-2.0; los pesos de MiniMax H3 van con su propia licencia
-(MiniMax H3 Community License, con límites de uso y de países), que acepta quien instala FreeVideo. Código:
-`src/main/freevideo.ts`; las variables `FREEVIDEO_HOME` y `FREEVIDEO_URL` cambian dónde lo busca.
-
-**Movimiento con Wan 2.2 en ComfyUI.** Sin FreeVideo, las mismas escenas `motion` se animan con **Wan 2.2 TI2V 5B**
-(Apache-2.0) si ComfyUI tiene sus tres archivos (`wan2.2_ti2v_5B_*.safetensors` en `diffusion_models`, `umt5_xxl_*` en
-`text_encoders` y `wan2.2_vae` en `vae`; una gráfica con 8 GB o más): kywai sube la imagen, lanza la plantilla oficial
-(1280×704 o 704×1280, 24 fps, hasta 121 fotogramas) y monta los fotogramas con ffmpeg (`assets/freevideo-N.mp4`). Si
-además está el nodo **RIFE** (ComfyUI-Frame-Interpolation, MIT), Wan hace la mitad de los fotogramas y RIFE pone los
-de en medio: tarda casi la mitad. Sin nada de esto, o si falla, la escena se queda con su imagen. Código: `wanWorkflow`
-y `comfyAnimate` en `src/main/comfyui.ts`; `wanClip` en `src/main/videoStudio.ts`. Los flujos se comprobaron contra un
-ComfyUI real (nov 2026); falta probarlos con los modelos en una gráfica.
-
-**Animaciones de fórmulas y diagramas (Manim).** Si Manim Community (MIT) está instalado en el estudio, el guion
-puede traer en hasta 3 escenas un campo `manim` con código Python (`class Escena(Scene)`) para lo que se entiende
-mejor animado: una fórmula, una gráfica, un diagrama, una geometría, un proceso. kywai lo renderiza a pantalla
-completa con el fondo del tema (`estudio-video/.venv`, `manim render -qm`, 30 fps, como mucho 4 min por escena), lo
-alarga con el último fotograma o lo corta a lo que dura la voz de la escena y lo pone **debajo** de la escena como
-`<video>` con su propio tiempo (HyperFrames no admite un vídeo dentro de algo con tiempo); los subtítulos bajan a una
-banda. Esas escenas no piden imagen; si la animación falla, van con fondo de diseño. Sin LaTeX en el equipo, el
-agente escribe las fórmulas con `Text`. **«Instalar lo que falta»** instala Manim con pip (en Linux necesita antes
-`libpango1.0-dev`, `libcairo2-dev` y `pkg-config`). En **macOS** no se usa pip: pycairo no publica ruedas para Mac y
-pip lo compila, lo que pide `pkg-config` y la librería cairo, que un Mac no trae. kywai baja **micromamba** (un solo
-programa, comprobado con su SHA-256, en `~/.local/share/kywai/bin`) y con él el Manim **ya compilado de conda-forge**,
-con su Python 3.12, cairo y pango, en su propio entorno `estudio-video/manim` (`macManimInstall` en
-`src/main/macTools.ts`). Sin Homebrew, sin compilador y sin contraseña; si la descarga falla, se reintenta una vez y no
-queda un entorno a medias. Las escenas se renderizan con ese Python (`manimPython` en `videoStudio.ts`). El código y el registro de cada animación quedan en la carpeta
-de trabajo del vídeo (`manim/`).
-
-**Efectos de sonido.** Desde el 10 de noviembre de 2026 los efectos ya no son solo sintetizados. kywai prepara una
-vez un banco en `estudio-video/efectos/` (un WAV por sonido; `fuentes.json` dice de dónde sale cada uno) y lo
-reutiliza en todos los vídeos:
-1. **earshot** (github.com/Leonxlnx/earshot, MIT, versión fija): 252 efectos hechos con código, sin red, sin clave y
-   sin modelos. Se instala en `estudio-video/.venv` solo con lo que usa `earshot sfx` (numpy, scipy, soundfile y soxr;
-   sin torch ni su GB de modelos de análisis). **Desde la 1.135.0 (1 dic 2026) kywai usa 73 de los 252**, repartidos en
-   19 categorías (antes eran 15 en 4): barrido, pop, golpe, subida, boing, clic, tic, tecla, toque, interruptor, aviso
-   (campanita), destello, firma de logo, deslizar, obturador, glitch, caída grave, swell inverso y gota. El banco ocupa
-   unos 3,4 MB en el equipo de cada persona (los genera allí, en 1 o 2 minutos, la primera vez); **no va dentro del
-   instalador**, así que el instalador pesa lo mismo. Las categorías nuevas solo existen con earshot: sin él, ese
-   momento queda en silencio (no suena a otra cosa).
-2. **Openverse** (api.openverse.org, sin clave): sonidos reales de Freesound con licencia **CC0** (dominio público,
-   no hace falta citar a nadie), cortos y recortados. Pone el «boing», que earshot no tiene, y sustituye a earshot si
-   no se pudo instalar (solo para barrido, pop, golpe y boing). Cuando earshot llega después, sus sonidos sustituyen a
-   los de Openverse.
-3. Los **sintetizados** de siempre (barrido, pop, golpe, subida y boing), para lo que no haya en el banco (sin red ni
-   Python, el vídeo sale igual).
-
-**Licencia y atribución.** earshot es MIT (© 2026 Leon Lin; comprobada en la versión fija, `EARSHOT_COMMIT`): se puede
-usar y vender sin pedir permiso a condición de conservar su aviso, y kywai lo guarda en
-`efectos/LICENCIA-earshot.txt` junto al banco. Sus sonidos se generan con código (earshot no trae grabaciones); 15 de su
-banco están medidos sobre grabaciones CC0 de Freesound, de las que no sale ninguna muestra. En kywai se usan dos
-(`fit/tick/domino`, de Macif, y `fit/key/thock`, de Sadiquecat), las dos CC0, y van citadas en el aviso de licencia.
-
-**Qué categoría suena dónde (vídeos rápidos, `buildComposition`).** Barrido en cada transición, y además un deslizar
-en las de rayas y un obturador de cámara en las de iris; pop al entrar la etiqueta y en la portada; un tic suave al
-empezar cada golpe de narración después del primero; golpe en la portada y el cierre; subida antes de la primera
-escena; y la firma del cierre cuando se dibuja el subrayado. Cada categoría tiene su ficha (para qué sirve, qué tan
-fuerte entra, si hay que ponerla antes del momento) en `src/main/sfxCatalog.ts`.
-
-**Para el agente de las películas con estilo.** Al preparar el banco kywai escribe `efectos/LEEME.md`: una tabla con
-cada categoría, cuándo usarla y sus archivos. El encargo le dice que lo lea y elija por categoría («clic» para un
-botón, «tecla» para escribir, «aviso» para tarea hecha, «glitch» para un fallo…), que turne los archivos de una misma
-categoría y que no ponga dos efectos fuertes en el mismo segundo. Si hace falta algo que no esté, puede pedirle más a
-earshot (`earshot sfx list` y `earshot sfx render <id> -o x.wav`).
-
-El banco se prepara con «Instalar lo que falta» (y solo, al arrancar) o con el primer vídeo, mientras se hacen la voz y
-las imágenes (como mucho espera 90 s; lo que no esté listo sale sin ese efecto o sintetizado, y el resto se termina en
-segundo plano para el siguiente). Los bancos que ya existían reciben las categorías nuevas sin rehacer lo que tenían.
-Un tipo que no consigue nada no se vuelve a intentar hasta el día siguiente. Las películas con estilo también lo usan.
-Ajustes → Multimedia → Estudio de vídeo → **Efectos de sonido** dice cuántos hay de cada fuente. Código:
-`src/main/sfxBank.ts`, `src/main/sfxCatalog.ts` y `mixSfx` en `src/main/videoScript.ts`.
-
-Mientras, la tarea dice por qué paso va («Poniendo la voz (2 de 6)», «Animando y montando el vídeo»…). Un vídeo de
-medio minuto tarda unos minutos.
-
-**Varios vídeos de una vez.** Si el `/video` pide varios («genérame 3 vídeos…», «tres reels…», «varios vídeos…»,
-o una lista «1) … 2) … 3) …», cada idea en su línea o todas seguidas en la misma), kywai crea **una tarea por vídeo** (de 2 a 12; «varios» son 3) con el mismo tipo,
-personaje, estilo y voz. Cada encargo dice cuál es («vídeo 2 de 3») y qué le toca contar para que no salgan iguales:
-la idea de tu lista o, si no hay lista, un ángulo distinto (presentarlo, cómo funciona, un caso real, antes y después,
-trucos, la gran idea). Con un estilo de película, las tareas se reparten entre los agentes con terminal (Claude, Codex…)
-y se hacen a la vez; las que tocan al mismo agente esperan su turno solas. Cada MP4 llega al chat cuando termina y, al
-final, un resumen con todos. Con más de 6, kywai hace **6 a la vez** y los demás empiezan solos en cuanto acaban
-esos (por tandas, sin volver a pedirlo); el chat lo avisa. El número solo cuenta si va con una orden de crear («hazme 3 vídeos») o al principio:
-«/video los 5 vídeos más vistos» es un solo vídeo. Una lista **no** cuenta como varios vídeos si es un guion (lleva
-«Qué se dice:», «Texto en pantalla:», «Gancho:», «## Escena 2»…: son las partes de un mismo vídeo) ni si pides «un
-vídeo» («hazme un vídeo que cuente: - qué es - los temas 3D» es uno; «un vídeo por idea» sí son varios). Antes, cuando
-Hermes pasaba un guion entero al estudio, cada viñeta salía como un vídeo aparte («Vídeo 1 de 12: **Qué se dice:** …»).
-Código: `src/shared/videoBatch.ts` y `sendVideo` en
-`src/main/orchestrator.ts`.
-
-**Vídeos desde tus guiones.** Si un vídeo (o una idea de la lista) nombra un archivo de texto del proyecto
-(`.md`, `.markdown` o `.txt`, p. ej. «1) artifacts/guiones/redes/01-intro.md»), kywai lo lee y se lo da al que
-escribe o dirige el vídeo como **el guion a seguir**: su gancho, su orden y sus frases, adaptados solo al formato. Sin
-esto, el guionista solo vería el nombre del archivo y se inventaría el contenido. Solo se leen archivos de hasta
-200 KB dentro de la carpeta del proyecto (los de `artifacts/` también en `.ai-cowork/entregables/`). Código:
-`src/main/videoScriptFile.ts` y `sendVideo` en `src/main/orchestrator.ts`.
-
-**Pedirlo con tus palabras.** No hace falta escribir `/video`: si le pides a Hermes vídeos como hablarías
-(«créame un vídeo por cada guion, con los personajes de kywai, en inglés»), Hermes escribe él mismo la orden
-`/video …` con las marcas que saca de lo que pides (tipo, `personaje:robots-kywai`, estilo, voz —la voz decide el
-idioma— y una línea por vídeo) y kywai la lanza en el acto, igual que si la hubieras escrito tú. Si quieres estilos
-distintos, lanza una orden por estilo. «Créame un vídeo…» suelto sigue yendo directo al estudio, salvo que pida
-varios sin decir cuáles («con cada uno de esos guiones», «un vídeo por idea»): eso lo lee Hermes, que mira la
-conversación y pone una línea por vídeo; antes salía un solo vídeo sobre «cada uno de esos guiones». Tu mensaje no se repite en el chat: solo ves la respuesta de Hermes y las
-tareas de vídeo. Código: el campo `"video"` del plan (`parsePlan` en `src/main/plan.ts`) y `launchPlannedVideo` en
-`src/main/orchestrator.ts`; la regla para Hermes, en `src/main/coordinatorGuide.ts`.
-
-**Dónde queda.** El MP4 en `artifacts/videos/<título>.mp4` (en una carpeta tuya, `.ai-cowork/entregables/videos/`).
-El material de trabajo (guion, voces, imágenes, música, composición) se guarda en la carpeta oculta
-`.ai-cowork/videos/` del proyecto: no sale en el chat ni en Entregables.
-
-**Viene de serie.** No hace falta pulsar nada: unos 45 s después de arrancar, el servidor de kywai mira si el estudio
-está completo (HyperFrames, ffmpeg, la voz Kokoro, Manim, los estilos de película y los efectos de sonido de earshot) y, si falta algo, lo instala solo
-en segundo plano mientras usas la app (Ajustes lo enseña como «Instalando…» y se pone al día solo). Si una vez no
-termina (sin red, sin Python…), lo vuelve a intentar al día siguiente, no en cada arranque; el registro queda en
-`estudio-video/instalacion.log`. Con la variable `KYWAI_NO_VIDEO_AUTOINSTALL=1` no se instala solo. FreeVideo, ComfyUI
-y Voicebox no entran: son opcionales y se instalan aparte (ComfyUI, con su propio botón «Instalar ComfyUI»).
-
-**Python.** Kokoro y Manim piden Python 3.10 o más nuevo, y el `python3` que trae macOS es el 3.9. El estudio usa
-el Python más nuevo que encuentre (3.13 a 3.10, también los de Homebrew); si solo hay uno viejo, crea su entorno
-con **uv** y Python 3.12 (si uv no está, lo instala con el instalador oficial de Astral, sin administrador). Un
-entorno que ya estaba hecho con un Python viejo se rehace solo. En macOS, Manim va aparte, ya compilado de
-conda-forge (ver «Animaciones de fórmulas y diagramas»), sin pedir Homebrew.
-
-**Node.js.** HyperFrames, los estilos de película (Lemo-Opuscar) y el kit de animación pintada se instalan con `npm`.
-Si el equipo no tiene Node.js, el estudio lo instala antes que nada (`ensureNode` en `videoStudio.ts`): en macOS, el
-oficial de nodejs.org en `~/.local/share/kywai/node` (comprobado con su SHA-256, sin Homebrew; el mismo que usa el
-asistente de inicio) y lo pone delante en el PATH; en Windows, con winget. Si no se puede, lo dice una vez y salta lo
-que lo necesita en lugar de fallar con «npm not found». `npm install`, el instalador de los estilos y Manim se
-reintentan una vez si fallan (un corte de red). Al terminar, si algo quedó sin instalar, el registro acaba con
-**«Falta por instalar: …»** y la lista; «Instalar lo que falta» vuelve a probar solo eso.
-
-**Instalar a mano.** ⚙ → Ajustes → Multimedia → **Estudio de vídeo** dice qué tiene el equipo (motor, ffmpeg, voz,
-imágenes) y **«Instalar lo que falta»** lo instala en el equipo donde corren los agentes (también si lo pulsas desde
-la web): HyperFrames y GSAP en la carpeta `estudio-video` de la carpeta de trabajo (versiones fijas, para que un guion
-se monte igual dentro de meses), ffmpeg (en macOS, ffmpeg y ffprobe ya compilados para el procesador del Mac en `~/.local/bin`;
-winget en Windows; en Linux, con tu gestor de paquetes),
-la voz Kokoro en un entorno de Python propio (`estudio-video/.venv`) y el navegador del render. La primera voz
-descarga el modelo de Kokoro (unos cientos de MB). Si falta el motor o ffmpeg, pedir un vídeo dice qué instalar.
-
-**Subtítulos en un Mac con el ffmpeg de Homebrew.** Los subtítulos de `/editar`, los títulos de `/recortes` y el
-rótulo y los subtítulos del presentador de `/demo` se queman con el filtro `ass` de ffmpeg, que solo existe si ffmpeg
-se compiló con libass. El `ffmpeg` de Homebrew dejó de traerlo, así que en esos Mac los vídeos salían sin texto. kywai
-lo mira en la lista de filtros de ffmpeg (`burnsSubtitles` en `src/main/videoStudio.ts`) y, en macOS, deja el suyo
-(el ya compilado, que sí trae libass) en `~/.local/bin`, que va delante en el PATH de kywai. **No toca el de
-Homebrew.** Lo hace en tres sitios:
-
-- **Al ir a montar** un vídeo que lleva subtítulos, título o rótulo (`ensureSubtitleFfmpeg`): la tarea dice
-  «Instalando un ffmpeg que queme los subtítulos (solo esta vez)», tarda alrededor de un minuto y el vídeo sale ya con
-  ellos. Si no hay red, sale sin subtítulos y lo dice, como antes.
-- **Al arrancar el servidor**, con la instalación automática del estudio: un ffmpeg que no los quema cuenta como que
-  falta algo.
-- Con **«Instalar lo que falta»**. La fila «ffmpeg» de Ajustes → Multimedia → Estudio de vídeo dice «Instalado, pero
-  no puede quemar subtítulos» mientras no se arregle.
-
-En Windows (winget) y en Linux (el ffmpeg de la distribución) ffmpeg trae libass; si alguno no lo trajera, kywai no lo
-cambia: la fila lo dice y el vídeo sale sin subtítulos, con el aviso.
-
-**Cómo se ve la sección.** Cada bloque va en su propia tarjeta, separada de las demás: lo que tiene el equipo con
-«Instalar lo que falta», «El Instagram de kywai», «El TikTok de kywai» y «Extensiones de vídeo». Dentro de cada
-tarjeta hay aire entre el título, el texto, los cuadros y los botones, y los cuadros bajan de línea si la ventana es
-estrecha (estilo `.block` de `ExtensionsTab.module.css`).
-
-**Extensiones de vídeo.** Las habilidades y los plugins que tratan de vídeo (vídeo, HyperFrames, Remotion, ffmpeg,
-voz/TTS, subtítulos, motion graphics…) se instalan en la carpeta del estudio, `habilidades/video`, y no en la
-general: no llenan el encargo de las tareas normales y las lee el agente que escribe el guion de cada vídeo. Salen
-con un icono de claqueta en Extensiones y juntas, con los servidores MCP de vídeo, en **Estudio de vídeo →
-Extensiones de vídeo**.
-
-**Publicar.** De momento no se publica nada: el vídeo se queda en el proyecto y lo subes tú. (Subir a YouTube con tu
-propia cuenta es posible más adelante; TikTok no deja automatizar la publicación en una cuenta propia.)
-
-Para desarrolladores: la petición se reconoce en `parseVideoRequest` y el guion en `parseVideoScript`
-(`src/main/videoScript.ts`, con la composición HTML y la música); el motor lo lanza en `sendVideo` y lo remata en
-`completeVideo` (`src/main/orchestrator.ts`, la tarea lleva `video`). El botón del chat envía `videoFrom` con el id
-del mensaje.
 ### Todas las órdenes al escribir / o @
 
 Al escribir **«/»** al principio del cuadro del chat sale la lista de **todas** las órdenes que tienes, cada una con
-lo que hace a la derecha; si sigues escribiendo se filtra («/re» deja `/recortes`, `/recuerda` y `/revisar-pr`). Con las flechas
+lo que hace a la derecha; si sigues escribiendo se filtra («/re» deja `/recuerda` y `/revisar-pr`). Con las flechas
 eliges, Intro o Tab la pone, Esc cierra la lista. Igual en el escritorio, la web y Órbita.
 
 | Orden | Lo que hace |
 |---|---|
-| `/video tema` | Crea un vídeo completo en el estilo que elijas y te da solo el MP4 (ver «Crear vídeos con solo pedirlo») |
-| `/serie idea [en 5 episodios]` | Una historia en episodios con los mismos personajes, cada uno acaba en suspense (ver «Series por episodios») |
-| `/editar` (con un vídeo adjunto) | Edita tu grabación: quita muletillas, silencios y tomas repetidas, limpia la voz y pone subtítulos (ver «Editar tus grabaciones») |
-| `/recortes [n]` (con un vídeo adjunto o su enlace) | Saca los mejores momentos de un vídeo largo como clips verticales con subtítulos |
-| `/demo <web> [vertical]` | Un anuncio en vídeo de una web con fotos reales de la página: acercamientos, el móvil y rótulos (ver «Vídeo de presentación de una web») |
-| `/miniatura [vertical\|horizontal]` | Tres portadas para tu vídeo (el adjunto o el último), con fotogramas suyos y texto que engancha (ver «Portadas para tu vídeo») |
-| `/mascota [qué es] [saluda, salta, piensa…]` | La mascota de tu marca o tu app, siempre igual y animada en bucle (ver «Mascota animada») |
 | `/presentacion [rápida] [10 diapositivas] tema` | Una presentación de PowerPoint de verdad, editable, con gráficos y notas, de un tema, un documento o tu plantilla (ver «Presentaciones de PowerPoint») |
 | `/manual primer paso · fin` | Graba un manual paso a paso: le dices qué hacer (escrito o por voz), kywai lo hace en su navegador, captura cada paso marcando dónde pulsar y al final te da el documento (ver «Manuales paso a paso con capturas») |
 | `/vigilar web [cada 6 horas] avísame si…` | Vigila una página y te avisa en «Te necesita» cuando cambia lo que te importa: un precio, el stock, una versión nueva (ver «Vigilar una web») |
 | `/sprite [64px] [8 direcciones] personaje` | Un personaje en pixel art para tu juego: hoja de sprites animada en 4 u 8 direcciones (ver «Sprites de pixel art para juegos») |
 | `/imprimir3d [80 mm] [PETG] pieza` | Una pieza para imprimir en 3D de una foto, un boceto o una descripción, con CAD de medidas exactas, STL y 3MF (ver «Piezas para imprimir en 3D») |
-| `/sonido [5 s] [bucle] qué suena` | Un efecto de sonido de una frase con ElevenLabs, listo para escuchar (ver «Efectos de sonido») |
-| `/musica [30 s] [instrumental] cómo suena` | Una canción o música de fondo de una frase con Lyria de Google, lista para escuchar (ver «Música con Lyria») |
-| `/doblar <idioma>` | El último vídeo de /video en otro idioma, con las mismas imágenes: voz, subtítulos y rótulos nuevos (ver «Doblar un vídeo a otro idioma») |
 | `/aprende enlace, documento, imagen, vídeo o texto` | Aprende de lo que le des y lo convierte en una habilidad o en notas de memoria (ver «Aprender de lo que le des») |
-| `/instagram qué quieres en el texto` | Prepara el último vídeo para el Instagram de kywai y lo publica con tu visto bueno (ver «El Instagram de kywai») |
-| `/tiktok qué quieres en el texto` | Prepara el último vídeo para el TikTok de kywai y lo envía como borrador o lo publica con tu visto bueno (ver «El TikTok de kywai») |
-| `/turno-noche nicho o cuentas` | Turno de noche: busca los reels que revientan en tu nicho, desmonta el mejor, hace uno nuevo y lo deja como reel de prueba (ver «El Instagram de kywai»; también `/crecer` y `/maquina`) |
-| `/cliente-ideal quién te compra` | Escribe la ficha de tu cliente ideal (`cliente-ideal.md`): qué le duele, qué quiere y cómo habla; los guiones y los textos la usan solos (ver «El Instagram de kywai») |
-| `/seo web, repositorio o carpeta` | Auditoría SEO y GEO de una web o una app, con lo que hay que arreglar; si es la carpeta del proyecto en git, lo arregla en una rama (ver «SEO y marketing de una web o una app») |
-| `/marketing web o app [para quién]` | 5 posts para Instagram y TikTok, un artículo de blog, un anuncio con tope y un plan de 2 semanas para darla a conocer, todo en borrador (ver «SEO y marketing de una web o una app») |
 | `/rutina cuándo: qué` | Programa una tarea a una hora o que se repita |
 | `/directo Agente mensaje` | Habla con un agente sin pasar por Hermes (lo mismo que `@Agente mensaje`) |
 | `/recuerda texto` | Guarda un dato en la memoria del proyecto (admite `decisión:`, `pendiente:`, `preferencia:`, `hecho:`) |
@@ -10723,7 +8396,7 @@ Las que no llevan nada detrás (`/model`, `/uso`, `/puedo`, `/nuevo`) se hacen n
 el cuadro para que escribas lo de detrás. Al escribir **«@»** sale la lista de agentes, cada uno con su modelo a la
 derecha, para hablarle directamente.
 
-**Quién firma el trabajo de una orden.** Cuando una orden de kywai (`/crecer`, `/video`, `/seo`, `/marketing`, `/instagram`…) hace trabajar a un agente, sus mensajes en el chat salen firmados **«kywai · con Claude»** (o el agente que sea) y con la cotorra de kywai, no solo «Claude»: la orden es de kywai y el agente es quien la hace en tu equipo. En el espacio 3D y 2D, mientras un agente hace la orden, kywai / Hermes sale también trabajando («Coordinando…») y queda libre al acabar. `/directo` y `@Agente` no cambian: ahí eliges tú al agente y sale con su nombre. **Los dos avatares (1.50.3):** cuando kywai y el agente trabajan juntos salen los dos en el chat, la cotorra y, pegado abajo a la derecha, el robot del agente más pequeño y sin fondo; cuando el agente trabaja solo, sale solo su avatar. Para programadores: el motor marca esos mensajes con `viaKywai` (`pushMessage` en `src/main/orchestrator.ts`, con `isKywaiOrder` de `src/shared/chatCommands.ts`) y `AgentMessage` (`Messages.tsx`) los dibuja con `AgentAvatar kywai`; `coordinateOrder` / `orderEnded` (mismo archivo del motor) ponen a quien coordina «trabajando» mientras dura la orden.
+**Quién firma el trabajo de una orden.** Cuando una orden de kywai (`/juego`, `/seguridad`…) hace trabajar a un agente, sus mensajes en el chat salen firmados **«kywai · con Claude»** (o el agente que sea) y con la cotorra de kywai, no solo «Claude»: la orden es de kywai y el agente es quien la hace en tu equipo. En el espacio 3D y 2D, mientras un agente hace la orden, kywai / Hermes sale también trabajando («Coordinando…») y queda libre al acabar. `/directo` y `@Agente` no cambian: ahí eliges tú al agente y sale con su nombre. **Los dos avatares (1.50.3):** cuando kywai y el agente trabajan juntos salen los dos en el chat, la cotorra y, pegado abajo a la derecha, el robot del agente más pequeño y sin fondo; cuando el agente trabaja solo, sale solo su avatar. Para programadores: el motor marca esos mensajes con `viaKywai` (`pushMessage` en `src/main/orchestrator.ts`, con `isKywaiOrder` de `src/shared/chatCommands.ts`) y `AgentMessage` (`Messages.tsx`) los dibuja con `AgentAvatar kywai`; `coordinateOrder` / `orderEnded` (mismo archivo del motor) ponen a quien coordina «trabajando» mientras dura la orden.
 
 Una plantilla o un mod con el nombre de una orden de kywai no sale en la lista (manda la de kywai). En Órbita,
 `/uso` abre «Uso y coste», `/nuevo` abre un chat nuevo y `/recuerda` lo anota el servidor (contesta en el chat, sin
@@ -11624,10 +9297,7 @@ filas con `data-slot` antes y después de soltar y anima la diferencia). La onda
 `lib/touchFeedback.ts` (escucha en el documento: no hay que tocar cada botón; las listas se marcan con `data-glide` y
 lo que no debe llevarse el resalte, con `data-no-glide`; `glideTravels` decide si viaja o salta).
 
-**Que el ratón no frene la interfaz (1.29.4).** Con Vidrio líquido la luz del cristal sigue al ratón, pero si el 3D
-ya se está dibujando a su ritmo (`sceneDrawing` en `scene/perfStats.ts`) el movimiento solo apunta la luz y la recoge el
-siguiente fotograma: antes cada movimiento pedía además un dibujo entero del 3D y la tarjeta gráfica trabajaba casi el
-doble justo al mover el ratón. Los peluches que miran al ratón (`lib/PlushAvatar.tsx`) miden todos y después escriben,
+**Que el ratón no frene la interfaz (1.29.4).** Los peluches que miran al ratón (`lib/PlushAvatar.tsx`) miden todos y después escriben,
 y solo lo que cambia. Los menús que se cierran llevan `data-exit-motion`
 (`lib/dialogMotion.ts`). Los sonidos son `playUi` en `lib/audio.ts` (`tab`, `toggleOn`, `toggleOff`, `open`, `close`,
 `expand`, `collapse`, `pick`, `drop`, `send`, `copy`), sintetizados como el resto. Las
@@ -12203,7 +9873,7 @@ El chat se lee como ChatGPT o Claude, sin «muro de letras»:
   la derecha (con la muesca arriba a la derecha) y las respuestas de los agentes a la izquierda. Las dos burbujas
   empiezan y acaban en las mismas líneas: cada una deja libre la columna de la foto del otro lado. En el chat estrecho
   las dos usan todo el ancho. Lo que escribe un amigo en un proyecto compartido sigue a la izquierda.
-- **Con cristal (Interfaz Vidrio líquido o Frost Glass)** la respuesta del agente sí lleva caja, y es la misma burbuja
+- **Con cristal** la respuesta del agente sí lleva caja, y es la misma burbuja
   que la tuya: mismas esquinas redondeadas con la muesca, mismo margen interior y mismo brillo de borde; solo cambia
   el color (la tuya azul, la suya cristal claro). Antes salía un recuadro cuadrado con el texto pegado al borde.
   Por dentro: `ui/left/Messages.module.css` (`.msgRight` y las reglas `:root[data-glass]` de las burbujas).
@@ -12218,10 +9888,9 @@ El chat se lee como ChatGPT o Claude, sin «muro de letras»:
   (`.main` de `Messages.module.css`) es el contenedor `msg` y `ui/common/cards.module.css` guarda las piezas comunes
   (`.cols`, rejilla que mete las columnas que quepan; `.split`, dos zonas a partir de 480 px). Una tarjeta nueva usa
   `composes: cols from '../common/cards.module.css'` en su lista.
-- **Ventanas emergentes que siguen tu Interfaz (1.143.0, 1 dic 2026, pedido por el dueño):** todas las ventanas
+- **Ventanas emergentes con el mismo molde (1.143.0, 1 dic 2026, pedido por el dueño):** todas las ventanas
   (Buscar, Soporte, Proyectos, Asistente de inicio, Añadir agente, Archivos del servidor, Sincronizar y las de la familia
-  «Acceso remoto»: Ayuda, Novedades, Uso…) comparten un molde. En Interfaz Normal son sólidas con los colores del tema;
-  con Frost Glass, Amatista o Vidrio líquido (con cualquier tema, claro u oscuro) son de cristal esmerilado, y lo de
+  «Acceso remoto»: Ayuda, Novedades, Uso…) comparten un molde. Todas son de cristal esmerilado, y lo de
   dentro (filas, tarjetas, campos) también es cristal, no un fondo sólido. Por dentro: las variables `--dlg-*` de
   `styles/tokens.css` (velo, relleno, borde, sombra, filtro y los fondos de lo de dentro `--dlg-in-*`); una ventana
   nueva solo pone en su `.backdrop` y en su ventana esas variables (mira `ui/sidebar/SupportDialog.module.css`) y ya
@@ -12711,22 +10380,21 @@ se traducen al usarlas, como `t(agente.role)`, si el texto está escrito tal cua
 
 ### Temas
 
-**Bordes de cada tema.** Cada mapa y decorado termina con piezas de su propio estilo y con el mismo detalle que el resto, nunca con bloques genéricos: EVA-01 es una sala cerrada (los mismos bancos de servidores del fondo cierran los lados y el muro sigue hacia arriba con una pasarela; el suelo continúa con sus carriles y el borde de la plataforma lleva galones de peligro), Halloween cierra el frente con la verja de forja, una puerta, faroles y lápidas, y Navidad con farolas en las esquinas de delante. El hangar de EVA se amplía si hay puestos fuera de la plataforma. El resto de temas ya llenaba el encuadre con su propio escenario.
+En **Ajustes → Apariencia** se eligen dos cosas (`ui/header/ThemeDialog.tsx`):
 
-**Perspectiva y giro.** La cámara mira al equipo de frente, con una elevación ligera de 18° y un campo de visión de 36°. Las caras de los agentes y la profundidad del espacio quedan visibles. En ventanas estrechas se aleja sin cambiar la inclinación, pero solo lo justo para que quepan los agentes: recorta los lados del escenario en vez de dejarlo pequeño entre franjas vacías (en un panel casi cuadrado se queda un tercio más cerca que antes). Si el panel es más alto que ancho (ventana pequeña o el 3D estrecho a la derecha), la cámara deja de alejarse para enseñar todo el ancho y se encuadra como un panel de 3:4: la escena rellena el alto sin huecos vacíos arriba y abajo, y los agentes de los extremos quedan en el borde (se ven arrastrando, o alejando con la rueda hasta ver a todo el equipo). Al cambiar el tamaño del panel el encuadre se ajusta al momento, y si habías movido la cámara a mano se acerca o aleja en la misma proporción sin volver al encuadre inicial. «Vista general», el cambio de mapa y el enfoque de un agente recuperan esta perspectiva frontal. La niebla se adapta a la distancia de la cámara para no borrar los puestos al alejarse. El giro se limita a unos 25° a cada lado (algo menos en los temas con paredes o arrecife alrededor) y la inclinación va de 10° a 34° desde arriba: cada tema está construido para verse desde delante.
+- **Apariencia**: Automática (sigue el modo claro u oscuro de tu equipo), Clara u Oscura.
+- **Espacio 3D**: dónde trabaja tu equipo de agentes, **Ciudad digital** u **Oficina**. Cada una tiene su versión clara y
+  su versión oscura, y la foto de cada tarjeta está en `assets/temas/`.
 
-**Límites para acercar y alejar.** Con la rueda o los botones + y − no se puede salir del escenario. Alejarse llega como mucho un 5–10 % más allá de la vista general, así que nunca se ve solo el vacío de los bordes. Acercarse se para en un plano medio del equipo (15 de distancia, 17 en EVA-01 y 20 en los temas grandes: Refugio Kywai, Relicario, Telar y Fondo marino), así que la cámara no se mete en el núcleo ni entre los puestos. La rueda acerca hacia el centro de la vista, no hacia el ratón (eso movía el punto de mira hasta dentro de la escena). Al arrastrar con el botón derecho, el punto al que mira la cámara solo pasea por la zona donde están los agentes. Los límites se calculan en `cameraLimits` (`cameraFraming.ts`) a partir de la vista general de cada tema y tamaño de ventana.
+Los mapas, los decorados y los colores que hubo antes (Órbita, Bosque, Matrix, Fondo marino, Refugio Kywai, Halloween…)
+se quitaron. Quien tenía uno guardado, también en un Órbita antiguo, pasa solo al espacio de ahora que le corresponde
+(`lib/theme.ts`).
 
-En **Fondo marino**, cada estación conserva una plataforma separada también al añadir agentes. Los puestos adicionales se colocan en espacios libres alrededor del arrecife, sin solapar las plataformas existentes ni cambiar las posiciones guardadas del proyecto. La vista general amplía su encuadre para incluir los nuevos puestos.
+**Ciudad digital.** Una ciudad de datos con circuitos por el suelo, las estaciones de los agentes y el núcleo del
+proyecto en el centro. Por dentro son dos ids: `clasico` (oscura) y `marfil` (clara).
 
-**Fondo marino** se elige en **⚙ → Ajustes → General → Mapas**: arrecife con bancos de peces, ballenas, medusas, mantarraya, vegetación y una ciudad sumergida. Las estaciones son plataformas de investigación y el centro es una concha con una perla luminosa; siguen mostrando el estado real de los agentes y los intercambios de archivos. Su distribución es visual: conserva los identificadores y posiciones guardados de las estaciones. **Reducir efectos** detiene los movimientos ambientales y la calidad adaptativa reduce partículas y detalles. El escenario está disponible en escritorio, cliente conectado y navegador; Órbita todavía no dibuja este mundo 3D.
-
-**Relicario, Telar, Halloween y Navidad** conservan sus nombres e identificadores anteriores, pero ahora tienen escenarios completos: santuario con galerías, torres, canales y suelo reflectante; islas de cristal y redes de hilos; patio de una abadía gótica con luna y niebla; y villa nevada con abetos, humo y aurora. Se mantienen las formas del núcleo, los disfraces de fiesta y las acciones habituales del espacio. Las tarjetas del selector muestran sus siluetas y se eligen en **Decorados**.
-
-**Empresa: Oficina.** Un tema sobrio para usar kywai en el trabajo o enseñárselo a un cliente, en
-**⚙ → Ajustes → General → Tema → Empresa**. Es una sola tarjeta; el día y la noche se cambian con el interruptor
-**Modo noche** de la cabecera del espacio (el mismo del Refugio Kywai). Cada versión tiene su escenario 3D, sus
-plataformas, su peana para el núcleo y sus colores de interfaz (`scene/worlds/corporateWorlds.ts`):
+**Oficina.** Un espacio sobrio para usar kywai en el trabajo o enseñárselo a un cliente. Es de día con la apariencia
+clara y de noche con la oscura (`scene/worlds/corporateWorlds.ts`):
 
 - **De día** (`oficina`): planta diáfana con suelo claro pulido y moqueta gris bajo el equipo, muro cortina de vidrio
   al fondo y a la derecha con la ciudad detrás, bancadas de puestos con pantallas encendidas, una pared de listones
@@ -12736,53 +10404,7 @@ plataformas, su peana para el núcleo y sus colores de interfaz (`scene/worlds/c
   ventanal de suelo a techo con la ciudad iluminada detrás, pared de nogal con estantes iluminados, sala del consejo
   de cristal con mesa larga y sillas de piel, recepción y butacas. Interfaz azul marino con latón suave.
 
-**Auto** (el botón del reloj, junto a «Modo noche»): en la Oficina, la oficina de día se va oscureciendo con la
-hora del reloj de este dispositivo. Atardece de 17:00 a 20:30: baja la luz, el cielo y la niebla pasan a casi negro y
-se van encendiendo las ventanas de los edificios de enfrente; de 20:30 a 6:00 es de noche y amanece de 6:00 a 8:00. La
-interfaz pasa a los colores oscuros cuando ya casi ha anochecido. Para probarlo sin esperar, en el navegador se puede
-abrir kywai con `?hora=19:30` (`lib/officeClock.ts`).
-
-Son dos ids de tema, así que el cambio de día a noche se guarda en el servidor y lo siguen los demás dispositivos como
-cualquier cambio de tema. Los muebles se quitan solos si un puesto cae encima, y el vidrio es transparente de verdad
-(no da sombra). Órbita no tiene el interruptor: muestra «Oficina» y «Oficina · noche» en su lista, con sus colores.
-
-**Modo noche y Auto en todos los temas.** En la cabecera del espacio, junto a Música, los temas tienen el
-interruptor **Modo noche** y el botón **Auto** (el del reloj). Con **Auto**, el escenario anochece y amanece poco a poco
-con la hora del reloj de ese dispositivo (de 17:00 a 20:30 y de 6:00 a 8:00). Las dos cosas se recuerdan en cada
-dispositivo (`aicowork.space.night` y `aicowork.oficina.auto`), y tocar «Modo noche» con Auto encendido vuelve al modo
-manual. La Oficina usa su versión de noche y el Refugio Kywai su propia noche. **Órbita no tiene día ni noche** (está en
-el espacio): allí no salen los botones.
-
-La noche es luz de verdad, no un filtro encima de la imagen:
-- Las luces del tema bajan a luz de luna (`nightOf` en `scene/palette.ts`) y el cielo y la niebla se oscurecen.
-- Lo que tiene luz propia (neón, pantallas, ventanas, fuego, ojos de los robots) brilla más (`scene/NightGlow.tsx`,
-  cuánto en `nightBoost` de `scene/nightLight.ts`), y en el Clásico, Grafito, Matrix y EVA unas luces puntuales
-  colocadas en lo que más brilla irradian alrededor (`scene/NightRadiance.tsx`).
-- Lo que cambia en cada tema lee la noche en `spaceNight` (0 de día, 1 de noche):
-  - **Clásico**: de día más iluminado (el neón igual, `dayOf`); de noche el neón y las líneas brillan mucho más.
-  - **Marfil**: cielo de noche con luna y estrellas, seis antorchas a los lados del patio y un brasero delante que
-    se encienden al atardecer (`worlds/NightFire.tsx`). La interfaz pasa a colores oscuros (`data-space-night` en
-    `<html>`, también en Perla).
-  - **Grafito**: el horno y el reactor irradian mucho más lejos, y los conductos y tiras incandescentes dan luz.
-  - **Bosque**: dos hogueras en el claro (lejos de los puestos) y luciérnagas mucho más brillantes; los rayos de
-    sol se apagan y salen estrellas.
-  - **Matrix y EVA**: de día casi no hay niebla ni máquinas; al atardecer la niebla se espesa y las máquinas van
-    llegando una a una al fondo (en EVA, moradas con ojos verde lima, por encima del muro). Las letras verdes de
-    Matrix brillan más.
-  - **Fondo marino**: el agua se vuelve azul casi negro y aparece plancton bioluminiscente; medusas y corales se
-    encienden.
-  - **Ciudad digital y los decorados** (Relicario, Telar, Halloween y Navidad): luz de noche, más brillo en lo que
-    tiene luz propia, y velas, luces de árbol y destellos más vivos.
-- Fuego y luces puntuales están siempre (a 0 de día) para que anochecer no obligue a recompilar los materiales.
-
-**Refugio Kywai** aparece en **⚙ → Ajustes → General → Mapas**. Es un observatorio-invernadero frente al mar: cúpula de madera y cristal, cielo panorámico con nubes y agua animadas, jardines, talleres individuales, mesa circular con árbol central y asiento turquesa para el usuario. Los robots tienen acabados de cerámica y ropa propia, conservando sus estados, gestos y bocadillos. La distribución se adapta a los agentes visibles sin cambiar las posiciones guardadas de los proyectos.
-
-El interruptor **Modo noche**, junto a Música en la cabecera del espacio, cambia este refugio a luna, estrellas e iluminación cálida, con colores oscuros en la interfaz. Se recuerda por dispositivo y no cambia otros mapas; con **Auto**, sigue la hora del reloj. **Reducir efectos** detiene las animaciones del cielo, agua y vegetación. El tema se elige y sincroniza por los mecanismos habituales del servidor; está disponible en escritorio, cliente conectado y navegador. Órbita todavía no dibuja este escenario 3D.
-
-⚙ → Ajustes → General → **Tema** (justo debajo del idioma; se despliega con la flecha) cambia el aspecto de la app.
-Los temas van en tres grupos: los mapas (con la Ciudad digital), Empresa (la Oficina) y los decorados. Cada tema es una tarjeta pequeña,
-cuatro por fila (tres o dos si la ventana es estrecha), con una foto de su escenario 3D (en `assets/temas/`), el nombre y una descripción
-corta de dos líneas; la descripción completa sale al pasar el ratón por encima.
+Los muebles se quitan solos si un puesto cae encima, y el vidrio es transparente de verdad (no da sombra).
 
 **El mismo tema en todos tus dispositivos.** El tema lo guarda el servidor: al cambiarlo en la app del Mac, en un
 cliente de escritorio, en el navegador o en Órbita, cambia al momento en todos los que están conectados a ese servidor
@@ -12794,168 +10416,9 @@ Para desarrolladores: `config.uiTheme` en el servidor (`setUiTheme`, que emite `
 y `aicowork.themeOwn` en `lib/theme.ts`, `POST /settings/theme` y `capabilities.theme` en la API móvil, y
 `ownTheme`/`localTheme` en las preferencias de Órbita.
 
-**Mapas.** Siete escenarios, cada uno con su entorno, sus plataformas y su núcleo propios (`scene/worlds/`). La
-interfaz toma los colores del color de la Ciudad que le corresponde (Clásico → Índigo, Órbita → Frost Glass, Marfil →
-Perla, Grafito → Ónix, Bosque → Esmeralda, Matrix → Neón, EVA-01 → Ultravioleta):
+**Perspectiva y giro.** La cámara mira al equipo de frente, con una elevación ligera de 18° y un campo de visión de 36°. Las caras de los agentes y la profundidad del espacio quedan visibles. En ventanas estrechas se aleja sin cambiar la inclinación, pero solo lo justo para que quepan los agentes: recorta los lados del escenario en vez de dejarlo pequeño entre franjas vacías (en un panel casi cuadrado se queda un tercio más cerca que antes). Si el panel es más alto que ancho (ventana pequeña o el 3D estrecho a la derecha), la cámara deja de alejarse para enseñar todo el ancho y se encuadra como un panel de 3:4: la escena rellena el alto sin huecos vacíos arriba y abajo, y los agentes de los extremos quedan en el borde (se ven arrastrando, o alejando con la rueda hasta ver a todo el equipo). Al cambiar el tamaño del panel el encuadre se ajusta al momento, y si habías movido la cámara a mano se acerca o aleja en la misma proporción sin volver al encuadre inicial. «Vista general», el cambio de espacio y el enfoque de un agente recuperan esta perspectiva frontal. La niebla se adapta a la distancia de la cámara para no borrar los puestos al alejarse. El giro se limita a unos 25° a cada lado (algo menos en la Oficina, que tiene paredes) y la inclinación va de 10° a 34° desde arriba: cada tema está construido para verse desde delante.
 
-- **Clásico:** centro de operaciones del ciberespacio, con racks de servidores, un núcleo holográfico y tráfico de
-  datos por la red del suelo.
-- **Órbita:** estación sobre la Tierra (texturas reales con día, noche y nubes), con muelles flotantes, la Luna,
-  Júpiter, Saturno y el Sol, y un planetario en el centro.
-- **Marfil:** jardín del Olimpo de piedra clara, con arcos, árboles, canales y fuentes de agua.
-- **Grafito:** fábrica térmica con engranajes, grúa, vapor y un reactor ámbar en el centro.
-- **Bosque:** claro élfico con árboles que se mecen, plataformas de madera, haces de luz, niebla y luciérnagas.
-- **Matrix:** ciudad entre código y niebla, con naves que patrullan el horizonte y un núcleo de datos de vóxeles.
-- **EVA-01:** cámara de contención con compuertas y una cápsula de energía que se carga.
-
-Los mapas **reaccionan al trabajo del equipo**: cuando hay agentes pensando o trabajando, Grafito y EVA cargan su
-reactor y su cápsula, la lluvia de código de Matrix y el tráfico del Clásico van más deprisa, las fuentes de Marfil
-corren más, las luciérnagas del Bosque se avivan y en Órbita se encienden más las luces de las ciudades de la
-Tierra. Con dos agentes ocupados ya van a tope, y se calman poco a poco al terminar. Las sombras se ven con calidad
-gráfica alta y media (en media, más ligeras); el sombreado de contacto, solo con la alta. Las texturas de Órbita son de Solar System
-Scope (CC BY 4.0) y del NASA SVS; los créditos están al pie del selector de temas y en `assets/orbit/CREDITS.md`.
-
-**Ciudad digital.** El espacio de siempre, como una tarjeta más al final de los mapas. Al elegirla se despliega
-debajo la fila de sus ocho colores (y al pulsarla vuelve al último color elegido). El color cambia la interfaz y el
-espacio 3D (suelo, ciudad, estaciones, circuitos, núcleo y luces). Tienen nombres propios para no repetir los de los
-mapas; entre paréntesis, cómo se llamaban cuando eran temas sueltos:
-
-- **Índigo** (Clásico): el predeterminado, paneles oscuros y sobrios.
-- **Frost Glass** (Órbita): cristal esmerilado, como la app del móvil. El espacio 3D ocupa toda la ventana y el
-  chat, la cabecera, las barras, los menús y las ventanas flotan encima como cristal que lo deja ver difuminado; el
-  mundo se centra en la zona que deja libre el chat.
-- **Amatista** (`liquido`; hasta el 20 nov 2026 se llamaba «Vidrio líquido»): la ciudad con colores de aurora
-  (violeta, verde agua y rosa). Con la Interfaz en Normal, sus paneles son un esmerilado gris neutro.
-
-**Interfaz Remolino, en prueba (3 dic 2026, v1.229.0; Yil: «¿podemos hacer una versión de prueba antes de implementarlo todo?»).** Tercera opción de ⚙ → Ajustes → General → Apariencia → Interfaz: «Remolino (prueba)». Es el primer paso del lavado de cara corporativo (maqueta `diseno-corporativo/kywai-remolino.html` en los archivos del proyecto): blanco cálido, títulos y nombres con serifa (Source Serif 4, licencia OFL, en `assets/fonts/`), negro para actuar (botón principal, enviar, lo elegido), azul kywai para enlaces y lo que coincide, y forma de gota (una esquina en punta) en tus mensajes, el cuadro de escribir, el plan, los adjuntos, los botones y las etiquetas de cada agente (de su color). En la barra lateral lo elegido es una gota negra; las pestañas, texto subrayado en negro; lo que carga gira con el logo de kywai. Además cambia la estructura, como la maqueta: una sola página blanca sin cajas flotantes (líneas finas entre columnas) y, en la cabecera, un menú de texto **Inicio · Chats · Calendario · Clientes nuevos · Colab · Equipo**. **Inicio** es un resumen a toda página para ver lo de hoy de un vistazo (Yil, 3 dic: sin agentes en el remolino; «un cliente escribió un correo, un post obtuvo tantos comentarios, tienes una reunión en tantas horas… y si le das te lleva a lo importante»): fecha, saludo con serifa y tarjetas en gota con la gota de su color (azul Redes, verde Clientes, naranja Agenda y equipo). Salen los avisos de «Te necesita» (comentarios de Instagram o TikTok, preguntas, permisos; abren la campanita), las rutinas de las próximas 24 h («… en 2 h»; abren Rutinas), las tareas que fallaron (abren Tareas) y lo que tiene el equipo en marcha (abre el chat). En el modo Demo salen además tres de ejemplo (un correo de un cliente, un post con 46 comentarios, una reunión en 2 h). Al lado, el logo de kywai en grande. **Chats** es la barra lateral, el chat y a la derecha «Esta semana / Tu equipo ahora» (qué hace cada agente, con su barra de color). **Calendario** (Yil, 3 dic: «un calendario que se vincule con todo lo que tenga que ver con fechas») es el mes con todo lo que la app sabe con fecha, cada cosa con la gota de su color: las rutinas (lo que pasó y lo que toca), las publicaciones programadas o publicadas desde el chat (Instagram, tandas de reels, «Publicar en todas»), los avisos de «Te necesita» y las tareas del equipo (lo hecho, más suave; lo que falló, tachado en rojo). Al pulsar un día, a la derecha sale ese día con la hora de cada cosa y «Abrir», que lleva a Rutinas, Tareas, la campanita o el chat; flechas y «Hoy» para moverse de mes. En Demo salen ejemplos alrededor de hoy (reunión, post, reel, informe). Aún no trae Google Calendar ni el correo: es el siguiente paso. Código: `RemolinoCalendario` y `ui/space/remolinoCalendario.ts`. **Colab** es la pizarra de kywai Colab a toda página (Yil, 3 dic: «Colab tiene que ser la pizarra»): sin barra lateral ni chat, entra directo en la última pizarra que abriste en este dispositivo (`aicowork.colabUltima`) o en la primera que tengas; «Volver» lleva a la lista para crear o elegir otra, y si cierras Colab vuelves a Inicio. **Equipo** es el espacio 3D/2D de siempre. La vista se recuerda en el dispositivo (`aicowork.remolinoVista`); en Inicio y Chats el 3D está parado. Código: `ui/space/RemolinoPortada.tsx` (`RemolinoPortada`, `RemolinoResumen`, `RemolinoNav`). Pisa los colores de cualquier tema y no lleva cristal; se guarda en cada dispositivo como las otras Interfaces. Por dentro: `lib/theme.ts` pone `data-ui="remolino"` en `<html>`; los colores van en `styles/theme-remolino.css` (`:root[data-ui='remolino'][data-theme]`, para ganar a los temas) y las formas en los módulos con `:global(:root[data-ui='remolino'])` (Messages, Composer, Header). Aún no trae la bienvenida nueva ni Órbita/iPhone: eso llega si la prueba convence.
-
-**Remolino oscuro (3 dic 2026, v1.230.0; Yil: «créale a ese mismo estilo la versión oscura»).** En Remolino, la luna del menú de arriba (junto a Equipo) cambia a la versión oscura y el sol vuelve a la clara; se guarda en cada dispositivo (`aicowork.remolinoTono`). Mismas formas de gota, misma serifa y mismas gotas del logo sobre un grafito cálido (#111215 a #212329); lo de actuar (botón principal, enviar, lo elegido, tus mensajes) pasa a blanco cálido con letra oscura. Inicio, Chats, Calendario, Colab y Equipo la siguen. Por dentro: `lib/theme.ts` pone `data-tono="oscuro"` en `<html>` (`setRemolinoOscuro`, `useRemolinoOscuro`) y los colores van en `styles/theme-remolino.css` (`:root[data-ui='remolino'][data-tono='oscuro'][data-theme]`); los módulos usan `--rem-ink`, `--rem-on-ink`, `--rem-card` y `--rem-track` en vez de negro y blanco fijos.
-
-**Clientes nuevos en Remolino (3 dic 2026, v1.232.0; Yil: «lo de clientes no encaja visualmente, que no ocupe toda la pantalla»).** Con la Interfaz Remolino, Clientes nuevos ya no tapa toda la pantalla: se abre debajo del menú de arriba (que sigue a la vista para ir a Inicio, Chats, etc.), sobre el blanco cálido de Remolino (o el grafito de la versión oscura), sin el fondo de puntos animado ni el cristal. Tarjetas y botones en gota, lo elegido y el botón principal en negro (blanco cálido en oscuro), señales de cada negocio en naranja suave y lo que ya está bien en verde suave. Fuera de Remolino se ve como siempre. Por dentro: `data-encaje="remolino"` en la raíz del panel; las formas en `ui/studio/Studio.module.css` (`.root[data-encaje='remolino']`) y `ui/clientes/ClientesPanel.module.css`.
-
-**Interfaz: Normal o Vidrio líquido** (20 nov 2026, pedido por el dueño: «que la interfaz vidrio líquido sea una opción en
-sí misma»). En ⚙ → Ajustes → General → Apariencia, debajo de «Tema» (desde el 23 nov 2026 ya no está en el menú ⚙). El tema elige
-el fondo del espacio y los colores; la Interfaz elige si el chat, los Ajustes, los paneles y la barra lateral son los
-de siempre o cristal líquido, y se combina con cualquier tema (mapas, decorados, Oficina, Ciudad digital). Se guarda en
-cada dispositivo (`aicowork.uiStyle`; no va al servidor porque Órbita no tiene el cristal 3D). Quien tenía el antiguo
-tema «Vidrio líquido» pasa solo a Amatista + Interfaz Vidrio líquido y lo ve igual. Por dentro: `lib/theme.ts`
-(`uiStyle`, `setUiStyle`, `glassOf(tema, interfaz)`) pone `data-glass="liquid"` en `<html>`; `theme-liquido.css` lleva
-el vidrio en `:root:root[data-glass='liquid']`, teñido con el color flotante de cada tema (`--float-rgb`): oscuro en
-los temas oscuros y claro en Perla, Refugio y la Oficina de día (borde de luz más fino y sin sombra en las letras).
-`scene/World.tsx` monta el cristal de verdad con la Interfaz en Vidrio líquido, sea cual sea el tema.
-Dónde va el 3D (a toda la ventana detrás del chat con cristal, o en su panel) lo decide `App.tsx` con `useGlass()`,
-que sigue el tema y la Interfaz. Hasta el 22 nov 2026 solo seguía el tema: al elegir Vidrio líquido el 3D se quedaba en
-su panel hasta tocar otra vez el ajuste, y al volver a Normal se quedaba tapado detrás (pedido por el dueño: «tengo que
-reajustarla para que aplique» y «el espacio 3D deja de verse»). La prueba está en `lib/theme.test.ts`.
-
-**Ajustar el vidrio** (21 nov 2026, idea del vídeo «Agentic Liquid Glass»: «un desenfoque tiene un control; el vidrio de
-verdad, treinta»). Con la Interfaz en Vidrio líquido sale debajo «Ajustar el vidrio»: cinco deslizadores (Refracción,
-Arcoíris, Escarcha, Luz y Grosor, de 0 a 100) y «Restablecer». El cristal cambia en el acto mientras se mueven. Se guarda
-en este dispositivo (`aicowork.glassLook`). Por dentro: `lib/glassLook.ts` guarda y corrige los valores (`GLASS_MAX`:
-todos hasta 2 salvo la escarcha, hasta 1; el valor de fábrica es `DEFAULT_LOOK` de `lib/liquidShader.ts`) y
-`scene/LiquidGlass.tsx` los pasa a los uniformes del sombreador (`uRefr`, `uDisp`, `uFrost`, `uLight`, `uThick`).
-Solo cambia el cristal de verdad (con el 3D visible y calidad media o alta); el esmerilado de reserva no cambia.
-
-*En tiempo real* (23 nov 2026, kywai 1.15.5; pedido por el dueño: «cuando esté moviendo los sliders necesito ver en tiempo
-real cómo cambia el cristal líquido»). Hasta entonces no se veía: con los Ajustes abiertos el 3D se queda quieto
-(`scene/sceneCover.ts`, para evitar parpadeos) y el cristal lo pinta el 3D, así que el cambio no se dibujaba hasta
-cerrarlos; además el velo oscuro de la ventana tapaba la app. Ahora, al pulsar un deslizador (o moverlo con las
-flechas), los Ajustes se apartan: el velo y la ventana desaparecen y solo queda flotando el bloque de los
-deslizadores, con la app detrás y su cristal cambiando mientras arrastras. Al soltar, todo vuelve tras 0,7 s. Por
-dentro: `lib/glassPeek.ts` pone `data-glass-peek` en `:root`; mientras está, `sceneCovered()` no cuenta la ventana como
-tapa (el 3D vuelve a dibujarse) y `SettingsDialog.module.css` oculta el velo y la ventana salvo `.glassTuner` (el marco
-sale con sombras para que el deslizador no se mueva bajo el dedo). Si el cristal de verdad no está encendido (3D cerrado
-o calidad Baja; `useLiquidGlassOn()` mira `data-lg`), no se apartan y la pista lo explica. Pruebas en
-`lib/glassPeek.test.ts` y `scene/sceneCover.test.ts`.
-
-*Letras legibles con cualquier ajuste* (23 nov 2026, kywai 1.15.5; el dueño: «las letras no se ven bien por el contraste»,
-en la ficha de Hermes con Refracción 0, Arcoíris 100, Escarcha 1, Luz 100 y Grosor 100 sobre la Oficina). Con la escarcha
-casi a 0 el cristal apenas oscurecía y, sobre un fondo claro, las pistas grises quedaban sobre un gris claro. Ahora el
-sombreador (`lib/liquidShader.ts`) pone un tope: con letras claras, lo que se ve dentro del cristal no pasa de
-`INK_DARK_MAX` (0,26 de luminancia; el gris de las pistas queda por encima de 4,5:1) y con letras oscuras (Perla,
-Refugio, Oficina de día) no baja de `INK_LIGHT_MIN` (0,72). Solo oscurece o aclara lo justo, así que sobre fondos ya
-oscuros el cristal se ve igual que antes. `scene/LiquidGlass.tsx` mira cada 30 fotogramas si `--text-1` del tema es
-claro (`isLightColor`) y lo pasa como `uInk`. Pruebas en `lib/liquidShader.test.ts` (con los cinco deslizadores en sus
-extremos).
-La ficha del agente en el espacio (`ui/space/SelectionPanel.module.css`) llevaba un tinte gris oscuro fijo a medias:
-en los temas claros salían letras oscuras sobre oscuro. Ahora se tiñe con el color flotante del tema (`--float-rgb`,
-claro en los claros y oscuro en los oscuros) al 82-90 %. Capturas en `/mnt/project-files/vidrio-tiempo-real/`.
-
-- **Vidrio líquido** (la Interfaz): el cristal de Apple en el Mac (Liquid Glass), sobre el mismo espacio a
-  pantalla completa que Frost Glass. El vidrio es gris neutro y casi opaco
-  (el texto se lee sobre cualquier cosa), toma el color de lo que tiene detrás y lleva un borde de luz desigual, más
-  brillante arriba a la izquierda. En el escritorio y en Chrome, cerca del borde del chat, la barra lateral, la barra
-  del espacio y los menús, lo de detrás se dobla y se estira como en el canto de una lente (`lib/liquidGlass.ts`: un
-  mapa de desplazamiento SVG por panel, dibujado a la mitad de tamaño y rehecho al cambiar de tamaño). En Safari y
-  Firefox queda el vidrio sin doblar. Con «Reducir transparencia» del sistema el vidrio pasa a casi opaco y sin
-  refracción. Tus mensajes van en el único azul de la interfaz. Basado en la skill MIT «liquid-glass-skill».
-  - **Cristal de verdad** (20 nov 2026, pedido por el dueño: «no un frost, sino uno que mueva la luz y distorsione el
-    fondo y se vea 3D»). Con el espacio 3D visible y la calidad gráfica media o alta, el vidrio ya no es un
-    esmerilado: lo dibuja la tarjeta gráfica encima de la imagen del espacio, en el mismo fotograma
-    (`scene/LiquidGlass.tsx` con el sombreador de `lib/liquidShader.ts`). Imita lo que Apple cuenta de su Liquid Glass
-    (WWDC25 «Meet Liquid Glass») con las medidas de kube.io: cada panel es una lente con el canto en forma de
-    «squircle convexo» y vidrio de índice 1,5 (ley de Snell); el centro se ve plano y nítido y en el canto lo de
-    detrás se dobla de verdad, con un poco de arcoíris porque cada color se dobla distinto. La luz de borde viene de
-    arriba a la izquierda y gira un poco con el ratón; el canto opuesto refleja menos. Lo «líquido»
-    (`lib/liquidDrops.ts`): los botones de la barra del espacio son gotas de cristal que se funden entre sí cuando
-    están cerca, se aplastan y rebotan al pulsarlos, la luz nace bajo el dedo, y la pestaña elegida del chat y el
-    3D/2D llevan una gota que se desliza con un muelle y se estira al moverse. Valores fijados por el dueño en la maqueta
-    (https://claude.ai/artifact/K3c1E7HaMVs6Em7P6BzgKj): refracción, grosor, arcoíris y luz al máximo y esmerilado 15.
-    Mientras está encendido, `:root` lleva `data-lg` y los paneles con `data-refract="before"` quitan su esmerilado
-    (`theme-liquido.css`). **Modo ligero**: si eliges la calidad «Baja» a mano, el espacio se cierra o pasa a 2D, la
-    ventana se oculta o el sistema pide «Reducir transparencia», se desmonta y vuelve solo el esmerilado de arriba.
-    Desde el 21 nov 2026 (aviso del dueño: «de repente se pone frost y el fondo se queda en negro») el ajuste automático
-    ya no lo quita: si el equipo no llega a 24 fps baja la resolución y las partículas, pero el cristal se queda. Los menús emergentes siguen esmerilados (cristal sobre cristal no
-    se leería).
-    **Barra plegada unida al logo** (20 nov 2026, arreglado por aviso del dueño): el sombreador toma el radio mayor de
-    las esquinas de cada panel (al unirse al logo, la barra cuadra solo las de arriba; antes salía cuadrada también
-    abajo) y, con la barra unida del todo (`data-fused` + `:root[data-logo-fused]`), sube su rectángulo `--bar-reach`
-    píxeles para envolver el logo: barra y logo son una sola pieza de cristal, sin el canto brillante que dejaba una
-    raya bajo el logo. El líquido de `LogoBridge` solo se ve mientras se une.
-    **Más ligero** (24 nov 2026, el dueño: «me gusta como se ve pero pone la interfaz lenta»): con Vidrio líquido el 3D
-    ocupa toda la ventana, y el cristal se calculaba en cada punto de la ventana repasando todas las piezas (hasta 40).
-    Ahora se dibuja por trozos (`glassDraws` en `lib/liquidShader.ts`): un trozo por pieza, recortado a su caja más
-    `GLASS_EDGE` px, y en cada trozo solo cuentan las piezas a menos de `GLASS_REACH` px (lo que alcanza la unión
-    suave de las gotas). Se ve igual, punto por punto; en el navegador de pruebas la pasada del cristal pasó de unos
-    680 ms a unos 180 ms por fotograma. Además las piezas solo se vuelven a medir mientras algo puede moverlas (la
-    ventana cambia, una transición o animación de CSS, desplazar, pulsar o arrastrar, escribir, una gota que se
-    desliza; `HOT_MS`) y, por si acaso, uno de cada diez fotogramas (`remeasure`); antes se medían en todos.
-    **Sin parpadeos con una ventana encima** (21 nov 2026, aviso del dueño: «cuando una ventana o chat está por encima
-    y subes o bajas una lista da flashazos y microcortes donde el modelo 3D se pone en primer plano»). Tres causas:
-    (1) el evento de desplazar (`scroll`) no trae ratón y la luz del cristal recibía `NaN`, así que el canto del
-    cristal salía negro o blanco un fotograma (ahora `lightDirection` ignora posiciones que no son números y solo
-    los eventos de ratón mueven la luz); (2) cada evento de la rueda y cada cambio del chat (las gotas) pedía un
-    fotograma entero del 3D saltándose el tope de 30 por segundo (ahora van por `ask`, como mucho a `MAX_FPS`, con
-    un último dibujo al final); (3) con una ventana modal abierta (`[aria-modal="true"]`, `scene/sceneCover.ts`) el
-    3D seguía dibujándose detrás y el desenfoque de la ventana (`backdrop-filter`) se recalculaba en cada fotograma:
-    ahora el lienzo se queda en su último fotograma (`frameloop` «never») y no se mide el rendimiento mientras está
-    tapado; al cerrar la ventana vuelve solo. Además, si la tarjeta gráfica pierde el lienzo (`webglcontextlost`),
-    se vuelve a crear en vez de quedarse en negro.
-    **Brillo al pasar el ratón en las pestañas** (20 nov 2026, arreglado por aviso del dueño): en los grupos con gota
-    (`data-gotas`), los hijos se ponen `position: relative` para quedar sobre la gota; la pieza del brillo que se
-    desliza (`data-glide-pill`, `lib/touchFeedback.ts`) queda excluida, porque si deja de ser `absolute` se coloca
-    tras la última pestaña y el brillo sale a la derecha, vacío.
-- **Perla** (Marfil): claro y cálido; suelo de piedra, ciudad blanca, circuitos verdes y aros dorados.
-- **Ónix** (Grafito): negro neutro con detalles dorados.
-- **Esmeralda** (Bosque): verde bosque profundo con oro.
-- **Neón** (Matrix): negro y verde neón.
-- **Ultravioleta** (EVA-01): morado y verde lima.
-
-Quien tenía elegido uno de estos colores cuando eran temas sueltos lo sigue viendo igual: el tema guardado
-(`aicowork.theme`) conserva los mismos nombres internos (`clasico` es Índigo, `orbita` Frost Glass, `marfil` Perla, `grafito` Ónix, `bosque` Esmeralda, `matrix` Neón y `eva` Ultravioleta) y los mapas usan otros
-(`mundo-clasico`, `mundo-orbita`…).
-
-**Decorados.** Cuatro escenarios de fantasía y temporada que cambian la forma del núcleo y, en los de fiesta, disfrazan a los robots:
-
-- **Relicario:** santuario de cristal y oro, con galerías, torres, canales y un patio de piedra pulida que refleja la arquitectura. La gema central tiene facetas, reflejos y destellos; las estaciones conservan sus discos de vidrio con filos dorados.
-- **Telar:** islas de cristal flotantes, capullos y grandes redes tridimensionales que conectan el paisaje y los puestos. Las estaciones son asientos de trama cristalina y el núcleo es un nudo de hilos con destellos de plata y oro.
-- **Halloween:** patio de una abadía gótica con árboles sin hojas, luna, niebla, murciélagos, velas y calabazas. Las estaciones conservan sus pedestales de piedra, los paneles son lápidas y el núcleo una calabaza encendida. Se mantienen los disfraces de los robots.
-- **Navidad:** villa nevada con casas iluminadas, abetos, chimeneas con humo y aurora boreal. Las estaciones son regalos con nieve, el núcleo es una bola de nieve con árbol decorado y hay faroles, muñecos, guirnaldas y adornos. Se mantienen los gorros y accesorios navideños de los agentes.
-
-Con menor calidad gráfica se dibujan menos piezas. «Reducir efectos» limita o detiene los movimientos ambientales.
-
-Se aplica al momento (el espacio se vuelve a montar con los colores nuevos) y se recuerda en cada dispositivo (la
-app del Mac, el navegador…).
+**Límites para acercar y alejar.** Con la rueda o los botones + y − no se puede salir del escenario. Alejarse llega como mucho un 5–10 % más allá de la vista general, así que nunca se ve solo el vacío de los bordes. Acercarse se para en un plano medio del equipo (15 de distancia), así que la cámara no se mete en el núcleo ni entre los puestos. La rueda acerca hacia el centro de la vista, no hacia el ratón (eso movía el punto de mira hasta dentro de la escena). Al arrastrar con el botón derecho, el punto al que mira la cámara solo pasea por la zona donde están los agentes. Los límites se calculan en `cameraLimits` (`cameraFraming.ts`) a partir de la vista general de cada tema y tamaño de ventana.
 
 #### Luz y vida del espacio
 
@@ -12964,7 +10427,7 @@ Los temas usan las mismas reglas que las escenas 3D de los vídeos para que el e
 - **Luz de cine.** La luz principal llega de lado y algo baja, así cada robot, puesto o columna tiene una cara
   iluminada y otra en sombra. Al otro lado hay un relleno frío y suave, y por detrás un borde de luz rasante con el
   color del tema que recorta los contornos. La luz de cielo y la de ambiente son más bajas que antes para que se note
-  la diferencia. El Refugio Kywai conserva su propia luz de día y de noche (`scene/CinemaLights.tsx`).
+  la diferencia. (`scene/CinemaLights.tsx`).
 - **Sombras también en calidad media.** Antes solo había sombras en equipos con calidad alta (8 núcleos y 8 GB), y
   en los demás los mapas se veían planos. Ahora la calidad media también las tiene, con un mapa de sombras más
   pequeño (1024 en vez de 2048) para que pese menos; el sombreado de contacto (N8AO) sigue siendo solo de la alta
@@ -12976,25 +10439,13 @@ Los temas usan las mismas reglas que las escenas 3D de los vídeos para que el e
   2,5° en casi un minuto) y sube y baja un poco con otro ritmo, como en un plano de cine. Entra poco a poco, sin
   saltos. En cuanto arrastras, haces zoom o eliges un puesto se queda donde está, y vuelve a respirar al pulsar
   «Vista general». Con **Reducir efectos** está quieta (`cameraBreath` en `scene/CameraRig.tsx`).
-- **Circuitos con su propio pulso.** En la Ciudad digital (Índigo, Frost Glass, Perla…) la luz de cine cambia poco,
+- **Circuitos con su propio pulso.** En la Ciudad digital la luz de cine cambia poco,
   porque casi todo brilla por sí mismo. Ahí lo que da vida son los circuitos del suelo: cada trazo sube y baja de brillo
   a su ritmo, así nunca laten todos a la vez (`circuitFrag` en `scene/shaders.ts`). Con **Reducir efectos** se quedan fijos.
 
 ### Ilustraciones de las pantallas vacías
 
-Tareas, Resultados, Archivos, Rutinas, Secretos, Memoria, Mods y el reproductor de música llevan una ilustración propia cuando no tienen contenido, en lugar de un icono suelto. Son nueve imágenes webp de 320×320 (`src/renderer/src/assets/vacios/`), hechas con Nano Banana Pro con un mismo estilo (objetos 3D brillantes sobre grafito, con los colores de kywai: azul, naranja y verde; nunca morado ni azul noche) y se enseñan con el componente `EmptyArt` (`ui/common/EmptyArt.tsx`): tarjeta redondeada de 132 px (96 px junto al texto del reproductor) con borde y sombra, igual en todos los temas. Para una pantalla vacía nueva: añade su imagen en esa carpeta, su id en `EmptyArt` y úsala dentro de `.empty` con `emptyTitle` y `emptyText`. La imagen es decorativa (`alt=""`): el texto de debajo dice qué pasa. Las ocho tarjetas de «Tipo de vídeo» de `/video` (`VideoKindArt.tsx`) también son imágenes webp de 640×360 (`assets/aspecto/tipo-*.webp`) hechas con Nano Banana Pro, en lugar de los dibujos SVG de relleno de antes.
-
-### Color de acento (rueda de color)
-
-Ajustes → General → Apariencia → **Color de acento**: arrastras el punto por la rueda y el color de los botones,
-enlaces, selecciones y bordes activos de toda kywai cambia al momento, con cualquier tema (también con el Vidrio
-líquido). Al soltar se guarda en ese dispositivo. Debajo: **Luz** (más claro u oscuro), 8 colores rápidos y **El del
-tema**, que lo quita y deja el color propio del tema. Con el teclado, las flechas giran la rueda de 10 en 10 grados.
-
-Cómo está hecho: los temas ponen su acento en la variable `--cyan` de `:root` (`styles/tokens.css` y
-`styles/themes.css`); `lib/accent.ts` la pone en el estilo de `<html>`, que gana a la del tema, y la guarda en
-`aicowork.acento`. Se aplica antes de pintar (`main.tsx`). La rueda es `ui/settings/AccentWheel.tsx`. Idea de un
-complemento de Hermes Desktop (Accent Picker) visto en un vídeo; hecho desde cero.
+Tareas, Resultados, Archivos, Rutinas, Secretos, Memoria, Mods y el reproductor de música llevan una ilustración propia cuando no tienen contenido, en lugar de un icono suelto. Son nueve imágenes webp de 320×320 (`src/renderer/src/assets/vacios/`), hechas con Nano Banana Pro con un mismo estilo (objetos 3D brillantes sobre grafito, con los colores de kywai: azul, naranja y verde; nunca morado ni azul noche) y se enseñan con el componente `EmptyArt` (`ui/common/EmptyArt.tsx`): tarjeta redondeada de 132 px (96 px junto al texto del reproductor) con borde y sombra, igual en todos los temas. Para una pantalla vacía nueva: añade su imagen en esa carpeta, su id en `EmptyArt` y úsala dentro de `.empty` con `emptyTitle` y `emptyText`. La imagen es decorativa (`alt=""`): el texto de debajo dice qué pasa.
 
 ### Voces de los agentes
 
@@ -13248,48 +10699,22 @@ Si una radio no llega (sin conexión, o el servidor no responde), pasa a la sigu
 cola y ofrece abrirla en su web. Desde el navegador, SomaFM puede rechazar sus radios según la dirección desde la
 que se abre kywai (en una prueba desde «localhost» las rechazó); en la app de escritorio suenan.
 
-### Personajes de los agentes
+### Aspecto de los agentes
 
-Hermes, Claude, Codex, Gemini, Qwen, Muse, Aider, Copilot y Kilo tienen su personaje: un dibujo (el avatar del chat,
-los paneles, Órbita y el selector de /video) y un modelo 3D animado en el espacio. Los modelos se hicieron con Meshy a
-partir de los dibujos y comparten el mismo esqueleto, así que las animaciones sirven para todos: reposo, piensa (mira
-alrededor), explica y habla (al trabajar, se van alternando), celebra (tarea terminada), duda (error o pregunta),
-saluda (cuando le hablas) y camina (cuando se mueve a otra estación). Se reconocen por el nombre o el id del agente;
-los demás agentes y los becarios siguen siendo robots.
+En **Ajustes → Apariencia → Aspecto de los agentes** se elige cómo se ven en el chat, las fichas, el espacio 2D y el
+espacio 3D: **Peluche** (el de fábrica) u **Objetos**. Se guarda en cada dispositivo (`aicowork.agentes.skin`,
+`scene/agentSkin.ts`). Los aspectos de antes (Personajes, Píxel, Clásico, Refugio, Formas animadas y «Crea tu agente»)
+ya no existen; quien tenía uno ve el peluche.
 
 **Todos los peluches miden lo mismo en el 3D (24 nov 2026, v1.28.1; el dueño: «¿por qué hay agentes más pequeños que otros?»).** El peluche de cada agente va de pie sobre el robot de siempre, que sigue escondido debajo para los indicadores y el nombre. Antes el peluche se escalaba con la altura de ese robot, que cambia según su cuerpo y su adorno (antena, orejas, pelo…), y unos salían hasta un 40 % más pequeños que otros. Ahora todos usan la misma altura de referencia (`PLUSH_SPAN` en `src/renderer/src/scene/Robot.tsx`); los de más atrás solo se ven algo menores por la perspectiva.
 
-**El peluche, único aspecto de kywai (24 nov 2026, v1.26.4; pedido por el dueño: «que sea el nuevo estilo de kywai, todo
-usará esos agentes, quita los otros y elimina la opción de personalizar»).** Desde esta versión todos los agentes son
-su peluche en todas partes (chat, fichas, listas, espacio 2D, espacio 3D y vídeos) y lo que se cuenta abajo sobre
-elegir aspecto queda como historia:
-
-- **Ya no hay selector de aspecto.** Ajustes → Agentes ya no tiene «Aspecto de los agentes» ni «Tamaño del píxel»; la
-  sección se llama **Avisos en el 3D** (el coordinador te avisa en el 3D y el silencio de noche). `SKINS` es solo
-  `['peluche']` y lo guardado antes en `aicowork.agentes.skin` (formas, clásico, píxel, refugio, personajes) se lee como
-  peluche (`parseSkin`).
-- **Ya no se personaliza.** La ficha del agente ya no tiene «Crea tu agente» ni «Forma animada»
-  (`AgentLookDialog` y `AgentFigureDialog` quitados). Los aspectos hechos antes con «Crea tu agente» se quedan guardados
-  pero no se enseñan (`LOOKS_SHOWN = false` en `lib/agentLook.ts`).
-- **Lo único que se elige es el acabado.** En su ficha, **«Acabado de su peluche»** abre `PlushFinishDialog`: los 19
-  acabados de siempre (liso, gominola, lunares, rayas, corazones, burbujas, purpurina, estrellitas, confeti, espiral,
-  desenfoque, degradado, holográfico, perla, galaxia, neón, metalizado, cristal, terciopelo) con vista previa y
-  «Sorpréndeme». Se guarda en `AgentFigure.texture` como antes. El acabado va en el pelo del peluche y el visor queda
-  limpio encima, para que la cara se vea: en `PlushAvatar` con `figureTextureBoxFilter` (el filtro SVG de los acabados a
-  la escala de la caja) y en el 3D (`scene/plushCard.ts`) pintado una vez en el lienzo. La cotorra coordinadora va
-  siempre sin acabado.
-- **Vídeos.** Los «robots de kywai» de `/video` y `/demo` son sus peluches: `assets/robots/forma-*.png` (mismo nombre
-  de siempre) son ahora Hermes, Claude y Codex de peluche con los ojos encendidos, y `ROBOTS_LOOK` los describe así
-  para las imágenes con IA. La carpeta de personajes del usuario se actualiza sola (se vuelve a copiar si la imagen
-  cambia).
-
-Ajustes → Agentes → «Aspecto de los agentes» elige la skin de todos los agentes: el botón de la derecha (con el nombre de la skin actual) despliega tarjetas como las del selector de
-tema (foto de tres agentes y nombre): **Formas animadas** (por defecto desde el 23 nov 2026; cada agente con su forma y su
-color, ver «Formas animadas»), **Peluche** (desde la 1.19.0, un robot de fieltro distinto para cada agente, ver «Aspecto «Peluche»»), **Clásico** (los robots de siempre, que gastan menos), **Píxel** (los personajes como sprites de pixel art), **Refugio Kywai** (los robots de cerámica con ropa de tela de ese tema) o, la última, **Personajes** (los personajes 3D de Meshy). Se guarda en el dispositivo
-(`aicowork.agentes.skin`) y no cambia con el tema: antes el Refugio Kywai ponía sus robots y los demás temas los
-clásicos. El icono del agente en el chat y en los paneles cambia con la skin (`lib/RobotAvatar.tsx`: dibujos en
-`assets/robots/` para Personajes, `assets/robots/clasico/` y `assets/robots/refugio/`). Mientras carga el modelo se ve
-el robot clásico, y los agentes sin personaje también. Con personaje, los disfraces de Navidad y Halloween no se ponen.
+**El acabado del peluche.** En su ficha, **«Acabado de su peluche»** abre `PlushFinishDialog`: los 19
+acabados de siempre (liso, gominola, lunares, rayas, corazones, burbujas, purpurina, estrellitas, confeti, espiral,
+desenfoque, degradado, holográfico, perla, galaxia, neón, metalizado, cristal, terciopelo) con vista previa y
+«Sorpréndeme». Se guarda en `AgentFigure.texture` como antes. El acabado va en el pelo del peluche y el visor queda
+limpio encima, para que la cara se vea: en `PlushAvatar` con `figureTextureBoxFilter` (el filtro SVG de los acabados a
+la escala de la caja) y en el 3D (`scene/plushCard.ts`) pintado una vez en el lienzo. La cotorra coordinadora va
+siempre sin acabado.
 
 **Aspecto «Peluche» (24 nov 2026, v1.19.0).** Robots de fieltro, uno distinto para cada agente, va el segundo del
 selector (`'peluche'` en `SKINS`, `usesPlush` en `scene/characters.ts`). Hay 22 dibujos propios (Claude, Codex, Gemini,
@@ -13317,60 +10742,11 @@ La técnica (dibujo pintado en capas, ojos SVG que siguen al ratón y reacciones
 
 **Peluches de los 8 que quedaban (3 dic 2026, v1.219.0; Yil los marcó en rojo en Mi cuenta).** OpenCode, gptme, Cline, Crush, Continue y Factory Droid tienen su peluche, hecho igual que los anteriores (Nano Banana 2 en RunPod con Kimi y Copilot de referencia, 0,53 USD). Mistral Vibe y Qwen Code usan el de Mistral y el de Qwen (en el portal, copias `mistral-vibe.webp` y `qwen-code.webp`; en la app ya los cogía `BY_WORD`). Con esto ningún agente del catálogo sale con logo.
 
-**«Personajes» solo en Ajustes (el dueño, 23 nov 2026, v1.6.5).** kywai ya no usa el estilo «Personajes» para enseñarse: se
-puede seguir eligiendo (va el último del selector, `SKINS` en `scene/characters.ts`) y quien ya lo tenía lo conserva,
-pero no sale en ningún otro sitio. Lo que se ve por defecto es «Formas animadas» o, donde hace falta un dibujo
-fijo, los robots «Clásico». La copia de las imágenes de los «Robots de kywai» de «/video» en
-`<workspace>/personajes/robots-kywai/` se rehace sola si la imagen de la app cambió (por tamaño). Las capturas de la
-web (kywai.app) y del README del escaparate ya usan Formas animadas o Clásico. Para nuevas capturas, vídeos o guías,
-no elijas «Personajes».
-Con «Formas animadas», la cara del coordinador en la ficha, el chat y las listas (`CoordinatorBird` en
-`ui/common/AgentBits.tsx`) es la cotorra forma de `cotorraCharacter()`, la misma del 3D; con los demás aspectos sigue
-la pegatina de la cotorra con el estilo de mascota elegido. Desde la 1.15.9 también la pegatina de los mensajes del
-coordinador (`MascotSticker`, que usan el chat, «kywai prepara el plan», el chat vacío y el resumen del día) es esa
-cotorra forma con «Formas animadas»: cada emoción pasa a un estado del motor (piensa → pensando, coordina y revisa →
-working, pulgar → humming, te-necesita → notifying, celebra y entrega → celebrate, duerme → sleeping, lo-siento →
-drowsy, el resto → idle) y se queda quieta a los 8 s de cada cambio para no gastar con muchos mensajes. Antes el chat
-seguía con la cotorra dibujada aunque el 3D, el 2D y la ficha ya enseñaran la forma.
-Desde la 1.17.7 las tres (`CoordinatorBird`, `MascotSticker` y la cotorra del espacio 2D en `space2d/Space2D.tsx`)
-llevan el mismo volumen que el 3D: la clase `FIGURE_CLASS` (ojos) y el filtro `figureVolumeFilter(size)` de
-`lib/figureVolume.ts`, como `AgentFigure`. Sin él, la cotorra del chat era la forma de colores planos y al dueño le
-parecía fea. (Se probó también poner en el 3D la cotorra con volumen de Meshy del estilo «Escenario», pero el dueño prefirió
-la forma: «el otro parece un globo, es una pelota». El trabajo está guardado en la carpeta del proyecto,
-`parches/cotorra-3d/cotorra-3d-volumen-completo.patch`, por si sirve para /video.)
+**Objetos.** Objetos con ojos que cambian de cara según lo que hace el agente, con tres acabados (liso, afelpado y
+cristal). Los dibujan `lib/ObjectAvatar.tsx` en el chat y las fichas y `scene/objetoCard.ts` en el 3D.
 
-Los personajes se apoyan en el suelo de verdad: cuando el agente está quieto se mira hacia abajo qué hay bajo sus pies
-(rayo contra la escena, sin contar luces, partículas ni cosas transparentes) y se le sube o baja hasta pisar la
-plataforma, porque cada tema tiene estaciones a distinta altura. No reciben sombra propia (en sus caras pequeñas
-dibujaba rayas) y las texturas van a 2048 px. Las animaciones de Meshy balanceaban mucho la cabeza y la cadera
-(en reposo, hasta 55°): al cargarlas se acercan a su postura media (`CALM` y `calmClip` en `characters.ts`), mucho en
-reposo y algo menos en el resto.
-
-**Píxel** usa los mismos personajes animados pero los pinta como sprites de pixel art de videojuego (idea sacada de
-un reel de una herramienta que convierte modelos 3D en sprites). Cada fotograma, `scene/pixelSprite.ts` dibuja el
-personaje desde la cámara en una textura pequeña (4×4 muestras por píxel del sprite, que se promedian para que no haya
-ruido), le pone un contorno oscuro de un píxel y menos tonos de color, y la enseña en un cartel que mira a la cámara
-justo donde está el personaje: desde la cámara se ve en el mismo sitio y del mismo tamaño, sigue animado, camina y se
-tapa con lo que tenga delante. El personaje queda en la capa 5 (`PIXEL_LAYER`), que la cámara principal no dibuja, con
-una luz propia en esa capa. Al elegir Píxel aparece «Tamaño del píxel»: **Fino**, **Medio** (por defecto) o **Grueso**,
-lo que ocupa en pantalla cada píxel del sprite (2, 3 o 4 px); el lado de la textura se calcula con lo que mide el
-personaje en pantalla, en múltiplos de 4 y entre 16 y 128, así que con el zoom no se pierde el aspecto. Se guarda en
-`aicowork.agentes.pixeles`. Los iconos del chat están en `assets/robots/pixel/` (48 px, se pintan con
-`image-rendering: pixelated`), sacados de los dibujos de Personajes reduciéndolos a 48 px con 20 colores y contorno.
-
-Lo mismo vale para cualquier otra skin: `lowestPoint` (`scene/groundContact.ts`) mide la parte más baja que se ve
-del robot y, si quedaría dentro de su plataforma, `Robot.tsx` (`keepAboveGround`) lo sube lo justo; si flota por
-encima, como los robots clásicos, se deja.
-
-Para añadir otra skin: su id en `SKINS` y `AgentSkin` (`scene/characters.ts`), su nombre y descripción en `skinText`
-(`ui/settings/SkinGrid.tsx`), su foto en `assets/skins/<id>.webp` (360×225, tres agentes), sus iconos en
-`assets/robots/<id>/` (`RobotAvatar.tsx`) y cómo se construye en `Robot.tsx`. Al añadirla, comprobar en varios temas (sobre todo Oficina) que no se hunde en la plataforma. Las fotos e iconos se sacaron
-renderizando la escena con Playwright en el modo web (`npm run web`) sobre fondo transparente.
-
-Archivos: `src/renderer/src/assets/personajes/` (un .glb por personaje y las animaciones en `anim/`),
-`scene/characters.ts` (carga, elección del movimiento y mezcla) y `Robot.tsx` (esconde el robot y pone el personaje;
-el puntero toca una cápsula invisible). Para rehacer uno: imagen de frente → Meshy image-to-3d (remallado a 30.000
-triángulos) → rigging con `height_meters: 1` → .glb sin tangentes, textura JPEG a 2048 y cuantizado (coordenadas de textura a 16 bits).
+**Apoyados en el suelo.** `lowestPoint` (`scene/groundContact.ts`) mide la parte más baja que se ve del agente y, si
+quedaría dentro de su plataforma, `Robot.tsx` (`keepAboveGround`) lo sube lo justo.
 
 ### Cargas de puntos
 
@@ -13449,130 +10825,6 @@ En la app ya no existe: el componente `WatchingMascot` (y sus hojas de 3×3, `as
 sitio y se quitó en la 1.130.1. Sigue en la web kywai.app (portada, «Nuestra visión»), que lleva su propia copia de las
 hojas: la cotorra gira la cabeza hacia el ratón y reacciona si la tocas. La idea y el formato vienen de page-mascot
 (github.com/nilbuild/page-mascot, licencia MIT de Kamran Ahmed).
-
-### Crea tu agente: su propio aspecto
-
-Cualquier agente, también los que no tienen personaje y los que se añadan más adelante, puede tener su propio aspecto
-en el estilo «líquido» de kywai: gominola translúcida con brillo por dentro, borde irisado y ojos grandes. Se abre
-pulsando el agente en el espacio → **Crea tu agente: dale su propio aspecto** (o **Cambiar su aspecto** si ya tiene).
-
-- Eliges las piezas de la plantilla: **forma** (20), **color** (24), **ojos** (8), **boca** (7), **dibujo** (8) y
-  **complemento** (16), y si quieres «Algo más» con tus palabras. Más de 3 millones de combinaciones. Cada agente
-  empieza con una combinación sacada de su nombre; **Sorpréndeme** da una al azar y **Plantilla** vuelve a la suya.
-- **Crear con Meshy**: Meshy (de pago) lo dibuja con la imagen de estilo de kywai de referencia y después hace sus
-  8 expresiones a partir de ese mismo dibujo, para que sea siempre el mismo personaje: reposo, trabaja, piensa, te
-  necesita, celebra, error, cansado y duerme. Tarda alrededor de un minuto.
-- Sale en el chat, los paneles y el espacio 2D (con la expresión de lo que está haciendo) por delante de cualquier
-  skin. **Pasar a 3D** hace también su modelo 3D (unos minutos) y sustituye al robot en el espacio 3D; respira,
-  bota al trabajar, se ladea al pensar y se hunde al dormir. **Volver al de siempre** quita el diseño, pero no lo pierde: debajo de la imagen salen **Tus diseños anteriores** (los 8 últimos) y pulsando uno vuelves a él sin gastar nada.
-
-  **De la comunidad** (solo kywai Cloud): debajo salen los diseños que ha compartido la gente. Pulsas uno y tu agente
-  lo usa al momento, con sus 8 expresiones, sin gastar Meshy. En la self host esa sección solo dice que la galería es de
-  kywai Cloud, con un enlace: allí cada uno crea los suyos con su clave de Meshy (decisión del dueño, 19 nov 2026). El
-  portal lo hace cumplir: la lista (`GET /api/aspecto/comunidad`) pide el secreto del espacio y cada imagen una firma
-  `?f=` que da la lista y caduca a las 24 h (`portal/comunidad.py`; en la app `communityLooks` y `communityImage`).
-  **Compartir con la comunidad** manda tu diseño a revisión:
-  solo sale en la galería cuando la administración lo aprueba (Mi cuenta → Administrar cuentas → Diseños de la
-  comunidad). Las expresiones no se eligen: el agente cambia solo según lo que hace, y el editor las va pasando para
-  que veas cómo queda.
-- Quién paga Meshy: en **kywai Cloud** lo paga kywai, por el portal de Mi cuenta. Van incluidos **1 agente con
-  kywai Cloud, 5 con Pro y 10 con Pro Max**: de cada uno, su aspecto, **1 reintento** y **1 modelo 3D**; las 8
-  expresiones van incluidas. Pasado lo gratis se
-  paga con **créditos kywai**: **150 por aspecto** y **100 por modelo 3D** (si Meshy falla, se devuelven). El editor
-  dice lo que queda gratis, el precio y los créditos que te quedan. Sin créditos suficientes se puede recargar en Mi
-  cuenta → Créditos kywai o pegar una **clave propia de Meshy** (meshy.ai/settings/api), que no tiene límite y no pasa por kywai. En
-  la instalación propia (self host) no hay nada incluido ni gratis: hace falta esa clave propia. Se guarda cifrada como las de los agentes.
-- Coste de Meshy: 6 créditos por imagen (48 por aspecto) y unos 30 por modelo 3D.
-- Tamaño de lo que se manda (arreglado el 20 nov 2026): el portal de Mi cuenta acepta como mucho 256 KB por petición,
-  salvo en «Crea tu agente», donde **Pasar a 3D** manda la imagen de reposo (unos 6 MB como mucho) y **Compartir con la
-  comunidad** manda las 8 caras (`request.max_content_length` en `portal/aspecto.py` y `portal/comunidad.py`). Si aun
-  así algo es demasiado grande, el portal corta la petición **antes de gastar** el cupo o los créditos, y la app dice
-  «La imagen es demasiado grande para enviarla. No se ha gastado nada.». Una página de error (HTML) del portal o de
-  Meshy nunca se enseña tal cual: sale un mensaje claro en el idioma de la app.
-
-### Formas animadas
-
-Otra forma de dar aspecto a cualquier agente, gratis y al instante: una **forma** (gota, bola, cápsula, cubo, osito,
-flecha, nube, gato, conejo, flor, diamante o antena) con su **color**. Las caras y los movimientos están hechos una sola
-vez y son los mismos para todos: parpadea y mira en reposo, se pone a trabajar, piensa (se vuelve tres puntitos que
-giran), espera, te llama cuando te necesita, celebra al terminar, se marea con un error y se duerme. Como no hay que
-dibujar nada por agente, vale para los que se añadan en el futuro.
-
-- **Activarlo**: es el aspecto por defecto (`DEFAULT_SKIN` en `scene/characters.ts`): lo tiene todo el que no haya elegido
-  otro a mano, en el escritorio y en la nube; quien ya eligió otro lo conserva. Para volver a él: Ajustes → Agentes →
-  «Aspecto de los agentes» → **Formas animadas**. Se ven igual en el chat, las
-  fichas, las listas, el espacio 2D y el **espacio 3D**: en el 3D cada agente es su forma, de pie en su puesto y mirando
-  siempre a la cámara, con las mismas caras y movimientos que en su ficha (también los becarios). La **cotorra
-  coordinadora** (kywai / Hermes) también es una forma en el 3D (desde el 23 nov 2026, v1.5.3): bola verde
-  con cresta de tres plumas, pico naranja y dos alas verde claro, tan sencilla como las demás formas y con los mismos
-  movimientos que el resto; sus colores son siempre los de la cotorra. Con los demás aspectos la cotorra sigue siendo su personaje 3D de
-  siempre. Solo los agentes con modelo 3D propio de «Crea tu agente» siguen siendo personajes 3D. Órbita sigue con sus
-  dibujos. La cotorra de formas está en `cotorraCharacter()` de `src/renderer/src/lib/figures.ts`. En el **espacio 2D**
-  la cotorra también es esa forma (desde el 23 nov 2026, v1.6.3), en todas las escenas (Flujo, Mesa, Aldea, Tren y Tema).
-- **Elegir la de cada agente**: pulsa el agente en el espacio → **Forma animada: elige su forma y su color**. Vista
-  previa con las poses (pasan solas hasta que tocas una), **39 formas en 4 grupos** (desde el 23 nov 2026, v1.9.0; antes 12):
-  **Geométricas** (gota, bola, cápsula, cubo, diamante, flecha, huevo, cilindro, trapecio, pirámide, estrella, corazón,
-  cristal, engranaje, burbujas), **Animales** (osito, gato, conejo, rana, búho, pulpo, medusa, cangrejo, ballena,
-  murciélago, bicho, araña, erizo), **Criaturas** (fantasma, alien, monstruo) y **Objetos** (nube, flor, antena, sol, tele,
-  cascos, satélite, dron). En el selector van todas seguidas en ese orden, sin títulos de grupo, para no dejar huecos
-  (el dueño, 23 nov). Todas son propias de kywai (no copian personajes de nadie), siluetas sencillas de un solo
-  color (como mucho, piezas finas un poco más oscuras) y con los mismos movimientos en 3D y 2D. El dueño eligió el estilo
-  sobre una primera lámina: fuera hocicos y mejillas claras, sombreros y piezas de otros colores. **Con volumen**: el
-  motor pinta colores planos, así que `src/renderer/src/lib/figureVolume.ts` les pone un filtro SVG de luz (relieve
-  desde la silueta, luz arriba a la izquierda y brillo, aspecto «inflado y brillante» elegido por el dueño; uno por tamaño porque trabaja en píxeles) y otro a los ojos
-  para que sobresalgan (sombra debajo, abombados y con brillo). Lo usan `AgentFigure` (clase `kywai-forma`) y el lienzo
-  del 3D (`figureCard.ts` pinta plano en un lienzo aparte y lo pasa con el filtro). 12 colores rápidos y «Otro color», **Sorpréndeme**
-  y **Volver a la de su nombre**. Sin elegir, cada agente recibe una sacada de su nombre (siempre la misma) con el
-  color del agente, siempre entre las 12 de siempre (las 12 primeras de `FIGURE_SHAPES`), para que las formas nuevas no
-  le cambien el aspecto a nadie. Los grupos del selector están en `FIGURE_GROUPS`. Al guardar, si el aspecto era otro, pasa a «Formas animadas» en ese dispositivo.
-- **Textura** (desde el 23 nov 2026): además del color, el cuerpo de cada forma puede llevar un acabado en el estilo
-  de «Crea tu agente» (gominola y caramelo, con color, brillo y cosas dentro), casi todos con movimiento: gominola (la
-  luz de dentro respira), lunares, rayas, corazones, burbujas, purpurina, estrellitas, confeti, espiral (de piruleta,
-  gira), desenfoque (manchas de tonos vecinos muy difuminadas que se mueven), degradado, holográfico, perla, galaxia,
-  neón, metalizado, cristal y terciopelo (18, más «Liso»). Antes no gustaron ni los dibujos planos («son solo líneas») ni
-  los materiales realistas en gris («están feas»). Cada acabado mezcla el color del agente con tonos vecinos (girando el
-  tono), lo aclara u oscurece por zonas y, en algunos, mete dibujos dentro que se curvan con el cuerpo (`wrap()`, un
-  desplazamiento sacado de la silueta). El movimiento es SMIL dentro del filtro y se apaga con «reducir movimiento».
-  Se guarda en `AgentConfig.figure.texture` (`FIGURE_TEXTURES`); la receta está en `src/renderer/src/lib/figureTexture.ts`:
-  un filtro SVG por acabado, tinta y tamaño (en las fichas pequeñas el grano se agranda) que se pone en las piezas del
-  cuerpo (`[data-part="head"]`, `back-N`, `front-N`) con una clase en el <svg>, y en el 3D `figureCard.ts` usa el mismo
-  filtro pasado a los píxeles de su lienzo. «Sorpréndeme» elige textura la mitad de las veces.
-- **Ojos que se ven con cualquier acabado** (desde el 23 nov 2026, v1.15.7, el dueño: «en modo galaxia los ojos no se ven»):
-  el color de los ojos (blancos u oscuros) se elegía con el color del agente, no con el cuerpo que se ve con el acabado.
-  Galaxia pinta siempre un cielo de noche, así que con un color claro salían ojos negros sobre negro (igual con Neón);
-  y Perla y Holográfico, que aclaran el cuerpo, dejaban ojos blancos sobre claro con un color oscuro. Ahora
-  `figureEyeColor(color, acabado)` en `src/renderer/src/lib/figures.ts` mira el color que de verdad queda con cada
-  acabado (`TEXTURE_BODY`, copia la base de cada receta de `figureTexture.ts`: si cambias la base de un acabado,
-  cámbiala también ahí). Vale para la ficha, el espacio 2D y el 3D, que sacan el personaje de `figureCharacter`.
-- **Tu propio personaje**: diséñalo en Avatar Lab (avatars.bible-strong.app, gratis, en el navegador), descárgalo en
-  «Export» (`<nombre>.avatar.json`) y tráelo con **Traer .avatar.json**: hace los mismos movimientos. Se guarda en la
-  ficha del agente (como mucho 24 KB). El formato antiguo (versión 0) no se admite: hay que exportarlo de nuevo.
-- Un aspecto propio de «Crea tu agente» (Meshy) va por delante de la forma.
-- **Trabajar y pensar concentrado** (desde el 23 nov 2026, v1.11.2, pedido del dueño: «parece drogado»): los movimientos de
-  trabajar del motor cambiaban de cara cada 1–2 s (sorpresa, cara rara, un ojo entornado) y cada cambio pasaba por los
-  ojos cerrados; además daban volteretas enteras y encogían el cuerpo. Ahora son propios de kywai
-  (`src/renderer/src/lib/figureLibrary.ts`): **trabaja** con la cabeza algo agachada y va alternando *lee* (barre la
-  vista línea a línea), *teclea* (asiente corto y seguido y levanta la vista para comprobar) y *repasa* (se inclina,
-  mira de cerca y asiente); **piensa** mira arriba a un lado, se queda quieto y luego al otro lado. Ojos abiertos y
-  quietos (cara `neutral`; los ojos entornados parecían de sueño), un parpadeo normal cada pocos segundos, sin
-  volteretas ni cambios de tamaño. Se pasan como biblioteca al motor en el 3D (`figureCard.ts`, estados `working` y
-  `pensando`) y a `<Avatar library>` en la ficha, el chat (`AgentFigure.tsx`) y el 2D (`Space2D.tsx`, «piensa» →
-  `pensando`). En la ficha y el chat «piensa» sigue siendo los tres puntitos. Vídeo antes/después en
-  /mnt/project-files/animacion-pensar-trabajar/.
-
-Cómo está hecho: el motor es `@bible-strong/avatar-react` / `avatar-core` (licencia MIT; el estudio Avatar Lab es AGPL
-y no se usa su código ni sus personajes de ejemplo). Las formas están en `src/renderer/src/lib/figures.ts` (cuerpo y
-piezas en unidades del motor), lo que se guarda en `AgentConfig.figure` (`src/shared/agentFigure.ts`, IPC y web
-`setAgentFigure`) y el dibujo en `lib/AgentFigure.tsx` (en listas se queda quieto a los 1,5 s para no gastar). Las poses
-del espacio 2D pasan a estados del motor con `figureState` (reposo → idle, trabaja → working, piensa → thinking,
-espera → waiting, te necesita → alerting, celebra → celebrate, error → failed, duerme → sleeping). En el 3D, `scene/figureCard.ts` pinta cada fotograma del
-motor en un lienzo de 256 px (30 por segundo, 15 con efectos reducidos) que va en un cartel que mira a la cámara;
-`Robot.tsx` lo trata como un personaje más (lo apoya en su plataforma con los pies que mide `figureExtent` y esconde el
-robot de debajo), y `figureStateFor` pasa el estado del robot al del motor (piensa, trabaja, espera, error → failed,
-sin conexión o dormido → sleeping, te llama → alerting, acaba → celebrate, cansado → drowsy). El validador del
-motor compila su esquema con `new Function`, que la política de seguridad de la ventana no deja: por eso los
-personajes propios pasan por `sanitizeCharacter`, que los rehace solo con los campos del formato y sus límites (las
-pruebas comprueban con el validador oficial que lo que sale es válido).
 
 ### Créditos kywai y planes de kywai Cloud
 
@@ -13710,28 +10962,15 @@ prueba), `portal/app.py` (`/pagar` y el aviso de Stripe), textos en `portal/i18n
 (7) y `KYWAI_PRUEBA_CREDITOS` (40). Antes de encenderla: revisión legal de los términos (hay un texto preparado en
 `docs/prueba-gratis-terminos.md` de kywai-cloud) y la nota de parche de la novedad.
 
-### La cotorra en el espacio 3D
+### El coordinador en el espacio 3D
 
-En el espacio 3D el coordinador (el primero en planificar) es siempre la cotorra, sea cual sea su CLI y con cualquier
-aspecto de Ajustes → Agentes (en «Píxel» sale como sprite). El modelo es el de Meshy con un esqueleto de pájaro propio
-(cuerpo, cabeza, cresta, alas con punta, cola y patas) y nueve movimientos. Las alas son piezas aparte (se recortaron del
-modelo por su color y debajo queda piel lisa del color del cuerpo), con grosor propio y un pelo separadas, así que suben y se apartan del cuerpo sin deformarlo. Los movimientos van dentro del mismo archivo
-(`assets/personajes/cotorra.glb`): reposo, saluda, piensa, coordina, celebra, te necesita, camina, vuela y duerme.
-`mascotClip` (en `scene/characters.ts`) traduce el movimiento que toca a los personajes a los suyos: explicar o hablar
-es «coordina», dudar o un error es «te necesita», y en reposo con el coordinador descansando o sin conexión se duerme.
-Tiene párpados de arriba y de abajo (discos redondos que copian la forma de la cara, con material propio y una raya
-de pestañas en el de arriba que al cerrar queda como «◡»): parpadea cada 2,5 a 6
-segundos, a veces dos veces seguidas (`blinkAmount` y `nextBlinkGap`), y cada movimiento lleva su expresión: ojos
-sonrientes al saludar y celebrar (sube el párpado de abajo), un ojo medio cerrado al pensar, mirada concentrada al
-coordinar, cara de preocupación en «te necesita» y ojos cerrados al dormir. Los movimientos llevan anticipación y rebote (se agacha antes de saltar y se aplasta al caer),
-respiración en reposo, miradas a los lados y la cresta y la cola que siguen el movimiento. «Vuela» está listo pero aún no se usa. El esqueleto y los movimientos se hicieron con Blender (script en la carpeta
-del proyecto «mascota-kywai/modelo-3d»).
+El coordinador (el primero en planificar) es siempre la cotorra de kywai, sea cual sea su CLI, con el aspecto elegido
+en Ajustes → Apariencia.
 
 ### Ver a los agentes trabajar en el espacio 3D
 
 El espacio 3D sirve para ver trabajar al equipo, así que cada agente ocupado se nota a simple vista, con cualquier
-aspecto (Formas animadas, Personajes, Píxel, Clásico, Refugio) y en cualquier tema (también en «kywai», donde la
-plataforma no tiene consola ni pantallas):
+aspecto y en cualquier tema:
 
 - **Pantalla holográfica a su lado** con lo que hace: código que corre mientras trabaja y barras mientras piensa. Mira a
   la cámara y se pone a un lado para no taparle la cara.
@@ -13744,10 +10983,6 @@ plataforma no tiene consola ni pantallas):
 
 Detalles que antes fallaban (23 nov 2026):
 
-- **Con «Formas animadas» la forma ya no desaparece**: al pensar, esperar o llamarte, el motor de las formas convierte
-  el cuerpo en un indicador de carga (puntos, órbita, «!»), que en la ficha y el chat se lee bien pero en el 3D dejaba
-  al agente reducido a unos puntitos. En el 3D el cuerpo se queda siempre (`figureStateFor` en `scene/figureCard.ts`:
-  piensa examinando, espera tarareando y te llama sorprendido).
 - **Tarea en marcha = se le ve trabajando**: en algunos tramos el servidor deja al agente «libre» aunque su tarea siga
   (kywai monta el vídeo, graba las voces, espera a que repases el guion, reintenta tras un error pasajero). El chat la
   enseñaba «Trabajando» y el 3D/2D en reposo. Ahora, si el agente figura libre y tiene una tarea en marcha, se le ve
@@ -13811,7 +11046,7 @@ trabajando, pensando o esperando. Es la capa visual que hace evidente que el equ
   quien ya terminó, se pide al registro de su tarea) y lo anterior se pide una vez al abrir. Lo único «de adorno» es la
   velocidad del tecleo: lo que ya llegó se enseña a unos 120 caracteres por segundo y se acelera si va atrás, y lo escrito
   antes de abrir el panel sale de golpe; nunca se enseña nada que no exista. «Efectos reducidos» lo enseña de golpe y sin
-  parpadeo. Con la interfaz **Vidrio líquido** (o Frost Glass) la pestaña no es sólida: es vidrio translúcido (desenfoque,
+  parpadeo. La pestaña no es sólida: es vidrio translúcido (desenfoque,
   borde de luz y sombra del tema, `--glass-*`) y se ve el fondo a través de ella; solo el terminal queda oscuro para leer
   el comando. Código: `shared/liveScreen.ts` y `scopeTasks` / `scopeRuntimes` / `deriveIdle` de `shared/livePresence.ts`
   (probados), `lib/useLivePresence.ts`, `lib/useLiveScreens.ts`, `lib/useTypewriter.ts`, `store.liveOpen`,
@@ -13848,158 +11083,6 @@ dispositivo, `aicowork.agentes`; la lógica está en `lib/agentsPref.ts`). Apaga
 
 Órbita (Android) ya tiene el suyo, «Ver el espacio 3D», que quita el mundo y deja el fondo de ondas; el iPhone no tiene
 espacio 3D ni 2D, así que no necesita este interruptor.
-
-### Especialistas con las skills del paquete (1.215.0)
-
-Desde el 3 dic 2026 (v1.215.0) cada especialista, además de sus reglas y sus habilidades propias, recibe en su encargo
-una lista corta de las skills del paquete «kywai default skills» que mejor encajan con su oficio (campo `pack` de
-`src/shared/especialistas.ts`, en forma «fuente:carpeta»), con su descripción y su ruta, y la orden de leer entera la
-que encaje antes de empezar (`specialistPackLines` en el orquestador). Solo salen las que están instaladas en el equipo.
-
-- Fuentes: Marketing Skills (Corey Haines), Claude SEO, Social Media Skills y dos colecciones nuevas en el paquete:
-  Claude Marketing de Rebecca Rae (MIT; Klaviyo, Shopify, GA4, Looker Studio, anuncios, CRO, precios; fuera las de
-  programación) y Aaron Marketing Skills (Apache 2.0; relato de marca, SEO y GEO, redes, correo, anuncios,
-  influencers y lanzamientos). Pasan por SkillSpector como todas.
-- Cinco especialistas nuevos: Conversión (CRO, landings, pruebas A/B), Lanzamientos (plan por fechas), Prensa (notas
-  y medios), Comunidad (grupos, recomendaciones, fidelidad) y Precios (precios, paquetes, promociones). Salen
-  recomendados según el objetivo, el negocio y las palabras de la entrevista, y siempre en «Más especialistas».
-- Una prueba (`skillPack.test.ts`) comprueba que cada skill nombrada sale de una fuente del paquete y no está excluida.
-
-### Marketing primero, sin esconder nada (1.209.0; sustituye al modo Laboratorio de 1.186.0)
-
-kywai está pensado ante todo para community managers y agencias pequeñas, pero sigue haciendo todo lo que hacía. Desde
-1.209.0 (decisión de Yil, 3 dic 2026):
-
-- **Arriba en la lista del «/»** (escritorio, web y Órbita): buscar clientes y llevar las redes. `/cliente-ideal`,
-  `/publicar`, `/instagram`, `/tiktok`, `/turno-noche`, `/ig-reply`, `/ig-comment` y el resto de `/ig-…`, `/marketing`,
-  `/seo` y `/radar`. La lista es `PRIMER_PLANO` en `src/shared/chatCommands.ts` (Órbita: `ChatCommands.PRIMER_PLANO`).
-- **Debajo, todo lo demás, visible:** crear contenido (`/video`, `/imagen`…) y también `/juego`, `/extension`,
-  `/arreglar`, `/seguridad`, `/imprimir3d`, `/mascota`, `/sprite`, `/manual`, `/consejo`, `/explorar` y `/ordenar-app`.
-- En la ayuda, la pestaña «Órdenes «/»» empieza por el grupo «Redes sociales y marketing».
-- Ya no existe el interruptor «Laboratorio» de Ajustes → General → Apariencia: no hace falta, porque no se esconde nada.
-  El iPhone no tiene lista del «/», así que no cambia.
-
-### Clientes nuevos (kywai te busca clientes, 1.197.0)
-
-Para agencias y community managers: un botón **«Clientes nuevos»** en la barra lateral abre una pantalla completa (como
-«Video kywai») donde kywai busca negocios a los que les hace falta ayuda con sus redes. Sin órdenes «/».
-
-1. **Dónde y qué:** la ciudad (mejor con el país: «Monterrey, México») y el tipo de negocio (restaurantes, clínicas,
-   peluquerías, gimnasios, inmobiliarias, tiendas, hoteles, talleres). Opcional: cómo firmas y lo que ofreces.
-2. **Buscar negocios:** kywai sitúa la ciudad con Photon y busca hasta 40 negocios a 6 km del centro con Overpass (los
-   dos de OpenStreetMap, gratis y sin claves), visita la portada de la web de cada uno (10 s como mucho) y apunta lo que
-   **de verdad comprobó**: no encontré su web, la web no carga (solo si no abrió dos veces por un fallo real), la web
-   no enlaza a sus redes (solo si leyó la página y la principal del dominio), web sin https. Si la web le cierra la
-   puerta (429, 403, reto anti-robots) o es un esqueleto de JavaScript, sale **«Web sin revisar»**. Nunca afirma «Sin
-   Instagram/Facebook/TikTok»: que su web no los enlace no prueba que no los tenga (fallo de CareNow, 3 dic 2026,
-   arreglado en 1.237.0; las listas guardadas se limpian al abrir y su mensaje se rehace si nadie lo tocó). Si la portada trae un correo o el teléfono lleva prefijo de país (+52…), se le puede escribir.
-   No mira si su Instagram está inactivo ni sus reseñas: eso necesita una fuente de pago y no está.
-3. **Mensaje a medida:** cada negocio trae un mensaje en español (trato de «ustedes») con lo que se vio y la oferta de
-   una **muestra gratis de 3 posts con su marca**, y una línea para darse de baja. Se puede cambiar; lo cambiado no lo
-   pisa una búsqueda nueva. «Preparar la muestra gratis» manda al chat el encargo de las 3 publicaciones
-   (`clientes-nuevos/<negocio>/muestra/`, sin publicar ni enviar nada).
-4. **Nada sale sin tu visto bueno:** «Aprobar y abrir en mi correo» abre el correo de la persona (mailto) y «Aprobar y
-   abrir WhatsApp» abre wa.me, los dos con el mensaje escrito: lo envía ella. Tope de **20 al día** para que su correo no
-   acabe en spam. Sin correo ni WhatsApp, «Copiar el mensaje» y «Ya se lo envié».
-5. **Embudo:** pestañas Por escribir / Enviados / Respondieron / Clientes / Descartados, y la cuenta de encontrados,
-   escritos, respondieron y clientes. **«Es mi cliente: crear su espacio»** crea un proyecto con el nombre del negocio y
-   lo abre.
-6. **Seguimiento (1.228.0):** si un negocio no contesta, a los **3 días hábiles** kywai deja listo un recordatorio corto
-   en el mismo hilo («Re: …») y a los **7** el último («es mi último mensaje»); nunca más de 3 mensajes y siempre con la
-   línea para darse de baja. Salen en la pestaña **«Toca seguimiento»**, se envían igual que el primero (correo o
-   WhatsApp, lo pulsa la persona) y cuentan para el tope de 20 al día. Si contesta, se descarta o pasa a cliente, no hay
-   más seguimientos. Cuando responde, kywai deja escrita la **propuesta de llamada** de 15 minutos con el enlace para
-   agendar de la agencia (campo «Tu enlace para agendar llamadas», Calendly, Google Calendar, Cal.com…; sin él, pregunta
-   día y hora). Idea de `seed-closer` (Jake Schincariol, MIT): sin código suyo.
-
-7. **Para mi negocio (1.237.0; Yil, 3 dic 2026: «en qué te puede ayudar kywai a tu empresa, te tiene que hacer las
-   cosas más fáciles y autónomas»).** Arriba a la derecha, **«Para mi negocio» / «Soy agencia»**. Empieza en el que
-   encaja con la bienvenida (agencia si el negocio o los objetivos dicen agencia; si no, negocio) y se recuerda en el
-   dispositivo. «Soy agencia» es todo lo de arriba, igual. «Para mi negocio» cambia la columna de la izquierda por
-   **3 tarjetas**:
-   - **1. Vecinos que pueden ser clientes:** dónde está tu negocio, a quién quieres atraer (oficinas, escuelas,
-     gimnasios, hoteles, clínicas), qué les ofreces (con ideas según tu sector: para una cafetería, «café y desayunos
-     para sus reuniones, con entrega»…), tu negocio y cómo firmas. «Ver vecinos» busca a unos **1,3 km** a cada lado
-     y deja escrito a cada uno «Somos {tu negocio} y estamos muy cerca de ustedes… Nos gustaría ofrecerles {oferta}»,
-     con la línea de baja. Sin señales de redes ni muestra gratis: no hacen falta. Se envían igual (correo o WhatsApp,
-     lo pulsa la persona), con seguimiento, y «Ya es mi cliente» los pasa a Clientes.
-   - **2. La promo de la semana, lista:** «Preparar la promo» manda al chat el encargo con **lo que contaste en la
-     bienvenida** (tu negocio, a qué te dedicas, tu marca, tu web o tu @ y tus redes; Yil, 3 dic: «la misma kywai que
-     tiene toda la info de tu negocio… poder hacerte los vídeos»): una publicación con tu logo, colores y tono, y el
-     **vídeo del reel de verdad**. Si diste una web, quien coordina lanza `/demo <tu web> vertical` con la oferta, que
-     sale con fotos reales de tu web (logo, colores, producto) y no gasta créditos de vídeo. Si solo diste un @, escribe
-     el guion y, si el vídeo gasta créditos, dice antes cuántos y espera tu sí; si no sabe tu logo o tus colores, te los
-     pide (la bienvenida aún no los pregunta). Nada se publica hasta que lo apruebes.
-   - **3. Que nadie se quede sin respuesta:** cuenta los **comentarios de Instagram sin responder** de tus 10 últimas
-     publicaciones («7 comentarios de Instagram esperando respuesta», hasta 50+; se mira como mucho cada 5 minutos).
-     «Preparar las respuestas» lanza `/ig-reply`: kywai escribe una respuesta para cada uno y tú pulsas «Responder» en
-     las que te gusten. Sin Instagram conectado sale «Conectar Instagram» (abre Ajustes → Extensiones). Aún no lee
-     Facebook, TikTok ni mensajes privados, y la tarjeta lo dice.
-   En el iPhone y en Órbita, lo mismo: selector arriba y las 3 tarjetas. API móvil: `POST /clientes-nuevos/buscar` con
-   `modo: "negocio"` y `negocio`, y `GET /clientes-nuevos/pendientes` (método `pendientesComunidad`).
-8. **Personas, no solo empresas (1.238.0; Yil, 3 dic 2026: «si soy una cafetería o una barbería, ¿para qué me sirve
-   atraer oficinas o empresas?», «lo que les ofrece tiene que ser personalizado», «todas juntas»).** «Para mi negocio»
-   ahora trae a **gente**. Arriba: dónde está tu negocio, tu negocio y cómo firmas. Debajo, 4 tarjetas:
-   - **1. Tus clientes traen clientes:** pegas tus clientes, uno por línea («Nombre, WhatsApp, último día que vino, algo
-     de él»; hasta 200) y el prefijo de tu país. «Preparar sus mensajes» deja uno por persona, con su nombre: a quien vino
-     hace menos de **30 días**, una invitación para traer a un amigo (oferta según tu sector, que puedes cambiar); a quien
-     hace más, «Hace N semanas que no te vemos…» con una oferta para volver (y lo que anotaste de él). Todos acaban con la
-     línea de baja. Salen en Por escribir como «Tu cliente»; se mandan con «Aprobar y abrir WhatsApp» (lo pulsa la
-     persona), sin seguimiento automático, y «Ya vino» los pasa a Clientes. Método `agregarMisClientes`; API móvil
-     `POST /clientes-nuevos/mis-clientes` (`texto`, `prefijo`, `ofertaAmigo`, `ofertaVolver`, `negocio`, `firma`).
-   - **2. Gente de tu zona en Instagram:** hasta 6 etiquetas de tu ciudad y tu sector (#frisco, #friscoeats,
-     #shoplocalfrisco…; la parte de la calle se salta) que abren Instagram, y un comentario amable listo para copiar.
-     Buscar solo las publicaciones nuevas de tu zona necesita que Meta apruebe el permiso «Instagram Public Content
-     Access» (búsqueda por etiqueta, 30 etiquetas por semana); la tarjeta lo dice.
-   - **3. Un anuncio para quien vive cerca:** «Preparar el anuncio» manda al chat el encargo (Instagram y Facebook a unos
-     **3 km**, vídeo o imagen, texto y presupuesto pequeño; con web, `/demo <tu web> vertical`) y la orden de **no gastar
-     ni publicar nada sin tu visto bueno**. «Abrir Meta para pagarlo» abre el Administrador de anuncios: lo pagas tú.
-   - **4. La promo de la semana**, como antes.
-   - **Empresas y escuelas cerca** queda plegado al final, con ideas de oferta distintas para cada tipo (oficinas,
-     escuelas, gimnasios, hoteles, clínicas).
-   **Contestar comentarios se fue a «Tu negocio»** (Yil: «esto no entra en clientes nuevos, entra en gestiona tu
-   negocio»): botón nuevo en la barra lateral (y en el menú de Remolino) con la tarjeta «Que nadie se quede sin
-   respuesta», igual que antes. Código: `ui/clientes/NegocioPanel.tsx` (`negocioOpen`). En Órbita es la sección
-   «Tu negocio» (`TuNegocioPanel.kt`) y en el iPhone, Más → «Tu negocio» (`TuNegocioView.swift`).
-
-9. **Panel «Hoy», mejor encaje y revisar en tanda (1.246.0; reel de Harvey, Yil 3 dic 2026: «esto es lo que tiene
-   que estar en la parte de buscar clientes»).** En «Soy agencia», arriba de la lista: **encontrados, enviados en 14
-   días, conversaciones y clientes**; «N te necesitan» (los que respondieron y los seguimientos de hoy; lleva a su
-   pestaña) y **«Revisar los N listos»**: abre el primero de los que se pueden escribir (correo o WhatsApp), de más a
-   menos encaje, y al aprobar o descartar uno abre el siguiente («Revisando 2 de 10», «Saltar al siguiente»). Sigue
-   sin enviar nada solo: cada uno lo abre la persona en su correo o su WhatsApp, con el tope del día. Los 3 que mejor
-   encajan llevan **«Mejor encaje»** y, en su ficha, **«Por qué encaja»** con lo comprobado (sin web, la web no lleva a
-   sus redes, web sin candado; lo «sin revisar» no cuenta). Código: `resumenHoy`, `ordenTanda`, `mejoresEncajes` y
-   `razonesEncaje` en `src/shared/clientesNuevos.ts`; en Órbita `clientesHoy`/`clientesTanda`/`clientesMejores` y en el
-   iPhone las mismas funciones en KywaiCore.
-
-10. **Con tu Gmail: enviar lo que apruebas y ver quién respondió (1.250.0; reel de Harvey, parte 2).** Si la persona
-   conectó Gmail en Ajustes → Conectores (Apps conectadas, Composio) con «Puede actuar», la ficha muestra **«Aprobar y
-   enviar con mi Gmail»**: kywai envía ese mensaje (o el seguimiento o la propuesta de llamada que toca) desde su
-   Gmail, con el texto tal como está en el cuadro, y lo apunta como enviado; en la tanda abre el siguiente. Uno por
-   pulsación, nunca en lote ni solo, y con el tope del día. Sin «Puede actuar» se explica cómo activarlo; sin Gmail,
-   sigue «Abrir en mi correo». **«Mirar respuestas en Gmail»** (panel «Hoy», solo lee) busca los correos de los
-   negocios a los que se escribió en los últimos 30 días (`from:(…) newer_than:30d`, de 20 en 20): quien contestó
-   pasa a «Respondieron» con **«Su respuesta»** en su ficha; quien contestó solo «no» se descarta y no se le vuelve a
-   escribir. Cada envío o búsqueda gasta una acción de Apps conectadas. Herramientas: `GMAIL_SEND_EMAIL` y
-   `GMAIL_FETCH_EMAILS`. Código: `enviarClienteConGmail` y `mirarRespuestasGmail` en `src/main/clientesNuevos.ts`;
-   `consultasRespuestas`, `correosRecibidos`, `aplicaRespuestas` y `esBaja` en `src/shared/clientesNuevos.ts`. En el
-   móvil: `POST /clientes-nuevos/{id}/gmail` y `POST /clientes-nuevos/respuestas` (capacidad `clientesGmail`).
-
-11. **«Dime qué vendes y a quién» (1.253.0; reel de Harvey, parte 3).** Arriba del formulario de «Soy agencia», una
-   frase («Hago páginas web para clínicas dentales en Monterrey») y **«Rellenar»**: kywai pone el tipo de negocio, la
-   zona y lo que ofreces, y dice lo que entendió («kywai entendió: Clínicas y dentistas · Monterrey · páginas web»).
-   La persona lo revisa y pulsa «Buscar negocios». Sin IA ni red: palabras clave para el tipo (español, inglés,
-   portugués y francés), «en/de/in/em/à + nombre con mayúscula» al final para la zona, y lo de antes de «para/a/de/for/
-   pour» (sin «hago, vendo, ofrezco…») para la oferta. Lo que no ve, no lo pone y pide elegirlo abajo. Órbita e iPhone
-   ganan además el campo «Lo que ofreces (opcional)» en modo agencia, como el escritorio. Código: `leeQueVendes` en
-   `src/shared/clientesNuevos.ts`; `clientesLeeQueVendes` en Órbita y en KywaiCore.
-
-Datos en `workspace/clientes-nuevos.json`. Código: `src/shared/clientesNuevos.ts` (señales, mensaje, embudo, sin red),
-`src/main/clientesNuevos.ts` (Photon, Overpass y la visita a cada web), `ui/clientes/ClientesPanel.tsx`. Métodos:
-`clientesNuevos`, `buscarClientesNuevos`, `actualizarClienteNuevo`, `ganarClienteNuevo`; en la API móvil,
-`GET /clientes-nuevos`, `POST /clientes-nuevos/buscar` (con `agenda`), `POST /clientes-nuevos/{id}` (también `{ seguimiento: true }`; cada negocio trae `siguiente` con sus enlaces) y `POST /clientes-nuevos/{id}/ganar`
-(capacidad `clientesNuevos`). Idea de Sellbird (AGPL): no lleva código suyo.
 
 ### Espacio 2D
 
@@ -14041,27 +11124,19 @@ con los agentes; solo el saludo del chat nuevo se queda como pegatina. «Reducir
   en su compartimento, con el paisaje del atardecer pasando por la ventana, y los envíos viajan por los rieles de latón. Desde la 1.76.0 el Tren lleva ilustración (`assets/espacio2d/escenas/tren/{fondo,puesto,entregas,percha}.webp`, en los colores de kywai: vagón de grafito y madera, compartimento con ventana por agente cuyo cristal es transparente y deja ver el paisaje que pasa, cabina de conductor para el robot de kywai (panel de mandos de latón y madera) y cajón de correo para las entregas); si faltan, se dibuja con código.
 - **Cristal** (v1.126.0, `ui/glass/GlassBackdrop.tsx`): los mismos puestos, líneas, sobres y Entregas que Flujo, sobre un
   fondo de ondas de seda que se cruzan despacio y brillan (al estilo del fondo del PSP), para quien no quiere el espacio 3D
-  pero sí la interfaz de **Vidrio líquido** (Ajustes → Apariencia → Interfaz). Se dibuja con un canvas 2D normal (sin
+  pero sí un fondo que se mueve. Se dibuja con un canvas 2D normal (sin
   WebGL, ligero) y su código solo se carga al elegir la escena. El usuario elige la **velocidad** (de 0, quietas, a 200 %) y
   el **color** (azul #207efe, verde #08ba7d, naranja #fe7c13, celeste, o cualquier otro con el selector) en Ajustes →
   Apariencia → **Fondo de cristal**; se guarda en cada dispositivo (`lib/glassWaves.ts`) y se nota al momento. Con
-  «Reducir efectos ambientales» o «reducir movimiento» del sistema queda un fotograma fijo con ese color. La **Interfaz**
-  tiene dos estilos: **Vidrio líquido** (paneles de cristal que dejan ver las ondas) y **Sólido clásico** (los paneles de
-  cada tema, opacos; es el antiguo «Normal»).
+  «Reducir efectos ambientales» o «reducir movimiento» del sistema queda un fotograma fijo con ese color.
 - **Tema**: el tema puesto dibujado como escenario, como se explica arriba.
-
-En todas las escenas los personajes (aspecto «Personajes») se mueven de verdad y con aspecto de dibujo 2D: cada uno
-tiene una hoja de animación sacada de su modelo 3D con colores planos y contorno de tinta, en
-`assets/espacio2d/hojas/<personaje>.webp` (12 cuadros de 192 px por fila, 8 filas: reposo, trabaja con el portátil,
-piensa, duda, celebra, saluda, camina de lado y explica; `space2d/sprites.ts`).
 
 **Cada agente se queda en su puesto** (v1.30.38, pedido por el dueño el 24 nov 2026: «se puede mover en su sitio pero que no
 salga de su puesto»). Se mueve y se anima en su plataforma, pero ya no se levanta a visitar a otros: antes se iba
 andando y su puesto se quedaba vacío. Lo que se pasan entre ellos viaja solo como un sobre por la línea que los une. Con
 «Reducir efectos» o el espacio en pausa no se mueve nadie. Trabajando teclea en el
 portátil, pensando se lleva la mano a la barbilla, esperando o con un error duda, al terminar celebra, si te necesita
-saluda y al pasar el ratón por encima te saluda. Los agentes con aspecto propio de «Crea tu agente» siguen con su
-dibujo y su expresión para cada estado, animados con CSS. La cotorra usa el estilo elegido en Ajustes.
+saluda y al pasar el ratón por encima te saluda. La cotorra usa el aspecto elegido en Ajustes.
 
 **Nada se sale del marco** (v1.30.38). En Flujo (`flow.ts`), la caja de «Entregas» y la plataforma de la cotorra
 quedan enteras dentro del panel: en paneles de menos de 640 px de ancho, «Entregas» baja debajo del coordinador en vez
@@ -14069,19 +11144,8 @@ de cortarse por la derecha. El reparto busca la mayor escala a la que todos cabe
 «espera a…» no caben a lo ancho (o dejan a los agentes diminutos), los pone a todos en una columna partida a lo alto;
 las líneas siguen uniendo a quien espera con quien le pasa el trabajo.
 
-**Con «Formas animadas» en el 2D** (arreglado el 23 nov 2026, v1.6.3):
-
-- La **cotorra** es la misma forma que en el 3D (bola verde con cresta, pico y alas; `cotorraCharacter()`), no el
-  dibujo detallado, y se mueve con su ánimo (coordina, te necesita, celebra, duerme).
-- **Más pequeñas y con aire**: una forma llena todo su cuadro (los dibujos traen margen), así que se dibuja al 64 % del
-  alto de un dibujo (`FIGURE_K` en `Space2D.tsx` y `--s2-fig` en el CSS) y la cotorra al 80 % del suyo. El reparto
-  (`flow.ts` y `ring.ts` para la Mesa) cuenta con ese tamaño real y con el ancho de la cotorra: la primera columna
-  empieza bien separada de la cotorra (al menos 64 px o el 7 % del ancho del panel, y en la Mesa el 5 %), cada columna deja hueco a los lados y en la misma columna nadie se pisa.
-- Pensando, esperando o llamándote, la forma ya no se vuelve una ruedecita de puntos (no se sabía quién era): usa los
-  movimientos «curioso», «tararea» y «avisa», como en el 3D (`FIGURE_STATE_2D` en `Space2D.tsx`).
-
 **Cambiar los dibujos (sin modelos 3D).** Cada tema busca su ilustración en `assets/espacio2d/<tema>/` (`<tema>` es el
-id: `mundo-bosque`, `halloween`, `kywai`, `oficina`, `sede`…; la Ciudad digital usa `ciudad-<color>`):
+id: `oficina`, `sede` o, en la Ciudad digital, `ciudad-<color>`):
 
 | Archivo | Tamaño | Qué es |
 |---|---|---|
@@ -14093,8 +11157,7 @@ id: `mundo-bosque`, `halloween`, `kywai`, `oficina`, `sede`…; la Ciudad digita
 
 Las poses de un agente van en `assets/espacio2d/agentes/<agente>/<pose>.webp` (512×512, transparente; poses `reposo`,
 `trabaja`, `piensa`, `espera`, `te-necesita`, `error`, `celebra`, `duerme`). Lo que falte se suple: sin ilustración, el
-tema se dibuja con código (`space2d/Backdrop2D.tsx`, un decorado por familia: bosque, Halloween, órbita, Navidad, fondo
-marino, Olimpo, fábrica, ciudad, refugio y oficina, con los colores de `space2d/scenes.ts`); sin pose, se anima el
+tema se dibuja con código (`space2d/Backdrop2D.tsx`, la ciudad o la oficina, con los colores de `space2d/scenes.ts`); sin pose, se anima el
 dibujo del agente con su aspecto de Ajustes → Agentes. Basta con soltar las imágenes en esas carpetas y compilar.
 
 ### Expresiones de los robots
@@ -14172,7 +11235,7 @@ error, cuota baja y finalización. No hace ninguna llamada a los CLIs. Se recono
 etiqueta «Demo · datos simulados».
 
 **Capturas de los README.** Cada README (inglés, español, portugués, francés y chino) enseña la app en su idioma:
-las capturas están en `docs/img/<idioma>/` (`escritorio.jpg`, `robots.jpg` y una `tema-*.jpg` por tema) y salen del
+las capturas están en `docs/img/<idioma>/` (`escritorio.jpg` y `robots.jpg`) y salen del
 modo demo. Para rehacerlas tras un cambio visible: `npm run web` en una terminal y `node scripts/capturas-readme.mjs`
 en otra (o solo algunos idiomas: `node scripts/capturas-readme.mjs en es`). Necesita Playwright con Chromium y Python
 con Pillow. Las dos de Órbita (`docs/img/movil-*.jpg`) se hacen a mano en un móvil.
@@ -14203,8 +11266,6 @@ Lo que hace kywai para ir fluido sin que tengas que tocar nada:
   carga al abrirlo (o solo, 4 s después de abrir la app); si su archivo no llega, se cierra sin dejar la ventana en
   blanco y se reintenta al volver a abrirlo (`ui/common/ChunkGuard.tsx`). El arranque de la ventana pasó de 3,25 MB a 2,1 MB. Regla:
   nada de `lib/`, `store/` ni `ui/` que se cargue al abrir puede importar `three` ni `scene/*` con Three.
-- **Texturas en WebP (1.31.0).** Las siete imágenes grandes del Fondo marino y del Refugio Kywai son WebP (calidad
-  90): 3,4 MB en vez de 23 MB, sin diferencia visible.
 - **El 3D no recompila a mitad de uso (1.34.1).** Cuando el último material que usa un sombreador se suelta, three
   borra su programa de la tarjeta gráfica, y el siguiente material igual tiene que compilarlo otra vez: un parón de
   toda la ventana (más largo en Windows). Pasaba con cada archivo que viajaba entre agentes, al entrar o salir un
