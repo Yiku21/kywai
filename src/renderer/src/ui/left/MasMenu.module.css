@@ -1,0 +1,295 @@
+/* El menú «+» de la caja de escribir (MasMenu.tsx), como el «+» de Claude: lista compacta encima del botón y cada
+   submenú a su derecha. Solo tokens comunes (tokens.css y los de cada tema), nada de colores fijos. */
+
+.menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  width: 330px;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-strong);
+  background: rgba(var(--popover-rgb, 17, 25, 41), 0.98);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  font-size: 14px;
+  /* Como los demás menús (Popover): casi al instante y creciendo desde el botón «+». Se puede pulsar desde el principio. */
+  transform-origin: 26px 100%;
+  animation: masIn 90ms var(--ease);
+}
+
+@keyframes masIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--m, 1) * 4px)) scale(calc(1 - var(--m, 1) * 0.03));
+  }
+}
+
+/* Los submenús salen de su fila, hacia la derecha. */
+@keyframes subIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--m, 1) * -5px));
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover:not(:disabled),
+.item:focus-visible,
+.itemOn {
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+  outline: none;
+}
+
+.item:disabled {
+  cursor: default;
+  color: var(--text-2);
+}
+
+.item:disabled .icon {
+  opacity: 0.85;
+}
+
+.static {
+  cursor: default;
+}
+
+.icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--text-2);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kbd {
+  flex: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.chev,
+.check {
+  flex: none;
+  color: var(--text-3);
+}
+
+.itemChecked .icon,
+.itemChecked .check {
+  color: var(--cyan);
+}
+
+/* Google Drive: la fila y, a su derecha, «Conectar» si aún no está conectado. */
+.itemWrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.itemWrap .item {
+  flex: 1;
+  min-width: 0;
+}
+
+.connect {
+  flex: none;
+  height: 28px;
+  margin-right: 4px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text-1) 12%, transparent);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.connect:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text-1) 18%, transparent);
+}
+
+.error {
+  margin: 2px 10px 6px;
+  font-size: 12px;
+  color: var(--alert);
+}
+
+.sep {
+  height: 1px;
+  margin: 5px 6px;
+  background: var(--border);
+}
+
+.logos {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.logo {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  object-fit: contain;
+}
+
+.initial {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--cyan-soft);
+  color: var(--text-1);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.warn {
+  flex: none;
+  font-size: 12px;
+  color: var(--warn);
+}
+
+/* Submenú: a la derecha del menú, con el borde de abajo alineado. */
+.sub {
+  position: absolute;
+  left: calc(100% + 6px);
+  bottom: 0;
+  width: 300px;
+  max-height: min(440px, 70vh);
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-strong);
+  background: rgba(var(--popover-rgb, 17, 25, 41), 0.98);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-pop);
+  animation: subIn 90ms var(--ease);
+}
+
+.subWide {
+  width: 320px;
+}
+
+/* Si no cabe a la derecha (ventana estrecha), sale encima del menú. */
+@media (max-width: 720px) {
+  .sub {
+    left: 0;
+    bottom: calc(100% + 6px);
+    width: 100%;
+  }
+}
+
+.scroll {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 2px 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-3);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  outline: none;
+}
+
+.group {
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.empty {
+  margin: 8px 10px;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+
+/* El botón «+» junto a la caja de escribir. */
+.plus {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-1);
+  cursor: pointer;
+  transition: transform var(--dur, 0.15s) var(--ease, ease), background var(--dur, 0.15s) var(--ease, ease);
+}
+
+.plus:hover,
+.plusOn {
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+}
+
+.plusOn svg {
+  transform: rotate(45deg);
+}
+
+.plus svg {
+  transition: transform var(--dur, 0.15s) var(--ease, ease);
+}
+
+/* Un nombre largo baja a una segunda línea en vez de cortarse (como «Agregar desde Google Drive» en Claude). */
+.wrap {
+  white-space: normal;
+  line-height: 1.25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu,
+  .sub {
+    animation: none;
+  }
+}

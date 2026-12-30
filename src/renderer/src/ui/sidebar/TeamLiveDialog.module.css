@@ -1,0 +1,203 @@
+.box {
+  width: min(760px, 100%);
+  max-height: 86vh;
+}
+
+.content {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lead {
+  margin: 0;
+  font: 13.5px/1.5 var(--font);
+  color: var(--text-2);
+}
+
+.hint {
+  margin: 0;
+  font: 12.5px/1.5 var(--font);
+  color: var(--text-3);
+}
+
+.switch {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font: 13.5px var(--font);
+  color: var(--text-1);
+  cursor: pointer;
+}
+
+.clash {
+  margin: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--warn);
+  border-radius: 10px;
+  background: var(--warn-soft);
+  font: 13px var(--font);
+  color: var(--text-1);
+}
+
+.graph {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.edge {
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.edgeLive {
+  stroke: var(--live);
+  stroke-dasharray: 4 5;
+  animation: flow 1.2s linear infinite;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edgeLive {
+    animation: none;
+  }
+}
+
+.person {
+  fill: var(--bg-elevated);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.personText,
+.letter {
+  fill: var(--text-1);
+  font: 600 10.5px var(--font);
+}
+
+.project {
+  fill: var(--k-blue, #207efe);
+}
+
+.projectLabel {
+  fill: #fff;
+  font: 600 12px var(--font);
+}
+
+.agent {
+  fill: var(--bg-elevated);
+  stroke-width: 3;
+}
+
+.trabajando.agent {
+  stroke: var(--live);
+}
+
+.callado.agent {
+  stroke: var(--k-orange, #fe7c13);
+}
+
+.espera.agent {
+  stroke: var(--k-blue, #207efe);
+}
+
+.libre.agent {
+  stroke: var(--border);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.card {
+  display: grid;
+  gap: 4px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.cardHead {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font: 13px var(--font);
+  color: var(--text-1);
+}
+
+.pill {
+  font: 600 11.5px var(--font);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.trabajando.pill {
+  background: var(--live-soft);
+  color: var(--live);
+}
+
+.callado.pill {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.espera.pill {
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+
+.libre.pill {
+  background: var(--bg-hover);
+  color: var(--text-2);
+}
+
+.action {
+  font: 12.5px ui-monospace, Consolas, monospace;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.task,
+.note {
+  font: 12.5px var(--font);
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.tab {
+  padding: 6px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  font: 13px var(--font);
+  cursor: pointer;
+}
+
+.tabOn {
+  border-color: var(--accent);
+  color: var(--text-1);
+  background: var(--bg-elevated);
+}

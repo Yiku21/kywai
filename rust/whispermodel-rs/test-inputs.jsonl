@@ -1,0 +1,6 @@
+{"fn":"pickWhisperModel","args":[17179869184]}
+{"fn":"pickWhisperModel","args":[8589934592]}
+{"fn":"pickWhisperModel","args":[34359738368,"small"]}
+{"fn":"pickWhisperModel","args":[4294967296," large-v3-turbo "]}
+{"fn":"pickWhisperModel","args":[34359738368,"small --device cuda"]}
+{"fn":"pickWhisperModel","args":[4294967296,""]}

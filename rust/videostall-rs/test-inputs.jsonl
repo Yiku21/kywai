@@ -1,0 +1,8 @@
+{"fn":"stallVerdict","args":[{"now":60000000,"lastNews":60000000,"warned":false}]}
+{"fn":"stallVerdict","args":[{"now":60000000,"lastNews":59340000,"warned":false}]}
+{"fn":"stallVerdict","args":[{"now":60000000,"lastNews":59280000,"warned":false}]}
+{"fn":"stallVerdict","args":[{"now":60000000,"lastNews":59100000,"warned":true}]}
+{"fn":"stallVerdict","args":[{"now":60000000,"lastNews":58500000,"warned":false}]}
+{"fn":"stallVerdict","args":[{"now":60000000,"lastNews":56100000,"warned":true}]}
+{"fn":"stallVerdict","args":[{"now":60000000,"lastNews":57600000,"warned":false,"queuedSince":57900000}]}
+{"fn":"stallVerdict","args":[{"now":60000000,"lastNews":57600000,"warned":false,"queuedSince":52800000}]}

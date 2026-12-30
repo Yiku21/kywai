@@ -1,0 +1,396 @@
+.bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px 8px 18px;
+  container-type: inline-size;
+  container-name: spaceheader;
+}
+
+.titleWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.titleIcon {
+  flex: none;
+  color: var(--text-2);
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--title-shadow, 0 1px 8px rgba(0, 0, 0, 0.6));
+}
+
+.right {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* ---------- Estado (en vivo / demo): un punto junto al título ---------- */
+
+.status {
+  --c: var(--live);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--c) 80%, var(--mix-to, #fff));
+  white-space: nowrap;
+}
+
+.statusLive {
+  --c: var(--live);
+}
+
+
+.pillDot {
+  --pulse: var(--c);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+/* ---------- Botones redondos de la barra (música y «⋯») ---------- */
+
+.iconPill {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--radius-ctl);
+  color: var(--text-2);
+  background: rgba(var(--float-rgb, 11, 17, 28), 0.85);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.iconPill:hover {
+  color: var(--text-1);
+  border-color: var(--border-strong);
+}
+
+/* «En vivo»: como el botón de la música, pero con su nombre (en una barra estrecha, solo el icono). */
+.livePill {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-ctl);
+  color: var(--text-2);
+  background: rgba(var(--float-rgb, 11, 17, 28), 0.85);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.livePill:hover {
+  color: var(--text-1);
+  border-color: var(--border-strong);
+}
+
+.liveDot {
+  --pulse: var(--cyan);
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+.liveText {
+  white-space: nowrap;
+}
+
+@container spaceheader (max-width: 640px) {
+  .livePill {
+    padding: 0 9px;
+  }
+  .liveText {
+    display: none;
+  }
+}
+
+.musicOn {
+  color: var(--accent-text, #dff7ff);
+  background: color-mix(in srgb, var(--cyan) 14%, rgba(var(--float-rgb, 11, 17, 28), 0.85));
+  border-color: color-mix(in srgb, var(--cyan) 40%, transparent);
+}
+
+.musicDot {
+  --pulse: var(--cyan);
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+/* ---------- Controles de la demo ---------- */
+
+.demo {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 2px 0 10px;
+  border-radius: var(--radius-ctl);
+  background: rgba(var(--float-rgb, 11, 17, 28), 0.85);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.scene {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 240px;
+  margin-right: 6px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sceneDot {
+  --pulse: var(--demo);
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--demo);
+}
+
+.ctl {
+  width: 26px;
+  height: 26px;
+}
+
+/* Sin sitio para todo: fuera lo menos importante primero, para que nada se monte encima del título. */
+@container spaceheader (max-width: 860px) {
+  .scene {
+    display: none;
+  }
+  .demo {
+    padding-left: 2px;
+  }
+}
+
+@container spaceheader (max-width: 420px) {
+  .title {
+    font-size: 16px;
+  }
+}
+
+/* Muy estrecho: del título queda solo el icono (el nombre sale al pasar el ratón). */
+@container spaceheader (max-width: 540px) {
+  .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@container spaceheader (max-width: 640px) {
+  .statusText {
+    display: none;
+  }
+}
+
+/* Tema Órbita: barra de cristal sobre el espacio. */
+:global(:root[data-glass]) .bar {
+  margin: 10px 10px 0;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--glass-line, rgba(130, 185, 255, 0.26));
+  box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(190, 220, 255, 0.12));
+}
+
+/* El cristal, en una capa aparte (lo que se abra desde la barra se sigue colocando respecto a la ventana). */
+:global(:root[data-glass]) .bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--glass-fill, rgba(8, 14, 32, 0.42));
+  backdrop-filter: var(--glass-filter, blur(22px) saturate(160%));
+}
+
+/* Ocultar el espacio 3D: discreto, al final de la fila. */
+.hide {
+  flex: none;
+  color: var(--text-2);
+}
+
+/* 3D / 2D: dos botones juntos como un interruptor. */
+.mode {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--radius-ctl);
+  background: rgba(var(--float-rgb, 11, 17, 28), 0.85);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.modeOpt {
+  height: 100%;
+  padding: 0 10px;
+  border-radius: calc(var(--radius-ctl) - 3px);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.modeOpt:hover {
+  color: var(--text-1);
+}
+
+.modeOn {
+  color: var(--accent-text, #dff7ff);
+  background: color-mix(in srgb, var(--cyan) 22%, transparent);
+}
+
+/* Espacio / Amigos: icono y nombre; en una barra estrecha, solo el icono. */
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tabText {
+  white-space: nowrap;
+}
+
+.tabBadge {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--warn);
+  color: var(--on-accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+@container spaceheader (max-width: 640px) {
+  .tabText {
+    display: none;
+  }
+}
+
+/* ---------- Menú «⋯» ---------- */
+
+.morePop {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 240px;
+  padding: 8px;
+}
+
+.moreRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 4px 4px 4px 10px;
+}
+
+.moreLabel {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.moreItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: none;
+  color: var(--text-1);
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.moreItem:hover,
+.moreItem:focus-visible {
+  background: color-mix(in srgb, var(--text-1) 8%, transparent);
+}
+
+.moreItem svg {
+  color: var(--text-2);
+}
+
+/* El interruptor «Equipo en vivo» del menú «⋯»: Sí / No a la derecha. */
+.moreState {
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.moreStateOn {
+  color: var(--live);
+  font-weight: 650;
+}

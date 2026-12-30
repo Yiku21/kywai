@@ -1,0 +1,372 @@
+/* La tienda: tarjetas con icono por tipo, estrellas e «Instalar». */
+.body {
+  padding-bottom: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gridBig {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-panel);
+}
+
+.cardBig {
+  padding: 16px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent, #207efe) 8%, var(--bg-panel)), var(--bg-panel) 60%);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.kindIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--kc) 16%, transparent);
+  color: var(--kc);
+}
+
+.cardBig .kindIcon {
+  width: 42px;
+  height: 42px;
+}
+
+.k_skill {
+  --kc: #b46cff;
+}
+
+.k_mcp {
+  --kc: #207efe;
+}
+
+.k_plugin {
+  --kc: #1fa971;
+}
+
+.k_mod {
+  --kc: #e8833a;
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.official {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent, #207efe);
+  font-weight: 600;
+}
+
+.desc {
+  display: -webkit-box;
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.authorName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.link {
+  width: 28px;
+  height: 28px;
+}
+
+.installed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--success, #1fa971);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--bg-surface);
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.mods {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.publish {
+  padding: 14px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+.publish h3 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.modRow {
+  display: flex;
+  gap: 8px;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Buscador principal (7 dic 2026): grande, bajo los tipos; debajo, las categorías por área. */
+.mainSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px 0 16px;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: var(--radius-card, 14px);
+  background: var(--bg-input);
+  color: var(--text-3);
+  transition: border-color 0.15s ease;
+}
+
+.mainSearch:focus-within {
+  border-color: var(--border-focus);
+}
+
+.mainSearch input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 15.5px;
+  outline: none;
+}
+
+/* Categorías: una fila de tarjetas con icono que se desliza de lado, con flechas y un fundido en los bordes. */
+.catWrap {
+  position: relative;
+  margin: 0 -2px;
+}
+
+.catRow {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.catRow::-webkit-scrollbar {
+  display: none;
+}
+
+.fadeStart .catRow {
+  mask-image: linear-gradient(to right, transparent, #000 48px);
+}
+
+.fadeEnd .catRow {
+  mask-image: linear-gradient(to left, transparent, #000 48px);
+}
+
+.fadeStart.fadeEnd .catRow {
+  mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+}
+
+.catTile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: 172px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 12px);
+  background: var(--bg-panel);
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.catTile:hover {
+  border-color: color-mix(in srgb, var(--cc) 50%, var(--border));
+}
+
+.catTile:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.catTileOn {
+  border-color: var(--cc);
+  background: color-mix(in srgb, var(--cc) 14%, var(--bg-panel));
+}
+
+.catIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cc) 18%, transparent);
+  color: var(--cc);
+}
+
+.catText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.catText b {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.catText span {
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.catArrow {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: 50%;
+  background: var(--bg-elevated, var(--bg-panel));
+  color: var(--text-1);
+  cursor: pointer;
+  transform: translateY(-50%);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.catArrowL {
+  left: -6px;
+}
+
+.catArrowR {
+  right: -6px;
+}
+
+.listHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.listHead h3 {
+  flex: 1;
+  margin: 0;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding-top: 12px;
+}

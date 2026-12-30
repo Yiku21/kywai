@@ -1,0 +1,15 @@
+{"fn":"parseClaudeVersion","args":["2.1.331 (Claude Code)"]}
+{"fn":"parseClaudeVersion","args":["nada"]}
+{"fn":"olderThan","args":["2.1.330"]}
+{"fn":"parseClaudeVersion","args":["2.1.330"]}
+{"fn":"olderThan","args":["2.0.999 (Claude Code)"]}
+{"fn":"parseClaudeVersion","args":["2.0.999 (Claude Code)"]}
+{"fn":"olderThan","args":["2.1.331"]}
+{"fn":"parseClaudeVersion","args":["2.1.331"]}
+{"fn":"olderThan","args":["2.1.400"]}
+{"fn":"parseClaudeVersion","args":["2.1.400"]}
+{"fn":"olderThan","args":["3.0.0"]}
+{"fn":"parseClaudeVersion","args":["3.0.0"]}
+{"fn":"olderThan","args":[{"$undefined":true}]}
+{"fn":"olderThan","args":["2.1"]}
+{"fn":"parseClaudeVersion","args":["2.1"]}

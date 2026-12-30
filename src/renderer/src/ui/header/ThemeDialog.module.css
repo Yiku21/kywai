@@ -1,0 +1,200 @@
+.dialog {
+  width: min(980px, calc(100vw - 32px));
+}
+
+/* Tres grupos (mapas, ciudad y decorados): la lista se desplaza si la ventana es baja. */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: min(70vh, 720px);
+  overflow-y: auto;
+  padding: 4px 22px 18px;
+  container-type: inline-size;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.groupHint {
+  margin-left: 6px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+/* Cuatro tarjetas por fila; tres o dos si el hueco es estrecho (ventana pequeña, navegador del móvil). */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@container (max-width: 460px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 320px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* La apariencia: Automática, Clara u Oscura, en pastillas. */
+.aps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.ap:hover {
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.apOn {
+  border-color: var(--border-focus);
+  color: var(--text-1);
+  box-shadow: 0 0 0 1px var(--border-focus);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 6px 6px 9px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    translate var(--spring-ms, 0ms) var(--spring, ease),
+    scale var(--spring-bouncy-ms, 0ms) var(--spring-bouncy, ease);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+  translate: 0 calc(var(--m, 1) * -3px);
+}
+
+.card:active {
+  scale: calc(1 - var(--m, 1) * 0.03);
+}
+
+.cardOn {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 1px var(--border-focus), 0 0 22px var(--cyan-soft);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 3px;
+}
+
+.cardName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* La descripción completa sale al pasar el ratón; en la tarjeta, como mucho dos líneas. */
+.cardHint {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+
+.check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cyan);
+  color: var(--on-accent, #04121c);
+}
+
+/* ---------- Miniaturas (una foto de cada tema) ---------- */
+
+.preview {
+  display: flex;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-chip);
+  overflow: hidden;
+}
+
+.pvShot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Aspecto de los agentes: dos tarjetas anchas, cada una con tres agentes de muestra. */
+.skins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@container (max-width: 320px) {
+  .skins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.skinPreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 76px;
+  border-radius: calc(var(--radius-card) - 4px);
+  background: var(--bg-sunken, var(--bg-surface));
+}

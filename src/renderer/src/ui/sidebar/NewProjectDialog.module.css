@@ -1,0 +1,212 @@
+/*
+ * Ventana «Nuevo proyecto» en dos columnas (el equipo eligió la propuesta A, 19 dic 2026): a la izquierda lo que se escribe
+ * (nombre y de qué trata), a la derecha el contexto (ContextoProyecto), con los botones centrados en esa columna. Molde --dlg-* de kywai.
+ */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  /* Por debajo de Ajustes (190): desde aquí se abre para conectar apps. */
+  z-index: 185;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--dlg-scrim);
+  backdrop-filter: var(--dlg-scrim-filter);
+}
+
+.dialog {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  width: min(880px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--dlg-line);
+  background: var(--dlg-fill);
+  --bg-surface: var(--dlg-in-surface);
+  --bg-elevated: var(--dlg-in-elevated);
+  --bg-input: var(--dlg-in-input);
+  --bg-panel: var(--dlg-in-panel);
+  backdrop-filter: var(--dlg-filter);
+  box-shadow: var(--dlg-shadow);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: min(600px, calc(100dvh - 40px));
+  min-height: 0;
+  padding: 26px;
+  border-left: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+/* En una ventana estrecha, una columna: el contexto debajo. */
+@media (max-width: 720px) {
+  .dialog {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    overflow-y: auto;
+  }
+
+  .side {
+    height: auto;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.headIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-ctl);
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  color: var(--text-1);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grow {
+  flex: 1;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.optional {
+  margin-left: 6px;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.input {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: inherit;
+  outline: none;
+  height: 46px;
+  font-size: 15px;
+}
+
+.textarea {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: inherit;
+  outline: none;
+  flex: 1;
+  min-height: 150px;
+  resize: vertical;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--border-focus);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-3);
+}
+
+.sideHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.close {
+  margin-right: -6px;
+}
+
+/* Los botones se quedan siempre a la vista: si no cabe, se desplaza solo el contexto. */
+.contexto {
+  /* Aire para la sombra de los botones, que el recorte del scroll cortaba. */
+  margin: 0 -10px;
+  padding: 0 10px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-ctl);
+  background: var(--alert-soft);
+  color: var(--alert);
+  font-size: 13px;
+}
+
+/* Cancelar y Crear proyecto, centrados en la columna del contexto (19 dic). */
+.foot {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.foot button {
+  height: 38px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+/* «Crear proyecto»: lleno con el acento de kywai (cobre). Pesa más que el botón de cristal del tema. */
+:root .dialog .foot .create.create {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: var(--on-accent);
+  box-shadow: none;
+}
+
+:root .dialog .foot .create.create:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cyan) 88%, var(--text-1));
+}

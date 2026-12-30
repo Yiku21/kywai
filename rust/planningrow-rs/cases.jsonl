@@ -1,0 +1,223 @@
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"Hello World.leading"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[[],[],"Hello World"],"ok":{"agentId":"Hello World","planning":true}}
+{"fn":"planningRowAgent","args":[{},[[],{"a":{"b":"c"}},true],"abc"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,[[]],"İstanbul"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":"b"},["x",{"a":"b"},["a",1]],"a..b"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[null,0,{}],"Hello World"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[true,[["a",1]],".leading{name} has {count} items"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":["x",[{"a":{"b":"c"}},{"a":{"b":"c"}}],"﻿bom"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"a"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":["x",[true,0,null],"src/a/b.tsa"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[true,[],"hello"],"ok":{"agentId":"hello","planning":true}}
+{"fn":"planningRowAgent","args":[0,[[],true],"hello worldns:key.path"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{},[0,null],"日本語のテキスト"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":["x",[],"tab\tseparated"],"ok":{"agentId":"tab\tseparated","planning":true}}
+{"fn":"planningRowAgent","args":[{"a":"b"},[[],true,["a",1]],"line1\nline2"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":["déta",true,"ünïcödétab\tseparated"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[["a",1],null,"a.b.c{name} has {count} items"],"error":"Cannot read properties of null (reading 'filter')"}
+{"fn":"planningRowAgent","args":[0,[],"straße"],"ok":{"agentId":"straße","planning":true}}
+{"fn":"planningRowAgent","args":[[],[{"a":{"b":"c"}},{},["a",1]],"./x/**/*.jsona😀b😀c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":"b"},[],".leading"],"ok":{"agentId":".leading","planning":true}}
+{"fn":"planningRowAgent","args":[null,[null,{"a":"b"},true],"line1\nline2"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[],"ab"],"ok":{"agentId":"ab","planning":true}}
+{"fn":"planningRowAgent","args":[0,[],"key_name-1"],"ok":{"agentId":"key_name-1","planning":true}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{"a":{"b":"c"}}],"é"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[null],"HELLO"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[0,["a",1],"x"],"trailing."],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[{"a":"b"},null,null],"hello world"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{},[null],""],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{},[true],"emoji 👍🏽 mix"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":"b"},[["a",1],{"a":{"b":"c"}},0],"İstanbul"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{},[],"ünïcödé"],"ok":{"agentId":"ünïcödé","planning":true}}
+{"fn":"planningRowAgent","args":[{},[null,["a",1]],"straße"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[0,[true,true],"ab日本語のテキスト"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,[0],":"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[["a",1],[],"é"],"ok":{"agentId":"é","planning":true}}
+{"fn":"planningRowAgent","args":[{},[0,[]],"Hello World"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,["x",{"a":"b"},{"a":{"b":"c"}}],".leading"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},{"a":"b"},"abc"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[true,{"a":{"b":"c"}},"ns:key.path"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[true,["a",1],"a😀b😀c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":["x",[[],null,null],"{name} has {count} items"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{"a":"b"},true,".leadingünïcödé"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[{"a":"b"},[],"Hello World"],"ok":{"agentId":"Hello World","planning":true}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[["a",1],{"a":"b"}],"src/a/b.ts"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[true,["a",1],null],"é"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[[],[true,[],["a",1]],"İstanbul"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,[{},{"a":"b"},["a",1]],"straßea..b"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[[],[{}],"{name} has {count} itemsa"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{},[true],"a.b.c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[[],{"a":{"b":"c"}},"tab\tseparated"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[{"a":"b"},[],"abc"],"ok":{"agentId":"abc","planning":true}}
+{"fn":"planningRowAgent","args":[true,[],"a.b.c"],"ok":{"agentId":"a.b.c","planning":true}}
+{"fn":"planningRowAgent","args":[{"a":"b"},[{"a":{"b":"c"}}],"é"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[["a",1],[0],"é"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[{}],"﻿bom"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,[],"Hello World"],"ok":{"agentId":"Hello World","planning":true}}
+{"fn":"planningRowAgent","args":[["a",1],[0,true,{"a":"b"}],"ns:key.patha😀b😀c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":["x",null,"emoji 👍🏽 mixa"],"error":"Cannot read properties of null (reading 'filter')"}
+{"fn":"planningRowAgent","args":[0,[{"a":"b"},[],{}],"a:b:ca😀b😀c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,0,"key_name-1"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[{},[{},0],"key_name-1src/a/b.ts"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":"b"},[["a",1],["a",1],true],"é"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,[],"é"],"ok":{"agentId":"é","planning":true}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},null,"a:b:c"],"error":"Cannot read properties of null (reading 'filter')"}
+{"fn":"planningRowAgent","args":[0,["x",{},null],"key_name-1"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{"a":"b"},[[],"x"],"hello world"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,[["a",1],{}],"a😀b😀c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[0,"x"],"key_name-1"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,[{"a":{"b":"c"}}],"é"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{},["a",1]],"İstanbul"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{"a":"b"},{"a":{"b":"c"}},{"a":"b"}],"{name} has {count} items"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,["x",[],0],".leading"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,[{"a":"b"}],"a.b.c"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[[],[0],"a😀b😀c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[[],[true,{},null],"a.b.c"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[[],[{},"x"],"a😀b😀c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,[],"HELLO"],"error":"Cannot read properties of null (reading 'direct')"}
+{"fn":"planningRowAgent","args":[[],[null,true],"emoji 👍🏽 mix"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[0,[null,{"a":"b"}],"﻿bom"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[true,[["a",1],{"a":"b"},{}],":"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[[],[true],""],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{},[true,true,{"a":{"b":"c"}}],"Hello World"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[true,{},null],"  padded  ns:key.path"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{"a":"b"},[{"a":"b"},{"a":"b"},{"a":{"b":"c"}}],"helloab"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{},[{},{},{"a":{"b":"c"}}],"日本語のテキスト"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,[{"a":"b"}],"key_name-1"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[["a",1],[true,true,null],"tab\tseparated"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[true,[{"a":{"b":"c"}}],".leading"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[[],[],"line1\nline2"],"ok":{"agentId":"line1\nline2","planning":true}}
+{"fn":"planningRowAgent","args":[[],[true],"src/a/b.ts"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,["x",{"a":{"b":"c"}}],"abc"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":"b"},[0,0],".leading"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,[{"a":{"b":"c"}}],".leadinga"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":["x",[[],["a",1],null],"a😀b😀c"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[true,[["a",1],{"a":"b"},{}],"trailing."],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[{}],"ΣΊΣΥΦΟΣ"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":"b"},[true,{}],"{name} has {count} items"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,[true],"日本語のテキスト"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[null,[[],null,{"a":{"b":"c"}}],"hello"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{},[null],"ünïcödé"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[[],true,"  padded  "],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[{},[null,{},["a",1]],"a..b"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[0,["x",{"a":{"b":"c"}}],"HELLO"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[null],"src/a/b.ts"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":["x",[],"x"],"ok":{"agentId":"x","planning":true}}
+{"fn":"planningRowAgent","args":[0,[],"a😀b😀c"],"ok":{"agentId":"a😀b😀c","planning":true}}
+{"fn":"planningRowAgent","args":[true,{"a":"b"},"HELLOhello"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[null,[{"a":"b"},[]],"hello world"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[0,["a",1],"ns:key.path"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,["x",["a",1],0],"a.b.c"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},["x",{}],"😀"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[["a",1],[{"a":"b"},"x",null],"HELLO"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[["a",1],[],"a😀b😀c"],"ok":{"agentId":"a😀b😀c","planning":true}}
+{"fn":"planningRowAgent","args":[true,[{"a":"b"},{"a":{"b":"c"}}],"src/a/b.ts"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":["x",[],"emoji 👍🏽 mix"],"ok":{"agentId":"emoji 👍🏽 mix","planning":true}}
+{"fn":"planningRowAgent","args":["x",{"a":"b"},"﻿bom"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[{},[],"a..b"],"ok":{"agentId":"a..b","planning":true}}
+{"fn":"planningRowAgent","args":[0,[{"a":"b"},null],"😀"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"abc"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,[["a",1]],"hello worlda😀b😀c"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":["x",[{}],"a😀b😀c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,null,"  padded  "],"error":"Cannot read properties of null (reading 'filter')"}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},["x"],"emoji 👍🏽 mix"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{},[{"a":"b"},[]],"src/a/b.ts"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,["x",true],"straße"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[true,[null,{"a":{"b":"c"}},[]],"abcab"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[["a",1],[true],"ünïcödé"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,[[],[],true],"İstanbul"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[null,["x","x"],"a..bHello World"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[true,["x",true,"x"],"a:b:c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":"b"},{},"ns:key.path"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":["x",[["a",1],0],"src/a/b.ts"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{"a":"b"}],"src/a/b.ts"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[["a",1],{},{"a":{"b":"c"}}],".leadingΣΊΣΥΦΟΣ"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[["a",1],[["a",1],{"a":"b"}],"trailing.hello world"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,0,"hello"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[null,["x",{"a":{"b":"c"}}],"a😀b😀c"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":["x",[{"a":{"b":"c"}},{"a":"b"},{"a":"b"}],"./x/**/*.jsonabc"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[0,[{},["a",1],"x"],"ns:key.path"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[["a",1],[0,{"a":"b"}],"ΣΊΣΥΦΟΣ"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[],"ns:key.path"],"ok":{"agentId":"ns:key.path","planning":true}}
+{"fn":"planningRowAgent","args":["x",true,""],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[[],[],"😀"],"ok":{"agentId":"😀","planning":true}}
+{"fn":"planningRowAgent","args":[[],[true,{}],"hello world"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[],"line1\nline2"],"ok":{"agentId":"line1\nline2","planning":true}}
+{"fn":"planningRowAgent","args":[{"a":"b"},[[]],"{name} has {count} items"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[["a",1],true,"ΣΊΣΥΦΟΣ"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[{"a":"b"},[],"src/a/b.ts"],"ok":{"agentId":"src/a/b.ts","planning":true}}
+{"fn":"planningRowAgent","args":[["a",1],0,"ΣΊΣΥΦΟΣ"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[{},[{"a":"b"},"x"],"﻿bom"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[],"ünïcödé"],"ok":{"agentId":"ünïcödé","planning":true}}
+{"fn":"planningRowAgent","args":[["a",1],[["a",1],{"a":"b"},{"a":"b"}],"a"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":"b"},[null,0],"key_name-1"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[true,[true],"Hello World"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,[{"a":{"b":"c"}},true,0],"HELLO"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{},[0],"a😀b😀c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{},{"a":{"b":"c"}},"hello world"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[true,[0],"tab\tseparated"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":["c",[{"a":"b"}],"a:b:c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[{"a":{"b":"c"}},{"a":"b"}],".leading"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[["a",1],[{"a":"b"}],"line1\nline2"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{},[["a",1]],"straße"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,[[]],"a..b"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[0,[],"😀"],"ok":{"agentId":"😀","planning":true}}
+{"fn":"planningRowAgent","args":[true,[],":"],"ok":{"agentId":":","planning":true}}
+{"fn":"planningRowAgent","args":[{"a":"b"},{"a":{"b":"c"}},"straße日本語のテキスト"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},true,""],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[0,[true,{"a":{"b":"c"}},{"a":"b"}],"src/a/b.ts"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[null,[]],"helloünïcödé"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[0,{},"😀"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},{},"ünïcödé"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[null,[true,{"a":"b"},"x"],"İstanbul"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[null,["a",1],"line1\nline2"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},{"a":{"b":"c"}},"{name} has {count} items日本語のテキスト"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[{},[["a",1]],"ns:key.path"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[["a",1],[{},["a",1]],"./x/**/*.json"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[null,[["a",1],{"a":"b"},[]],":"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":["in",[],"trailing."],"ok":{"agentId":"trailing.","planning":true}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},"x",".leadinga😀b😀c"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[{},[{"a":{"b":"c"}},{},{"a":{"b":"c"}}],"Hello Worlda:b:c"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[["a",1],[],"tab\tseparated"],"ok":{"agentId":"tab\tseparated","planning":true}}
+{"fn":"planningRowAgent","args":[[],[null,0,true],"hello world"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{},[null,{"a":{"b":"c"}},{"a":"b"}],".leading"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":["x",[{}],"straße"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,[{"a":"b"}],"./x/**/*.json"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[[],[["a",1]],".leading"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[true,null,"日本語のテキスト"],"error":"Cannot read properties of null (reading 'filter')"}
+{"fn":"planningRowAgent","args":[{"a":"b"},["x","x","x"],"ab"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":"b"},{"a":"b"},".leading"],"error":"tasks.filter is not a function"}
+{"fn":"planningRowAgent","args":[[],[],".leading"],"ok":{"agentId":".leading","planning":true}}
+{"fn":"planningRowAgent","args":[true,[],"ns:key.path"],"ok":{"agentId":"ns:key.path","planning":true}}
+{"fn":"planningRowAgent","args":[null,[{"a":{"b":"c"}},0],"src/a/b.ts"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[true,[[],"x",{}],"日本語のテキスト"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[],"src/a/b.ts"],"ok":{"agentId":"src/a/b.ts","planning":true}}
+{"fn":"planningRowAgent","args":["x",[0],"line1\nline2"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[["a",1],["x",null],"trailing."],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[null,[{},[],{"a":{"b":"c"}}],"tab\tseparated"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[null,[["a",1],"x",{}],"abc"],"error":"Cannot read properties of null (reading 'runId')"}
+{"fn":"planningRowAgent","args":[{},[["a",1]],"  padded  "],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":["x",[{"a":{"b":"c"}},{"a":{"b":"c"}},[]],"key_name-1Hello World"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"héllo wörld"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"👍🏽 thumbs"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"日本語"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],""],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"é"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"İstanbul"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"straße"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"ılık ırmak"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"👨‍👩‍👧 family"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"a b"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"ΣΊΣΥΦΟΣ"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"a😀b"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"﻿bom"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"a²b x½ y①"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"aⅠb Ⅻ"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"a𐐀b 𝐀bc"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"a":{"b":"c"}},[{}],"कि ٣٤"],"ok":{"agentId":{"$undefined":true},"planning":false}}
+{"fn":"planningRowAgent","args":[{"runId":"r1"},[],"hermes"],"ok":{"agentId":"hermes","planning":true}}
+{"fn":"planningRowAgent","args":[{"runId":"r1"},[{"runId":"otra","agentId":"claude","status":"running","createdAt":1}],"hermes"],"ok":{"agentId":"hermes","planning":true}}
+{"fn":"planningRowAgent","args":[{"runId":"r1"},[{"runId":"r1","agentId":"claude","status":"pending","createdAt":1}],"hermes"],"ok":{"agentId":"claude","planning":false}}
+{"fn":"planningRowAgent","args":[{"runId":"r1","direct":{"agentId":"qwen","name":"Qwen"}},[],"hermes"],"ok":{"agentId":"qwen","planning":false}}
+{"fn":"planningRowAgent","args":[{"runId":"r1"},[{"runId":"r1","agentId":"codex","status":"running","createdAt":5},{"runId":"r1","agentId":"gemini","status":"running","createdAt":2}],"hermes"],"ok":{"agentId":"gemini","planning":false}}
+{"fn":"planningRowAgent","args":[{"runId":"r1"},[{"runId":"r1","agentId":"claude","status":"done","createdAt":1}],"hermes"],"ok":{"agentId":"hermes","planning":true}}

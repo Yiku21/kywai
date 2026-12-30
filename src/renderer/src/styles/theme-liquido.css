@@ -1,0 +1,140 @@
+/*
+ * El vidrio de la interfaz (el «Liquid Glass» de macOS 26), que flota sobre el espacio 3D. Va en
+ * :root[data-glass='liquid'] y toma los colores del tema (--float-rgb, --text-*…). Los paneles miran data-glass en sus
+ * propios estilos; aquí van sus colores en variables --glass-*. Lo que lo hace líquido y no un esmerilado más:
+ * - un vidrio gris neutro, casi opaco, que toma el color de lo que tiene detrás (saturate) en vez de teñirlo de azul;
+ * - el borde de luz desigual: más brillante arriba a la izquierda y otra vez abajo a la derecha, como un bisel grueso;
+ * - el color racionado: un solo azul para lo que importa (tus mensajes, el botón principal).
+ * Basado en las reglas de la skill MIT «liquid-glass-skill» (xenitV1), leídas de las guías de Apple.
+ */
+
+/*
+ * La Interfaz Vidrio líquido con cualquier tema. :root:root sube la prioridad para ganar a los temas (themes.css va
+ * después). El vidrio se tiñe con el color flotante del tema (--float-rgb), así
+ * sale oscuro en los temas oscuros y claro en los claros.
+ */
+:root:root[data-glass='liquid'] {
+  --radius-panel: 22px;
+  --radius-card: 16px;
+  --radius-ctl: 12px;
+
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', 'Segoe UI Variable Text', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Kohinoor Devanagari', 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif;
+
+  --shadow-pop: 0 22px 60px rgba(0, 0, 0, 0.5), inset 1px 1px 0 rgba(255, 255, 255, 0.22), inset -1px -1px 0 rgba(255, 255, 255, 0.08);
+
+  --glass-fill: linear-gradient(180deg, rgba(var(--float-rgb, 30, 34, 48), 0.72), rgba(var(--float-rgb, 30, 34, 48), 0.82));
+  --glass-filter: blur(44px) saturate(180%) brightness(1.06);
+  --glass-line: rgba(255, 255, 255, 0.16);
+  --glass-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.4), inset -1px -1px 0 rgba(255, 255, 255, 0.14), inset 0 0 24px rgba(255, 255, 255, 0.05), 0 18px 50px rgba(0, 0, 0, 0.42);
+  --glass-shadow-fused: inset 1px 0 0 rgba(255, 255, 255, 0.22), inset -1px -1px 0 rgba(255, 255, 255, 0.1), 0 18px 50px rgba(0, 0, 0, 0.42);
+  --glass-head: linear-gradient(180deg, rgba(var(--float-rgb, 20, 20, 28), 0.76), rgba(var(--float-rgb, 20, 20, 28), 0.58));
+  --glass-veil: rgba(var(--scrim-rgb, 0, 0, 0), 0.3);
+  --glass-veil-filter: blur(8px);
+  --glass-sheet: rgba(var(--popover-rgb, 20, 20, 25), 0.95);
+  --glass-bubble: rgba(255, 255, 255, 0.07);
+  --glass-bubble-user: linear-gradient(180deg, rgba(16, 88, 214, 0.96), rgba(4, 66, 190, 0.96));
+  --glass-bubble-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  /* Un velo de sombra muy suave detrás de las letras (más abajo), para leer sobre cualquier fondo. */
+  --glass-text-shadow: 0 0 1px rgba(0, 0, 0, 0.7), 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 12px rgba(0, 0, 0, 0.45);
+  /* Con el cristal de verdad (data-lg): las tarjetas de dentro, cristal claro. */
+  --lg-elevated: rgba(255, 255, 255, 0.1);
+  --lg-input: rgba(0, 0, 0, 0.22);
+  /* Más denso (7 dic 2026: «no deja ver mucho el texto»): el texto se lee sobre cualquier parte del espacio. */
+}
+
+/* Los temas de interfaz clara (la Ciudad digital clara y la Oficina de día): vidrio claro, borde de luz más fino y sin sombra en las letras. */
+:root:root[data-glass='liquid']:is([data-theme='marfil'], [data-theme='oficina']) {
+  --glass-line: rgba(255, 255, 255, 0.55);
+  --glass-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85), inset -1px -1px 0 rgba(255, 255, 255, 0.35), 0 18px 46px rgba(60, 50, 30, 0.22);
+  --glass-shadow-fused: inset 1px 0 0 rgba(255, 255, 255, 0.6), 0 18px 46px rgba(60, 50, 30, 0.22);
+  --shadow-pop: 0 22px 60px rgba(60, 50, 30, 0.25), inset 1px 1px 0 rgba(255, 255, 255, 0.8);
+  --glass-bubble: rgba(255, 255, 255, 0.55);
+  --glass-bubble-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --glass-text-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+  --lg-elevated: rgba(255, 255, 255, 0.62);
+  --lg-input: rgba(255, 255, 255, 0.7);
+}
+
+/* «Reducir transparencia» del sistema: vidrio casi opaco y sin refracción (Apple lo pide así). */
+@media (prefers-reduced-transparency: reduce) {
+  :root:root[data-glass='liquid'] {
+    --glass-fill: rgba(var(--float-rgb, 30, 30, 38), 0.96);
+    --glass-filter: none;
+  }
+}
+
+/* El relleno del cristal con ondas, en :root para que lo usen también piezas que no son paneles (el recuadro del logo). */
+:root[data-waves][data-glass='liquid'] {
+  --waves-edge: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.6), inset -1px -1px 0 rgba(255, 255, 255, 0.22), inset 0 14px 22px -14px rgba(255, 255, 255, 0.28), inset 0 -16px 26px -18px rgba(0, 0, 0, 0.5), inset 0 0 38px rgba(255, 255, 255, 0.07);
+  --waves-rail-fill: linear-gradient(rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.04)), linear-gradient(rgba(var(--float-rgb, 14, 14, 30), 0.74), rgba(var(--float-rgb, 14, 14, 30), 0.74));
+  --waves-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)), linear-gradient(180deg, rgba(var(--float-rgb, 14, 14, 30), 0.66), rgba(var(--float-rgb, 14, 14, 30), 0.76));
+}
+
+/*
+ * Con el fondo de ondas (ui/glass/GlassBackdrop.tsx, data-waves): lo que hay dentro del chat deja de ser gris macizo y
+ * pasa a cristal claro, como con el cristal de verdad, para que las ondas se vean a través del panel difuminado.
+ */
+:root[data-waves][data-glass='liquid'] [data-refract='before'] {
+  --bg-panel: transparent;
+  --bg-elevated: var(--lg-elevated, rgba(255, 255, 255, 0.07));
+  --bg-input: var(--lg-input, rgba(0, 0, 0, 0.14));
+  --bg-surface: rgba(var(--float-rgb, 14, 14, 30), 0.38);
+  --glass-head: transparent;
+  /* Volumen: luz de canto arriba y a la izquierda, reflejo tenue por dentro y sombra baja, como un cristal grueso. */
+  --glass-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
+  /* Los paneles llevan texto: cristal denso (algo de tinte y un velo lechoso) y difuminado a medias (se ve la forma de las ondas). */
+  --glass-fill: var(--waves-fill);
+}
+
+/* Los cantos de luz van en la propia capa de cristal (::before), que si no tapa la sombra interior del panel. */
+:root[data-waves][data-glass='liquid'] [data-refract='before']::before {
+  border-radius: inherit;
+  box-shadow: var(--waves-edge);
+}
+
+/*
+ * Barra plegada unida al recuadro del logo (data-logo-fused): son una sola pieza de cristal, así que no llevan canto de
+ * luz ni sombra en la unión: la barra sin el de arriba y el recuadro del logo sin el de abajo.
+ */
+:root[data-waves][data-glass='liquid'][data-logo-fused] [data-refract='before'][data-fused]::before {
+  box-shadow: inset 1.5px 0 0 rgba(255, 255, 255, 0.6), inset -1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -16px 26px -18px rgba(0, 0, 0, 0.5), inset 0 0 38px rgba(255, 255, 255, 0.07);
+  /* Sin la lente (que curvaría la luz justo en la unión), con el mismo filtro y un relleno liso (no en degradado, que
+     empezaría de nuevo en cada pieza y dejaría un escalón en la unión) que el recuadro del logo: un solo tono. */
+  backdrop-filter: blur(14px) saturate(200%) brightness(1.08) !important;
+  background: var(--waves-rail-fill);
+}
+
+/*
+ * Que el texto se lea sobre cualquier fondo (cristal claro sobre agentes de colores): un velo de sombra muy suave
+ * detrás de las letras, como hace Apple con el texto sobre Liquid Glass. No cambia nada sobre fondos oscuros.
+ */
+:root[data-glass='liquid'] [data-refract],
+:root[data-glass='liquid'] [data-glass-text] {
+  text-shadow: var(--glass-text-shadow);
+}
+
+/*
+ * Las pestañas del panel del espacio (Amigos, kywai Colab, En vivo) son todo texto: chat, nombres, horas. Con el cristal
+ * claro las letras se perdían sobre las ondas, así que llevan el mismo cristal esmerilado que ya aprobó el equipo para las
+ * ventanas (mucho desenfoque y un tinte del color del tema bastante denso, poco transparente), con los grises de las
+ * letras más altos y un contorno suave. Va aquí, tras las reglas del cristal con lente y con ondas, para ganarles.
+ */
+:root[data-glass] [data-tab-panel][data-tab-panel] {
+  --glass-tint: var(--popover-rgb, 18, 24, 44);
+  --glass-fill: linear-gradient(180deg, rgba(var(--glass-tint), 0.66), rgba(var(--glass-tint), 0.78));
+  --glass-filter: blur(48px) saturate(170%);
+  --text-2: color-mix(in srgb, var(--text-1) 92%, transparent);
+  --text-3: color-mix(in srgb, var(--text-1) 78%, transparent);
+  --border: color-mix(in srgb, var(--text-1) 24%, transparent);
+  --bg-elevated: color-mix(in srgb, var(--text-1) 9%, transparent);
+  --bg-input: color-mix(in srgb, var(--text-1) 9%, transparent);
+  --bg-active: color-mix(in srgb, var(--text-1) 13%, transparent);
+  text-shadow: 0 1px 3px rgba(var(--glass-tint), 0.8);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-glass] [data-tab-panel][data-tab-panel] {
+    --glass-fill: rgba(var(--glass-tint), 0.96);
+    --glass-filter: none;
+  }
+}

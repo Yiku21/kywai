@@ -1,0 +1,416 @@
+.intro {
+  margin: 0;
+  padding: 0 4px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.intro b {
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.review {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.error {
+  margin: 0;
+  padding: 0 4px;
+  font-size: var(--fs-sm);
+  color: var(--alert);
+}
+
+/* ---------- Código escueto (Ponytail) ---------- */
+
+.leanRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  text-align: left;
+}
+
+.leanRow:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.leanText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.leanLabel {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.leanHint {
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* ---------- Instrucciones ---------- */
+
+.instr {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.instrText {
+  width: 100%;
+  font-size: var(--fs-sm);
+  color: var(--text-1);
+}
+
+.instrEmpty {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.instrForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.textarea:focus-visible,
+.input:focus-visible,
+.select:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+.formRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------- Añadir ---------- */
+
+.add,
+.editForm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.select {
+  flex: none;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+
+/* ---------- Entradas ---------- */
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oldList {
+  opacity: 0.7;
+}
+
+.entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px 9px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--tone, var(--border-strong));
+  background: var(--bg-surface);
+}
+
+.entryOld .text {
+  text-decoration: line-through;
+  text-decoration-color: var(--text-3);
+}
+
+.entryMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kind {
+  font-size: var(--fs-2xs);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tone, var(--text-3));
+}
+
+.text {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.status {
+  font-weight: 600;
+}
+
+.statusOk {
+  color: var(--live);
+}
+
+.statusProv {
+  color: var(--warn);
+}
+
+.id {
+  font-family: var(--mono);
+  font-size: var(--fs-2xs);
+}
+
+.side {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  gap: 2px;
+}
+
+/* «Responder» en un pendiente: abajo a la derecha de la tarjeta; el cuadro se abre debajo, a todo el ancho. */
+.replyBtn {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 45%, var(--border));
+}
+
+.replyBtn:hover {
+  background: var(--warn-soft);
+}
+
+.entry:has(.replyBox) {
+  flex-wrap: wrap;
+}
+
+.replyBox {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.replyInput {
+  width: 100%;
+  min-height: 68px;
+  resize: vertical;
+  padding: 8px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.replyInput:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+.answer {
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  margin: 0;
+  padding: 0 4px;
+  font-size: var(--fs-sm);
+  color: var(--live);
+}
+
+.act {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-chip);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.act:hover,
+.act:focus-visible {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.actOk {
+  color: var(--live);
+}
+
+.actDanger,
+.actDanger:hover {
+  color: #fff;
+  background: color-mix(in srgb, var(--alert) 70%, transparent);
+}
+
+.toggleOld {
+  align-self: flex-start;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.toggleOld:hover {
+  color: var(--text-1);
+  background: var(--bg-hover);
+}
+
+/* En pantallas estrechas las acciones bajan debajo del texto. */
+@container leftpanel (max-width: 360px) {
+  .entry {
+    flex-wrap: wrap;
+  }
+  .side,
+  .actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .side {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* ---------- Habilidades aprendidas ---------- */
+
+.skillEntry .kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.skillToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  background: none;
+  border: 0;
+}
+
+.skillToggle:hover {
+  color: var(--text-1);
+}
+
+.chev {
+  transition: transform 0.15s ease;
+}
+
+.chevOpen {
+  transform: rotate(180deg);
+}
+
+.skillText {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: var(--radius-chip);
+  background: var(--bg-hover);
+  font-size: var(--fs-sm);
+  max-height: 360px;
+  overflow: auto;
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "D:\\kywai 2.0\\kywai",
+  "unit": "src/shared/assumption.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "assumption-rs",
+  "exports": [
+    {
+      "name": "assumptionOf",
+      "file": "src/shared/assumption.ts",
+      "line": 12,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string | undefined | null",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string | null",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "withoutAssumption",
+      "file": "src/shared/assumption.ts",
+      "line": 25,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

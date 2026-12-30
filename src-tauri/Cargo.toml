@@ -1,0 +1,40 @@
+[package]
+name = "kywai"
+version = "2.0.0"
+description = "kywai: ventana de Tauri sobre el núcleo de kywai"
+edition = "2021"
+publish = false
+
+[lib]
+name = "kywai_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+tauri-plugin-single-instance = "2.5"
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["client-legacy", "http1", "tokio"] }
+http-body-util = "0.1"
+tokio = { version = "1", features = ["fs", "net", "io-util", "macros", "rt-multi-thread", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["io"] }
+tauri-plugin-updater = "2"
+# El mismo que ya trae tauri-plugin-updater, para bajar la versión nueva a trozos (bajar.rs).
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
+tauri-plugin-global-shortcut = "2"
+serde_json = "1"
+
+[dev-dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security", "Win32_Graphics_Dwm", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell"] }

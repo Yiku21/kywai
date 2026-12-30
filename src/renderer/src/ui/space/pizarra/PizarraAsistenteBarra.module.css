@@ -1,0 +1,372 @@
+.raiz {
+  position: absolute;
+  /* Entre la barra de herramientas (izquierda) y el zoom (derecha): nunca los pisa y se estrecha en ventanas pequeñas. */
+  left: 84px;
+  right: 236px;
+  max-width: 620px;
+  margin-inline: auto;
+  bottom: 16px;
+  z-index: 32;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* sin esto, las sugerencias en una línea ensanchan toda la barra */
+  gap: 8px;
+}
+
+.chipsFila {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+/* la barrita de arriba: al pulsarla se esconde el asistente */
+.barrita {
+  justify-self: center;
+  width: 56px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.barrita span {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--bg-elevated) 70%, transparent);
+}
+
+.barrita:hover span {
+  background: var(--text-3);
+}
+
+/* escondido: solo el logo de kywai */
+.logoPlegado {
+  position: absolute;
+  left: 84px;
+  bottom: 16px;
+  z-index: 32;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+}
+
+.logoPlegado:hover {
+  border-color: var(--k-blue);
+}
+
+.puntoTrabajando {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--k-green);
+  box-shadow: 0 0 0 2px var(--bg-elevated);
+}
+
+.chip {
+  padding: 4px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-1);
+  color: var(--text-1);
+  font: 500 12px var(--font);
+}
+
+.chip:hover {
+  border-color: var(--k-blue);
+}
+
+.chipCerrar {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  color: var(--text-2);
+}
+
+.trabajando {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--k-green) 18%, var(--bg-elevated));
+  color: var(--text-1);
+  font: 600 12px var(--font);
+}
+
+.giro {
+  animation: giro 1s linear infinite;
+}
+
+@keyframes giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.caja {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px; /* una burbuja, como el resto */
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-pop);
+}
+
+.caja:focus-within {
+  border-color: var(--k-blue);
+  box-shadow: var(--shadow-pop), 0 0 0 3px color-mix(in srgb, var(--k-blue) 28%, transparent);
+}
+
+.icono {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+/* el logo de kywai es el botón de hablar en vivo: gira mientras dura la llamada */
+.iconoVoz {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.iconoVoz:hover {
+  background: var(--bg-hover);
+  transform: scale(1.08);
+}
+
+.iconoVoz:focus-visible {
+  outline: 2px solid var(--k-blue);
+  outline-offset: 1px;
+}
+
+.iconoVozOn {
+  background: color-mix(in srgb, var(--cyan) 16%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cyan) 45%, transparent);
+}
+
+.iconoVozOn svg {
+  animation: girarLogo 3.2s linear infinite;
+}
+
+.iconoVozConectando svg {
+  animation-duration: 1.2s;
+}
+
+@keyframes girarLogo {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iconoVozOn svg {
+    animation: none;
+  }
+}
+
+.campo {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px 4px 10px; /* margen para que el cursor no se pegue ni tape la primera letra */
+  caret-color: var(--k-blue);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-1);
+  font: 14px var(--font);
+  outline: none;
+}
+
+/* el aro de foco general de la app dibujaba un cuadrado dentro de la burbuja: el foco se ve en el borde de la burbuja */
+.campo:focus,
+.campo:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  background: none !important;
+}
+
+.enviar,
+.cerrar {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-3);
+}
+
+.enviarOn {
+  background: var(--k-blue);
+  color: #fff;
+}
+
+.enviar:disabled {
+  opacity: var(--op-disabled);
+}
+
+.chatBoton {
+  position: relative;
+}
+
+.chatBotonOn {
+  background: color-mix(in srgb, var(--k-blue) 16%, var(--bg-elevated));
+  color: var(--k-blue);
+}
+
+.chatAviso {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--k-blue);
+  color: #fff;
+  font: 700 10px var(--font);
+}
+
+.chatAvisoUrgente {
+  background: var(--k-orange);
+}
+
+.cerrar:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+/* El asistente se adapta al panel (el lienzo marca data-ancho / data-alto en su raíz). */
+:global([data-ancho='xs']) .raiz {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+}
+
+:global([data-ancho='xs']) .logoPlegado {
+  left: 8px;
+  bottom: 8px;
+}
+
+/* una sola línea de sugerencias; la X queda siempre a la vista (está fuera de la fila de sugerencias) */
+:global([data-ancho='xs']) .chips,
+:global([data-alto='bajo']) .chips {
+  /* una sola línea: las sugerencias que no caben se esconden enteras (pasan a una segunda línea que no se ve), nunca a medias */
+  max-height: 32px;
+  overflow: hidden;
+  justify-content: center;
+}
+
+:global([data-ancho='xs']) .chip,
+:global([data-alto='bajo']) .chip {
+  flex: none;
+  line-height: 16px;
+}
+
+/* soltar fotos o archivos encima de la barra */
+.raizEncima .caja {
+  border-color: var(--k-blue);
+  box-shadow: var(--shadow-pop), 0 0 0 3px color-mix(in srgb, var(--k-blue) 28%, transparent);
+}
+
+.adjuntos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.adjunto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  padding: 3px 4px 3px 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-pop);
+  font: 12px var(--font);
+  color: var(--text-1);
+}
+
+.adjunto > :first-child {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.miniatura {
+  background: var(--bg-hover);
+}
+
+.miniaturaIcono {
+  padding: 4px;
+  color: var(--text-3);
+  background: var(--bg-hover);
+}
+
+.adjuntoNombre {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adjuntoQuitar {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-3);
+}
+
+.adjuntoQuitar:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.adjuntosAviso {
+  font: 12px var(--font);
+  color: var(--text-2);
+}

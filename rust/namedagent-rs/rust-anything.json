@@ -1,0 +1,36 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "D:\\kywai 2.0\\kywai",
+  "unit": "src/shared/namedAgent.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "namedagent-rs",
+  "exports": [
+    {
+      "name": "agentNamedIn",
+      "file": "src/shared/namedAgent.ts",
+      "line": 12,
+      "params": [
+        {
+          "name": "agentName",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

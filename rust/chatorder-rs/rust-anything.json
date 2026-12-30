@@ -1,0 +1,60 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "D:\\kywai 2.0\\kywai",
+  "unit": "src/shared/chatOrder.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "chatorder-rs",
+  "exports": [
+    {
+      "name": "reopensWork",
+      "file": "src/shared/chatOrder.ts",
+      "line": 9,
+      "params": [
+        {
+          "name": "before",
+          "ts_type": "ChatMessage",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "after",
+          "ts_type": "ChatMessage",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "upsertChatMessage",
+      "file": "src/shared/chatOrder.ts",
+      "line": 14,
+      "params": [
+        {
+          "name": "list",
+          "ts_type": "ChatMessage[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "m",
+          "ts_type": "ChatMessage",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ChatMessage[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

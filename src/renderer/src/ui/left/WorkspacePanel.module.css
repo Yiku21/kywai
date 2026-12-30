@@ -1,0 +1,442 @@
+/* Panel «Espacio de trabajo» (maqueta A2): columna a la derecha del chat, lisa, con filas que se despliegan. */
+.panel {
+  position: relative;
+  flex: none;
+  /* --ws-w: el ancho que dejaste arrastrando el borde (usePanelWidth); sin él, el de siempre. */
+  width: var(--ws-w, 300px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  padding: 16px 10px 12px;
+  box-sizing: border-box;
+}
+
+/* Al abrirlo (no al arrancar la app: data-llega lo pone LeftPanel) entra desde su borde. El chat cambia de ancho de una vez
+   y solo se mueve el panel, así nada se recoloca en cada fotograma y se puede pulsar desde el principio. */
+.panel[data-llega] {
+  animation: panelIn var(--dur) var(--ease);
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--m, 1) * 20px));
+  }
+}
+
+/* Con el espacio digital cerrado, su pestaña va en el borde derecho del chat: el panel le deja sitio. */
+:global([data-space-hidden]) .panel {
+  padding-right: 34px;
+}
+
+/* Con un hilo abierto dentro (vista 2), el panel se ensancha para leer su chat y escribirle. */
+.panel[data-hilo] {
+  width: var(--ws-w, 420px);
+  padding-bottom: 0;
+}
+
+/* El borde izquierdo se arrastra para ensanchar o estrechar el panel. */
+.resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  width: 6px;
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resize:hover {
+  background: var(--border-strong);
+}
+
+.resize:focus-visible {
+  background: var(--k-blue);
+  outline: 2px solid var(--k-blue);
+  outline-offset: 0;
+}
+
+/* Chat estrecho (dos chats a la vez, ventana pequeña, móvil web): el panel va encima, por la derecha. */
+@container leftpanel (max-width: 720px) {
+  .panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    width: min(var(--ws-w, 300px), 92%);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .panel[data-hilo] {
+    width: min(var(--ws-w, 420px), 96%);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0 8px 12px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display, var(--font));
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+}
+
+.sub0 {
+  margin: 4px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.close {
+  margin-left: auto;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* «Hablar con kywai» cuando no cabe al lado: aquí, entre las secciones y «Añadir al panel», sin tapar nada. */
+.call {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 72%;
+  display: flex;
+  flex-direction: column;
+}
+
+.call:not(:empty) {
+  margin-top: 10px;
+}
+
+.sec {
+  margin: 0 0 4px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.rule {
+  height: 1px;
+  margin: 0 8px;
+  background: var(--border);
+}
+
+.list,
+.subList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item + .item {
+  margin-top: 2px;
+}
+
+.row {
+  width: 100%;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--bg-hover);
+}
+
+.row:focus-visible,
+.link:focus-visible,
+.add:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.rowOn {
+  background: var(--af-selected, var(--bg-elevated));
+  box-shadow: var(--af-selected-shadow, 0 0 0 1px var(--border));
+}
+
+.rowOn:hover {
+  background: var(--af-selected, var(--bg-elevated));
+}
+
+.rowIcon {
+  flex: none;
+  color: var(--text-2);
+}
+
+.rowLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  background: var(--bg-active);
+}
+
+.countOn {
+  background: var(--badge-bg, var(--cyan-soft));
+  color: var(--badge-text, var(--accent-text));
+}
+
+.chev {
+  flex: none;
+  color: var(--text-3);
+  transition: transform 0.18s ease;
+}
+
+.chevOpen {
+  transform: rotate(180deg);
+}
+
+.preview {
+  padding: 2px 0 6px;
+}
+
+.sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 8px 0 34px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.dotLive {
+  background: var(--live);
+}
+
+.subText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-1);
+}
+
+.subMeta {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.previewActions {
+  display: flex;
+  gap: 12px;
+  padding: 2px 8px 0 34px;
+}
+
+.link {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  color: var(--cyan);
+  font-weight: 500;
+}
+
+.quiet {
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.empty {
+  margin: 0;
+  padding: 4px 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.foot {
+  padding: 10px 8px 0;
+}
+
+.add {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-elevated);
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.add:hover {
+  background: var(--hover-mix, var(--bg-hover));
+}
+
+.menu {
+  min-width: 220px;
+  padding: 6px;
+}
+
+.menuNote {
+  margin: 4px 8px 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.menuItem {
+  width: 100%;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--bg-hover);
+  outline: none;
+}
+
+/* Anillo de metal del acento (theme-petroleo.css), como la sección elegida de la barra lateral. */
+:global(:root[data-apariencia][data-waves]) .rowOn {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--af-ring-fill), var(--af-ring-fill)) padding-box,
+    var(--af-ring) border-box;
+  color: var(--af-ring-ink);
+  box-shadow: var(--af-ring-glow);
+}
+
+:global(:root[data-apariencia][data-waves]) .rowOn .rowIcon {
+  color: var(--af-ring-ink);
+}
+
+/* Pestañas «Hilos» y «Trabajo» (26 dic 2026). */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 5px 11px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.tabOn {
+  background: var(--af-selected, var(--bg-elevated));
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.tabNote {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--warn);
+}

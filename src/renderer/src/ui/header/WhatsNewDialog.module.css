@@ -1,0 +1,204 @@
+/* «Novedades» como notas de parche: destacados grandes arriba, mejoras y arreglos en pequeño al final. */
+.dialog {
+  width: min(620px, 100%);
+}
+
+.version {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: min(460px, calc(100dvh - 220px));
+  overflow-y: auto;
+  margin: 0;
+  padding: 2px 2px 2px 0;
+}
+
+.highlight {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 12px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.art {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-ctl);
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+
+.art1 {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--cyan) 75%, #0b1626), color-mix(in srgb, var(--cyan) 25%, #0b1626));
+}
+.art2 {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--k-blue) 80%, #0b1626), color-mix(in srgb, var(--k-blue) 30%, #0b1626));
+}
+.art3 {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--live) 75%, #08160f), color-mix(in srgb, var(--live) 25%, #08160f));
+}
+.art4 {
+  background: linear-gradient(140deg, color-mix(in srgb, var(--c-claude) 80%, #1d0f06), color-mix(in srgb, var(--c-claude) 30%, #1d0f06));
+}
+
+.hlText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hlTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+
+.hlBody {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.try {
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid color-mix(in srgb, var(--cyan) 40%, transparent);
+  background: transparent;
+  color: var(--cyan);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+.try:hover {
+  background: var(--cyan-soft);
+}
+.try:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.minor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.minorOnly {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.minorLabel {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.minorList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.minorList li {
+  display: flex;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.badge {
+  flex: none;
+  height: fit-content;
+  margin-top: 1px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.badgeImp {
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+.badgeFix {
+  background: var(--live-soft);
+  color: var(--live);
+}
+
+.oldList {
+  list-style: none;
+  gap: 8px;
+}
+.oldList li {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.oldIcon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--live);
+}
+.oldMore {
+  font-size: 12.5px;
+  color: var(--text-3);
+  padding-left: 23px;
+}
+
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 460px) {
+  .highlight {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art {
+    width: 40px;
+    height: 40px;
+  }
+  .art svg {
+    width: 20px;
+    height: 20px;
+  }
+}

@@ -1,0 +1,355 @@
+/* «Configura tu agente» dentro de la ventana «Añadir un agente»: tres pasos en tarjetas (conectar, modelo, probar). */
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px 20px 0;
+  overflow-y: auto;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 2px;
+}
+
+.logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+  color-scheme: light;
+}
+
+.logo img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.whoText {
+  min-width: 0;
+}
+
+.whoName {
+  margin: 0 0 2px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text-1);
+}
+
+.section {
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--agent, var(--cyan)) 4%, var(--bg-panel));
+  padding: 12px 14px 14px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text-1);
+}
+
+.num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--on-accent, #fff);
+  background: color-mix(in srgb, var(--agent, var(--cyan)) 75%, #000 0%);
+}
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.muted,
+.note,
+.ok,
+.bad {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.muted svg,
+.ok svg {
+  vertical-align: -2px;
+}
+
+.note {
+  padding: 8px 10px;
+  border-radius: var(--radius-chip);
+  color: var(--text-2);
+  background: var(--bg-hover);
+}
+
+.ok {
+  color: var(--live);
+  font-weight: 550;
+}
+
+.bad {
+  padding: 7px 10px;
+  border-radius: var(--radius-chip);
+  color: var(--alert);
+  background: var(--alert-soft);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text-1);
+}
+
+.tabOn {
+  color: var(--text-1);
+  border-color: color-mix(in srgb, var(--live) 60%, transparent);
+  background: color-mix(in srgb, var(--live) 12%, var(--bg-input));
+}
+
+.badge {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--live);
+  background: color-mix(in srgb, var(--live) 15%, transparent);
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.input {
+  flex: 1;
+  min-width: 180px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font-size: 13.5px;
+}
+
+select.input {
+  flex: none;
+  width: 100%;
+}
+
+.linkBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.linkBtn:hover {
+  text-decoration: underline;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.steps li::marker {
+  color: var(--text-3);
+}
+
+.stepPlain {
+  list-style: none;
+  margin-left: -20px;
+}
+
+.steps .inline {
+  margin-top: 6px;
+}
+
+.code {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-1);
+  background: var(--bg-hover);
+}
+
+.copy {
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+.testRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.result {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--radius-chip);
+  font-size: 13px;
+}
+
+.result svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.result p {
+  margin: 3px 0 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.resultOk {
+  color: var(--text-1);
+  background: color-mix(in srgb, var(--live) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--live) 35%, transparent);
+}
+
+.resultOk svg {
+  color: var(--live);
+}
+
+.resultBad {
+  color: var(--alert);
+  background: var(--alert-soft);
+}
+
+.foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -20px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+.foot .muted {
+  flex: 1;
+}
+
+/* «Quitar cuenta o clave»: discreto, con confirmación. */
+.forget {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+}
+
+.forgetBtn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.forgetBtn:hover {
+  color: var(--alert);
+}
+
+.forgetAsk {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-chip);
+  background: var(--alert-soft);
+  font-size: 12.5px;
+  color: var(--text-1);
+}
+
+.forgetAsk p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.danger {
+  color: #fff;
+  background: var(--alert);
+  border-color: var(--alert);
+}
+
+/* Lo que dijo el programa al fallar la prueba (debajo del motivo, más pequeño). */
+.detail {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}

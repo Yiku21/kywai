@@ -1,0 +1,519 @@
+/* Piezas compartidas de la interfaz. */
+
+/* ---------- Botones ---------- */
+
+/* Zona de clic mínima (ley de Fitts, habilidad principios-ux-animacion n.º 13–14): un botón pequeño responde en un
+   área de 32 px aunque se vea más pequeño; en pantallas táctiles, 44 px. Solo crece hacia fuera si hace falta. */
+:where(.iconBtn, .btn) {
+  position: relative;
+}
+
+.iconBtn::after,
+.btn::after {
+  content: '';
+  position: absolute;
+  top: min(0px, calc((100% - var(--hit-min, 32px)) / 2));
+  bottom: min(0px, calc((100% - var(--hit-min, 32px)) / 2));
+  left: min(0px, calc((100% - var(--hit-min, 32px)) / 2));
+  right: min(0px, calc((100% - var(--hit-min, 32px)) / 2));
+}
+
+.iconBtn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-ctl);
+  color: var(--text-2);
+  border: 1px solid transparent;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    transform var(--spring-bouncy-ms, 200ms) var(--spring-bouncy, ease);
+}
+
+.iconBtn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-1);
+  /* Al entrar el ratón, el resalte sale casi al momento; al irse, se apaga con calma (200 ms). */
+  transition-duration: var(--dur-hover-in), var(--dur-hover-in), var(--dur-hover-in), var(--spring-bouncy-ms, 200ms);
+}
+
+.iconBtn:active:not(:disabled) {
+  background: var(--bg-active);
+  /* Lo que se pulsa cede un poco al momento y, al soltar, vuelve con un pequeño rebote (habilidad
+     principios-ux-animacion, n.º 1; el muelle está en styles/motion.css). */
+  transform: scale(0.96);
+  transition-duration: 70ms;
+  transition-timing-function: ease-out;
+}
+
+.iconBtn[aria-expanded='true'],
+.iconBtn[aria-pressed='true'] {
+  background: var(--bg-active);
+  color: var(--text-1);
+  border-color: var(--border);
+}
+
+.iconBtn:disabled {
+  opacity: var(--op-disabled);
+  cursor: not-allowed;
+}
+
+.iconBtnSm {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-chip);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-ctl);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-1);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform var(--spring-bouncy-ms, 200ms) var(--spring-bouncy, ease);
+}
+
+.btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bg-elevated) 70%, var(--hover-mix, #2a3a55));
+  border-color: rgba(var(--line-rgb, 150, 180, 230), 0.24);
+  transition-duration: var(--dur-hover-in), var(--dur-hover-in), var(--dur-hover-in), var(--spring-bouncy-ms, 200ms);
+}
+
+.btn:active:not(:disabled) {
+  background: var(--bg-surface);
+  transform: scale(0.96);
+  transition-duration: 70ms;
+  transition-timing-function: ease-out;
+}
+
+.btn:disabled {
+  opacity: var(--op-disabled);
+  cursor: not-allowed;
+}
+
+.btnPrimary {
+  background: color-mix(in srgb, var(--cyan) 18%, var(--bg-elevated));
+  border-color: color-mix(in srgb, var(--cyan) 40%, transparent);
+  color: var(--accent-text, #dff7ff);
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--cyan) 26%, var(--bg-elevated));
+  border-color: color-mix(in srgb, var(--cyan) 60%, transparent);
+}
+
+.btnGhost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-2);
+}
+
+.btnGhost:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: transparent;
+  color: var(--text-1);
+}
+
+.btnDanger {
+  background: var(--alert-soft);
+  border-color: color-mix(in srgb, var(--alert) 35%, transparent);
+  color: var(--alert-text, #ffc2ca);
+}
+
+.btnDanger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--alert) 22%, transparent);
+  border-color: color-mix(in srgb, var(--alert) 55%, transparent);
+}
+
+/*
+ * Botones de cristal (Interfaz «Vidrio líquido»): casi sin relleno, el fondo se ve a través (algo desenfocado y más
+ * vivo), con borde de luz desigual (más claro arriba a la izquierda) y un brillo que crece al pasar el ratón. El
+ * principal lleva el azul de kywai; el normal, cristal neutro. Con «Reducir transparencia» del sistema vuelven al
+ * estilo de siempre.
+ */
+@media not (prefers-reduced-transparency: reduce) {
+  :root[data-glass='liquid'] .btn,
+  :root[data-glass='liquid'] .btnPrimary {
+    border-color: transparent;
+    backdrop-filter: blur(3px) saturate(190%) brightness(1);
+    -webkit-backdrop-filter: blur(3px) saturate(190%) brightness(1);
+    text-shadow: 0 1px 6px rgb(0 0 0 / 30%);
+    box-shadow:
+      inset 1px 1px 0 rgb(255 255 255 / 44%),
+      inset -1px -1px 0 rgb(255 255 255 / 16%),
+      inset 0 0 10px rgb(255 255 255 / 7%),
+      0 6px 16px -8px rgb(0 0 0 / 50%);
+  }
+
+  :root[data-glass='liquid'] .btn:not(.btnPrimary, .btnGhost, .btnDanger) {
+    background: linear-gradient(135deg, rgb(255 255 255 / 16%), rgb(255 255 255 / 4%));
+  }
+
+  :root[data-glass='liquid'] .btnPrimary {
+    background: linear-gradient(135deg, rgb(32 126 254 / 52%), rgb(32 126 254 / 16%));
+    box-shadow:
+      inset 1px 1px 0 rgb(255 255 255 / 55%),
+      inset -1px -1px 0 rgb(255 255 255 / 20%),
+      inset 0 0 12px rgb(255 255 255 / 9%),
+      0 8px 20px -8px rgb(32 126 254 / 70%);
+  }
+
+  :root[data-glass='liquid'] .btnPrimary:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgb(32 126 254 / 64%), rgb(8 186 125 / 26%));
+    box-shadow:
+      inset 1px 1px 0 rgb(255 255 255 / 90%),
+      inset -1px -1px 0 rgb(255 255 255 / 36%),
+      inset 0 0 20px rgb(255 255 255 / 24%),
+      0 10px 24px -8px rgb(32 126 254 / 85%);
+  }
+
+  :root[data-glass='liquid'] .btn:not(.btnPrimary, .btnGhost, .btnDanger):hover:not(:disabled) {
+    background: linear-gradient(135deg, rgb(255 255 255 / 24%), rgb(255 255 255 / 8%));
+  }
+}
+
+.btnSm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  border-radius: var(--radius-chip);
+}
+
+/* ---------- Barras de progreso ---------- */
+
+.track {
+  position: relative;
+  height: 6px;
+  border-radius: var(--radius-sm);
+  background: rgba(var(--line-rgb, 150, 180, 230), 0.1);
+  overflow: hidden;
+}
+
+.trackThin {
+  height: 4px;
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--pct, 0%);
+  border-radius: inherit;
+  background: var(--bar, var(--live));
+  transition: width calc(var(--dur-slow) * 1.6) var(--ease);
+}
+
+/* Barra con los colores de la marca kywai (azul, verde, naranja): el degradado mide como toda la barra y se va
+   descubriendo al avanzar. Se usa con .trackMarca en la pista y .fillMarca junto a .fill. */
+.trackMarca {
+  container-type: inline-size;
+}
+
+.fillMarca {
+  background: var(--k-marca);
+  background-size: 100cqw 100%;
+  background-repeat: no-repeat;
+}
+
+/* Barra de algo en marcha: un brillo la recorre sin parar, para que se vea que sigue vivo aunque el porcentaje no
+   cambie durante un rato (un agente pensando o escribiendo un archivo largo no avisa). */
+.trackLive::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bar, var(--live)) 55%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Indicador de actividad (sin medida real de progreso). */
+.shimmer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bar, var(--cyan)) 70%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 45% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -60% 0;
+  }
+  to {
+    background-position: 160% 0;
+  }
+}
+
+/* ---------- Animaciones de estado ---------- */
+
+.spin {
+  animation: spin 1.1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pulse {
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse, var(--live)) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--pulse, var(--live)) 0%, transparent);
+  }
+}
+
+/* Con kywai detrás de otra app o minimizado, los puntos que laten y las ruedas se quedan quietos (lib/awayPause.ts):
+   el latido repinta su sombra en cada fotograma aunque nadie lo vea. */
+:global(:root[data-away]) .spin,
+:global(:root[data-away]) .pulse,
+:global(:root[data-away]) .shimmer {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .pulse,
+  .shimmer,
+  .trackLive::after {
+    animation: none;
+  }
+
+  .shimmer {
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--bar, var(--cyan)) 45%, transparent) 0 6px,
+      color-mix(in srgb, var(--bar, var(--cyan)) 18%, transparent) 6px 12px
+    );
+  }
+}
+
+/* ---------- Interruptor (visual; el botón contenedor lleva role="switch") ---------- */
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 18px;
+  border-radius: var(--radius-ctl);
+  background: rgba(var(--line-rgb, 150, 180, 230), 0.18);
+  border: 1px solid var(--border-strong);
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-2);
+  /* La bolita salta al otro lado con muelle y, mientras se pulsa, se estira hacia donde va (como un dedo que la
+     empuja). */
+  transition:
+    transform var(--spring-bouncy-ms, 200ms) var(--spring-bouncy, ease),
+    width var(--spring-ms, 200ms) var(--spring, ease),
+    background-color var(--dur) var(--ease);
+}
+
+:active > .switch::after {
+  width: 16px;
+}
+
+:active > .switchOn::after {
+  transform: translateX(8px);
+}
+
+.switchOn {
+  background: color-mix(in srgb, var(--sw, var(--cyan)) 35%, transparent);
+  border-color: color-mix(in srgb, var(--sw, var(--cyan)) 60%, transparent);
+}
+
+.switchOn::after {
+  transform: translateX(12px);
+  background: var(--sw, var(--cyan));
+}
+
+/* ---------- Estados vacíos ---------- */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 28px 20px;
+  color: var(--text-3);
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+
+/* La ilustración (Nano Banana Pro) de cada pantalla vacía: tarjeta redonda con relieve, igual en todas. */
+.emptyArt {
+  display: block;
+  width: 132px;
+  height: 132px;
+  margin-bottom: 8px;
+  object-fit: cover;
+  border-radius: 28px;
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  user-select: none;
+}
+
+.emptyTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.emptyText {
+  max-width: 260px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+/* Ejemplos que se pulsan en una pantalla vacía (ExampleChips). */
+.examples {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
+  margin-top: 10px;
+}
+
+.examplesLabel {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.example {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font-size: 13px;
+  text-align: left;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.example:hover {
+  border-color: var(--border-focus);
+  background: var(--bg-elevated);
+}
+
+.example:active {
+  transform: scale(0.98);
+}
+
+.exampleIcon {
+  flex: none;
+  color: var(--cyan);
+}
+
+/* ---------- Varios ---------- */
+
+.sectionLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-ctl);
+  background: var(--bg-active);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.kbd {
+  font-family: var(--font);
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+}
+
+/* Número de la tarea en el proyecto (#7) delante de su título: distingue dos tareas a la vez del mismo agente. */
+.taskSeq {
+  margin-right: 0.35em;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+

@@ -1,0 +1,1151 @@
+/* Barra lateral: conversaciones, proyectos y accesos. Mismos colores y radios que el resto de paneles. */
+.bar {
+  display: flex;
+  flex-direction: column;
+  width: var(--side-w, 252px);
+  min-height: 0;
+  height: 100%;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  /* Mientras el logo se une a la barra plegada, sus esquinas de arriba se cuadran (LogoBridge.tsx). */
+  border-top-left-radius: var(--bar-join-r, var(--radius-panel));
+  border-top-right-radius: var(--bar-join-r, var(--radius-panel));
+  overflow: hidden;
+  font-size: 13.5px;
+  color: var(--text-1);
+  /* Al abrirla, la barra espera a que el líquido del logo se recoja en ella (LogoBridge.tsx) y luego se ensancha. */
+  transition: width var(--dur-slow) var(--ease) 200ms;
+}
+
+.rail {
+  width: 58px;
+  /* Al plegarla, se estrecha enseguida y el líquido sube mientras tanto. */
+  transition-delay: 0ms;
+}
+
+/* Recién abierta: los nombres aparecen según se ensancha la barra, no de golpe en la columna estrecha. */
+.bar[data-opening] .label,
+.bar[data-opening] .kbd,
+.bar[data-opening] .meta {
+  animation: labelIn 260ms var(--ease) 200ms both;
+}
+
+@keyframes labelIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+
+  .bar[data-opening] .label,
+  .bar[data-opening] .kbd,
+  .bar[data-opening] .meta {
+    animation: none;
+  }
+}
+
+/* Unida del todo al logo: sin raya entre el cuello y la barra. */
+.bar[data-fused] {
+  border-top-color: transparent;
+}
+
+/* Mientras se arrastra el borde, el ancho sigue al ratón sin animación y la barra se marca. */
+.bar[data-resizing] {
+  transition: none;
+  border-right-color: color-mix(in srgb, var(--cyan) 55%, var(--border));
+}
+
+/* Borde derecho de la barra, en el hueco entre la barra y el chat: se arrastra para cambiar su ancho. */
+.resizer {
+  position: absolute;
+  top: 0;
+  bottom: 14px;
+  right: -11px;
+  z-index: 4;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.resizer::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 3px;
+  background: var(--cyan);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.resizer:hover::after,
+.resizer:active::after,
+.resizer:focus-visible::after {
+  opacity: 0.7;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  padding: 10px 10px 6px;
+}
+
+.rail .top {
+  justify-content: center;
+}
+
+.iconBtn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-ctl);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.iconBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.iconBtn[aria-expanded='true'] {
+  background: var(--bg-active);
+  color: var(--cyan);
+  border-color: var(--border);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 8px 10px;
+  scrollbar-width: thin;
+}
+
+.rail .scroll {
+  padding: 8px 6px 10px;
+  /* Tan estrecha, la barra de desplazamiento le quitaría sitio a los iconos: se desplaza con la rueda o el dedo. */
+  scrollbar-width: none;
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    scale var(--spring-bouncy-ms, 0ms) var(--spring-bouncy, ease);
+}
+
+.item:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+/* Al pulsar una fila, cede un poco y vuelve. */
+.item:active:not(:disabled) {
+  scale: calc(1 - var(--m, 1) * 0.025);
+  transition-duration: var(--dur-fast), 70ms;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.item:disabled {
+  opacity: var(--op-disabled);
+  cursor: not-allowed;
+}
+
+.item[aria-expanded='true'] {
+  background: var(--bg-active);
+}
+
+.active,
+.active:hover:not(:disabled) {
+  background: var(--bg-active);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.active .icon {
+  color: var(--text-1);
+}
+
+/* Anillo de metal del acento (theme-petroleo.css): el chat o la vista en la que estás y la rueda de ajustes. */
+:global(:root[data-apariencia]) .item {
+  border: 1.5px solid transparent;
+}
+
+:global(:root[data-apariencia]) .active,
+:global(:root[data-apariencia]) .active:hover:not(:disabled),
+:global(:root[data-apariencia]) .footer .iconBtn {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--af-ring-fill), var(--af-ring-fill)) padding-box,
+    var(--af-ring) border-box;
+  color: var(--af-ring-ink);
+  box-shadow: var(--af-ring-glow);
+}
+
+:global(:root[data-apariencia]) .active .icon,
+:global(:root[data-apariencia]) .convItem.active {
+  color: var(--af-ring-ink);
+}
+
+:global(:root[data-apariencia]) .footer .iconBtn {
+  border-width: 1.5px;
+  border-radius: 50%;
+}
+
+.icon,
+.item > svg {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-2);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  flex: none;
+  max-width: 76px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.draftMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: none;
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* «Copiar session id»: confirmación en el sitio de la fecha durante unos segundos. */
+.copiedMark {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: none;
+  color: var(--live);
+  font-weight: 600;
+}
+
+.kbd {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: 10.5px var(--mono);
+  color: var(--text-3);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.item:hover .kbd,
+.item:focus-visible .kbd {
+  opacity: 1;
+}
+
+.badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-ctl);
+  background: var(--cyan-soft);
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badgeWarn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+/* Amigos: rojo, para que un mensaje de un amigo se vea de un vistazo; late un momento cuando llega algo nuevo. */
+.badgeFriend {
+  background: var(--alert);
+  color: #fff;
+}
+
+.badgePulse {
+  animation: badgePulse 1.4s ease-out 3;
+}
+
+@keyframes badgePulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--alert) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 calc(var(--m, 1) * 8px) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badgePulse {
+    animation: none;
+  }
+}
+
+/* «Te necesita» usa el botón de la bandeja con el aspecto de la barra. */
+.inboxItem > svg {
+  color: var(--text-2);
+}
+
+.section {
+  margin-top: 12px;
+}
+
+/* Al desplegar una sección (Favoritos, Proyectos, Recientes), su contenido baja desde el título. */
+.section > :not(.sectionHead) {
+  animation: sectionIn var(--spring-ms, 0ms) var(--spring, ease) both;
+  transform-origin: 50% 0;
+}
+
+@keyframes sectionIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--m, 1) * -8px)) scaleY(calc(1 - var(--m, 1) * 0.06));
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  padding: 0 4px 2px 10px;
+}
+
+.sectionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font: 600 11.5px var(--font);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.sectionTitle:hover {
+  color: var(--text-2);
+}
+
+.chev {
+  transition: transform var(--dur) var(--ease);
+}
+
+.chevClosed {
+  transform: rotate(-90deg);
+}
+
+.sectionAction {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.sectionAction:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+/* Fila con acciones que aparecen al pasar el ratón (fijar, desplegar, renombrar, borrar). */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.row > .item {
+  padding-right: 10px;
+}
+
+.rowActions {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  display: flex;
+  gap: 1px;
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.row:hover .rowActions,
+.row:focus-within .rowActions,
+.rowMenu .rowActions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.row:hover .item,
+.rowMenu .item {
+  background: var(--bg-hover);
+}
+
+/* Sin bloque de fondo detrás de los botones: el nombre se desvanece antes de llegar a ellos
+   y la hora o el punto de «trabajando» se apartan, así los botones quedan sobre la misma
+   tarjeta y toman el color de cualquier tema. */
+.row:hover .label,
+.row:focus-within .label,
+.rowMenu .label {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent calc(100% - 40px));
+  mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent calc(100% - 40px));
+}
+
+.row .meta {
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.row:hover .meta,
+.row:focus-within .meta,
+.rowMenu .meta {
+  opacity: 0;
+}
+
+/* Los puntos (trabajando, terminado sin ver, te necesita) dejan su sitio a ⋯ y la flecha al pasar el ratón. Llevan
+   una animación de opacidad, así que se esconden con visibility. */
+.row:hover .status,
+.row:focus-within .status,
+.rowMenu .status {
+  visibility: hidden;
+}
+
+.rowCurrent > .item {
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.mini {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.mini:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.mini[aria-expanded='true'] {
+  color: var(--text-1);
+}
+
+.miniDanger,
+.miniDanger:hover {
+  background: var(--alert-soft);
+  color: var(--alert);
+}
+
+.sub {
+  margin: 2px 0 4px 18px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+  /* Los chats de un proyecto se despliegan desde su fila. */
+  animation: sectionIn var(--spring-ms, 0ms) var(--spring, ease) both;
+  transform-origin: 50% 0;
+}
+
+.convItem {
+  height: 30px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.convItem.active {
+  color: var(--text-1);
+}
+
+/* Un hilo cuelga de su chat principal: sangrado, con su punto de estado en lugar del icono. */
+.hiloItem {
+  margin-left: 14px;
+  height: 28px;
+  font-size: 12.5px;
+}
+
+.hiloDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 3px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.hiloDot_trabajando {
+  background: var(--k-blue);
+}
+
+.hiloDot_te_necesita {
+  background: var(--k-orange);
+}
+
+.hiloDot_listo {
+  background: var(--k-green);
+}
+
+.hiloDot_fallo {
+  background: var(--alert);
+}
+
+.newProject {
+  padding: 2px 4px 4px;
+}
+
+.input {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: inherit;
+  outline: none;
+}
+
+.error {
+  margin: 8px 6px 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-ctl);
+  background: var(--alert-soft);
+  color: var(--alert);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.hint {
+  margin: 14px 10px 0;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.rail .footer {
+  /* La rueda va a la derecha, como con la barra abierta: se desliza con el borde y no da saltos. */
+  justify-content: flex-end;
+  padding: 10px 11px;
+}
+
+.where {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--demo);
+}
+
+/* Demo en la web: en calma, no como aviso. */
+.dotDemo {
+  background: var(--text-3);
+}
+
+.dotLive {
+  background: var(--live);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--live) 70%, transparent);
+}
+
+.whereText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.whereName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* El nombre del ordenador se puede cambiar: botón sin aspecto de botón y un lápiz que aparece al pasar. */
+.whereRename {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.whereEdit {
+  flex: none;
+  color: var(--text-3);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.whereRename:hover .whereEdit,
+.whereRename:focus-visible .whereEdit {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .whereEdit {
+    opacity: 1;
+  }
+}
+
+.whereForm {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.whereInput {
+  width: 100%;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input, var(--bg-hover));
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.whereHint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+/* Plegada: solo iconos, centrados; los números van en una esquina del icono. */
+.rail .label,
+.rail .kbd,
+.rail .meta {
+  display: none;
+}
+
+.rail .item {
+  justify-content: center;
+  padding: 0;
+  /* Ancho fijo (el de la barra plegada): mientras la barra se estrecha o se ensancha, los iconos no se mueven. */
+  width: 44px;
+}
+
+/* El número va fuera del dibujo, arriba a la derecha, sin pisarlo. */
+.rail .badge {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  font-size: 9.5px;
+  line-height: 1;
+}
+
+/* Plegada: el chat actual y los proyectos, bajo una raya. */
+.railChats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.railInitial {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.item:hover .railInitial {
+  color: var(--text-1);
+}
+
+/* El proyecto en el que estás. */
+.railInitialHere {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+/* Cómo va el chat o el proyecto: una carga de puntos (ChatStatus en Sidebar.tsx). */
+.status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+
+/* En la barra plegada, en la esquina del icono, sobre una pastilla para que se lea encima de la inicial. */
+.railStatus {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  padding: 2px;
+  border-radius: 5px;
+  background: var(--bg-panel);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+/* Ventana estrecha: se abre por encima del chat, con el fondo oscurecido. */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  padding: 10px;
+  background: rgba(2, 5, 10, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.drawer {
+  width: min(300px, calc(100vw - 40px));
+  box-shadow: var(--shadow-pop);
+}
+
+/*
+ * Ventana estrecha (móvil, tableta en vertical): en vez de una columna de iconos a la izquierda, que le quita ancho al
+ * chat, la barra va en horizontal justo bajo la cabecera. Los accesos y los proyectos se deslizan de lado si no caben
+ * (rueda del ratón o dedo); el borde por el que aún hay más se difumina; Ajustes queda fijo a la derecha.
+ */
+.bar.topbar {
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+  height: 52px;
+  transition: none;
+}
+
+.scroll.strip {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  --fade-l: 0px;
+  --fade-r: 0px;
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+}
+
+.scroll.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll.strip[data-more-start] {
+  --fade-l: 22px;
+}
+
+.scroll.strip[data-more-end] {
+  --fade-r: 22px;
+}
+
+.strip .item {
+  flex: none;
+  width: 42px;
+  height: 38px;
+}
+
+/* Tus proyectos, detrás de una raya vertical en vez de horizontal. */
+.strip .railChats {
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 0 6px;
+  padding: 0 0 0 8px;
+  border-top: 0;
+  border-left: 1px solid var(--border);
+}
+
+.footer.footerStrip {
+  flex: none;
+  justify-content: center;
+  padding: 0 8px;
+  border-top: 0;
+  border-left: 1px solid var(--border);
+}
+
+/* Tema Órbita: cristal esmerilado como el chat. */
+:global(:root[data-glass]) .bar {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border-color: var(--glass-line, rgba(130, 185, 255, 0.32));
+  border-right-color: var(--border-strong);
+  /* Una línea recta de arriba abajo: con el canto redondeado la raya se curvaba al llegar abajo. */
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(190, 220, 255, 0.16), 0 0 30px rgba(64, 132, 255, 0.16), 0 16px 48px rgba(0, 0, 0, 0.4));
+}
+
+:global(:root[data-glass]) .bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--glass-fill, linear-gradient(180deg, rgba(20, 34, 66, 0.42), rgba(6, 12, 28, 0.5)));
+  backdrop-filter: var(--glass-filter, blur(26px) saturate(160%));
+}
+
+/* Unida al logo, la barra sigue hacia arriba: sin el brillo de su borde de arriba, que marcaría una raya. */
+:global(:root[data-glass]) .bar[data-fused] {
+  border-top-color: transparent;
+  box-shadow: var(--glass-shadow-fused, 0 0 30px rgba(64, 132, 255, 0.16), 0 16px 48px rgba(0, 0, 0, 0.4));
+}
+
+/* «Ver todo el historial» al pie de Recientes. */
+.seeAll {
+  display: block;
+  margin: 2px 0 4px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: none;
+  color: var(--text-3);
+  font: 12.5px var(--font);
+  text-align: left;
+  cursor: pointer;
+}
+
+.seeAll:hover {
+  background: var(--bg-hover, var(--bg-active));
+  color: var(--text-1);
+}
+
+/* Arrastrar en la barra (mantener el clic y mover): raya donde caerá o recuadro al soltar dentro de un proyecto. */
+.dragSlot {
+  position: relative;
+}
+
+/* La fila que llevas cogida deja su hueco: se apaga y queda con un borde de rayas. */
+.dragSource {
+  opacity: 0.4;
+  border-radius: var(--radius-ctl);
+  outline: 1.5px dashed color-mix(in srgb, var(--cyan) 55%, transparent);
+  outline-offset: -2px;
+}
+
+/* Las filas se apartan un poco de donde caería lo arrastrado (con muelle), para verle el sitio. */
+.dragSlot > * {
+  transition: translate var(--spring-ms, 0ms) var(--spring, ease);
+}
+
+.dropBefore > * {
+  translate: 0 calc(var(--m, 1) * 4px);
+}
+
+.dropAfter > * {
+  translate: 0 calc(var(--m, 1) * -4px);
+}
+
+.dropBefore::before,
+.dropAfter::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border-focus);
+  pointer-events: none;
+  z-index: 2;
+  /* La raya crece desde la izquierda y brilla. */
+  box-shadow: 0 0 8px color-mix(in srgb, var(--border-focus) 70%, transparent);
+  transform-origin: 0 50%;
+  animation: dropLine var(--spring-ms, 0ms) var(--spring, ease) both;
+}
+
+@keyframes dropLine {
+  from {
+    opacity: 0;
+    transform: scaleX(calc(1 - var(--m, 1) * 0.75));
+  }
+}
+
+@keyframes dropIntoPulse {
+  from {
+    scale: calc(1 - var(--m, 1) * 0.03);
+  }
+}
+
+.dropBefore::before {
+  top: -1px;
+}
+
+.dropAfter::after {
+  bottom: -1px;
+}
+
+.dropInto {
+  border-radius: var(--radius-ctl);
+  box-shadow: inset 0 0 0 1.5px var(--border-focus);
+  background: color-mix(in srgb, var(--cyan) 10%, var(--bg-hover));
+  animation: dropIntoPulse var(--spring-bouncy-ms, 0ms) var(--spring-bouncy, ease) both;
+}
+
+/* Favoritos vacío: una pista que se enciende como sitio donde soltar mientras se arrastra algo. */
+.favEmpty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 6px 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-ctl);
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.35;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.favEmpty > svg {
+  flex: none;
+}
+
+.favEmptyActive {
+  border-color: var(--border-focus);
+  color: var(--text-2);
+  animation: favInvite 1.4s ease-in-out infinite;
+}
+
+/* Mientras arrastras algo, la pista de Favoritos late despacio: «aquí también puedes soltarlo». */
+@keyframes favInvite {
+  50% {
+    background: color-mix(in srgb, var(--cyan) 9%, transparent);
+    scale: calc(1 + var(--m, 1) * 0.015);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .favEmptyActive {
+    animation: none;
+  }
+}
+
+/* Filtro de «Proyectos»: botón junto al «+», con un punto si hay algo distinto de lo de siempre. */
+.filterBtn {
+  position: relative;
+}
+
+.sectionAction + .sectionAction {
+  margin-left: 2px;
+}
+
+.filterBtnOpen {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.filterDot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+/* «Ver los X restantes» bajo los 3 chats más recientes de un proyecto. */
+.moreChats {
+  color: var(--text-3);
+}
+
+.moreChats:hover {
+  color: var(--text-1);
+}
+
+/* Proyecto con resultados terminados sin ver (verde de «terminado»; el azul que palpita es «trabajando»). */
+/* «Agrupación: por fecha»: Hoy, Ayer, Últimos 7 días… */
+.dateGroup + .dateGroup {
+  margin-top: 6px;
+}
+
+.dateLabel {
+  margin: 4px 10px 2px;
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.filterEmpty {
+  margin: 4px 10px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.linkBtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.linkBtn:hover {
+  color: var(--text-1);
+}
+
+/* Proyecto compartido con amigos (kywai Cloud). */
+.sharedMark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-3);
+  transition: margin-right var(--dur-fast) var(--ease);
+}
+
+/* Al pasar el ratón, el icono de «compartido» se aparta a la izquierda de ⋯ (y de la flecha, si la hay) en vez de
+   quedarse debajo de ellos: los botones miden 24 px, con 1 px entre ellos, a 4 px del borde; la fila deja 10 px. */
+.row:hover .sharedMark,
+.row:focus-within .sharedMark,
+.rowMenu .sharedMark {
+  margin-right: 22px;
+}
+
+.row:has(.rowActions > :nth-child(2)):hover .sharedMark,
+.row:has(.rowActions > :nth-child(2)):focus-within .sharedMark,
+.rowMenu:has(.rowActions > :nth-child(2)) .sharedMark {
+  margin-right: 47px;
+}
+
+
+/* Estilo AF con el fondo único: la barra lateral es una tarjeta como «Proyecto» de la maqueta, separada del borde. */
+:global(:root[data-waves]) .bar {
+  margin: 12px 0 12px 12px;
+  border: 1px solid var(--af-card-line, var(--border));
+  border-radius: 18px;
+  background: var(--af-card, transparent);
+  box-shadow: var(--af-card-shadow, none);
+}
+
+/* Plegada y con el estilo AF, la tarjeta también cierra por arriba (ya no se une al logo). */
+:global(:root[data-waves]) .bar[data-fused] {
+  border-top-color: var(--af-card-line, var(--border));
+  box-shadow: var(--af-card-shadow, none);
+}
+
+:global(:root[data-waves]) .bar::before {
+  display: none;
+}
+
+/*
+ * Estilo AF: sin líquido que esperar, la barra se abre y se pliega de una vez (7 dic 2026: «hace una animación
+ * rara» al abrirla: esperaba al líquido y luego se ensanchaba poco a poco, empujando el chat). Los nombres solo aparecen
+ * con un fundido corto.
+ */
+:global(:root[data-waves]) .bar,
+:global(:root[data-waves]) .rail {
+  transition: none;
+}
+
+:global(:root[data-waves]) .bar[data-opening] .label,
+:global(:root[data-waves]) .bar[data-opening] .kbd,
+:global(:root[data-waves]) .bar[data-opening] .meta {
+  animation: labelIn 140ms var(--ease) both;
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "D:\\kywai 2.0\\kywai",
+  "unit": "src/shared/kywaiFirst.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "kywaifirst-rs",
+  "exports": [
+    {
+      "name": "kywaiFirstTask",
+      "file": "src/shared/kywaiFirst.ts",
+      "line": 33,
+      "params": [
+        {
+          "name": "t",
+          "ts_type": "KywaiFirstTask",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "fitsKywaiContext",
+      "file": "src/shared/kywaiFirst.ts",
+      "line": 40,
+      "params": [
+        {
+          "name": "promptChars",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "contextTokens",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

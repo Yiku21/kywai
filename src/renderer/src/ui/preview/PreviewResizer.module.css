@@ -1,0 +1,38 @@
+/* Divisor entre el chat y la vista previa: una raya de 6 px, visible siempre, en el hueco de la rejilla (14 px). */
+.handle {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  align-self: stretch;
+  /* Por encima del panel (z-index 40): así la zona de agarre ensanchada también lo recibe. */
+  z-index: 41;
+  position: relative;
+  width: 6px;
+  margin: 14px 0 14px -10px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text-3) 55%, transparent);
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+  transition: background-color var(--dur) var(--ease);
+}
+
+/* Zona de agarre más ancha que la raya (a cada lado, sin pasar al chat ni al panel). */
+.handle::before {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+}
+
+.handle:hover,
+.handle:focus-visible,
+.handle[data-dragging] {
+  background: var(--cyan);
+}
+
+/* Ventana estrecha: la vista previa ocupa toda la zona del chat y no hay nada que repartir. */
+@media (max-width: 949.98px) {
+  .handle {
+    display: none;
+  }
+}

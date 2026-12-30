@@ -1,0 +1,164 @@
+/* ---------- «Hazlo con kywai»: galería de apps que el equipo puede construir ---------- */
+
+.gallery {
+  width: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 22px 10px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-input, 8px);
+  border: 1px solid var(--border);
+  background: var(--bg-input, var(--bg-hover));
+  color: var(--text-3);
+}
+
+.search:focus-within {
+  border-color: var(--cyan);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+}
+
+.cats {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
+}
+
+.cats::-webkit-scrollbar {
+  display: none;
+}
+
+.cat {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.cat:hover {
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.catOn {
+  border-color: var(--cyan);
+  color: var(--text-1);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-hover);
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cardName {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+}
+
+.meta {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.tagline {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.more {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  font-size: var(--fs-xs);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.details p {
+  margin: 0;
+}
+
+.empty {
+  display: flex;
+  justify-content: center;
+  margin: 24px 22px;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+
+.credit {
+  margin: 12px 22px 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.credit a {
+  color: inherit;
+}

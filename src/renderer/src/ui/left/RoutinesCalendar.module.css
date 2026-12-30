@@ -1,0 +1,180 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.month {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--text-1);
+}
+
+.todayBtn {
+  flex: none;
+}
+
+.grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+
+.dow {
+  padding: 2px 0;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.day {
+  height: 74px;
+  padding: 3px 3px 2px;
+  vertical-align: top;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.outside {
+  opacity: 0.45;
+}
+
+.today {
+  border-color: var(--k-blue);
+  box-shadow: inset 0 0 0 1px var(--k-blue);
+}
+
+.num {
+  display: block;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.today .num {
+  color: var(--k-blue);
+}
+
+.chips {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 3px;
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+  border-radius: 3px;
+  border-left: 2px solid var(--k-blue);
+  background: color-mix(in srgb, var(--k-blue) 14%, transparent);
+  color: var(--text-1);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chipNext {
+  border-left-color: var(--k-blue);
+  background: color-mix(in srgb, var(--k-blue) 14%, transparent);
+}
+
+.chipOff {
+  border-left: 2px dashed var(--border-strong);
+  background: transparent;
+  opacity: 0.65;
+}
+
+.chipOk {
+  border-left-color: var(--k-green);
+  background: color-mix(in srgb, var(--k-green) 16%, transparent);
+}
+
+.chipBad {
+  border-left-color: var(--alert);
+  background: var(--alert-soft);
+}
+
+.chipPast {
+  border-left-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.more {
+  padding: 0 3px;
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-2xs);
+}
+
+.key {
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: var(--text-2);
+}
+
+.loose {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.loose ul {
+  margin: 0;
+  padding: 0 0 0 16px;
+}
+
+.looseLabel {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.looseOff {
+  opacity: 0.6;
+}

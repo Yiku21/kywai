@@ -1,0 +1,84 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "D:\\kywai 2.0\\kywai",
+  "unit": "src/shared/setupTool.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "setuptool-rs",
+  "exports": [
+    {
+      "name": "parseSetupToolId",
+      "file": "src/shared/setupTool.ts",
+      "line": 10,
+      "params": [
+        {
+          "name": "v",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "('node' | 'brew' | 'python' | 'uv' | 'claude' | 'codex' | 'gemini' | 'hermes' | 'muse' | 'lmstudio' | 'ollama' | 'colibri' | 'airllm' | 'obscura' | 'agentbrowser' | 'skillspector' | 'omniroute' | `cli:${string}` | `account:${string}`)",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "loginToolOf",
+      "file": "src/shared/setupTool.ts",
+      "line": 19,
+      "params": [
+        {
+          "name": "a",
+          "ts_type": "{ id: string; provider: string; accountId?: string }",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "('node' | 'brew' | 'python' | 'uv' | 'claude' | 'codex' | 'gemini' | 'hermes' | 'muse' | 'lmstudio' | 'ollama' | 'colibri' | 'airllm' | 'obscura' | 'agentbrowser' | 'skillspector' | 'omniroute' | `cli:${string}` | `account:${string}`) | null",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "installOrder",
+      "file": "src/shared/setupTool.ts",
+      "line": 28,
+      "params": [
+        {
+          "name": "tools",
+          "ts_type": "({ id: ('node' | 'brew' | 'python' | 'uv' | 'claude' | 'codex' | 'gemini' | 'hermes' | 'muse' | 'lmstudio' | 'ollama' | 'colibri' | 'airllm' | 'obscura' | 'agentbrowser' | 'skillspector' | 'omniroute' | `cli:${string}` | `account:${string}`) })[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "({ id: ('node' | 'brew' | 'python' | 'uv' | 'claude' | 'codex' | 'gemini' | 'hermes' | 'muse' | 'lmstudio' | 'ollama' | 'colibri' | 'airllm' | 'obscura' | 'agentbrowser' | 'skillspector' | 'omniroute' | `cli:${string}` | `account:${string}`) })[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "programToolOf",
+      "file": "src/shared/setupTool.ts",
+      "line": 37,
+      "params": [
+        {
+          "name": "a",
+          "ts_type": "{ id: string; provider: string; accountId?: string }",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "('node' | 'brew' | 'python' | 'uv' | 'claude' | 'codex' | 'gemini' | 'hermes' | 'muse' | 'lmstudio' | 'ollama' | 'colibri' | 'airllm' | 'obscura' | 'agentbrowser' | 'skillspector' | 'omniroute' | `cli:${string}` | `account:${string}`) | null",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

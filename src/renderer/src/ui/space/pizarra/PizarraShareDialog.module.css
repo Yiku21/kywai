@@ -1,0 +1,55 @@
+/* Diálogo «Compartir la pizarra»: pestañas y buscador. */
+.pestanas {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.pestana {
+  padding: 8px 12px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-3);
+  font: 600 14px var(--font);
+}
+
+.pestana:hover {
+  color: var(--text-1);
+}
+
+.pestanaOn {
+  border-bottom-color: var(--k-blue);
+  color: var(--text-1);
+}
+
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-input);
+  color: var(--text-3);
+}
+
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: 14px var(--font);
+  outline: none;
+}
+
+.propietario {
+  color: var(--text-3);
+  font: 500 12.5px var(--font);
+}
+
+.nota {
+  margin: 2px 0 0;
+  color: var(--text-3);
+  font: 12.5px/1.45 var(--font);
+}

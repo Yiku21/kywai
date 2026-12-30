@@ -1,0 +1,144 @@
+/* Chats grupales de Amigos: crear un grupo, miembros y la conversación (los estilos comunes son de FriendsDialog y FriendsPanel). */
+
+.new,
+.members {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 14px;
+}
+
+.newHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 14px var(--font);
+  color: var(--text-1);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font: 12px var(--font);
+  color: var(--text-2);
+}
+
+.field input,
+.find,
+.renameRow input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: 14px var(--font);
+}
+
+.field input:focus,
+.find:focus,
+.renameRow input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+
+.pickHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font: 12px var(--font);
+  color: var(--text-2);
+}
+
+.pickHead small {
+  color: var(--text-3);
+}
+
+.friends {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 60px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.pick:disabled {
+  opacity: var(--op-disabled);
+  cursor: not-allowed;
+}
+
+.picked {
+  background: var(--bg-hover);
+}
+
+.box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--on-accent);
+}
+
+.picked .box {
+  border-color: var(--cyan);
+  background: var(--cyan);
+}
+
+.rule {
+  margin: 0;
+  font: 12px var(--font);
+  color: var(--text-3);
+  line-height: 1.45;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.renameRow {
+  display: flex;
+  gap: 8px;
+}
+
+.memberList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-input);
+  color: var(--text-2);
+  font: 11px var(--font);
+}
+
+.leave {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.author {
+  display: block;
+  margin-bottom: 2px;
+  font: 600 12px var(--font);
+  color: var(--cyan);
+}

@@ -1,0 +1,865 @@
+.composer {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Alineado con los mensajes: mismo ancho máximo, centrado. */
+  margin: 0 auto 12px;
+  padding: 10px;
+  width: calc(100% - 24px);
+  max-width: calc(var(--chat-max, 100vw) - 16px);
+  box-sizing: border-box;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+/* ---------- Adjuntos pendientes ---------- */
+
+.pending {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.replyBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 4px 5px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--cyan);
+  background: var(--bg-panel);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  animation: chipIn var(--dur) var(--ease);
+}
+
+.replyIcon {
+  flex: none;
+  color: var(--cyan);
+}
+
+.replyText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.replyText strong {
+  flex: none;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.replyQuote {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 200px;
+  height: 28px;
+  padding: 0 4px 0 8px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  font-size: var(--fs-sm);
+  color: var(--text-1);
+  /* Cada adjunto cae en su sitio con un saltito; si llegan varios a la vez, uno detrás de otro. */
+  animation: chipIn var(--spring-bouncy-ms, 0ms) var(--spring-bouncy, ease) both;
+}
+
+.chip:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.chip:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.chip:nth-child(n + 4) {
+  animation-delay: 130ms;
+}
+
+@keyframes chipIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--m, 1) * -10px)) scale(calc(1 - var(--m, 1) * 0.25));
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+.chipName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipRemove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.chipRemove:hover {
+  background: var(--bg-active);
+  color: var(--text-1);
+}
+
+/* ---------- Fila principal ---------- */
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 0 4px 6px;
+}
+
+.tool {
+  width: 34px;
+  height: 34px;
+}
+
+.inputWrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  /* El texto ocupa todo el ancho; debajo, las herramientas a la izquierda y enviar (y Detener) a la derecha. */
+  align-items: center;
+  gap: 0 6px;
+  padding: 0 6px 0 0;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.inputWrap:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 10%, transparent);
+}
+
+.inputBlocked {
+  opacity: 0.75;
+}
+
+.input {
+  /* Todo el ancho de la caja: los botones van en la fila de debajo. */
+  flex: 1 1 100%;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 160px;
+  padding: 12px 8px 6px 14px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-md);
+  line-height: 20px;
+  overflow-y: hidden;
+}
+
+/* Detener, voz en directo y enviar: a la derecha del texto o, si no caben, en una fila debajo, pegados a la derecha. */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin-left: auto;
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--text-3);
+}
+
+/* Sugerencia gris (lo siguiente que propone el agente): se pinta encima del cuadro vacío con la misma letra y márgenes,
+   y la etiqueta «⇥ Tab» va pegada al final del texto, sin partirse ni montarse encima de los botones. */
+.inputGhost::placeholder {
+  color: transparent;
+}
+
+.ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 6px;
+  z-index: 1;
+  max-height: 160px;
+  overflow: hidden;
+  padding: 12px 8px 6px 14px;
+  color: var(--text-3);
+  font-size: var(--fs-md);
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.ghostTab {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  font-size: var(--fs-2xs);
+  line-height: 16px;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: 4px 0;
+  border-radius: 50%;
+  /* El botón es del color del texto, así que la flecha va del color del fondo: contrasta en todos los temas (con
+     --on-accent salía blanca sobre blanco en Vidrio líquido y en kywai de noche). */
+  color: var(--send-fg, var(--bg-app, #071019));
+  background: var(--text-1);
+  transition:
+    background-color var(--dur) var(--ease),
+    transform var(--spring-bouncy-ms, 120ms) var(--spring-bouncy, ease),
+    opacity var(--dur) var(--ease);
+  overflow: hidden;
+}
+
+.send:hover:not(:disabled) {
+  background: var(--send-hover, #fff);
+  transform: translateX(1px);
+}
+
+.send:active:not(:disabled) {
+  transform: scale(0.88);
+  transition-duration: 70ms;
+  transition-timing-function: ease-out;
+}
+
+/* Al enviar, la flecha sale disparada por la derecha y vuelve a entrar por la izquierda (Composer le pone data-sent). */
+.send[data-sent] > svg {
+  animation: sendFly 420ms var(--ease) both;
+}
+
+@keyframes sendFly {
+  40% {
+    translate: calc(var(--m, 1) * 26px) 0;
+    opacity: 0;
+  }
+  41% {
+    translate: calc(var(--m, 1) * -26px) 0;
+    opacity: 0;
+  }
+}
+
+/* Enviar lleva el color de acento elegido, metalizado (8 dic 2026). */
+:global(:root[data-apariencia]) .send {
+  color: var(--af-on-accent, #fff);
+  background: var(--af-accent, var(--cyan));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+:global(:root[data-apariencia]) .send:hover:not(:disabled) {
+  background: var(--af-accent, var(--cyan));
+  filter: brightness(1.08);
+}
+
+.send:disabled {
+  opacity: var(--op-disabled);
+  cursor: not-allowed;
+}
+
+.stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 28px;
+  margin: 6px 0;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--alert-text, #ffc2ca);
+  background: var(--alert-soft);
+  border: 1px solid color-mix(in srgb, var(--alert) 35%, transparent);
+  transition: background-color var(--dur) var(--ease);
+}
+
+.stop:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--alert) 24%, transparent);
+}
+
+.stop:disabled {
+  opacity: 0.7;
+}
+
+/* Menú de «Detener» con varias peticiones en marcha. */
+.stopMenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 240px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 6px;
+}
+
+.stopItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-chip);
+  font-size: var(--fs-sm);
+  text-align: left;
+  color: var(--text-1);
+}
+
+.stopItem:hover,
+.stopItem:focus-visible {
+  background: var(--bg-hover);
+}
+
+.stopItem:first-child {
+  color: var(--alert-text, #ffc2ca);
+}
+
+.stopItem span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stopDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 1px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+/* ---------- Lista del «@» (mensaje directo a un agente) ---------- */
+
+.mentions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: rgba(var(--popover-rgb, 17, 25, 41), 0.97);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-pop);
+  backdrop-filter: blur(14px);
+  font-size: var(--fs-sm);
+}
+
+.mentionHead {
+  padding: 4px 10px 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.mention {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-chip);
+  color: var(--text-1);
+  cursor: pointer;
+}
+
+.mentionOn {
+  background: var(--bg-hover);
+}
+
+.cmdIcon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-chip);
+  color: var(--text-2);
+  background: color-mix(in srgb, var(--text-1) 5%, transparent);
+  border: 1px solid var(--border);
+}
+
+/* La fila elegida: el icono toma el color del tema. */
+.mentionOn .cmdIcon {
+  color: var(--cyan);
+  border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+  background: var(--cyan-soft);
+}
+
+.mentionDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.mentionName {
+  font-weight: 600;
+}
+
+.mentionModel {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+/* Lista del «/»: la orden (con lo que va detrás) y, a la derecha, lo que hace. */
+.cmdName {
+  flex: none;
+  width: 38%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmdArgs {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.cmdDesc {
+  flex: 1;
+  min-width: 0;
+  margin-left: 10px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- Pista ---------- */
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.hint svg {
+  flex: none;
+}
+
+.hintDemo {
+  color: color-mix(in srgb, var(--demo) 80%, var(--text-2));
+}
+
+.hintError {
+  color: var(--alert);
+}
+
+/* Varias líneas (resultado de «/usage»). */
+.hintLines {
+  align-items: flex-start;
+  line-height: 1.45;
+}
+
+.hintLines svg {
+  margin-top: 2px;
+}
+
+.hintLines > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hintLink {
+  color: var(--cyan);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@container leftpanel (max-width: 360px) {
+  .composer {
+    margin: 0 8px 8px;
+  }
+  .stop span {
+    display: none;
+  }
+  .stop {
+    padding: 0 8px;
+  }
+}
+
+/* Dictado: botón grabando (late con el nivel de la voz) y barra de grabación sobre el cuadro */
+.micOn {
+  color: #fff;
+  background: color-mix(in srgb, var(--alert) calc(55% + var(--level, 0) * 45%), transparent);
+  box-shadow: 0 0 0 calc(var(--level, 0) * 6px) color-mix(in srgb, var(--alert) 30%, transparent);
+}
+
+/* El altavoz activado (lee las respuestas) y su latido mientras habla. */
+.speakerOn {
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 14%, transparent);
+}
+
+.speakerTalking {
+  animation: speakerPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes speakerPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--cyan) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--cyan) 0%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speakerTalking {
+    animation: none;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--cyan) 45%, transparent);
+  }
+}
+
+/* Encima del texto, sin taparlo: lo dictado se ve salir debajo. */
+.recBar {
+  flex: 1 1 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px 0 14px;
+}
+
+.recDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--alert);
+  animation: recBlink 1.1s ease-in-out infinite;
+  flex: none;
+}
+
+/* Ya no escucha (o aún no). */
+.recDotOff {
+  background: var(--text-3);
+}
+
+@keyframes recBlink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.recTime {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.recText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.recCancel {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-chip);
+  color: var(--text-3);
+}
+
+.recCancel:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+/* En el móvil, 16 px: con menos, Safari (iPhone) hace zoom al tocar el cuadro y descoloca la pantalla. */
+@media (max-width: 759.98px) {
+  .input {
+    font-size: 16px;
+  }
+}
+
+/* El hilo del panel de la derecha es estrecho; con ratón (escritorio) va al tamaño normal, como el resto del panel. En
+   el móvil sigue a 16 px, por el zoom de Safari. */
+@media (max-width: 759.98px) and (pointer: fine) {
+  :global([data-hilo-pane]) .input {
+    font-size: var(--fs-md);
+  }
+}
+
+/* Con «reducir movimiento», el punto de grabación se queda rojo fijo (sigue diciendo que graba). */
+@media (prefers-reduced-motion: reduce) {
+  .recDot {
+    animation: none;
+  }
+}
+
+/* Selector de esfuerzo (Automático / Rápido / Máximo). Si no es el automático, el icono se marca. */
+.effortOn {
+  color: var(--live);
+}
+
+.effortMenu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 6px;
+}
+
+.effortItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-chip);
+  text-align: left;
+  color: var(--text-1);
+}
+
+.effortItem svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--text-2);
+}
+
+.effortItem span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.effortItem strong {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.effortItem small {
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  color: var(--text-3);
+}
+
+.effortItem:hover,
+.effortItem:focus-visible {
+  background: var(--bg-hover);
+}
+
+.effortItemOn svg {
+  color: var(--live);
+}
+
+/* Cuánto gasta ese modo frente a Automático, con tus propias peticiones. */
+.effortCost {
+  font-style: normal;
+  margin-left: 6px;
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.effortNote {
+  margin: 4px 10px 6px;
+  font-size: var(--fs-2xs);
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+/* ---------- La función elegida en el menú «+» (MasMenu.tsx) ---------- */
+
+/* La función elegida, encima del texto: su icono, su nombre y quién la hace. */
+.funcChip {
+  flex: 1 1 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0 6px;
+  padding: 4px;
+  border-radius: var(--radius-chip);
+  background: var(--cyan-soft);
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent);
+  font-size: var(--fs-sm);
+}
+
+.sugerencia {
+  flex: 1 1 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0 6px;
+  padding: 4px 4px 4px 6px;
+  border-radius: var(--radius-chip);
+  background: var(--bg-hover);
+  border: 1px dashed var(--border-strong);
+  font-size: var(--fs-sm);
+}
+
+.sugerenciaText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.sugerenciaText span,
+.sugerenciaText strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sugerenciaText span {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.sugerenciaGo {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 0;
+  background: var(--cyan);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sugerenciaGo:hover {
+  filter: brightness(1.08);
+}
+
+.funcChipText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.funcChipText span {
+  color: var(--text-2);
+}
+
+
+/*
+ * Con el fondo único (estilo AF), la caja de escribir es una sola tarjeta: sin el marco de fuera, que hacía «caja dentro
+ * de caja».
+ */
+:global(:root[data-waves]) .composer {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+:global(:root[data-waves]) .inputWrap {
+  padding: 4px 8px 4px 4px;
+  border-color: var(--af-card-line, var(--border-strong));
+  background: var(--af-item, var(--bg-input));
+  box-shadow: var(--af-card-shadow, none);
+}
+
+/* El hilo abierto en el panel de la derecha (26 dic 2026): la caja va pegada al borde, sin el marco de fuera (con el del
+   texto basta), y las herramientas más juntas para que todo quepa en una fila junto a enviar. */
+:global([data-hilo-pane]) .composer {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 8px 10px 10px;
+  border: none;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--bg-surface);
+}
+
+:global([data-hilo-pane]) .tools {
+  gap: 0;
+  padding-left: 2px;
+}
+
+:global([data-hilo-pane]) .tool {
+  width: 30px;
+  height: 30px;
+}

@@ -1,0 +1,25 @@
+{"fn": "kywaiFirstTask", "args": [{"title": "Resumir las notas de la reunión", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Clasificar las reseñas por tema", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Reescribir el correo en tono formal", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Traducir el texto al inglés", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Datos", "description": "Extraer los nombres y las fechas del texto", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Summarize the meeting notes", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Traduzir o texto para inglês", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Réécrire le message", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Resumir el informe", "description": "", "difficulty": "medium", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Resumir el informe", "description": "", "difficulty": "hard", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Resumir el informe", "description": "", "difficulty": "easy", "deliverable": "file"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Resumir el informe", "description": "", "difficulty": "easy", "deliverable": "text", "continues": true}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Resumir lo que sale en la captura", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Resumir el vídeo de YouTube", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Resumir esta web", "description": "https://example.com", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Traducir los comentarios del código", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Resumir el PDF adjunto", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Ordenar los commits de git", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Responder la consulta", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Explicar cómo funciona el proyecto", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "kywaiFirstTask", "args": [{"title": "Preparar el plan de lanzamiento", "description": "", "difficulty": "easy", "deliverable": "text"}]}
+{"fn": "fitsKywaiContext", "args": [20000, 16384]}
+{"fn": "fitsKywaiContext", "args": [32768, 16384]}
+{"fn": "fitsKywaiContext", "args": [32769, 16384]}
+{"fn": "fitsKywaiContext", "args": [60000, 16384]}

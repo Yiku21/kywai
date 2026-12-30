@@ -1,0 +1,496 @@
+.header {
+  position: relative;
+  min-width: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 68px;
+  padding: 8px 20px;
+  background: var(--bg-app);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+/* ---------- Marca ---------- */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.logoBtn {
+  display: inline-grid;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast) var(--ease);
+}
+
+.logoBtn {
+  position: relative;
+  left: 0;
+  /* Barra plegada: hueco para que el nombre no quede debajo de la barra, que sube hasta arriba (LogoBridge.tsx). */
+  margin-right: 0;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur-fast) var(--ease),
+    left var(--dur-slow) var(--ease) 200ms,
+    margin-right var(--dur-slow) var(--ease) 200ms;
+}
+
+:global(:root[data-logo-joined]) .logoBtn {
+  /* Mueve el botón entero para que Electron mantenga su zona pulsable sobre el logo. */
+  left: var(--logo-shift, 0px);
+  margin-right: var(--logo-room, 0px);
+  transition-delay: 0ms;
+}
+
+/* La tesela del logo (fondo, borde y sombra) va en una capa aparte para poder desvanecerla: con la barra plegada
+   el dibujo queda directamente sobre la barra, que sube recta hasta arriba y lo envuelve. */
+.logoBtn > span {
+  position: relative;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.logoBtn > span::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--logo-bg, linear-gradient(160deg, #18233a, #0d1422));
+  box-shadow:
+    inset 0 1px 0 rgba(var(--wash-rgb, 255, 255, 255), 0.05),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+  /* Al abrir vuelve enseguida, mientras el líquido baja. */
+  transition: opacity 200ms var(--ease);
+}
+
+/* Al plegar se desvanece justo cuando el líquido sube a envolverla (LogoBridge.tsx): ni antes, que el logo se
+   quedaría suelto sobre la barra, ni después. */
+/* Con el cristal líquido la tesela es una esfera (la pinta LogoMark.module.css): aquí solo queda sin fondo ni borde. */
+:global(:root[data-glass='liquid']) .logoBtn,
+:global(:root[data-glass='liquid']) .logoBtn > span::before {
+  border-radius: 50%;
+}
+
+:global(:root[data-glass='liquid']:not([data-logo-joined])) .logoBtn > span::before {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+:global(:root[data-logo-joined]) .logoBtn > span::before {
+  opacity: 0;
+  transition: opacity 260ms var(--ease) 340ms;
+}
+
+.logoBtn > span > svg {
+  position: relative;
+}
+
+/* Cuando el líquido lo envuelve, el dibujo flota un momento (y otro poco al soltarse). */
+:global(:root[data-logo-joined]) .logoBtn > span > svg {
+  animation: logoFloat 760ms var(--ease) 420ms both;
+}
+
+@keyframes logoFloat {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  28% {
+    transform: translateY(-3px) scale(1.04);
+  }
+  58% {
+    transform: translateY(1.5px) scale(0.99);
+  }
+  80% {
+    transform: translateY(-0.6px) scale(1);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root[data-logo-joined]) .logoBtn > span > svg {
+    animation: none;
+  }
+}
+
+.logoBtn:hover {
+  filter: brightness(1.15);
+}
+
+.logoBtn:active {
+  transform: scale(0.96);
+}
+
+.logoBtn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.divider {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  margin: 0 4px;
+  background: var(--border-strong);
+}
+
+/* Barra plegada: el nombre se recoge dentro del logo (y la raya con él) para que arriba quede limpio; al abrirla
+   sale del logo y vuelve a su sitio, cuando el logo ya ha vuelto al suyo. */
+.title {
+  max-width: 90px;
+  transform-origin: left center;
+  transition:
+    transform 420ms cubic-bezier(0.3, 1.3, 0.5, 1) 200ms,
+    opacity 260ms var(--ease) 220ms,
+    max-width 360ms var(--ease) 180ms,
+    margin-left 360ms var(--ease) 180ms;
+}
+
+:global(:root[data-logo-joined]) .title {
+  max-width: 0;
+  margin-left: -12px;
+  opacity: 0;
+  transform: translateX(calc(-1 * var(--logo-room, 0px) - 34px)) scale(0.3);
+  pointer-events: none;
+  transition:
+    transform 300ms cubic-bezier(0.5, 0, 0.8, 0.4),
+    opacity 220ms var(--ease) 80ms,
+    max-width 300ms var(--ease) 60ms,
+    margin-left 300ms var(--ease) 60ms;
+}
+
+.divider {
+  transition:
+    opacity 220ms var(--ease) 260ms,
+    width 300ms var(--ease) 180ms,
+    margin 300ms var(--ease) 180ms;
+}
+
+:global(:root[data-logo-joined]) .divider {
+  width: 0;
+  margin: 0 -6px;
+  opacity: 0;
+  transition-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .divider {
+    transition: none !important;
+  }
+}
+
+.team {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 14.5px;
+  white-space: nowrap;
+}
+
+.teamDot {
+  --pulse: var(--live);
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-3);
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+/* Ocupado: verde + halo (no depende solo del color). */
+.teamDotBusy {
+  background: var(--live);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 22%, transparent);
+}
+
+.subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.demoPill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--demo);
+  background: var(--demo-soft);
+  border: 1px solid color-mix(in srgb, var(--demo) 40%, transparent);
+}
+
+/* ---------- Acciones ---------- */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 65%;
+}
+
+.headerBtn {
+  width: 40px;
+  height: 40px;
+  border-color: var(--border);
+  background: var(--bg-surface);
+}
+
+/* ---------- Selector Chat | Espacio (móvil) ---------- */
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+.segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--radius-chip);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.segment:hover {
+  color: var(--text-1);
+}
+
+.segment[aria-pressed='true'] {
+  background: var(--bg-active);
+  color: var(--text-1);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1099.98px) {
+  .subtitle {
+    display: none;
+  }
+  .team {
+    gap: 0;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .header {
+    padding: 8px 14px;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 759.98px) {
+  .header {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    min-height: 0;
+  }
+  .brand {
+    gap: 10px;
+  }
+  .title {
+    font-size: 17px;
+  }
+  .segmented {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .segment {
+    flex: 1;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .headerBtn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 600px) {
+  .divider {
+    display: none;
+  }
+}
+
+/* En una sola fila: con muchos agentes se desplaza el contenido sin aplastar sus etiquetas. */
+@media (max-width: 1149.98px) {
+  .header {
+    gap: 10px;
+  }
+  .actions {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 6px;
+  }
+  .headerBtn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Muy estrecho: el nombre de la app cede su sitio (queda el logo). */
+@media (max-width: 759.98px) {
+  .title,
+  .divider {
+    display: none;
+  }
+}
+
+/*
+ * Tema Órbita: la cabecera es de cristal y deja ver el espacio difuminado. El cristal va en una capa aparte: con
+ * backdrop-filter en la propia cabecera, las ventanas que abre (fixed) se colocarían respecto a ella.
+ */
+:global(:root[data-glass]) .header {
+  background: transparent;
+}
+
+:global(:root[data-glass]) .header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glass-head, linear-gradient(180deg, rgba(6, 12, 28, 0.55), rgba(6, 12, 28, 0.3)));
+  border-bottom: 1px solid var(--glass-line, rgba(130, 185, 255, 0.14));
+  backdrop-filter: var(--glass-filter, blur(20px) saturate(150%));
+}
+
+/* Con la barra plegada y unida al logo, el cristal de la cabecera deja libre la columna: ahí va el de la barra, que
+   sube hasta arriba, y así es una sola pieza del mismo color (el hueco lo mide LogoBridge.tsx). */
+:global(:root[data-glass][data-logo-fused]) .header::before {
+  -webkit-mask:
+    linear-gradient(#000 0 0),
+    var(--bridge-hole) var(--bridge-x, 0) var(--bridge-y, 0) no-repeat;
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0),
+    var(--bridge-hole) var(--bridge-x, 0) var(--bridge-y, 0) no-repeat;
+  mask-composite: exclude;
+}
+
+/* ---------- Ventana de escritorio sin franja del sistema ----------
+   En la app de escritorio la cabecera hace de barra de título (como Teams): el preload pone data-frame (win, linux o mac)
+   en <html> y el sistema dibuja encima los botones de ventana (main/windowFrame.ts). En el navegador y el móvil no hay
+   data-frame y nada de esto se aplica. */
+
+/* Toda la cabecera mueve la ventana (y con doble clic la maximiza)… */
+:global(:root[data-frame]) .header {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+/* …menos lo que se pulsa o escribe, que sigue funcionando como siempre. */
+:global(:root[data-frame]) .header :is(button, a, input, select, textarea, label, summary, [role='button'], [role='switch'], [role='group'], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-no-drag]) {
+  -webkit-app-region: no-drag;
+}
+
+/* Con una ventana modal abierta, su fondo tapa también la cabecera: que no arrastre la ventana por debajo. */
+:global(:root:has([aria-modal='true'])[data-frame]) .header {
+  -webkit-app-region: no-drag;
+}
+
+/* Windows y Linux: los botones de ventana quedan arriba a la derecha. El hueco es lo que ocupan según el sistema
+   (env), con 150 px de reserva si aún no lo ha dicho; en pantalla completa no hay botones y se quita. */
+:global(:root[data-frame='win']) .header,
+:global(:root[data-frame='linux']) .header {
+  padding-right: max(20px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 150px)) + 8px));
+}
+
+/* Mac: los tres botones de color quedan arriba a la izquierda. */
+:global(:root[data-frame='mac']) .header {
+  padding-left: 92px;
+}
+
+:global(:root[data-frame][data-frame-full]) .header {
+  padding-right: 20px;
+  padding-left: 20px;
+}
+
+@media (max-width: 899.98px) {
+  :global(:root[data-frame='win'][data-frame-full]) .header,
+  :global(:root[data-frame='linux'][data-frame-full]) .header,
+  :global(:root[data-frame='mac'][data-frame-full]) .header {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+}
+
+
+/* Con las ondas a la vista, la cabecera es parte del mismo fondo (theme-petroleo.css: un solo fondo). */
+:global(:root[data-waves]) .header {
+  background: transparent;
+}
+
+/* Botón de cuenta: tu cara en un círculo, arriba a la derecha. */
+.accountBtn {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.accountBtn:hover {
+  border-color: var(--cyan);
+  transform: scale(1.05);
+}
+
+.accountBtn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* Cabecera más limpia (gama alta): del equipo solo queda el punto de estado; el texto sale al pasar el ratón. */
+:global(:root[data-apariencia]) .subtitle {
+  display: none;
+}

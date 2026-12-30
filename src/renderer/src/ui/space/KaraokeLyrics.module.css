@@ -1,0 +1,103 @@
+/* La letra como en un karaoke (KaraokeLyrics.tsx): grande, la línea que suena encendida palabra a palabra. */
+
+.lyrics {
+  --k-on: var(--text-1);
+  --k-off: color-mix(in srgb, var(--text-1) 32%, transparent);
+  margin: 0;
+  padding: 36px 8px;
+  list-style: none;
+  max-height: 300px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* Las líneas lejanas se funden arriba y abajo, como en la app de ytm-rs. */
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%);
+}
+
+.line {
+  color: var(--k-off);
+  transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.past {
+  opacity: 0.75;
+}
+
+.text {
+  display: block;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.now .text {
+  color: var(--k-off);
+}
+
+/* Cada palabra de la línea que suena se rellena de izquierda a derecha según se canta (--p, de 0 a 1). */
+.word {
+  background-image: linear-gradient(90deg, var(--k-on) calc(var(--p, 0) * 100%), var(--k-off) calc(var(--p, 0) * 100%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.translation {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--text-1) 38%, transparent);
+}
+
+.now .translation {
+  color: color-mix(in srgb, var(--text-1) 72%, transparent);
+}
+
+.seek {
+  display: block;
+  width: 100%;
+  padding: 2px 4px;
+  margin: -2px -4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.seek:hover {
+  background: color-mix(in srgb, var(--text-1) 7%, transparent);
+}
+
+.seek:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.plain {
+  display: block;
+  white-space: pre-line;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
+  mask-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lyrics {
+    scroll-behavior: auto;
+  }
+  .line {
+    transition: none;
+  }
+}

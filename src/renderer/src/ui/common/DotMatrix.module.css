@@ -1,0 +1,117 @@
+/* Cargas de puntos (DotMatrix.tsx). Cada punto lleva --k (0…1): el momento del ciclo en que se enciende. */
+.matrix {
+  display: inline-grid;
+  flex: none;
+  grid-template-columns: repeat(var(--dm-cols), var(--dm-dot));
+  gap: var(--dm-gap);
+  vertical-align: middle;
+  line-height: 0;
+}
+
+.matrix > i {
+  display: block;
+  width: var(--dm-dot);
+  height: var(--dm-dot);
+  border-radius: 50%;
+  background: var(--dm-color, var(--agent, var(--live, #3fb950)));
+  opacity: 0.16;
+  animation: dmTail var(--dm-dur) linear infinite;
+  animation-delay: calc(var(--k) * var(--dm-dur) * -1);
+  will-change: opacity;
+}
+
+/* Una cola que se apaga: el punto se enciende y se va desvaneciendo. */
+@keyframes dmTail {
+  0% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    opacity: 0.16;
+  }
+}
+
+/* Ondas y ecualizador: suben y bajan suaves. */
+.ring > i,
+.wave > i {
+  animation-name: dmSwell;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes dmSwell {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.breathe > i {
+  animation-name: dmBreathe;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes dmBreathe {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* El logo: las letras encendidas, con un brillo que las recorre; el fondo apenas se ve. */
+.logo > i,
+.check > i {
+  opacity: 0.6;
+  animation-name: dmGlint;
+}
+
+@keyframes dmGlint {
+  0% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0.6;
+  }
+}
+
+.matrix > i.off {
+  opacity: 0.07;
+  animation: none;
+}
+
+/* Quieta: un degradado que sigue el dibujo (lo primero, más encendido). */
+.still > i {
+  animation: none;
+  opacity: calc(1 - var(--k) * 0.8);
+}
+
+.still.logo > i,
+.still.check > i {
+  opacity: 0.85;
+}
+
+.still > i.off {
+  opacity: 0.07;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matrix > i {
+    animation: none;
+    opacity: calc(1 - var(--k) * 0.8);
+  }
+
+  .logo > i,
+  .check > i {
+    opacity: 0.85;
+  }
+
+  .matrix > i.off {
+    opacity: 0.07;
+  }
+}

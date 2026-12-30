@@ -1,0 +1,10 @@
+{"fn":"withoutTeamNotes","args":["GHL rechazó la sesión con un error 401. Guardé la copia anterior, pero no actualicé los datos ni regeneré el PDF.\n\nGuarda un token nuevo en Secretos con `/secreto GHL_SESSION`, sin «Bearer», y escribe **«listo»**. Entonces podré continuar.\n\n## Para la memoria\n- hecho: En «Reporte GHL nuevo con el workflow actualizado» guardé la copia del PDF y los datos anteriores en `artifacts/reporte-ghl/`.\n\n## Habilidad nueva\n---\nname: reporte-ghl\n---"]}
+{"fn":"withoutTeamNotes","args":["Falta la clave.\n\n**Para la memoria**\n- hecho: x"]}
+{"fn":"plainNotice","args":["GHL rechazó la sesión con un error 401. Guardé la copia anterior, pero no actualicé los datos ni regeneré el PDF.\n\nGuarda un token nuevo en Secretos con `/secreto GHL_SESSION`, sin «Bearer», y escribe **«listo»**. Entonces podré continuar."]}
+{"fn":"plainNotice","args":["# Falta\n- instala *ffmpeg*\n- define MY_KEY"]}
+{"fn":"cleanBlockedError","args":["Bloqueada: GHL rechazó la sesión. Guarda un token con `/secreto GHL_SESSION` y escribe **«listo»**. Entonces podré continuar. ## Para la memoria - hecho: En «Reporte» guardé la copia en `artifacts/reporte-g…"]}
+{"fn":"withoutTeamNotes","args":["Bloqueada: GHL rechazó la sesión. Guarda un token con `/secreto GHL_SESSION` y escribe **«listo»**. Entonces podré continuar."]}
+{"fn":"plainNotice","args":["Bloqueada: GHL rechazó la sesión. Guarda un token con `/secreto GHL_SESSION` y escribe **«listo»**. Entonces podré continuar."]}
+{"fn":"cleanBlockedError","args":["Bloqueada: falta la clave de la API."]}
+{"fn":"withoutTeamNotes","args":["Bloqueada: falta la clave de la API."]}
+{"fn":"plainNotice","args":["Bloqueada: falta la clave de la API."]}

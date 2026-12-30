@@ -1,0 +1,175 @@
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2000;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid color-mix(in srgb, var(--k-blue) 45%, var(--border));
+  background: var(--bg-elevated);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  color: var(--text-1);
+  /* Sube desde su esquina; al irse funde (data-exit-motion, lib/dialogMotion.ts). */
+  animation: toastIn var(--dur) var(--ease);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--m, 1) * 12px));
+  }
+}
+
+.error {
+  border-color: color-mix(in srgb, var(--alert) 55%, var(--border));
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--k-blue);
+  background: color-mix(in srgb, var(--k-blue) 16%, transparent);
+}
+
+.error .icon {
+  color: var(--alert);
+  background: var(--alert-soft);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.title {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.text {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.pct {
+  font-size: 11px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.close {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+  padding: 2px;
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 2px 0 4px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover {
+  border-color: color-mix(in srgb, var(--c-qwen) 40%, var(--border));
+}
+
+.optionOn {
+  border-color: var(--c-qwen);
+  background: color-mix(in srgb, var(--c-qwen) 12%, transparent);
+}
+
+.optionName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tag {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--text-2);
+}
+
+.badge {
+  flex: none;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: var(--c-qwen);
+  background: color-mix(in srgb, var(--c-qwen) 16%, transparent);
+}
+
+.badgeWarn {
+  color: var(--alert);
+  background: var(--alert-soft);
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+/* «Usar otro programa…»: del aviso de elegir modelo al selector de programas. */
+.other {
+  align-self: flex-start;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--c-qwen);
+  font: inherit;
+  font-size: 11.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}

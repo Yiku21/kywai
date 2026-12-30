@@ -1,0 +1,519 @@
+/* Movimiento común de kywai (principios de UX y animación, habilidad «principios-ux-animacion»).
+   Ventanas: el fondo funde en 160 ms y la ventana sube 10 px y se asienta en 200 ms; al cerrar, la copia que deja
+   lib/dialogMotion.ts se va en 140 ms (lo que sale tarda menos que lo que entra). Buscar (data-instant) sale al
+   instante porque se usa a diario. */
+
+:root {
+  /* Zona de clic mínima de los botones (ui.module.css): 32 px con ratón, 44 px con el dedo. */
+  --hit-min: 32px;
+  --ease-in-ui: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out-ui: cubic-bezier(0.4, 0, 1, 1);
+  --dur-exit: 140ms;
+  /* Muelles (lib/motion.ts tiene la misma física para JavaScript): se pasan un poco, vuelven y se asientan, como el
+     líquido del logo con la barra plegada. --spring para casi todo, --spring-bouncy para lo que «salta» (insignias,
+     ✓, lo que se suelta) y --spring-soft para paneles grandes, que no deben rebotar mucho. */
+  --spring: linear(0, 0.029, 0.099, 0.195, 0.291, 0.403, 0.514, 0.606, 0.701, 0.783, 0.846, 0.905, 0.952, 0.987, 1.011, 1.03, 1.042, 1.048, 1.051, 1.05, 1.047, 1.043, 1.038, 1.032, 1.027, 1.021, 1.017, 1.013, 1.009, 1.006, 1.003, 1.001, 1);
+  --spring-ms: 520ms;
+  --spring-bouncy: linear(0, 0.062, 0.193, 0.364, 0.564, 0.738, 0.889, 1.01, 1.103, 1.154, 1.178, 1.178, 1.16, 1.133, 1.1, 1.067, 1.035, 1.01, 0.991, 0.978, 0.97, 0.967, 0.969, 0.973, 0.979, 0.985, 0.99, 0.995, 1, 1.003, 1.005, 1.006, 1.005, 1.003, 1.001, 1);
+  --spring-bouncy-ms: 700ms;
+  --spring-soft: linear(0, 0.019, 0.058, 0.111, 0.173, 0.247, 0.315, 0.382, 0.446, 0.515, 0.571, 0.623, 0.67, 0.713, 0.756, 0.79, 0.82, 0.846, 0.872, 0.891, 0.908, 0.923, 0.936, 0.948, 0.957, 0.964, 0.971, 0.977, 0.981, 0.985, 0.988, 0.99, 0.993, 0.996, 0.998, 1);
+  --spring-soft-ms: 480ms;
+  /* Cuánto se desplaza lo que se anima (las animaciones multiplican sus distancias por --m): 0 en modo tranquilo. */
+  --m: 1;
+}
+
+/* Modo tranquilo (lib/motion.ts): «Reducir efectos ambientales» o «Reducir movimiento». Nada se mueve ni rebota;
+   lo que aparece solo funde, más corto. */
+:root[data-calm] {
+  --m: 0;
+  --spring: var(--ease);
+  --spring-bouncy: var(--ease);
+  --spring-soft: var(--ease);
+  --spring-ms: var(--dur);
+  --spring-bouncy-ms: var(--dur);
+  --spring-soft-ms: var(--dur);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --m: 0;
+    --spring: linear(0, 1);
+    --spring-bouncy: linear(0, 1);
+    --spring-soft: linear(0, 1);
+    --spring-ms: 0ms;
+    --spring-bouncy-ms: 0ms;
+    --spring-soft-ms: 0ms;
+  }
+}
+
+:has(> [role='dialog'][aria-modal='true']):not([data-instant]):not([data-ghost]) {
+  animation: kwScrimIn 160ms var(--ease-in-ui) both;
+}
+
+[role='dialog'][aria-modal='true']:not([data-instant] *, [data-instant]) {
+  /* La ventana sube y se asienta con muelle (sin rebote exagerado: es grande). */
+  animation: kwDialogIn var(--spring-soft-ms) var(--spring-soft) both;
+}
+
+[data-ghost] {
+  animation: kwScrimOut var(--dur-exit) var(--ease-out-ui) both !important;
+}
+
+[data-ghost] [role='dialog'][aria-modal='true'],
+[data-ghost][role='dialog'] {
+  animation: kwDialogOut var(--dur-exit) var(--ease-out-ui) both !important;
+}
+
+/* Bordes que se arrastran (ancho del chat y de la barra lateral, con data-grip): la raya crece desde el centro al
+   pasar por encima, una «perla» sigue al ratón por la raya (--grip-y) y, al agarrarla, se ensancha y brilla mientras
+   arrastras (data-dragging). Si al soltar se cerrará un lado (data-snap), la perla se pone en ámbar. */
+[role='separator'][data-grip]::after {
+  transform: scaleY(0.35);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--spring-ms) var(--spring),
+    box-shadow var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+
+[role='separator'][data-grip]:hover::after,
+[role='separator'][data-grip]:focus-visible::after,
+[role='separator'][data-grip][data-dragging]::after {
+  transform: none;
+}
+
+[role='separator'][data-grip][data-dragging]::after {
+  opacity: 1;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--cyan) 55%, transparent);
+}
+
+[role='separator'][data-grip]::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: clamp(34px, var(--grip-y, 50%), calc(100% - 34px));
+  width: 7px;
+  height: 30px;
+  margin: -15px 0 0 -3.5px;
+  border-radius: 4px;
+  background: var(--cyan);
+  opacity: 0;
+  scale: 0.4;
+  pointer-events: none;
+  transition:
+    opacity var(--dur-fast) var(--ease),
+    scale var(--spring-bouncy-ms) var(--spring-bouncy),
+    box-shadow var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+
+[role='separator'][data-grip]:hover::before,
+[role='separator'][data-grip]:focus-visible::before {
+  opacity: 0.95;
+  scale: 1;
+}
+
+[role='separator'][data-grip][data-dragging]::before {
+  opacity: 1;
+  scale: 1.2 1.35;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--cyan) 70%, transparent);
+}
+
+[role='separator'][data-grip][data-snap]::before {
+  background: var(--warn);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--warn) 70%, transparent);
+}
+
+/* Hecho: cualquier ✓ que aparece (copiado, guardado, elegido…) salta al llegar. */
+svg.lucide-check,
+svg.lucide-check-check,
+svg.lucide-circle-check,
+svg.lucide-circle-check-big {
+  animation: kwCheckPop var(--spring-bouncy-ms) var(--spring-bouncy) both;
+}
+
+@keyframes kwCheckPop {
+  from {
+    scale: calc(1 - var(--m) * 0.7);
+    rotate: calc(var(--m) * -25deg);
+  }
+}
+
+/* Lo que se despliega (detalles de una tarea, pasos, ajustes plegados) se abre y se cierra con suavidad en vez de
+   aparecer de golpe. */
+:root {
+  interpolate-size: allow-keywords;
+}
+
+details::details-content {
+  height: 0;
+  opacity: 0;
+  overflow: clip;
+  transition:
+    height var(--spring-soft-ms) var(--spring-soft),
+    opacity var(--dur) var(--ease),
+    content-visibility var(--spring-soft-ms) allow-discrete;
+}
+
+details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
+:root[data-calm] details::details-content {
+  transition: opacity var(--dur) var(--ease), content-visibility var(--dur) allow-discrete;
+}
+
+/* Resalte que se desliza (lib/touchFeedback.ts): en una lista con data-glide, el fondo de «estás encima» es una sola
+   pieza que viaja de fila en fila (o salta, si el ratón va deprisa). Las filas de dentro dejan de pintar su propio fondo al pasar. */
+:where([data-glide]) {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-glide-pill] {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  opacity: 0;
+  background: var(--bg-hover);
+  pointer-events: none;
+  /* Rápido y sin rebote: con el muelle de 340 ms el resalte llegaba tarde y se quedaba detrás del ratón. */
+  transition-duration: 130ms, 130ms, 130ms, 90ms;
+  transition-timing-function: var(--ease), var(--ease), var(--ease), ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-glide] :is(button, a[href], [role='tab'], [role='menuitem'], [role='option']):hover:not([aria-selected='true'], [aria-current], [aria-pressed='true'], [aria-checked='true'], [data-no-glide], [data-no-glide] *, :disabled) {
+    background-color: transparent !important;
+  }
+}
+
+/* Lo que tiene el foco del teclado se marca con un aro que llega desde fuera y se ajusta. */
+:focus-visible {
+  animation: kwFocusIn 220ms var(--ease);
+}
+
+@keyframes kwFocusIn {
+  from {
+    outline-offset: calc(2px + var(--m) * 5px);
+    outline-color: transparent;
+  }
+}
+
+/* Menús que se cierran (lib/dialogMotion.ts deja su copia): encogen un poco hacia donde nacieron y funden. */
+[data-ghost][data-exit-motion] {
+  animation: kwMenuOut 110ms var(--ease-out-ui) both !important;
+}
+
+@keyframes kwMenuOut {
+  to {
+    opacity: 0;
+    scale: calc(1 - var(--m) * 0.04);
+  }
+}
+
+/* Errores que se notan: el campo con aria-invalid se pone en rojo (lib/shake.ts lo hace temblar) y el aviso
+   (role="alert") entra con una sacudida corta junto al campo. */
+:is(input, textarea, select)[aria-invalid='true'] {
+  border-color: var(--alert) !important;
+  box-shadow: 0 0 0 3px var(--alert-soft);
+}
+
+p[role='alert'] {
+  animation: kwAlertIn 300ms ease-out both;
+}
+
+@keyframes kwAlertIn {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  25% {
+    opacity: 1;
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --hit-min: 44px;
+  }
+}
+
+@keyframes kwScrimIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes kwDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--m) * 14px)) scale(calc(1 - var(--m) * 0.04));
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes kwScrimOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes kwDialogOut {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--m) * 6px)) scale(calc(1 - var(--m) * 0.02));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :has(> [role='dialog'][aria-modal='true']),
+  [role='dialog'][aria-modal='true'],
+  [data-ghost],
+  p[role='alert'] {
+    animation: none !important;
+  }
+}
+
+/* ---------- Detalles finos (lib/detalles.ts; 18 dic 2026, consejos de UI/UX que trajo el equipo) ---------- */
+
+/* 1 · Pulso de «hecho»: el botón late una vez y suelta un aro verde que se abre y se apaga. */
+[data-pulse-ok] {
+  animation: kwOkPulse 650ms var(--ease-in-ui) both;
+}
+
+@keyframes kwOkPulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 55%, transparent);
+  }
+  30% {
+    scale: calc(1 + var(--m) * 0.045);
+  }
+  100% {
+    scale: 1;
+    box-shadow: 0 0 0 calc(3px + var(--m) * 6px) color-mix(in srgb, var(--live) 0%, transparent);
+  }
+}
+
+/* 2 · Ampliar el mismo elemento: lo que crece hasta su vista grande lo hace con el muelle suave, y el resto solo
+   funde. Lo pone morph() con view-transition-name. */
+::view-transition-group(*) {
+  animation-duration: var(--spring-soft-ms);
+  animation-timing-function: var(--spring-soft);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+/* Las ventanas que abre un clic crecen desde ese punto (lib/detallesGlobales.ts pone transform-origin y
+   data-from-click). */
+[role='dialog'][aria-modal='true'][data-from-click]:not([data-instant] *, [data-instant]) {
+  animation: kwDialogGrow var(--spring-soft-ms) var(--spring-soft) both;
+}
+
+@keyframes kwDialogGrow {
+  from {
+    opacity: 0;
+    transform: scale(calc(1 - var(--m) * 0.14));
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+/* 3 · Cambiar un icono por otro (copiar → hecho, sol → luna): el que se va encoge y se desenfoca mientras el nuevo
+   llega desde pequeño y borroso (ui/common/IconSwap.tsx). */
+.kw-swap {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+}
+
+.kw-swap > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+}
+
+.kw-swap-in {
+  animation: kwSwapIn 220ms var(--ease-in-ui) both;
+}
+
+.kw-swap-out {
+  pointer-events: none;
+  animation: kwSwapOut 150ms var(--ease-out-ui) both;
+}
+
+/* El ✓ que llega por aquí ya tiene su entrada: sin el salto de kwCheckPop encima. */
+.kw-swap svg {
+  animation: none;
+}
+
+@keyframes kwSwapIn {
+  from {
+    opacity: 0;
+    scale: calc(1 - var(--m) * 0.7);
+    filter: blur(calc(var(--m) * 4px));
+  }
+}
+
+@keyframes kwSwapOut {
+  to {
+    opacity: 0;
+    scale: calc(1 - var(--m) * 0.7);
+    filter: blur(calc(var(--m) * 4px));
+  }
+}
+
+/* 5 · Descubrir con máscara: la imagen que acaba de cargar se descubre de arriba abajo con un borde suave. */
+img[data-reveal]:not([data-revealed]) {
+  opacity: 0;
+}
+
+img[data-revealed=''] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 55%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 55%);
+  -webkit-mask-size: 100% 220%;
+  mask-size: 100% 220%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: kwMaskReveal 560ms var(--ease-in-ui) both;
+}
+
+@keyframes kwMaskReveal {
+  from {
+    -webkit-mask-position: 0 100%;
+    mask-position: 0 100%;
+    scale: calc(1 + var(--m) * 0.03);
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+    scale: 1;
+  }
+}
+
+:root[data-calm] img[data-revealed=''] {
+  -webkit-mask-image: none;
+  mask-image: none;
+  animation: kwScrimIn var(--dur) var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pulse-ok],
+  .kw-swap-in,
+  .kw-swap-out,
+  img[data-revealed=''] {
+    animation: none !important;
+    mask-image: none;
+  }
+
+  .kw-swap-out {
+    display: none !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ---------- Transiciones (lib/transiciones.ts; 19 dic 2026, reel «10 transitions» que trajo el equipo) ---------- */
+
+/* Subrayado que se desliza: mientras la marca viaja hasta la pestaña nueva, la pestaña no pinta la suya. */
+[data-sweeping] {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* Aparecer en cascada: lo que aún no ha entrado en pantalla espera oculto (solo si el JS lo ha preparado). */
+[data-stagger-on] > :not([data-shown]) {
+  opacity: 0;
+}
+
+/* Borde con luz: una luz del color de acento que recorre el borde de la tarjeta siguiendo el ratón. */
+.kw-spot {
+  position: fixed;
+  z-index: 2400;
+  box-sizing: border-box;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(160px circle at var(--sx, 50%) var(--sy, 50%), color-mix(in srgb, var(--cyan) 85%, transparent), transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.kw-spot[data-on='true'] {
+  opacity: 1;
+}
+
+:root[data-calm] .kw-spot {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-stagger-on] > :not([data-shown]) {
+    opacity: 1;
+  }
+}
+
+/* ---------- Movimiento premium (lib/movimientoPremium.ts; 20 dic 2026, reel «El movimiento hace que una interfaz se
+   sienta premium» que trajo Noa) ---------- */
+
+/* Ampliación tipo dock: el JS pone --mag (1 a 1,35) en cada botón de la barra según lo cerca que está el ratón; crece
+   solo el icono, así el botón no cambia de tamaño ni empuja a los vecinos. */
+[data-mag] > :is(svg, img, [aria-hidden='true']) {
+  scale: var(--mag, 1);
+  transition: scale 110ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Desenfoque del entorno: en una lista con data-focus-blur, al pasar el ratón por una fila las demás se apagan y se
+   desenfocan; la elegida se queda nítida. En modo tranquilo (--m: 0) solo se apagan. */
+@media (hover: hover) and (pointer: fine) {
+  [data-focus-blur] > * {
+    transition:
+      opacity var(--dur) var(--ease),
+      filter var(--dur) var(--ease);
+  }
+
+  [data-focus-blur]:has(> :hover) > :not(:hover) {
+    opacity: 0.6;
+    filter: blur(calc(1.6px * var(--m, 1)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mag] > :is(svg, img, [aria-hidden='true']) {
+    scale: 1;
+  }
+
+  [data-focus-blur]:has(> :hover) > :not(:hover) {
+    filter: none;
+  }
+}

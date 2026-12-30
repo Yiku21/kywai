@@ -1,0 +1,1200 @@
+/* Encima de etiquetas y del panel de selección: YouTube no permite tapar su reproductor. */
+.panel {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 430px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-strong);
+  background: rgba(var(--float-rgb, 11, 17, 28), 0.92);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  font-size: 13px;
+  animation: slideIn var(--dur-slow) var(--ease);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+.head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.headIcon {
+  flex: none;
+  color: var(--cyan);
+}
+
+.viewSwitch {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+
+.viewBtn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-chip);
+  color: var(--text-3);
+}
+
+.viewBtn:hover {
+  color: var(--text-1);
+  background: var(--bg-hover);
+}
+
+.viewBtnOn {
+  color: var(--cyan);
+}
+
+.searchToggleOn {
+  color: var(--cyan);
+  background: var(--bg-active);
+}
+
+.headSpacer {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- Fuente (junto al título; las otras dos en una tarjetita) ---------- */
+
+/* La tarjeta se abre dentro de la cabecera, en su propia fila: flotando, un panel bajo o estrecho la recortaba. */
+.sourcePick {
+  display: contents;
+}
+
+.sourcePickBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-1);
+  background: var(--bg-active);
+  white-space: nowrap;
+}
+
+.sourcePickBtn:hover {
+  border-color: var(--border-strong);
+}
+
+.sourcePickBtn svg {
+  color: var(--text-3);
+}
+
+.sourceCard {
+  order: 1;
+  flex: 1 0 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-elevated);
+}
+
+.sourceItemOn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.sourceItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px;
+  border-radius: var(--radius-chip);
+  text-align: left;
+}
+
+.sourceItem:hover,
+.sourceItem:focus-visible {
+  background: var(--bg-hover);
+}
+
+.sourceItemName {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.sourceItemHelp {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-3);
+}
+
+/* ---------- Información (icono «i»: se lee con el ratón encima) ---------- */
+
+.infoTip {
+  display: contents;
+}
+
+.infoCard {
+  display: none;
+  order: 1;
+  flex: 1 0 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-elevated);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.infoTipOpen .infoCard,
+.infoTip:has(:focus-visible) .infoCard {
+  display: block;
+}
+
+.infoCard .note + .infoTitle {
+  margin-top: 10px;
+}
+
+.infoTitle {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.infoCard ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+
+.infoCard li + li {
+  margin-top: 4px;
+}
+
+/* ---------- Vídeo de ytm-rs (en el sitio de la carátula) ---------- */
+
+.ytmrsCaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.ytmrsCaptionText {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Enlace ---------- */
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+.formError,
+.error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--alert-text, #ffc2ca);
+}
+
+.error {
+  padding: 8px 10px;
+  border-radius: var(--radius-ctl);
+  background: var(--alert-soft);
+}
+
+.emptyBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.emptyBox > img {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  margin: 0;
+  border-radius: 22px;
+}
+
+.emptyBox > p {
+  flex: 1 1 140px;
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+/* ---------- Reproductor (16:9, nunca menos de 200 px de alto: norma de YouTube) ---------- */
+
+.playerBox {
+  position: relative;
+  width: 100%;
+  min-width: min(200px, 100%);
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  border-radius: var(--radius-ctl);
+  overflow: hidden;
+  background: #000;
+}
+
+.player,
+.player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* El vídeo está en su ventana flotante: en su sitio, un aviso y el botón para traerlo. */
+.floatingNote {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.8);
+  background: #0b0c12;
+}
+
+/* Sin vídeo (radios): logo y autoría en el sitio del vídeo. */
+.artwork {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  color: #fff;
+  background: radial-gradient(circle at 30% 30%, rgba(120, 140, 255, 0.35), rgba(0, 0, 0, 0.9));
+}
+
+.artworkImg {
+  flex: none;
+  width: min(42%, 150px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-chip);
+  box-shadow: var(--shadow-2);
+}
+
+.artworkText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.artworkTitle {
+  font-size: 15px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.artworkSub {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.artwork .source {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.mini .artworkText {
+  display: none;
+}
+
+.mini .artwork {
+  justify-content: center;
+}
+
+.bar .artwork {
+  padding: 0;
+}
+
+.bar .artworkImg {
+  width: 100%;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ---------- Canción ---------- */
+
+.track {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.trackNames {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.trackTitle {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trackArtist {
+  font-size: 12px;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+}
+
+/* ---------- Ritmo ---------- */
+
+.sync {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-ctl);
+  background: rgba(var(--line-rgb, 150, 180, 230), 0.04);
+  border: 1px solid var(--border);
+}
+
+.syncHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.beatDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 10px var(--cyan);
+  opacity: 0.35;
+  will-change: transform, opacity;
+}
+
+.bpm {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge {
+  --c: var(--text-2);
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--c) 85%, var(--mix-to, #fff));
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+}
+
+.badge_alta {
+  --c: var(--live);
+}
+
+.badge_media {
+  --c: var(--cyan);
+}
+
+.badge_baja {
+  --c: var(--warn);
+}
+
+.badge_manual {
+  --c: var(--c-qwen);
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.source:hover {
+  color: var(--text-1);
+}
+
+.lightsSwitch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.label {
+  margin-right: 2px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.bpmInput {
+  flex: none;
+  width: 76px;
+  height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.small {
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  min-width: 52px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+.tap {
+  margin-left: auto;
+  touch-action: manipulation;
+}
+
+@media (max-width: 759.98px) {
+  .panel {
+    top: 10px;
+    left: 10px;
+    max-width: calc(100% - 20px);
+    max-height: calc(100% - 20px);
+  }
+}
+
+/* ---------- Buscar (como YouTube Music) ---------- */
+
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sourceTab {
+  padding: 5px 8px;
+  border-radius: var(--radius-chip);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.sourceTab:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.sourceTabOn {
+  background: var(--bg-active);
+  color: var(--text-1);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.searchField {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.searchInput {
+  padding-left: 32px;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.resultsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.resultsHead > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resultList,
+.queueList {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.resultRow,
+.queueRow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--radius-chip);
+}
+
+.resultRow:hover,
+.queueRow:hover {
+  background: var(--bg-hover);
+}
+
+.resultCurrent,
+.queueCurrent {
+  background: color-mix(in srgb, var(--cyan) 12%, transparent);
+}
+
+.result,
+.queueItem {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px;
+  border-radius: var(--radius-chip);
+  text-align: left;
+  color: var(--text-1);
+}
+
+.thumb {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--bg-elevated);
+}
+
+.resultMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resultTitle,
+.resultSub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resultTitle {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.resultSub {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.resultTime {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Atrás / pausa / adelante ---------- */
+
+.transport {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time {
+  flex: none;
+  min-width: 34px;
+  font-size: 11.5px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.seek,
+.volumeSlider {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+.seek:disabled {
+  cursor: default;
+  opacity: var(--op-disabled);
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.navBtn {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+
+.playBtn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: var(--on-accent, #071019);
+  background: var(--text-1);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    filter var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.playBtn:hover {
+  /* Sin cambiar el fondo a blanco: en los temas claros el icono también es blanco y el botón se quedaba vacío. */
+  filter: brightness(1.15);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-1) 22%, transparent);
+}
+
+.playBtn:active {
+  transform: scale(0.96);
+}
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 120px;
+  margin-left: 6px;
+}
+
+/* ---------- Cola ---------- */
+
+.queue {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.queueList {
+  max-height: 200px;
+}
+
+.queuePast {
+  opacity: 0.55;
+}
+
+.queueNum {
+  flex: none;
+  width: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.queueCurrent .queueNum {
+  color: var(--cyan);
+}
+
+/* ---------- Luces (plegadas) ---------- */
+
+.lights > summary {
+  cursor: pointer;
+  padding: 4px 2px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.lights[open] > summary {
+  margin-bottom: 8px;
+}
+
+.lightsSummary {
+  font-weight: 500;
+}
+
+@media (max-width: 759.98px) {
+  .volume {
+    width: 96px;
+  }
+}
+
+/* Luces con el sonido real */
+.live {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* ---------- Minimizado: pequeño en una esquina, sigue sonando ---------- */
+/* YouTube exige que su reproductor siga a la vista y mida al menos 200 × 200. */
+.mini {
+  top: auto;
+  bottom: 16px;
+  left: 16px;
+  /* Por encima de Amigos y kywai Colab (z-index 30): minimizada sigue a la vista y sonando al cambiar de pestaña. */
+  z-index: 40;
+  width: 236px;
+  max-height: none;
+  overflow: visible;
+  gap: 8px;
+  padding: 10px;
+}
+
+.mini .playerBox {
+  border-radius: var(--radius-chip);
+}
+
+.mini .volume {
+  display: none;
+}
+
+/* Volumen del minimizado y de la barra: un altavoz que despliega el deslizador encima. */
+.volumePop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.volumePopBox {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 168px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease),
+    visibility 0s linear var(--dur);
+}
+
+/* Puente invisible entre el altavoz y el deslizador, para no perder el «hover» al subir el ratón. */
+.volumePopBox::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 12px;
+}
+
+.volumePopOpen .volumePopBox,
+.volumePop:has(:focus-visible) .volumePopBox {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease),
+    visibility 0s;
+}
+
+.volumePopValue {
+  min-width: 4.5ch;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.volumePopMuted .volumeSlider {
+  accent-color: var(--text-3);
+}
+
+.volumePopMuted .volumePopValue {
+  color: var(--text-3);
+}
+
+.mini .buttons {
+  gap: 6px;
+}
+
+.miniHead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.miniTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.miniArtist {
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+/* ---------- Solo los botones: una barra con la carátula (el vídeo en pequeño, a la vista) ---------- */
+.bar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  width: auto;
+  gap: 8px;
+  padding: 6px 8px 6px 6px;
+}
+
+.bar .playerBox {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: var(--radius-chip);
+}
+
+/* El vídeo, recortado al centro como una carátula; los botones de YouTube no caben, así que no se tocan. */
+.bar .player {
+  left: 50%;
+  right: auto;
+  width: 79px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.bar .buttons {
+  gap: 4px;
+}
+
+.bar .navBtn {
+  width: 34px;
+  height: 34px;
+}
+
+.bar .playBtn {
+  width: 38px;
+  height: 38px;
+}
+
+/* ytm-rs minimizado: su carátula en lugar del vídeo. */
+.ytmrsBarArt {
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+  background: var(--bg-input);
+}
+
+.ytmrsBarArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Los avisos van debajo de la barra sin ensancharla. */
+.bar .error,
+.bar .note {
+  order: 1;
+  flex-basis: 100%;
+  contain: inline-size;
+}
+
+@media (max-width: 759.98px) {
+  .mini {
+    bottom: 10px;
+    left: 10px;
+  }
+}
+
+/* Tema Órbita: cristal esmerilado sobre el espacio. */
+:global(:root[data-glass]) .panel {
+  border-color: var(--glass-line, rgba(130, 185, 255, 0.3));
+  background: var(--glass-fill, rgba(10, 18, 40, 0.52));
+  backdrop-filter: var(--glass-filter, blur(24px) saturate(160%));
+}
+
+/* ---------- ytm-rs (la app aparte que kywai maneja) ---------- */
+
+/* La fila de ytm-rs lleva más botones (aleatorio, repetir, me gusta, letra y volumen): un poco más juntos. */
+.ytmrsButtons {
+  gap: 6px;
+}
+
+.ytmrsButtons .navBtn {
+  width: 34px;
+  height: 34px;
+}
+
+.ytmrsVolume {
+  flex: 0 1 110px;
+  min-width: 70px;
+  margin-left: 6px;
+}
+
+.ytmrsOn {
+  color: var(--cyan);
+}
+
+.ytmrsLiked {
+  color: var(--alert);
+}
+
+/* La letra: la línea que suena resaltada y en el centro; las ya cantadas, más apagadas. */
+.ytmrsLyricsActions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+
+button.source {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+a.linkBtn {
+  gap: 5px;
+  text-decoration: none;
+}
+
+/* ---------- Tu cuenta de YouTube (Premium sin anuncios) ---------- */
+
+.ytAccount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.ytAccountText {
+  flex: 1 1 180px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ytAccountOk {
+  flex: none;
+  color: var(--ok, #3ccf8e);
+}
+
+/* «Mi YouTube»: conectar tu cuenta con el código de Google y ver tus suscripciones, listas y «Me gusta». */
+.myYt {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.myYtRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.myYtViews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1 1 auto;
+}
+
+.myYtNote {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.myYtCode {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-ctl);
+}
+
+.myYtCodeValue {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 22px;
+  letter-spacing: 0.12em;
+  color: var(--text-1);
+}

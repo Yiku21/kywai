@@ -1,0 +1,529 @@
+/*
+ * El estilo único de kywai (7 dic 2026, el equipo eligió «AF» entre las maquetas; luego grafito neutro y, en vez del azul
+ * petróleo, acento en naranja metalizado, cobre: «no me enamoran los acentos azules»). Antes: azul petróleo y turquesa grisáceo sobre
+ * cristal, con ondas de seda detrás (ui/glass/GlassBackdrop.tsx), en claro y en oscuro. Ya no hay «Interfaz» que elegir:
+ * la interfaz siempre es de cristal (data-glass='liquid') y estos colores van encima de los del espacio 3D (Oficina o
+ * Ciudad digital), que solo cambian la escena. La apariencia (Automática, Clara u Oscura) pone data-apariencia en <html>.
+ * Va después de theme-liquido.css y de themes.css, y con :root repetido para ganar a sus reglas de cristal.
+ */
+:root:root:root:root:root[data-apariencia='claro'] {
+  --bg-app: #f3f4f5;
+  --bg-panel: #f8f8f9;
+  --bg-surface: #fbfbfc;
+  --bg-elevated: #ffffff;
+  --bg-hover: rgba(24, 28, 34, 0.05);
+  --bg-active: rgba(24, 28, 34, 0.07);
+  --bg-input: #ffffff;
+  --line-rgb: 40, 44, 50;
+  --wash-rgb: 30, 33, 38;
+  --border: rgba(24, 28, 34, 0.12);
+  --border-strong: rgba(24, 28, 34, 0.22);
+  --border-focus: rgba(164, 86, 31, 0.7);
+  --text-1: #1a1c1f;
+  --text-2: #464a50;
+  --text-3: #5d6269;
+  --cyan: #a4561f;
+  --cyan-soft: rgba(164, 86, 31, 0.12);
+  --accent-text: #7c3f14;
+  --on-accent: #ffffff;
+  --float-rgb: 248, 248, 249;
+  --popover-rgb: 255, 255, 255;
+  --bubble-rgb: 255, 255, 255;
+  --label-rgb: 249, 249, 250;
+  --scrim-rgb: 20, 22, 26;
+  --stage: #e8e9eb;
+  --code-bg: #f0f1f2;
+  --code-text: #1d2024;
+  --label-text: #1a1c1f;
+  --label-dim: #5d6269;
+  --avatar-bg: linear-gradient(160deg, #f1f2f3, #dcdee1);
+  --logo-bg: linear-gradient(160deg, #ffffff, #eceef0);
+  --hover-mix: #e2e4e7;
+  --badge-bg: rgba(246, 226, 210, 0.95);
+  --badge-text: #7c3f14;
+  --shadow-pop: 0 18px 50px rgba(20, 22, 26, 0.14), 0 2px 8px rgba(20, 22, 26, 0.07);
+  --glass-line: rgba(255, 255, 255, 0.6);
+  --glass-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.9), inset -1px -1px 0 rgba(255, 255, 255, 0.4), 0 18px 46px rgba(20, 22, 26, 0.12);
+  --glass-shadow-fused: inset 1px 0 0 rgba(255, 255, 255, 0.6), 0 18px 46px rgba(20, 22, 26, 0.12);
+  --glass-bubble: rgba(255, 255, 255, 0.6);
+  /* Tus mensajes llevan un tinte suave del acento (8 dic 2026: «elegí un color pero no cambió el chat»). */
+  --glass-bubble-user: linear-gradient(180deg, color-mix(in srgb, var(--cyan) 13%, #ffffff), color-mix(in srgb, var(--cyan) 9%, #f6f6f7));
+  --bubble-user-line: color-mix(in srgb, var(--cyan) 30%, transparent);
+  --af-selected: #ffffff;
+  --af-selected-shadow: 0 0 0 1px rgba(24, 28, 34, 0.1), 0 1px 2px rgba(20, 22, 26, 0.08), 0 4px 12px rgba(20, 22, 26, 0.06);
+  --glass-bubble-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --glass-text-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+  --lg-elevated: rgba(255, 255, 255, 0.62);
+  --lg-input: rgba(255, 255, 255, 0.75);
+  --af-card: linear-gradient(180deg, #ffffff, #fafafb);
+  --af-card-line: rgba(24, 28, 34, 0.12);
+  --af-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 12px 32px rgba(20, 22, 26, 0.08);
+  --af-item: linear-gradient(180deg, #fbfbfc, #f2f3f4);
+  --af-accent: linear-gradient(180deg, #d6935f 0%, #a95f2c 42%, #82461b 62%, #97552a 100%);
+  color-scheme: light;
+}
+
+:root:root:root:root:root[data-apariencia='oscuro'] {
+  /* Grafito neutro, sin azul (7 dic 2026: «el oscuro no quiero que sea azul»); antes azul marino. */
+  --bg-app: #141517;
+  --bg-panel: #1b1c1f;
+  --bg-surface: #202226;
+  --bg-elevated: #272a2e;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: rgba(255, 255, 255, 0.08);
+  --bg-input: #18191c;
+  --line-rgb: 210, 214, 220;
+  --wash-rgb: 210, 214, 220;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-focus: rgba(227, 154, 98, 0.85);
+  --text-1: #ededee;
+  --text-2: #b9bcc1;
+  --text-3: #90949b;
+  --cyan: #e39a62;
+  --cyan-soft: rgba(227, 154, 98, 0.16);
+  --accent-text: #f6d9c2;
+  --on-accent: #241104;
+  --float-rgb: 27, 28, 31;
+  --popover-rgb: 34, 36, 40;
+  --bubble-rgb: 36, 38, 42;
+  --label-rgb: 24, 25, 28;
+  --scrim-rgb: 0, 0, 0;
+  --stage: #151618;
+  --code-bg: #0f1012;
+  --code-text: #dcdee1;
+  --label-text: #ededee;
+  --label-dim: #a3a7ad;
+  --avatar-bg: linear-gradient(160deg, #2c2e33, #1a1b1e);
+  --logo-bg: linear-gradient(160deg, #2a2c30, #17181b);
+  --hover-mix: #2a2c30;
+  --badge-bg: rgba(227, 154, 98, 0.2);
+  --badge-text: #f4d3b8;
+  --shadow-pop: 0 22px 60px rgba(0, 0, 0, 0.55), inset 1px 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-bubble-user: linear-gradient(180deg, color-mix(in srgb, var(--cyan) 20%, #2b2e33), color-mix(in srgb, var(--cyan) 13%, #25272b));
+  --bubble-user-line: color-mix(in srgb, var(--cyan) 32%, transparent);
+  --af-selected: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.07));
+  --af-selected-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.35);
+  /* Las tarjetas de la maqueta: azul algo más claro arriba, un canto de luz y sombra honda. */
+  --af-card: linear-gradient(180deg, rgba(36, 38, 42, 0.95), rgba(27, 28, 31, 0.95));
+  --af-card-line: rgba(255, 255, 255, 0.1);
+  --af-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 44px rgba(0, 0, 0, 0.45);
+  --af-item: linear-gradient(180deg, rgba(42, 44, 49, 0.92), rgba(32, 34, 38, 0.92));
+  --af-accent: linear-gradient(180deg, #d6935f 0%, #a95f2c 42%, #82461b 62%, #97552a 100%);
+  color-scheme: dark;
+}
+
+/* El fondo, por si no hay ondas ni espacio a la vista: el degradado suave de la maqueta. */
+:root[data-apariencia='claro'] body {
+  background: linear-gradient(180deg, #f5f6f7, #eceef0);
+}
+
+:root[data-apariencia='oscuro'] body {
+  background: linear-gradient(180deg, #18191c, #111214);
+}
+
+/*
+ * Sin cristal (7 dic 2026: «quita el modo cristal líquido»): los paneles son tarjetas lisas y opacas del color del
+ * estilo, con un borde fino, sin desenfoque, sin brillo en los cantos y sin lente. Las ondas, quietas, solo se ven en
+ * los huecos entre paneles.
+ */
+:root:root:root:root:root[data-apariencia] {
+  --glass-fill: rgb(var(--float-rgb));
+  --glass-filter: none;
+  --glass-line: var(--border);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  --glass-shadow-fused: 0 10px 30px rgba(0, 0, 0, 0.18);
+  --glass-head: transparent;
+  --waves-fill: rgb(var(--float-rgb));
+  --waves-rail-fill: rgb(var(--float-rgb));
+  --waves-edge: none;
+  --glass-text-shadow: none;
+}
+
+:root:root:root:root:root[data-apariencia='claro'] {
+  --glass-shadow: 0 10px 30px rgba(30, 60, 76, 0.1);
+  --glass-shadow-fused: 0 10px 30px rgba(30, 60, 76, 0.1);
+}
+
+/* Lo que va dentro de un panel (tarjetas, caja de escribir) se ve sobre un fondo liso: superficies sólidas. */
+:root:root:root[data-apariencia] [data-refract='before'] {
+  --bg-surface: color-mix(in srgb, var(--text-1) 4%, rgb(var(--float-rgb)));
+  --bg-elevated: color-mix(in srgb, var(--text-1) 6%, rgb(var(--float-rgb)));
+  --bg-input: color-mix(in srgb, var(--text-1) 3%, rgb(var(--float-rgb)));
+}
+
+:root[data-apariencia] [data-refract='before']::before {
+  backdrop-filter: none !important;
+}
+
+:root:root:root[data-apariencia] [data-tab-panel][data-tab-panel] {
+  --glass-fill: rgb(var(--float-rgb));
+  --glass-filter: none;
+  text-shadow: none;
+}
+
+/*
+ * Un solo fondo (7 dic 2026: «quiero que el fondo entero sea una sola imagen, no dividido en parte de fondo y
+ * no»): con las ondas a la vista, los paneles no tienen caja propia (ni relleno, ni borde, ni sombra) y la cabecera y la
+ * barra de abajo tampoco: toda la ventana es la misma imagen de ondas y el contenido va encima. Las tarjetas de dentro
+ * (caja de escribir, conversaciones, mensajes) sí llevan su fondo para leerse. Con el 3D detrás, los paneles siguen
+ * opacos (arriba).
+ */
+:root:root:root:root:root[data-apariencia][data-waves] {
+  --glass-fill: transparent;
+  --glass-line: transparent;
+  --glass-shadow: none;
+  --glass-shadow-fused: none;
+  --waves-fill: transparent;
+  --waves-rail-fill: transparent;
+  /* Los mensajes sí llevan fondo propio, liso, para leerse sobre las ondas. */
+  --glass-bubble: rgb(var(--bubble-rgb));
+}
+
+:root:root:root:root[data-waves] [data-tab-panel][data-tab-panel] {
+  --glass-fill: transparent;
+}
+
+/*
+ * Las ventanas emergentes (el molde --dlg-* de tokens.css) también llevan fondo opaco con las ondas a la vista: su
+ * relleno salía de --glass-fill, que aquí es transparente, y la ventana dejaba ver lo de detrás mezclado con su texto
+ * (8 dic 2026, la bienvenida de un usuario nuevo encima del chat).
+ */
+:root:root:root:root:root[data-apariencia][data-waves] {
+  --dlg-fill: rgb(var(--popover-rgb));
+  --dlg-fill-surface: rgb(var(--popover-rgb));
+  --dlg-fill-elevated: rgb(var(--popover-rgb));
+  --dlg-line: var(--border-strong);
+  --dlg-shadow: var(--shadow-pop, 0 18px 50px rgba(0, 0, 0, 0.35));
+  --dlg-filter: none;
+}
+
+/*
+ * Lo que flota encima (menús y la ventana de Ajustes) sí lleva fondo opaco: con las ondas a la vista se quedaban
+ * transparentes y el texto se mezclaba con lo de detrás (7 dic 2026, al añadir el botón de cuenta).
+ */
+:root:root:root:root:root[data-apariencia][data-waves] [data-popover],
+:root:root:root:root:root[data-apariencia][data-waves] [data-tour='ajustes-ventana'] {
+  --glass-fill: rgb(var(--popover-rgb));
+  --glass-line: var(--border-strong);
+  --glass-shadow: var(--shadow-pop, 0 18px 50px rgba(0, 0, 0, 0.35));
+}
+
+:root:root:root:root[data-waves] [data-refract='before'] {
+  --glass-fill: transparent;
+  --glass-filter: none;
+  --glass-shadow: none;
+  --glass-shadow-fused: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/*
+ * Los demás colores de acento, todos metalizados (8 dic 2026: «coloca más colores de acentos metalizados»;
+ * Ajustes → Apariencia → Color de acento, lib/acento.ts). El cobre de fábrica es el de arriba; cada uno cambia solo el
+ * acento (el degradado metálico de `--af-accent` tiene una banda más oscura en medio, como un reflejo), no el fondo.
+ */
+:root:root:root:root:root:root[data-apariencia='oscuro'][data-acento='oro'] {
+  --cyan: #e2c06a;
+  --cyan-soft: rgba(226, 192, 106, 0.16);
+  --border-focus: rgba(226, 192, 106, 0.85);
+  --accent-text: #f5e9cb;
+  --on-accent: #221a04;
+  --badge-bg: rgba(226, 192, 106, 0.2);
+  --badge-text: #f2e3bc;
+  --af-accent: linear-gradient(180deg, #f0d58a 0%, #c9a23e 42%, #9a7720 62%, #b38d30 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='claro'][data-acento='oro'] {
+  --cyan: #86670f;
+  --cyan-soft: rgba(134, 103, 15, 0.12);
+  --border-focus: rgba(134, 103, 15, 0.7);
+  --accent-text: #644d0b;
+  --on-accent: #ffffff;
+  --badge-bg: rgba(134, 103, 15, 0.12);
+  --badge-text: #644d0b;
+  --af-accent: linear-gradient(180deg, #f0d58a 0%, #c9a23e 42%, #9a7720 62%, #b38d30 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='oscuro'][data-acento='rosa'] {
+  --cyan: #eaa79a;
+  --cyan-soft: rgba(234, 167, 154, 0.16);
+  --border-focus: rgba(234, 167, 154, 0.85);
+  --accent-text: #f8e0dc;
+  --on-accent: #2a0f0a;
+  --badge-bg: rgba(234, 167, 154, 0.2);
+  --badge-text: #f6d7d2;
+  --af-accent: linear-gradient(180deg, #f3c3b6 0%, #c98572 42%, #9c5b4b 62%, #b36f5e 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='claro'][data-acento='rosa'] {
+  --cyan: #a3503f;
+  --cyan-soft: rgba(163, 80, 63, 0.12);
+  --border-focus: rgba(163, 80, 63, 0.7);
+  --accent-text: #7a3c2f;
+  --on-accent: #ffffff;
+  --badge-bg: rgba(163, 80, 63, 0.12);
+  --badge-text: #7a3c2f;
+  --af-accent: linear-gradient(180deg, #f3c3b6 0%, #c98572 42%, #9c5b4b 62%, #b36f5e 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='oscuro'][data-acento='plata'] {
+  --cyan: #cfd3d9;
+  --cyan-soft: rgba(207, 211, 217, 0.16);
+  --border-focus: rgba(207, 211, 217, 0.85);
+  --accent-text: #eef0f2;
+  --on-accent: #15171a;
+  --badge-bg: rgba(207, 211, 217, 0.2);
+  --badge-text: #e9ebee;
+  --af-accent: linear-gradient(180deg, #dfe3e8 0%, #8a9099 42%, #5c626b 62%, #747a83 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='claro'][data-acento='plata'] {
+  --cyan: #545a63;
+  --cyan-soft: rgba(84, 90, 99, 0.12);
+  --border-focus: rgba(84, 90, 99, 0.7);
+  --accent-text: #3f444a;
+  --on-accent: #ffffff;
+  --badge-bg: rgba(84, 90, 99, 0.12);
+  --badge-text: #3f444a;
+  --af-accent: linear-gradient(180deg, #dfe3e8 0%, #8a9099 42%, #5c626b 62%, #747a83 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='oscuro'][data-acento='bronce'] {
+  --cyan: #d6a56b;
+  --cyan-soft: rgba(214, 165, 107, 0.16);
+  --border-focus: rgba(214, 165, 107, 0.85);
+  --accent-text: #f1e0cb;
+  --on-accent: #1f1206;
+  --badge-bg: rgba(214, 165, 107, 0.2);
+  --badge-text: #edd6bc;
+  --af-accent: linear-gradient(180deg, #dcae74 0%, #a8743a 42%, #7a5022 62%, #8f6230 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='claro'][data-acento='bronce'] {
+  --cyan: #8a5a24;
+  --cyan-soft: rgba(138, 90, 36, 0.12);
+  --border-focus: rgba(138, 90, 36, 0.7);
+  --accent-text: #68441b;
+  --on-accent: #ffffff;
+  --badge-bg: rgba(138, 90, 36, 0.12);
+  --badge-text: #68441b;
+  --af-accent: linear-gradient(180deg, #dcae74 0%, #a8743a 42%, #7a5022 62%, #8f6230 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='oscuro'][data-acento='petroleo'] {
+  --cyan: #5cc8c8;
+  --cyan-soft: rgba(92, 200, 200, 0.16);
+  --border-focus: rgba(92, 200, 200, 0.85);
+  --accent-text: #c6ecec;
+  --on-accent: #06201f;
+  --badge-bg: rgba(92, 200, 200, 0.2);
+  --badge-text: #b6e6e6;
+  --af-accent: linear-gradient(180deg, #7fd0d2 0%, #2f8791 42%, #1d5d66 62%, #277580 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='claro'][data-acento='petroleo'] {
+  --cyan: #2f6b80;
+  --cyan-soft: rgba(47, 107, 128, 0.12);
+  --border-focus: rgba(47, 107, 128, 0.7);
+  --accent-text: #235060;
+  --on-accent: #ffffff;
+  --badge-bg: rgba(47, 107, 128, 0.12);
+  --badge-text: #235060;
+  --af-accent: linear-gradient(180deg, #7fd0d2 0%, #2f8791 42%, #1d5d66 62%, #277580 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='oscuro'][data-acento='azul'] {
+  --cyan: #6aa8ff;
+  --cyan-soft: rgba(106, 168, 255, 0.16);
+  --border-focus: rgba(106, 168, 255, 0.85);
+  --accent-text: #cbe1ff;
+  --on-accent: #061430;
+  --badge-bg: rgba(106, 168, 255, 0.2);
+  --badge-text: #bcd8ff;
+  --af-accent: linear-gradient(180deg, #9cc4ff 0%, #3a78db 42%, #1f4fa6 62%, #2e64c2 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='claro'][data-acento='azul'] {
+  --cyan: #1f5fc4;
+  --cyan-soft: rgba(31, 95, 196, 0.12);
+  --border-focus: rgba(31, 95, 196, 0.7);
+  --accent-text: #174793;
+  --on-accent: #ffffff;
+  --badge-bg: rgba(31, 95, 196, 0.12);
+  --badge-text: #174793;
+  --af-accent: linear-gradient(180deg, #9cc4ff 0%, #3a78db 42%, #1f4fa6 62%, #2e64c2 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='oscuro'][data-acento='verde'] {
+  --cyan: #45c995;
+  --cyan-soft: rgba(69, 201, 149, 0.16);
+  --border-focus: rgba(69, 201, 149, 0.85);
+  --accent-text: #beecda;
+  --on-accent: #04170f;
+  --badge-bg: rgba(69, 201, 149, 0.2);
+  --badge-text: #abe7cf;
+  --af-accent: linear-gradient(180deg, #8fe0bd 0%, #26a172 42%, #146848 62%, #1d8a60 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='claro'][data-acento='verde'] {
+  --cyan: #167a52;
+  --cyan-soft: rgba(22, 122, 82, 0.12);
+  --border-focus: rgba(22, 122, 82, 0.7);
+  --accent-text: #105c3e;
+  --on-accent: #ffffff;
+  --badge-bg: rgba(22, 122, 82, 0.12);
+  --badge-text: #105c3e;
+  --af-accent: linear-gradient(180deg, #8fe0bd 0%, #26a172 42%, #146848 62%, #1d8a60 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='oscuro'][data-acento='violeta'] {
+  --cyan: #a993f7;
+  --cyan-soft: rgba(169, 147, 247, 0.16);
+  --border-focus: rgba(169, 147, 247, 0.85);
+  --accent-text: #e1d9fc;
+  --on-accent: #140b2e;
+  --badge-bg: rgba(169, 147, 247, 0.2);
+  --badge-text: #d8cefb;
+  --af-accent: linear-gradient(180deg, #cdbffb 0%, #8268dd 42%, #5640ad 62%, #6c55c6 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='claro'][data-acento='violeta'] {
+  --cyan: #6a4fd0;
+  --cyan-soft: rgba(106, 79, 208, 0.12);
+  --border-focus: rgba(106, 79, 208, 0.7);
+  --accent-text: #503b9c;
+  --on-accent: #ffffff;
+  --badge-bg: rgba(106, 79, 208, 0.12);
+  --badge-text: #503b9c;
+  --af-accent: linear-gradient(180deg, #cdbffb 0%, #8268dd 42%, #5640ad 62%, #6c55c6 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='oscuro'][data-acento='grafito'] {
+  --cyan: #e6e7e9;
+  --cyan-soft: rgba(230, 231, 233, 0.16);
+  --border-focus: rgba(230, 231, 233, 0.85);
+  --accent-text: #f6f7f7;
+  --on-accent: #141517;
+  --badge-bg: rgba(230, 231, 233, 0.2);
+  --badge-text: #f4f4f5;
+  --af-accent: linear-gradient(180deg, #8a8f96 0%, #4a4e55 42%, #2a2d31 62%, #3a3e44 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='claro'][data-acento='grafito'] {
+  --cyan: #1f2226;
+  --cyan-soft: rgba(31, 34, 38, 0.12);
+  --border-focus: rgba(31, 34, 38, 0.7);
+  --accent-text: #171a1c;
+  --on-accent: #ffffff;
+  --badge-bg: rgba(31, 34, 38, 0.12);
+  --badge-text: #171a1c;
+  --af-accent: linear-gradient(180deg, #8a8f96 0%, #4a4e55 42%, #2a2d31 62%, #3a3e44 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='oscuro'][data-acento='cromo'] {
+  --cyan: #eef2f6;
+  --cyan-soft: rgba(238, 242, 246, 0.14);
+  --border-focus: rgba(238, 242, 246, 0.85);
+  --accent-text: #f7f9fb;
+  --on-accent: #121417;
+  --badge-bg: rgba(238, 242, 246, 0.14);
+  --badge-text: #f7f9fb;
+  --af-accent: linear-gradient(180deg, #e4e8ec 0%, #9aa2ab 38%, #4a515a 52%, #7f8790 78%, #b9c0c8 100%);
+}
+
+:root:root:root:root:root:root[data-apariencia='claro'][data-acento='cromo'] {
+  --cyan: #3d444d;
+  --cyan-soft: rgba(61, 68, 77, 0.12);
+  --border-focus: rgba(61, 68, 77, 0.7);
+  --accent-text: #2e333a;
+  --on-accent: #ffffff;
+  --badge-bg: rgba(61, 68, 77, 0.12);
+  --badge-text: #2e333a;
+  --af-accent: linear-gradient(180deg, #e4e8ec 0%, #9aa2ab 38%, #4a515a 52%, #7f8790 78%, #b9c0c8 100%);
+}
+
+/* Cromático (8 dic 2026): blanco brillante con reflejos de arcoíris; el degradado es claro, así que el texto encima es oscuro. */
+:root:root:root:root:root:root[data-apariencia='oscuro'][data-acento='cromatico'] {
+  --glass-bubble-user: linear-gradient(120deg, rgba(255, 190, 222, 0.16), rgba(190, 208, 255, 0.16) 35%, rgba(180, 246, 226, 0.16) 65%, rgba(255, 232, 170, 0.16)), linear-gradient(180deg, #2b2e33, #25272b);
+  --cyan: #ece6ff;
+  --cyan-soft: rgba(236, 230, 255, 0.14);
+  --border-focus: rgba(236, 230, 255, 0.85);
+  --accent-text: #f6f2ff;
+  --on-accent: #16131f;
+  --badge-bg: rgba(236, 230, 255, 0.14);
+  --badge-text: #f6f2ff;
+  --af-accent: linear-gradient(135deg, #ffffff 0%, #ffd6ea 18%, #d6e2ff 38%, #cffcef 56%, #fff1c2 74%, #ecdcff 100%);
+  --af-on-accent: #1b1a22;
+}
+
+:root:root:root:root:root:root[data-apariencia='claro'][data-acento='cromatico'] {
+  --glass-bubble-user: linear-gradient(120deg, rgba(255, 190, 222, 0.35), rgba(190, 208, 255, 0.35) 35%, rgba(180, 246, 226, 0.35) 65%, rgba(255, 232, 170, 0.35)), linear-gradient(180deg, #ffffff, #f6f6f7);
+  --cyan: #5a4fc0;
+  --cyan-soft: rgba(90, 79, 192, 0.12);
+  --border-focus: rgba(90, 79, 192, 0.7);
+  --accent-text: #463c9e;
+  --on-accent: #ffffff;
+  --badge-bg: rgba(90, 79, 192, 0.12);
+  --badge-text: #463c9e;
+  --af-accent: linear-gradient(135deg, #ffffff 0%, #ffd6ea 18%, #d6e2ff 38%, #cffcef 56%, #fff1c2 74%, #ecdcff 100%);
+  --af-on-accent: #1b1a22;
+}
+
+/*
+ * Todo lo que en la app es «el color de acento» sigue al acento elegido (8 dic 2026: «si elijo un color de acento,
+ * ¿por qué me sale de otro?»). Muchos componentes viejos usaban --accent (sin definir: caía en azul) o --k-blue, el azul
+ * de la marca; aquí los dos pasan a ser el acento. Si eliges Azul, sale azul.
+ */
+:root[data-apariencia] {
+  --accent: var(--cyan);
+  --k-blue: var(--cyan);
+}
+
+/*
+ * Acabado de gama alta (8 dic 2026: «no siento la interfaz profesional y de alta gama»): el acento solo en la acción
+ * principal, el foco y lo que avanza; lo elegido es una pieza neutra elevada (`--af-selected`), los iconos van en gris y
+ * tus mensajes en grafito con borde fino. Letra Inter con sus variantes más limpias y títulos más apretados.
+ */
+:root[data-apariencia] body {
+  font-feature-settings: 'cv11', 'ss01', 'calt';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+:root[data-apariencia] :is(h1, h2, h3) {
+  letter-spacing: -0.022em;
+}
+
+/* Títulos grandes en Instrument Serif (fonts.css): el toque editorial de gama alta; el resto sigue en Inter. */
+:root[data-apariencia] {
+  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, 'Noto Serif SC', 'Noto Serif Devanagari', serif;
+}
+
+/*
+ * Anillo de metal (15 dic 2026, el equipo eligió «A · Anillo de metal» de cuatro maquetas: «faltan resaltar cosas en los
+ * colores metálicos que el usuario elija, por ejemplo en qué chat está o selectores», «la rueda de ajustes también»).
+ * Lo seleccionado (sección, pestaña, chat activo, opción de un selector, rueda de ajustes) sigue en grafito, pero con un
+ * canto de metal del acento elegido y el texto en ese metal. Nada se mueve. Los componentes lo usan así:
+ *   border: 1.5px solid transparent;
+ *   background: linear-gradient(var(--af-ring-fill), var(--af-ring-fill)) padding-box, var(--af-ring) border-box;
+ *   color: var(--af-ring-ink); box-shadow: var(--af-ring-glow);
+ */
+:root[data-apariencia] {
+  --af-ring: linear-gradient(160deg, color-mix(in srgb, var(--cyan) 32%, #fff) 0%, var(--cyan) 35%,
+    color-mix(in srgb, var(--cyan) 55%, #000) 62%, color-mix(in srgb, var(--cyan) 60%, #fff) 100%);
+  --af-ring-line: linear-gradient(90deg, color-mix(in srgb, var(--cyan) 60%, #000), color-mix(in srgb, var(--cyan) 40%, #fff) 50%,
+    color-mix(in srgb, var(--cyan) 60%, #000));
+  --af-ring-glow: 0 0 14px -4px color-mix(in srgb, var(--cyan) 45%, transparent);
+}
+
+:root:root:root:root:root[data-apariencia='oscuro'] {
+  --af-ring-fill: #25272b;
+  --af-ring-ink: color-mix(in srgb, var(--cyan) 72%, #fff);
+}
+
+:root:root:root:root:root[data-apariencia='claro'] {
+  --af-ring-fill: #ffffff;
+  --af-ring-ink: color-mix(in srgb, var(--cyan) 88%, #000);
+}

@@ -1,0 +1,94 @@
+/* La ventana que se dibuja mientras carga (SeDibuja.tsx). */
+.caja {
+  flex: 1;
+  align-self: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-2);
+  font-size: 13px;
+  /* Lo que carga en un momento no llega a enseñarlo. */
+  animation: asoma 0.3s 0.18s both;
+}
+
+.dibujo {
+  flex: 0 1 auto;
+  width: min(100%, 480px);
+  min-height: 0;
+  overflow: visible;
+}
+
+.dibujo path {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.4;
+  stroke-dasharray: 1;
+  animation: traza 3.6s cubic-bezier(0.6, 0, 0.2, 1) infinite both;
+}
+
+.dibujo .brillo {
+  stroke: var(--cyan);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 0.12 1.2;
+  animation-name: brillo;
+}
+
+@keyframes asoma {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes traza {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  38%,
+  72% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  92%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes brillo {
+  0% {
+    stroke-dashoffset: 0.12;
+  }
+  42%,
+  100% {
+    stroke-dashoffset: -1.05;
+  }
+}
+
+/* Con los efectos reducidos, el dibujo entero y quieto. */
+:global(html[data-calm]) .dibujo path {
+  animation: none;
+}
+
+:global(html[data-calm]) .dibujo .brillo {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dibujo path {
+    animation: none;
+  }
+
+  .dibujo .brillo {
+    display: none;
+  }
+}

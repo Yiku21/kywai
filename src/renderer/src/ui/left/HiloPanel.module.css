@@ -1,0 +1,345 @@
+/* Hilos en el panel de la derecha (HiloPanel.tsx): la lista por grupos (vista 1) y el hilo abierto (vista 2). */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+}
+
+.empty {
+  margin: 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.group + .group {
+  margin-top: 6px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 6px 8px 4px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.groupH {
+  margin: 0;
+  font: inherit;
+}
+
+.groupCount {
+  color: var(--text-3);
+}
+
+/* Buscador de arriba, como en Claude Projects. */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 4px 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-elevated);
+  color: var(--text-3);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+}
+
+.search:focus-within {
+  border-color: var(--border-focus);
+}
+
+.cardTop {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cardTop .cardTitle {
+  flex: 1;
+}
+
+.cardWhen {
+  flex: none;
+  font-size: var(--fs-2xs);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+/* El PR del hilo, debajo de su fila (como en Claude). */
+.cardPr {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 4px 30px;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.cardPr:hover {
+  color: var(--text-1);
+  text-decoration: underline;
+}
+
+.groupToggle {
+  width: 100%;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.groupToggle:hover {
+  color: var(--text-1);
+}
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.card {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px;
+  border: none;
+  border-radius: var(--radius-md, 8px);
+  background: transparent;
+  color: var(--text-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.card > span:first-child {
+  margin-top: 5px;
+}
+
+.card:hover {
+  background: var(--bg-hover);
+}
+
+.cardCurrent {
+  background: var(--af-selected, var(--bg-elevated));
+}
+
+.card:focus-visible,
+.back:focus-visible,
+.iconBtn:focus-visible,
+.more:focus-visible,
+.groupToggle:focus-visible,
+.cardPr:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cardTitle {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardLine {
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Vista 2: el hilo abierto ocupa todo el panel; su chat va en un marco debajo de la cabecera. */
+.open {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.openHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.back:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.headActions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.iconBtn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  min-width: 0;
+}
+
+.openTitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display, var(--font));
+  font-weight: 400;
+  font-size: var(--fs-title);
+  line-height: 1.2;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.badge_trabajando {
+  color: var(--k-blue);
+  background: color-mix(in srgb, var(--k-blue) 14%, transparent);
+}
+
+.badge_te_necesita {
+  color: var(--k-orange);
+  background: color-mix(in srgb, var(--k-orange) 16%, transparent);
+}
+
+.badge_listo {
+  color: var(--k-green);
+  background: color-mix(in srgb, var(--k-green) 14%, transparent);
+}
+
+.badge_fallo {
+  color: var(--alert);
+  background: var(--alert-soft);
+}
+
+.badge_resuelto {
+  color: var(--text-3);
+  background: var(--bg-active);
+}
+
+.open > ul {
+  padding: 0 8px;
+}
+
+.more {
+  margin-top: 2px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--cyan);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.branch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  min-width: 0;
+}
+
+.branch code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pr {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  flex: none;
+  color: var(--cyan);
+}
+
+.frame {
+  flex: 1;
+  min-height: 240px;
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: transparent;
+}

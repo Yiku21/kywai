@@ -1,0 +1,22 @@
+/* Barra de la copia mientras aún no se sabe el total («Preparando…»): un trozo que va y viene, para que se vea que trabaja. */
+.busy {
+  width: 30%;
+  animation: busy 1.2s ease-in-out infinite;
+}
+
+@keyframes busy {
+  from {
+    left: -30%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy {
+    animation: none;
+    width: 100%;
+    opacity: 0.35;
+  }
+}

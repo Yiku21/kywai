@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Permisos de la firma de la app de Mac (kywai 2.0, Tauri). Tauri firma con «hardened runtime» aunque la firma sea
+  ad hoc («-»), y con ese modo macOS niega en silencio el micrófono si la firma no lo declara: «Hablar con kywai» fallaba
+  con «The request is not allowed by the user agent…» sin que el Mac llegara a preguntar (21 dic 2026).
+  Los textos de cada permiso (NSMicrophoneUsageDescription…) están en Info.plist.
+-->
+<plist version="1.0">
+<dict>
+  <!-- Hablar con kywai, dictar y las llamadas. -->
+  <key>com.apple.security.device.audio-input</key>
+  <true/>
+  <!-- Videollamadas. -->
+  <key>com.apple.security.device.camera</key>
+  <true/>
+  <!-- Los agentes manejan otras apps del Mac con AppleScript. -->
+  <key>com.apple.security.automation.apple-events</key>
+  <true/>
+</dict>
+</plist>

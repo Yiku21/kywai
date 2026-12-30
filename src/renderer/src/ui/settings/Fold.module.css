@@ -1,0 +1,133 @@
+/* Bloques plegables de Ajustes (Fold.tsx): el contenido se recoge y se abre deslizando, sin saltos. */
+.collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: foldIn var(--dur-slow, 380ms) var(--ease, ease) both;
+}
+
+.collapseOut {
+  grid-template-rows: 0fr;
+  animation: foldOut var(--dur, 200ms) var(--ease, ease) both;
+}
+
+.inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Ya abierto del todo: nada se recorta (sombras, desplegables, foco). */
+.innerSettled {
+  overflow: visible;
+}
+
+@keyframes foldIn {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@keyframes foldOut {
+  from {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+.fold {
+  margin-top: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.foldOpen {
+  border-color: color-mix(in srgb, var(--k-blue, #207efe) 45%, var(--border-strong));
+  background: var(--bg-hover);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.head:hover {
+  background: var(--bg-hover);
+}
+
+.head:focus-visible {
+  outline: 2px solid var(--k-blue, #207efe);
+  outline-offset: -2px;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-2);
+}
+
+.foldOpen .icon {
+  color: var(--k-blue, #207efe);
+}
+
+.title {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 12.5px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chev {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-2);
+  transition: transform var(--dur) var(--ease);
+}
+
+.summary + .chev {
+  margin-left: 0;
+}
+
+.chevOpen {
+  transform: rotate(180deg);
+}
+
+.body {
+  padding: 4px 14px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapse,
+  .collapseOut {
+    animation: none;
+  }
+}

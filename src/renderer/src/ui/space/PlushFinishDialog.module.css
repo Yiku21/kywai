@@ -1,0 +1,195 @@
+/* Acabado del peluche de un agente (PlushFinishDialog.tsx). */
+.dialog.dialog {
+  width: min(940px, 100%);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+  gap: 20px;
+  padding: 6px 22px 0;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.big {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--look) 26%, transparent), transparent 62%),
+    linear-gradient(180deg, var(--bg-surface), var(--bg-elevated));
+  overflow: hidden;
+}
+
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+
+.chip {
+  padding: 4px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-size: 12px;
+  color: var(--text-2);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.chip:hover {
+  color: var(--text-1);
+  background: var(--bg-hover);
+}
+
+.chipOn {
+  border-color: var(--border-focus);
+  background: var(--bg-active);
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.note {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.error {
+  margin: 12px 22px 0;
+  font-size: 12.5px;
+  color: var(--alert);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 22px 0;
+}
+
+.grow {
+  flex: 1;
+}
+
+.poses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+}
+
+.shape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 11.5px;
+}
+
+.shape:hover {
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.shapeOn {
+  border-color: var(--text-1);
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+/* «Aspecto de …» con Objetos: tres grupos; la columna se desplaza si no cabe. */
+.scroll {
+  max-height: min(62vh, 560px);
+  overflow-y: auto;
+  padding-right: 4px;
+  gap: 16px;
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--text-1) 14%, transparent);
+  cursor: pointer;
+}
+
+.swatchOn {
+  outline: 2px solid var(--text-1);
+  outline-offset: 2px;
+}
+
+.swatchPick {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px dashed var(--border-strong);
+  background: conic-gradient(#e5534b, #f2c744, #2fb67c, #3b82f6, #9b6cf0, #e5534b);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.swatchPick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+
+  .big {
+    max-width: 260px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}

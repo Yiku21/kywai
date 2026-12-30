@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Tauri 2 mezcla este archivo con el Info.plist de la app de Mac. Sin el permiso del micrófono, WebKit no da
+  navigator.mediaDevices a la ventana y «Hablar con kywai», el dictado y las llamadas no aparecen (17 dic 2026).
+-->
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>kywai usa el micrófono para hablar con kywai, dictar y las llamadas.</string>
+  <!-- La firma declara también la cámara y AppleScript (entitlements.plist): sin su texto, macOS cerraría la app al pedirlos. -->
+  <key>NSCameraUsageDescription</key>
+  <string>kywai usa la cámara en las videollamadas.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Los agentes de kywai usan otras apps del Mac cuando se lo pides.</string>
+</dict>
+</plist>

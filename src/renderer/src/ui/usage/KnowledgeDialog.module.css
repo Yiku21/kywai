@@ -1,0 +1,203 @@
+/* «Qué sabe cada agente»: fuentes a la izquierda, la nota en medio y los agentes a la derecha. */
+.body {
+  padding-bottom: 20px;
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1.25fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.colTitle {
+  margin: 0 0 2px;
+  color: var(--text-3);
+  font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.source {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid #08ba7d;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  color: var(--text-2);
+}
+
+.empty {
+  border-left-color: #e5484d;
+}
+
+.sourceText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.sourceText b {
+  color: var(--text-1);
+  font-size: 13px;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+  text-align: center;
+}
+
+.grade {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  margin-top: 8px;
+  border: 3px solid var(--g);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--g) 22%, transparent), transparent 70%);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--g) 35%, transparent);
+}
+
+.gA {
+  --g: #08ba7d;
+}
+
+.gB {
+  --g: #d9a400;
+}
+
+.gC {
+  --g: #fe7c13;
+}
+
+.gD {
+  --g: #e5484d;
+}
+
+.letter {
+  color: var(--g);
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.score {
+  color: var(--text-1);
+  font-size: 18px;
+}
+
+.gradeText {
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.agent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--c) 6%, var(--bg-panel));
+}
+
+.agentName {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-3);
+  font-size: 11px;
+}
+
+.chipOn {
+  border-color: color-mix(in srgb, #08ba7d 45%, transparent);
+  background: color-mix(in srgb, #08ba7d 12%, transparent);
+  color: var(--text-1);
+}
+
+.agentNote {
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.deductions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-1);
+  font-size: 13px;
+}
+
+.list li {
+  display: flex;
+  gap: 10px;
+}
+
+.minus {
+  flex: none;
+  min-width: 32px;
+  color: #e5484d;
+  font-family: var(--font-mono, ui-monospace, Menlo, Consolas, monospace);
+  font-weight: 700;
+}

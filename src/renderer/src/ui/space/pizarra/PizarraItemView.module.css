@@ -1,0 +1,684 @@
+/* Un objeto del lienzo: la caja vive en el mundo (la transforma el lienzo); aquí va el dibujo de cada tipo. */
+.objeto {
+  position: absolute;
+  display: flex;
+  transform-origin: center center;
+  touch-action: none;
+}
+
+.objetoSel {
+  cursor: move;
+}
+
+.objetoRo {
+  cursor: default;
+}
+
+/* Oculto a quien solo mira: quien edita lo ve tenue y con un borde de puntos. */
+.objetoOculto {
+  opacity: 0.38;
+  outline: 2px dashed rgba(100, 116, 139, 0.9);
+  outline-offset: 3px;
+}
+
+.selAnillo {
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid var(--k-blue);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+/* ---------- texto ---------- */
+
+.texto,
+.textoEditar {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: 14px/1.45 var(--font);
+  color: #1f2937;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.textoEditar {
+  outline: none;
+  cursor: text;
+  user-select: text;
+}
+
+.textoVacio {
+  flex: 1;
+}
+
+.textoLibre {
+  flex: 1;
+  min-width: 0;
+  font: 600 20px/1.35 var(--font);
+}
+
+/* ---------- nota ---------- */
+
+.nota {
+  flex: 1;
+  min-width: 0;
+  padding: 18px 18px 16px;
+  border-radius: 3px 3px 14px 3px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  /* Como un pósit de papel: la esquina de abajo un poco levantada y su sombra debajo (el acabado de Miro). */
+  box-shadow: 0 1px 1px rgba(15, 23, 42, 0.08), 0 12px 18px -10px rgba(15, 23, 42, 0.45);
+}
+
+/* ---------- formas ---------- */
+
+.forma {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 0%, rgba(255, 255, 255, 0.04));
+}
+
+.elipse {
+  border-radius: 50%;
+}
+
+.formaIcono {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+}
+
+.formaIcono > svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.iconoTexto {
+  font: 500 13px/1.25 var(--font);
+  color: var(--tc, var(--text-1));
+  text-align: center;
+}
+
+.textoForma {
+  font: 500 14px/1.35 var(--font);
+  color: var(--text-1);
+  text-align: center;
+  word-break: break-word;
+}
+
+.textoFormaCentro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.formaSvg {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Líneas y flechas: el svg cubre la caja (que puede ser delgada o de una sola línea). */
+.svgLinea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ---------- imagen ---------- */
+
+.imagen {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* ---------- tarjetas (vídeo, enlace, archivo) ---------- */
+
+.tarjeta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  color: var(--text-1);
+  font: 500 13px/1.4 var(--font);
+  word-break: break-word;
+}
+
+/* ---------- swipe (tarjeta que se desliza) ---------- */
+
+.swipe {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding: 14px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+.swipe .texto {
+  color: var(--text-1);
+  font: 500 14px/1.45 var(--font);
+}
+
+.swipePag {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font: 600 10px var(--font);
+  color: var(--text-3);
+}
+
+/* ---------- listas y tablas ---------- */
+
+.lista,
+.tabla {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  color: var(--text-1);
+  font: 13px/1.5 var(--font);
+}
+
+.listaIcono {
+  flex: none;
+  margin-top: 2px;
+  color: var(--text-3);
+}
+
+.listaFilas {
+  flex: 1;
+  min-width: 0;
+}
+
+.listaFila {
+  padding: 2px 0;
+  word-break: break-word;
+}
+
+/* la lista de un tablero (con color propio): un panel grande con las filas pegadas */
+.listaPanel {
+  padding: 4px 12px;
+  line-height: 1.4;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+.listaPanel .listaFila {
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.listaPanel .listaFila:last-child {
+  border-bottom: 0;
+}
+
+.listaTitulo {
+  display: block;
+  font-weight: 700;
+}
+
+.listaDetalle {
+  display: block;
+  opacity: 0.75;
+}
+
+.tablaGrid {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-auto-rows: minmax(24px, auto);
+}
+
+.tablaCelda {
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border);
+  word-break: break-word;
+}
+
+/* la tarjeta de un archivo adjunto */
+.archivo {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0 14px;
+  text-align: left;
+}
+
+.archivoIcono {
+  flex: none;
+  color: var(--k-blue, var(--cyan));
+}
+
+.archivoTextos {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.archivoTextos strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.archivoTextos small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  opacity: 0.7;
+}
+
+/* formato del texto elegido en la barra del objeto (como en Miro: fuente, tamaño, negrita, cursiva, subrayado, tachado,
+   alineación, interlineado y color del texto); lo que no se eligió usa lo de siempre */
+.texto,
+.textoEditar {
+  font-family: var(--ff, var(--font));
+  font-size: var(--fs, 14px);
+  font-weight: var(--fw, 400);
+  font-style: var(--fst, normal);
+  text-decoration: var(--td, none);
+  text-align: var(--ta, left);
+  line-height: var(--lh, 1.45);
+  color: var(--tc, #1f2937);
+}
+
+.textoLibre .texto,
+.textoLibre .textoEditar {
+  font-size: var(--fs, 20px);
+  font-weight: var(--fw, 600);
+  color: var(--tc, inherit);
+}
+
+.textoForma {
+  font-family: var(--ff, var(--font));
+  font-size: var(--fs, 14px);
+  font-weight: var(--fw, 500);
+  font-style: var(--fst, normal);
+  text-decoration: var(--td, none);
+  line-height: var(--lh, 1.35);
+  color: var(--tc, var(--text-1));
+}
+
+/* tabla y lista editables */
+.tablaGrid {
+  display: grid;
+}
+
+.tablaCabecera {
+  font-weight: 700;
+  background: color-mix(in srgb, var(--k-blue) 12%, transparent);
+}
+
+.tablaCeldaEditar {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: 13px var(--font);
+}
+
+.tablaCeldaEditar:focus {
+  outline: 2px solid var(--k-blue);
+  outline-offset: -2px;
+}
+
+.tablaAcciones {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  display: flex;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.tablaBoton {
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-2);
+  font: 600 11px var(--font);
+}
+
+.listaEditar {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  resize: none;
+  border: 1px solid var(--k-blue);
+  border-radius: 6px;
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: 13px/1.5 var(--font);
+}
+
+/* las pegatinas: emoji grandes con borde blanco y sombra, como una pegatina de verdad */
+.pegatina {
+  filter: drop-shadow(0 0 0 #fff) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 3px 5px rgba(15, 23, 42, 0.35));
+}
+
+/* al pasar el ratón por un objeto se ve que se puede coger */
+.objeto:hover:not(.objetoSel) {
+  outline: 1.5px solid color-mix(in srgb, var(--k-blue) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* ---------- documento (todo el texto junto en una página) ---------- */
+
+.documento {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 40px 52px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  /* Sombra suave en dos capas (cerca y lejos): la ficha flota sobre el marco, sin borde duro. */
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 10px 28px -6px rgba(15, 23, 42, 0.18);
+  font: 400 var(--fs, 15px) / 1.55 var(--font);
+  font-family: var(--ff, var(--font));
+  font-style: var(--fst, normal);
+  line-height: var(--lh, 1.55);
+  color: var(--tc, #0f172a);
+  text-align: var(--ta, left);
+}
+
+.documento strong {
+  font-weight: 700;
+}
+
+/* Ficha con estado (hecho, en marcha, esperando, fallo, idea): una franja de su color arriba, como las tarjetas de Miro.
+   Se quita del relleno lo que ocupa la franja para que el alto calculado (altoDocumento) siga valiendo. */
+.documentoTono {
+  border-top: 6px solid transparent;
+  padding-top: 34px;
+}
+
+/* Ficha con un «Estilo» de la barra: un tinte suave del color y una franja fuerte a la izquierda (el color se ve sin tapar el texto). */
+.documentoEstilo {
+  border-left: 7px solid var(--estilo);
+  padding-left: 46px;
+  background: color-mix(in srgb, var(--estilo) 16%, #ffffff);
+}
+
+.docEnlace {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-decoration-color: rgba(29, 78, 216, 0.4);
+  text-underline-offset: 2px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.docEnlace:hover {
+  color: #1e40af;
+  text-decoration-color: currentColor;
+}
+
+/* El tipo de la línea gris (arreglo, fallo, idea…) como etiqueta de color. */
+.docTipo {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 0.84em;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Un campo de ficha: el nombre pequeño y gris en mayúsculas, el valor al lado. */
+.docCampo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0.75em 0 0;
+}
+
+.docCampoNombre {
+  flex: none;
+  min-width: 7.8em;
+  color: #64748b;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.docCampoValor {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* «Estado»: una etiqueta de su color con un punto, que se ve de lejos. */
+.docEstado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.docEstadoPunto {
+  flex: none;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+}
+
+/* «Pendiente», «Nota», «Ojo»…: un pósit amarillo dentro de la ficha. */
+.docPosit {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0.75em 0 0;
+  padding: 4px 12px;
+  border-radius: 2px 2px 10px 2px;
+  background: #fff4a3;
+  color: #422006;
+  box-shadow: 0 1px 1px rgba(66, 32, 6, 0.08), 0 8px 12px -8px rgba(66, 32, 6, 0.45);
+}
+
+.docPosit .docCampoNombre {
+  color: #854d0e;
+}
+
+.docH1 {
+  letter-spacing: -0.02em;
+  margin: 0.6em 0 0.3em;
+  font-size: 1.7em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.docH2 {
+  letter-spacing: -0.015em;
+  margin: 1em 0 0.45em;
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.docH3 {
+  margin: 1em 0 0.45em;
+  font-size: 1.12em;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.documento > :first-child {
+  margin-top: 0;
+}
+
+.docP {
+  margin: 0.75em 0 0;
+}
+
+.docMeta {
+  margin: 0.35em 0 1.1em;
+  color: #64748b;
+  font-size: 0.92em;
+}
+
+.docLi {
+  display: flex;
+  gap: 8px;
+  margin: 0.45em 0 0;
+  padding-left: 4px;
+}
+
+.docPunto {
+  flex: none;
+  min-width: 16px;
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.docCita {
+  margin: 0.75em 0 0;
+  padding-left: 12px;
+  border-left: 3px solid #08ba7d;
+  color: #334155;
+}
+
+.docHr {
+  margin: 0.8em 0 0.4em;
+  border: 0;
+  border-top: 1px solid rgba(15, 23, 42, 0.15);
+}
+
+.documentoEditar {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 13px / 1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.textoLinea {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg-elevated, #fff);
+  font: 500 12px / 1.2 var(--font);
+  color: var(--tc, var(--text-1));
+}
+
+/* ---------- Enlace, etiquetas y autor (como en Miro) ---------- */
+.extraEnlace {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+}
+
+.extraMarco {
+  right: 32px;
+  padding: 0;
+  color: #7c3aed;
+  cursor: pointer;
+}
+
+.extraEnlace a {
+  display: inline-flex;
+  color: #2563eb;
+}
+
+.extraPie {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.etiqueta {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font: 600 10.5px / 1.3 var(--font);
+  color: #1f2937;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.autor {
+  margin-left: auto;
+  font: 500 10.5px / 1.3 var(--font);
+  color: rgba(15, 23, 42, 0.55);
+}

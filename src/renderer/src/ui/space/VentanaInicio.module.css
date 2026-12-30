@@ -1,0 +1,21 @@
+/* La ventana en primer plano de los atajos de Inicio (Archivos, Rutinas, En vivo). */
+.dialog.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(1000px, 100%);
+  height: min(760px, calc(100dvh - 40px));
+  overflow: hidden;
+}
+
+.titulo {
+  flex: 1;
+  align-self: center;
+}
+
+.cuerpo {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px 12px 12px;
+}

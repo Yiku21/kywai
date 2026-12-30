@@ -1,0 +1,2038 @@
+/* Portada del espacio en la Interfaz Remolino: blanco cálido, saludo con serifa y el logo grande con tu equipo. */
+.portada {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: minmax(360px, 600px) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  padding: 32px 48px;
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+
+.izq {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+
+
+
+
+.enlace {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fecha {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.titulo {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-1);
+}
+
+.titulo em {
+  display: block;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.sub {
+  margin: 4px 0 0;
+  color: var(--text-2);
+}
+
+.remolino {
+  position: relative;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 52vh, 420px);
+  aspect-ratio: 1;
+}
+
+.gotas {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: respira 9s ease-in-out infinite;
+}
+
+@keyframes respira {
+  50% {
+    transform: rotate(6deg) scale(1.02);
+  }
+}
+
+
+
+
+
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  .gotas {
+    animation: none;
+  }
+}
+
+/* El menú de texto de la cabecera. */
+.nav {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  margin-left: 18px;
+  align-self: stretch;
+}
+
+.navItem {
+  position: relative;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.navItem:hover {
+  color: var(--text-1);
+}
+
+.navItem[aria-current='page'] {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.navItem[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--rem-ink, var(--cyan));
+}
+
+/* Ventana estrecha: con «Espacio de trabajo» y todas las secciones, letra y huecos menores para no pisar la cuota. */
+@media (max-width: 1299.98px) {
+  .nav {
+    gap: 0;
+    margin-left: 10px;
+  }
+
+  .navItem {
+    padding: 0 7px;
+    font-size: 14px;
+  }
+
+  .navItem[aria-current='page']::after {
+    left: 7px;
+    right: 7px;
+  }
+}
+
+/* Anillo de metal del acento (theme-petroleo.css): la sección en la que estás lleva una raya de metal. */
+:global(:root[data-apariencia]) .navItem[aria-current='page']::after {
+  height: 3px;
+  border-radius: 3px;
+  background: var(--af-ring-line);
+}
+
+.filaTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.filaTexto b {
+  font-size: 13.5px;
+}
+
+.filaTexto small {
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* El resumen de Inicio: tarjetas en forma de gota, cada una con la gota de su color (Redes, Clientes, Agenda). */
+.avisos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 18px 14px 14px;
+  border: 0;
+  border-radius: 18px 18px 18px 5px;
+  background: var(--rem-card);
+  box-shadow: 0 1px 2px rgba(21, 23, 28, 0.05), 0 6px 18px rgba(21, 23, 28, 0.06);
+  color: var(--text-1);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+
+.aviso:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(21, 23, 28, 0.06), 0 12px 26px rgba(21, 23, 28, 0.1);
+}
+
+.aviso .filaTexto small {
+  white-space: normal;
+}
+
+.gota {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50% 50% 50% 12%;
+  background: var(--c);
+}
+
+/* ---------- Calendario: el mes con todo lo que tiene fecha y, a la derecha, el día elegido ---------- */
+.calendario {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  /* Como la maqueta AF: cabecera con icono y, debajo, tres tarjetas (lo próximo, el mes y el detalle del día). */
+  grid-template-columns: 280px minmax(0, 1fr) 320px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 18px;
+  padding: clamp(64px, 9vh, 92px) 24px 24px;
+  overflow: auto;
+}
+
+.calCabeza {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.calCabeza > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.calIcono {
+  flex: none;
+  color: var(--text-1);
+}
+
+.calTituloGrande {
+  margin: 0;
+  font-size: clamp(30px, 3.2vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+}
+
+.calChat {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--af-accent, var(--cyan-soft));
+  color: var(--af-on-accent, #fff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.calChat:hover {
+  filter: brightness(1.1);
+}
+
+/* Las tres columnas: tarjetas suaves, como la columna derecha de Inicio. */
+.calTarjeta {
+  min-width: 0;
+  min-height: 0;
+  padding: 18px;
+  border: 1px solid var(--af-card-line, var(--border));
+  border-radius: 18px;
+  background: var(--af-card, var(--bg-surface));
+  box-shadow: var(--af-card-shadow, none);
+  overflow: auto;
+}
+
+.calProximos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.calLista {
+  display: flex;
+  flex-direction: column;
+}
+
+.calProx {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.calProx:hover {
+  background: var(--bg-hover);
+}
+
+.calProx[aria-current] {
+  border-color: transparent;
+  background: var(--af-selected, var(--bg-active));
+  color: var(--text-1);
+  box-shadow: var(--af-selected-shadow, none);
+}
+
+:global(:root[data-apariencia]) .calProx[aria-current] {
+  border: 1.5px solid transparent;
+  border-color: transparent;
+  background:
+    linear-gradient(var(--af-ring-fill), var(--af-ring-fill)) padding-box,
+    var(--af-ring) border-box;
+  color: var(--af-ring-ink);
+  box-shadow: var(--af-ring-glow);
+}
+
+.calVerRutinas {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 4px;
+  margin-top: auto;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calMes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.calBarra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.calBarra .titulo {
+  min-width: 9ch;
+  text-align: center;
+}
+
+.calBarra .calHoy {
+  margin-left: auto;
+}
+
+.calBotones {
+  display: flex;
+  gap: 6px;
+}
+
+.calFlecha,
+.calHoy {
+  height: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--drop);
+  background: var(--af-item, var(--bg-elevated));
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.calFlecha {
+  width: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+.calRejilla {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  /* Una rejilla de líneas finas, como la maqueta AF (no cajas sueltas). */
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.calSemana {
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.calDia {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-height: 72px;
+  padding: 6px 8px;
+  overflow: hidden;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-1);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.calDia:hover {
+  background: var(--bg-hover);
+}
+
+.calDia[data-fuera] {
+  background: transparent;
+  color: var(--text-3);
+}
+
+.calDia[aria-selected='true'] {
+  background: var(--bg-active);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.calNum {
+  align-self: flex-start;
+  min-width: 24px;
+  padding: 1px 6px;
+  border-radius: 10px 10px 10px 3px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.calDia[data-hoy] .calNum {
+  background: var(--cyan);
+  color: var(--on-accent);
+}
+
+.calChip {
+  /* Como en Google Calendar: un evento con hora es una línea con su punto de color, la hora y el nombre. */
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px 6px 2px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: radial-gradient(circle at 7px 50%, var(--c) 3.5px, transparent 4px) no-repeat;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.calChip:hover {
+  background-color: var(--bg-hover);
+}
+
+.calChip:focus-visible {
+  outline: 2px solid var(--c);
+  outline-offset: 1px;
+}
+
+/* Todo el día (o varios días): una barra de su color, unida de un día al siguiente. */
+.calChip[data-dia] {
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--c);
+  color: #fff;
+  font-weight: 500;
+}
+
+.calChip[data-dia]:hover {
+  filter: brightness(1.08);
+}
+
+.calChip[data-parte='inicio'],
+.calChip[data-parte='medio'] {
+  margin-right: -9px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.calChip[data-parte='medio'],
+.calChip[data-parte='fin'] {
+  margin-left: -8px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.calChipNombre {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calChipHora {
+  flex: none;
+  color: var(--text-2);
+  font-size: 11px;
+}
+
+.calChip[data-hecho] {
+  opacity: 0.6;
+}
+
+.calChip[data-mal] {
+  color: var(--alert);
+  text-decoration: line-through;
+}
+
+.calMas {
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.calLado {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.calLado .aviso[data-hecho] {
+  opacity: 0.7;
+}
+
+.calLado .aviso[data-nota] {
+  cursor: pointer;
+}
+
+.calLado .aviso[data-nota]:hover {
+  transform: none;
+}
+
+/* El texto de una nota respeta sus saltos de línea (el «Resumen del día» lleva una tarea por línea). */
+.calLado .aviso[data-nota] .filaTexto small {
+  white-space: pre-line;
+}
+
+.calChip svg {
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+
+/* Apuntar una nota o un recordatorio en el día elegido. */
+.calNueva {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+}
+
+.calTipos {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-ctl);
+  background: var(--bg-panel);
+}
+
+.calTipo {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calTipo[aria-checked='true'] {
+  background: var(--bg-elevated);
+  color: var(--text-1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.calCampo {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-panel);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+}
+
+.calCampo:focus-visible,
+.calTipo:focus-visible,
+.calApuntar:focus-visible,
+.calEnlace:focus-visible,
+.notaBorrar:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.calFila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.calHora {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.calHora input {
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-panel);
+  color: var(--text-1);
+  font: inherit;
+  color-scheme: light dark;
+}
+
+.calApuntar {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: var(--cyan);
+  color: var(--on-accent, #04121c);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.calApuntar:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.calGoogle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.calError {
+  margin: 0;
+  color: var(--alert);
+  font-size: 12.5px;
+}
+
+.calGoogleCaja {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.calGoogleCaja .calHoy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calEnlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.notaIcono {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 12%;
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+  color: var(--c);
+}
+
+.notaBorrar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.notaBorrar:hover {
+  background: color-mix(in srgb, var(--alert) 14%, transparent);
+  color: var(--alert);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 1200px) {
+  .calendario {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .calProximos {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+@media (max-width: 1000px) {
+  .calendario {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Inicio (dic 2026): la primera ventana de kywai, en todas las Interfaces ---------- */
+/* Saludo, una caja grande para pedir algo, lo que te necesita, tus últimas conversaciones y tu equipo. */
+.inicio {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+/* La hoja de Inicio y Calendario: tapa el espacio; con una Interfaz de cristal es un panel de cristal (abajo). */
+.hoja {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg-panel);
+}
+
+/*
+ * Inicio en dos columnas (7 dic 2026, maqueta del equipo): a la izquierda el saludo, la caja grande, las ideas y las
+ * conversaciones recientes; a la derecha el proyecto, los accesos rápidos en lista y los resultados plegados.
+ */
+.iniTono {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-surface);
+}
+
+.iniTonoBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.iniTonoBtn:hover {
+  color: var(--text-1);
+}
+
+.iniTonoBtn[aria-checked='true'] {
+  background: var(--af-selected, var(--bg-active));
+  color: var(--text-1);
+  box-shadow: var(--af-selected-shadow, none);
+}
+
+:global(:root[data-apariencia]) .iniTonoBtn[aria-checked='true'] {
+  border: 1.5px solid transparent;
+  border-color: transparent;
+  background:
+    linear-gradient(var(--af-ring-fill), var(--af-ring-fill)) padding-box,
+    var(--af-ring) border-box;
+  color: var(--af-ring-ink);
+  box-shadow: var(--af-ring-glow);
+}
+
+.iniCol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: clamp(28px, 4vw, 56px);
+  width: 100%;
+  max-width: 1480px;
+  /* Arriba, sin hueco vacío (7 dic 2026, el equipo marcó el espacio de sobra encima y a la derecha). */
+  margin: 0 auto;
+  padding: clamp(60px, 7vh, 76px) clamp(24px, 3vw, 40px) 48px;
+  box-sizing: border-box;
+}
+
+.iniPrincipal {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* Columna derecha: separada por una línea fina, como un panel lateral. */
+.iniLado {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-self: start;
+  min-width: 0;
+  /* Una sola tarjeta suave, como la columna derecha de la maqueta AF. */
+  padding: 16px;
+  border: 1px solid var(--af-card-line, var(--border));
+  border-radius: 18px;
+  background: var(--af-card, var(--bg-surface));
+  box-shadow: var(--af-card-shadow, none);
+}
+
+.iniCabeza {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.iniFecha {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.iniTitulo {
+  margin: 0;
+  font-family: var(--font);
+  font-size: clamp(26px, 2.2vw, 32px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+
+.iniSub {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+/* La caja grande es lo principal de Inicio: blanca/clara sobre el fondo, sombra suave y anillo de acento al escribir. */
+.iniCaja {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: var(--af-item, var(--bg-input));
+  box-shadow: var(--shadow-2);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.iniCaja:focus-within {
+  border-color: var(--border-focus);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--cyan) 16%, transparent),
+    var(--shadow-2);
+}
+
+.iniTexto {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  min-height: 44px;
+  max-height: 200px;
+  padding-top: 8px;
+  border: 0;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* El foco lo marca la cápsula entera (.iniCaja:focus-within), no un recuadro dentro de ella (8 dic 2026). */
+.iniTexto:focus-visible {
+  outline: none;
+}
+
+.iniAdjuntar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.iniAdjuntar:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+/* Enviar: un círculo del color de acento, la única cosa llamativa de la pantalla. */
+.iniEnviar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--cyan);
+  color: var(--on-accent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--cyan) 35%, transparent);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.iniEnviar:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.iniEnviar:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.iniEnviar:disabled {
+  opacity: var(--op-disabled);
+  box-shadow: none;
+  cursor: default;
+}
+
+/* Ideas: botones con borde y su icono de acento, en una fila que se reparte el ancho. */
+.iniBloque {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.iniAvisos {
+  margin-top: 0;
+}
+
+.iniFilaTitulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Títulos de bloque: frase normal en negrita (no etiquetas en mayúsculas), como en la maqueta. */
+.iniSeccion {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text-1);
+}
+
+.iniSeccionLado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--text-1);
+}
+
+.iniSeccionLado svg {
+  color: var(--text-2);
+}
+
+.iniMas {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.iniMas:hover {
+  text-decoration: underline;
+}
+
+/* Conversaciones recientes: una tarjeta con filas separadas por una línea fina. */
+.iniLista {
+  display: flex;
+  flex-direction: column;
+  padding: 4px 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-1, none);
+}
+
+.iniVacio {
+  margin: 0;
+  padding: 14px 0;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.iniChat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 10px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.iniChat:last-child {
+  border-bottom: 0;
+}
+
+.iniChat:hover {
+  background: var(--bg-hover);
+}
+
+.iniChat b {
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iniChat small {
+  color: var(--text-2);
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iniHora {
+  flex: none;
+  color: var(--text-2);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El proyecto abierto, arriba a la derecha: lleva a Chats. */
+.iniProyecto {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--af-item, var(--bg-surface));
+  color: var(--text-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.iniProyecto > svg:first-child {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 1px;
+  color: var(--text-2);
+}
+
+.iniProyecto b {
+  color: var(--text-1);
+  font-size: 15px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iniProyecto small {
+  color: var(--text-2);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.iniProyecto:hover {
+  border-color: color-mix(in srgb, var(--cyan) 40%, var(--border));
+  background: var(--bg-hover);
+}
+
+/* Accesos rápidos: una lista de filas con icono, separadas por una línea fina. */
+.iniAccesos {
+  display: flex;
+  flex-direction: column;
+}
+
+.iniAcceso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+
+.iniAcceso svg {
+  flex: none;
+  color: var(--text-2);
+}
+
+.iniAcceso:hover {
+  background: var(--bg-hover);
+}
+
+/* Resultados, plegados en una tarjeta: se abren al pulsar. */
+.iniDesplegable {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.iniDesplegar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 18px 0 20px;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.iniDesplegar b {
+  flex: 1;
+  font-weight: 650;
+}
+
+.iniDesplegar > svg:first-child {
+  color: var(--text-2);
+}
+
+.iniDesplegar:hover {
+  background: var(--bg-hover);
+}
+
+.iniFlecha {
+  color: var(--text-2);
+  transition: transform var(--dur) var(--ease);
+}
+
+.iniDesplegar[aria-expanded='true'] .iniFlecha {
+  transform: rotate(180deg);
+}
+
+.iniResultados {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0 18px 10px;
+  border-top: 1px solid var(--border);
+}
+
+.iniResultados .iniMas {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+
+@media (max-width: 980px) {
+  .iniCol {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 28px 20px 40px;
+  }
+
+  .iniLado {
+    align-self: stretch;
+  }
+}
+
+/*
+ * Con una Interfaz de cristal (Vidrio líquido, Frost Glass), Inicio y Calendario son el mismo cristal que el chat y la
+ * barra lateral (7 dic 2026: «que todos los efectos de cristal tengan el mismo color y densidad»): data-refract
+ * les da el mismo relleno y la misma lente (theme-liquido.css), y el cristal va en ::before, como en App.module.css .left.
+ */
+:global(:root[data-glass]) .hoja {
+  border-radius: var(--radius-panel);
+  background: transparent;
+  border: 1px solid var(--glass-line, rgba(130, 185, 255, 0.32));
+  box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(190, 220, 255, 0.16), 0 0 30px rgba(64, 132, 255, 0.16), 0 16px 48px rgba(0, 0, 0, 0.4));
+  /* Lo de dentro (tarjetas, campos, días del mes): cristal claro sobre el vidrio, no gris macizo. */
+  --bg-panel: transparent;
+  --bg-elevated: var(--lg-elevated, rgba(255, 255, 255, 0.07));
+  --bg-surface: var(--lg-elevated, rgba(255, 255, 255, 0.06));
+  --bg-input: var(--lg-input, rgba(0, 0, 0, 0.18));
+  --rem-card: var(--lg-elevated, rgba(255, 255, 255, 0.07));
+  text-shadow: var(--glass-text-shadow, none);
+}
+
+:global(:root[data-glass]) .hoja::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--glass-fill, linear-gradient(180deg, rgba(20, 34, 66, 0.42), rgba(6, 12, 28, 0.5)));
+  backdrop-filter: var(--glass-filter, blur(26px) saturate(160%));
+}
+
+/*
+ * En pantallas anchas el calendario conserva su escala; Inicio usa márgenes y escala propios.
+ */
+/*
+ * Pantallas grandes: Inicio y Calendario crecen un poco con la pantalla (7 dic 2026: primero «se ve pequeño»; con
+ * más zoom, «todo ocupa mucho espacio»: se deja en un aumento suave y filas compactas).
+ */
+@media (min-width: 1900px) {
+  .calendario,
+  .iniCol,
+  .iniTono {
+    zoom: 1.1;
+  }
+}
+
+@media (min-width: 2400px) {
+  .calendario,
+  .iniCol,
+  .iniTono {
+    zoom: 1.2;
+  }
+}
+
+.calProx[aria-current] small {
+  color: var(--text-2);
+}
+
+/*
+ * Con más clase (8 dic 2026: «dale más clase, más estilo»): los títulos grandes en serif editorial (Instrument
+ * Serif, `--font-display`), finos y grandes; los títulos de sección, en versalitas pequeñas y espaciadas.
+ */
+:global(:root[data-apariencia]) .iniTitulo,
+:global(:root[data-apariencia]) .calTituloGrande,
+:global(:root[data-apariencia]) .calBarra .titulo {
+  font-family: var(--font-display, var(--font));
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.05;
+}
+
+:global(:root[data-apariencia]) .iniTitulo {
+  font-size: clamp(38px, 3.2vw, 48px);
+}
+
+:global(:root[data-apariencia]) .calTituloGrande {
+  font-size: clamp(40px, 3.6vw, 52px);
+}
+
+:global(:root[data-apariencia]) .calBarra .titulo {
+  font-size: clamp(30px, 2.6vw, 38px);
+}
+
+:global(:root[data-apariencia]) .iniSeccion,
+:global(:root[data-apariencia]) .iniSeccionLado {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+:global(:root[data-apariencia]) .iniSeccionLado svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- Inicio «A · Centrado y sereno» (8 dic 2026, el equipo eligió entre 3 maquetas) ---------- */
+.iniCentro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(80px, 15vh, 170px) 24px 56px;
+  box-sizing: border-box;
+}
+
+/* Un brillo cálido muy suave detrás del saludo, del color de acento. */
+.inicio::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 620px;
+  background: radial-gradient(760px 420px at 50% 34%, color-mix(in srgb, var(--cyan) 9%, transparent), transparent 72%);
+  pointer-events: none;
+}
+
+.iniCentro > * {
+  position: relative;
+}
+
+.iniCentro .iniCabeza {
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+:global(:root[data-apariencia]) .iniCentro .iniTitulo {
+  font-size: clamp(48px, 4.4vw, 66px);
+  line-height: 1;
+}
+
+.iniCentro .iniSub {
+  font-size: 15px;
+  color: var(--text-2);
+}
+
+.iniCentro .iniCaja {
+  width: 100%;
+  margin-top: 14px;
+  padding: 14px 14px 14px 22px;
+  border: 1px solid var(--border-strong);
+  border-radius: 22px;
+  background: var(--af-item, var(--bg-input));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+:global(:root[data-apariencia='claro']) .iniCentro .iniCaja {
+  background: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(20, 22, 26, 0.05),
+    0 24px 60px rgba(20, 22, 26, 0.1);
+}
+
+.iniCentro .iniTexto {
+  min-height: 52px;
+  font-size: 16px;
+}
+
+.iniCentro .iniEnviar {
+  width: 40px;
+  height: 40px;
+  align-self: flex-end;
+  background: var(--af-accent, var(--cyan));
+  color: var(--af-on-accent, #fff);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.iniCentro .iniAdjuntar {
+  align-self: flex-end;
+}
+
+.iniCentro .iniAvisos,
+.iniCentro section {
+  width: 100%;
+}
+
+/* Recientes / Resultados: lista sin caja, filas finas. */
+.iniRecientes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 34px;
+}
+
+.iniPestanas {
+  display: flex;
+  gap: 18px;
+}
+
+.iniPestana {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.iniPestana[aria-selected='true'] {
+  color: var(--text-1);
+}
+
+.iniPestana:hover {
+  color: var(--text-1);
+}
+
+.iniCentro .iniMas {
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.iniCentro .iniMas:hover {
+  color: var(--text-1);
+  text-decoration: none;
+}
+
+.iniFilas {
+  display: flex;
+  flex-direction: column;
+}
+
+.iniCentro .iniChat {
+  min-height: 46px;
+  gap: 12px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.iniCentro .iniChat:last-child {
+  border-bottom: 0;
+}
+
+.iniCentro .iniChat > svg {
+  flex: none;
+  color: var(--text-3);
+}
+
+.iniFilaUna {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.iniCentro .iniChat b {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.iniCentro .iniChat small,
+.iniCentro .iniHora {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+/* Accesos: una fila discreta de enlaces con icono, al pie. */
+.iniAccesosFila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 6px;
+  margin-top: 26px;
+}
+
+.iniAccesoMini {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.iniAccesoMini:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+/* Próximo: los 3 siguientes eventos del calendario, en tarjetas con la fecha a la izquierda. */
+.iniRutinas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.iniProximo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.iniCentro .iniProximo + .iniRecientes {
+  margin-top: 18px;
+}
+
+.iniPestanaFija {
+  margin: 0;
+  color: var(--text-1);
+  cursor: default;
+}
+
+.iniEventos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.iniEvento {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--af-card, var(--bg-surface));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.iniEvento:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.iniEventoFecha {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 46px;
+  border-radius: 10px;
+  background: var(--bg-hover);
+  line-height: 1;
+}
+
+.iniEventoFecha small {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.iniEventoFecha b {
+  margin-top: 3px;
+  font-family: var(--font-display, var(--font));
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--text-1);
+}
+
+.iniEventoTexto {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.iniEventoTexto b {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 550;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iniEventoTexto small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.iniEventoPunto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c, var(--cyan));
+}
+
+@media (max-width: 720px) {
+  .iniEventos {
+    grid-template-columns: 1fr;
+  }
+}
+
+:global(:root[data-apariencia]) h3.iniPestanaFija {
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+}
+
+/* Google Calendar: las cuentas con su color y sus calendarios (como «Mis calendarios» de Google). */
+.calGoogleCabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.calAtraso {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warn-soft);
+  color: var(--text-1);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.calAtraso[data-fallo] {
+  background: var(--alert-soft);
+}
+
+.calAtraso p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.calIconoBtn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.calIconoBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.calIconoBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.calIconoBtn svg[data-girando] {
+  animation: calGira 1s linear infinite;
+}
+
+@keyframes calGira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calIconoBtn svg[data-girando] {
+    animation: none;
+  }
+}
+
+.calCuentas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calCalendarios {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 2px 0 4px 26px;
+  list-style: none;
+}
+
+.calCuenta {
+  display: flex;
+  flex-direction: column;
+}
+
+.calCuentaFila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.calCuentaFila input[type='checkbox'] {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+
+.calCuentaNombre {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.calCuentaNombre b,
+.calCuentaNombre small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calCuentaNombre b {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.calCuentaNombre small {
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+
+.calCalNombre {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calQuitar {
+  display: inline-flex;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.calColorCaja {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+}
+
+.calPunto {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: var(--c);
+  cursor: pointer;
+}
+
+.calPunto[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--bg-panel), 0 0 0 4px var(--c);
+}
+
+.calPaleta {
+  position: absolute;
+  z-index: 5;
+  top: 20px;
+  left: -6px;
+  display: grid;
+  grid-template-columns: repeat(4, 14px);
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-2);
+}
+
+.calDonde {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.calDonde .calPunto {
+  cursor: default;
+}
+
+.calDonde select {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl, 8px);
+  background: var(--bg-input, transparent);
+  color: var(--text-1);
+  font: inherit;
+}
+
+/* La ficha de un evento al pulsarlo (como la de Google Calendar). */
+.fichaFondo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.ficha {
+  display: flex;
+  flex-direction: column;
+  /* Como la ficha de Google Calendar: cada línea con su hueco y aire alrededor. */
+  gap: 22px;
+  width: min(600px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 14px 32px 32px 28px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--bg-elevated);
+  color: var(--text-1);
+  box-shadow: var(--shadow-2);
+}
+
+.fichaBarra {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.fichaFila {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.fichaFila > svg {
+  margin-top: 2px;
+  color: var(--text-2);
+}
+
+.fichaColor {
+  width: 18px;
+  height: 18px;
+  margin: 10px 0 0 3px;
+  border-radius: 4px;
+  background: var(--c);
+}
+
+.fichaTitulo {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.fichaCuando {
+  margin: 6px 0 8px;
+  color: var(--text-2);
+  font-size: 15px;
+}
+
+.fichaTexto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.fichaSub {
+  display: block;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.fichaEnlace {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.fichaAbrir {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 8px;
+  margin-left: 50px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.fichaAbrir:hover {
+  background: var(--hover, rgba(127, 127, 127, 0.12));
+}
+
+/* Los botones del informe del «Resumen del día» (.md y PDF), juntos en una fila. */
+.fichaInformes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: 50px;
+}
+
+.fichaInformes .fichaAbrir {
+  margin-left: 0;
+}
+
+/* Añadir un calendario: Google, Microsoft u otro por enlace iCal. */
+.calAnadir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

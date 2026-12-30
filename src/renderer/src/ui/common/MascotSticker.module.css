@@ -1,0 +1,37 @@
+.sticker {
+  display: block;
+  flex: none;
+  object-fit: contain;
+  user-select: none;
+}
+
+.figure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.figure > svg {
+  display: block;
+}
+
+.pop {
+  animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6) rotate(-6deg);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+}

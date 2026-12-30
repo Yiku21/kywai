@@ -1,0 +1,176 @@
+/* La página de kywai Colab con el estilo de kywai.app y de Mi kywai (19 dic 2026: «la interfaz de Colab hay que
+   rehacerla con el nuevo estilo»; antes, aurora azul, verde y naranja sobre cristal claro). Grafito casi negro con las
+   curvas de nivel en cobre detrás (quietas: curvas.ts), cabecera de grafito con «Colab» en Instrument Serif cobre y el
+   botón «Mi kywai» como en la web. En claro, gris perla con las mismas curvas muy suaves. Los colores de la lista y del
+   lienzo salen de styles/theme-petroleo.css (el estilo único de la app). */
+.pagina {
+  --colab-fondo: #0a0b0d;
+  --colab-cabecera: rgba(20, 21, 23, 0.78);
+  --colab-linea: rgba(255, 255, 255, 0.08);
+  --colab-linea-fuerte: rgba(255, 255, 255, 0.14);
+  --colab-texto: #ece7e3;
+  --colab-cobre: #e39a62;
+  --colab-cobre-metal: linear-gradient(180deg, #f3c39a 0%, #e39a62 45%, #c4783f 100%);
+  --colab-sombra: 0 24px 60px -24px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100dvh;
+  padding: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--text-1);
+  background: var(--colab-fondo);
+}
+
+:global(:root[data-apariencia='claro']) .pagina {
+  --colab-fondo: #eceef0;
+  --colab-cabecera: rgba(251, 251, 252, 0.82);
+  --colab-linea: rgba(24, 28, 34, 0.1);
+  --colab-linea-fuerte: rgba(24, 28, 34, 0.18);
+  --colab-texto: #1a1c1f;
+  --colab-cobre: #a4561f;
+  --colab-cobre-metal: linear-gradient(180deg, #d6935f 0%, #a95f2c 42%, #82461b 62%, #97552a 100%);
+  --colab-sombra: 0 24px 60px -28px rgba(20, 22, 26, 0.3), 0 0 0 1px rgba(24, 28, 34, 0.08);
+}
+
+.fondo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.curvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* Un halo cobre muy suave arriba, como el héroe de Mi kywai: da profundidad sin moverse. */
+.brillo {
+  position: absolute;
+  left: 50%;
+  top: -40vh;
+  width: 120vw;
+  height: 80vh;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(227, 154, 98, 0.1), rgba(227, 154, 98, 0));
+}
+:global(:root[data-apariencia='claro']) .brillo {
+  background: radial-gradient(closest-side, rgba(214, 147, 95, 0.14), rgba(214, 147, 95, 0));
+}
+
+.cabecera {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 16px;
+  background: var(--colab-cabecera);
+  border: 1px solid var(--colab-linea);
+  box-shadow: var(--colab-sombra);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--colab-texto);
+  text-decoration: none;
+  margin-right: auto;
+}
+.marca img {
+  border-radius: 8px;
+}
+.marca strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font: 600 16px/1 var(--font);
+  letter-spacing: -0.01em;
+}
+.marca strong span {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  font-size: 22px;
+  letter-spacing: 0;
+  background: var(--colab-cobre-metal);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--colab-texto);
+  font: 600 13px var(--font);
+  text-decoration: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--colab-linea-fuerte);
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.enlace svg {
+  color: var(--colab-cobre);
+}
+.enlace:hover {
+  border-color: color-mix(in srgb, var(--colab-cobre) 55%, transparent);
+  background: color-mix(in srgb, var(--colab-cobre) 10%, transparent);
+}
+.salir {
+  margin: 0;
+}
+.salir button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  color: var(--colab-texto);
+  opacity: 0.8;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.salir button:hover {
+  opacity: 1;
+  color: var(--colab-cobre);
+  border-color: var(--colab-linea-fuerte);
+}
+
+/* La lista de pizarras deja ver las curvas: su relleno (--glass-fill de PizarrasPanel) es grafito translúcido. El lienzo
+   abierto tapa todo con su propio fondo. */
+.cuerpo {
+  --glass-fill: rgba(17, 18, 20, 0.72);
+  --glass-filter: blur(6px);
+  position: relative; /* el panel de pizarras se pinta a todo el alto de este recuadro */
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--colab-linea);
+  box-shadow: var(--colab-sombra);
+}
+:global(:root[data-apariencia='claro']) .cuerpo {
+  --glass-fill: rgba(251, 251, 252, 0.8);
+}
+/* El estilo de la app pone el relleno opaco en cada [data-tab-panel]; aquí gana el translúcido de arriba. */
+:global(:root:root:root:root[data-apariencia]) .cuerpo > [data-tab-panel][data-tab-panel] {
+  --glass-fill: inherit;
+  --glass-filter: inherit;
+}
+
+@media (max-width: 640px) {
+  .pagina { padding: 8px; gap: 8px; }
+  .enlace { padding: 7px 10px; }
+}

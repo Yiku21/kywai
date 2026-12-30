@@ -1,0 +1,145 @@
+/* Asas para estirar las ventanas (ResizableWin.tsx): una capa del tamaño de la ventana, encima de ella, que solo
+   recoge el ratón en sus bordes y esquinas. Son invisibles; el cursor dice hacia dónde se estira. */
+.grips {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.grip {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* Bordes: 10 px a caballo del borde (la mitad fuera), sin pisar las esquinas. Esquinas: algo más grandes, que es
+   donde más se agarra. */
+.n {
+  top: -5px;
+  left: 14px;
+  right: 14px;
+  height: 10px;
+  cursor: ns-resize;
+}
+
+.s {
+  bottom: -5px;
+  left: 14px;
+  right: 14px;
+  height: 10px;
+  cursor: ns-resize;
+}
+
+.e {
+  top: 14px;
+  bottom: 14px;
+  right: -5px;
+  width: 10px;
+  cursor: ew-resize;
+}
+
+.w {
+  top: 14px;
+  bottom: 14px;
+  left: -5px;
+  width: 10px;
+  cursor: ew-resize;
+}
+
+.ne {
+  top: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  cursor: nesw-resize;
+}
+
+.sw {
+  bottom: -6px;
+  left: -6px;
+  width: 20px;
+  height: 20px;
+  cursor: nesw-resize;
+}
+
+.nw {
+  top: -6px;
+  left: -6px;
+  width: 20px;
+  height: 20px;
+  cursor: nwse-resize;
+}
+
+.se {
+  bottom: -6px;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  cursor: nwse-resize;
+}
+
+/* Mientras se estira: el borde se ilumina y el cursor no cambia al pasar por encima de otras cosas. */
+:global(html[data-resizing]) .grips {
+  border-radius: var(--radius-panel);
+  box-shadow: 0 0 0 2px var(--cyan);
+}
+
+:global(html[data-resizing]),
+:global(html[data-resizing]) * {
+  user-select: none !important;
+}
+
+:global(html[data-resizing='n']) *,
+:global(html[data-resizing='s']) * {
+  cursor: ns-resize !important;
+}
+
+:global(html[data-resizing='e']) *,
+:global(html[data-resizing='w']) * {
+  cursor: ew-resize !important;
+}
+
+:global(html[data-resizing='ne']) *,
+:global(html[data-resizing='sw']) * {
+  cursor: nesw-resize !important;
+}
+
+:global(html[data-resizing='nw']) *,
+:global(html[data-resizing='se']) * {
+  cursor: nwse-resize !important;
+}
+
+/* El tamaño, mientras se arrastra. */
+.size {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--cyan);
+  color: var(--bg-app, #05070d);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* Botón Maximizar: va justo antes de la ✕ y la empuja a la derecha en las cabeceras con flex. */
+.max {
+  flex: none;
+  margin-left: auto;
+}
+
+.max + button {
+  margin-left: 2px !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .max svg {
+    transition: transform 0.16s ease;
+  }
+
+  .max:hover svg {
+    transform: scale(1.12);
+  }
+}

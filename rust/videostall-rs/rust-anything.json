@@ -1,0 +1,36 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "D:\\kywai 2.0\\kywai",
+  "unit": "src/shared/videoStall.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "videostall-rs",
+  "exports": [
+    {
+      "name": "stallVerdict",
+      "file": "src/shared/videoStall.ts",
+      "line": 34,
+      "params": [
+        {
+          "name": "s",
+          "ts_type": "StallState",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "limits",
+          "ts_type": "{ warnMin: number; cutMin: number; queueMaxMin: number }",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "('ok' | 'warn' | 'cut')",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

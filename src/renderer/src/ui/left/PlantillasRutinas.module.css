@@ -1,0 +1,221 @@
+/* Tarjetas de rutinas listas (Inicio y pestaña Rutinas). */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rejilla > li {
+  display: flex;
+  min-width: 0;
+}
+
+.tarjeta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--af-card, var(--bg-surface));
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.tarjeta:hover {
+  border-color: var(--border-strong);
+}
+
+.cabeza {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tarjeta b {
+  min-width: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.icono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-chip);
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+
+.resumen {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.cuando {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.cuando svg {
+  flex: none;
+}
+
+.blanco {
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  background: transparent;
+  text-align: center;
+}
+
+.blanco .cuando {
+  margin-top: 0;
+}
+
+/* ---------- Filtros por categoría ---------- */
+
+.todo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filtro span {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.filtro:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.filtro[aria-pressed='true'] {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--af-ring-fill), var(--af-ring-fill)) padding-box,
+    var(--af-ring) border-box;
+  color: var(--af-ring-ink);
+  box-shadow: var(--af-ring-glow);
+}
+
+/* ---------- Casillas finas de Inicio ---------- */
+
+.finas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finas > li {
+  display: flex;
+  min-width: 0;
+}
+
+.fina {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+
+.fina:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.fina svg {
+  flex: none;
+  color: var(--cyan);
+}
+
+.fina span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fina b,
+.fina small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fina b {
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.fina small {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+}
+
+@media (max-width: 720px) {
+  .finas {
+    grid-template-columns: 1fr;
+  }
+}

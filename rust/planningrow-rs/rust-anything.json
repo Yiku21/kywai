@@ -1,0 +1,42 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "D:\\kywai 2.0\\kywai",
+  "unit": "src/shared/planningRow.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "planningrow-rs",
+  "exports": [
+    {
+      "name": "planningRowAgent",
+      "file": "src/shared/planningRow.ts",
+      "line": 8,
+      "params": [
+        {
+          "name": "last",
+          "ts_type": "Pick<ChatMessage, 'runId' | 'direct'>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "tasks",
+          "ts_type": "Pick<Task, 'runId' | 'agentId' | 'status' | 'createdAt'>[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "planner",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "{ agentId: string; planning: boolean }",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

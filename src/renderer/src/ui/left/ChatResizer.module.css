@@ -1,0 +1,160 @@
+/* Borde derecho del chat, en el hueco entre el chat y el espacio 3D. */
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -11px;
+  z-index: 4;
+  width: 14px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+/* Una raya fina que aparece al pasar por encima, al arrastrar o con el foco del teclado. */
+.handle::after {
+  content: '';
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 3px;
+  background: var(--cyan);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.handle:hover::after,
+.handle:active::after,
+.handle:focus-visible::after {
+  opacity: 0.7;
+}
+
+/* Arrastrado hasta un extremo: la raya se queda encendida y un aviso dice qué pasará al soltar. */
+.handle[data-snap]::after {
+  opacity: 1;
+  background: var(--warn);
+}
+
+.snap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--warn) 55%, transparent);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-pop);
+  /* Sale de la raya con un saltito (scale va aparte de transform, que lo coloca). */
+  animation: snapIn var(--spring-bouncy-ms, 200ms) var(--spring-bouncy, ease) both;
+}
+
+@keyframes snapIn {
+  from {
+    opacity: 0;
+    scale: calc(1 - var(--m, 1) * 0.4);
+  }
+}
+
+.handle[data-snap='hide-space'] .snap {
+  left: auto;
+  right: 50%;
+  transform: translate(-8px, -50%);
+}
+
+.handle[data-snap='hide-chat'] .snap {
+  transform: translate(8px, -50%);
+}
+
+/* Con el espacio 3D cerrado: pestaña fina pegada al borde derecho del chat para volver a abrirlo. */
+.reopen {
+  position: absolute;
+  top: 50%;
+  right: -12px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px;
+  transform: translateY(-50%);
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  /* Sale del borde del chat al cerrar el 3D, un poco después de que se vaya (se ve que ahí sigue). */
+  animation: reopenIn var(--spring-bouncy-ms, 200ms) var(--spring-bouncy, ease) 160ms both;
+}
+
+@keyframes reopenIn {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--m, 1) * -12px), -50%);
+  }
+}
+
+.reopen:hover,
+.reopen:focus-visible {
+  color: var(--text-1);
+  border-color: color-mix(in srgb, var(--cyan) 55%, transparent);
+  outline: none;
+}
+
+.reopenLabel {
+  writing-mode: vertical-rl;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Las dos pestañas del borde (Espacio de trabajo y Espacio digital) en columna, centradas en el borde del chat. */
+.edgeTabs {
+  position: absolute;
+  top: 50%;
+  right: -12px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: translateY(-50%);
+}
+
+.edgeTabs .reopen {
+  position: relative;
+  top: auto;
+  right: auto;
+  transform: none;
+  animation-name: reopenInStack;
+}
+
+@keyframes reopenInStack {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--m, 1) * -12px));
+  }
+}
+
+.reopenBadge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  display: inline-grid;
+  place-items: center;
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}

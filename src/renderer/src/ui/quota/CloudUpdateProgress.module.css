@@ -1,0 +1,73 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.track {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-2) 18%, transparent);
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* Colores de la marca (azul, verde, naranja): el degradado mide como toda la barra y se va descubriendo al avanzar. */
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--k-marca);
+  background-size: 100cqw 100%;
+  background-repeat: no-repeat;
+  transition: width 0.9s linear;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.done {
+  color: var(--k-blue);
+}
+
+.now {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.left {
+  font-size: 11.5px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}
+
+/* kywai 2.0: descarga sin tamaño conocido; la barra va y viene. */
+.indeterminada {
+  animation: ir-y-venir 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes ir-y-venir {
+  from {
+    margin-left: 0;
+  }
+  to {
+    margin-left: 70%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indeterminada {
+    animation: none;
+  }
+}

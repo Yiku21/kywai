@@ -1,0 +1,6 @@
+{"fn":"planningRowAgent","args":[{"runId":"r1"},[],"hermes"]}
+{"fn":"planningRowAgent","args":[{"runId":"r1"},[{"runId":"otra","agentId":"claude","status":"running","createdAt":1}],"hermes"]}
+{"fn":"planningRowAgent","args":[{"runId":"r1"},[{"runId":"r1","agentId":"claude","status":"pending","createdAt":1}],"hermes"]}
+{"fn":"planningRowAgent","args":[{"runId":"r1","direct":{"agentId":"qwen","name":"Qwen"}},[],"hermes"]}
+{"fn":"planningRowAgent","args":[{"runId":"r1"},[{"runId":"r1","agentId":"codex","status":"running","createdAt":5},{"runId":"r1","agentId":"gemini","status":"running","createdAt":2}],"hermes"]}
+{"fn":"planningRowAgent","args":[{"runId":"r1"},[{"runId":"r1","agentId":"claude","status":"done","createdAt":1}],"hermes"]}

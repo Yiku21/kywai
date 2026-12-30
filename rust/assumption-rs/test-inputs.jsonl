@@ -1,0 +1,9 @@
+{"fn":"assumptionOf","args":["Hecho: cambié el botón.\n\nSupuse: que el azul es el de la marca."]}
+{"fn":"withoutAssumption","args":["Hecho: cambié el botón.\n\nSupuse: que el azul es el de la marca."]}
+{"fn":"assumptionOf","args":["**Supuse:** que va en móvil"]}
+{"fn":"assumptionOf","args":["- Supuse: lo de arriba"]}
+{"fn":"assumptionOf","args":["I assumed: dark mode"]}
+{"fn":"assumptionOf","args":["Supuse: A\nSupuse: B"]}
+{"fn":"assumptionOf","args":["Supuse: nada"]}
+{"fn":"assumptionOf","args":["Supongo que sí"]}
+{"fn":"assumptionOf","args":[{"$undefined":true}]}

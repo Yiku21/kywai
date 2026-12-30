@@ -1,0 +1,439 @@
+/* Etiquetas HTML ancladas a objetos 3D */
+
+.robotWrap {
+  position: relative;
+}
+
+/* Etiqueta apartada para no tapar a otro agente: hilo fino hasta la cabeza del suyo (LabelProjector, --stem-h/x). */
+.robotWrap::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--stem-x, 0px));
+  width: 1.5px;
+  height: var(--stem-h, 0px);
+  transform: translateX(-50%);
+  background: linear-gradient(rgba(var(--line-rgb, 150, 180, 230), 0.55), rgba(var(--line-rgb, 150, 180, 230), 0.08));
+  pointer-events: none;
+}
+
+/* Bocadillo de texto sobre la etiqueta del robot (lo que dice según su carácter). */
+.bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  max-width: 220px;
+  width: max-content;
+  padding: 6px 10px;
+  border-radius: var(--radius-card);
+  background: #f4f7ff;
+  color: #141a2b;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: center;
+  box-shadow: var(--shadow-2);
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  animation: bubble-in 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform: translateX(-50%);
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px;
+}
+
+.bubbleError {
+  background: #ffe3e6;
+  color: #5a1220;
+}
+
+/* El coordinador te llama por algo nuevo en «Te necesita»: bocadillo dorado, como la campanita. */
+.bubbleCall {
+  background: #fff1c7;
+  color: #4a3200;
+  font-weight: 600;
+  /* Deja sitio a la campanita que asoma sobre la etiqueta. */
+  bottom: calc(100% + 22px);
+}
+
+.bubble.static {
+  animation: none;
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(6px) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+.robot {
+  --agent: #38d6ff;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 132px;
+  max-width: 200px;
+  padding: 7px 11px 8px;
+  border-radius: var(--radius-card);
+  background: rgba(var(--label-rgb, 9, 14, 25), 0.84);
+  border: 1px solid rgba(var(--line-rgb, 150, 180, 230), 0.16);
+  box-shadow: var(--shadow-2);
+  color: var(--label-text, #e9eef8);
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1.25;
+  cursor: pointer;
+  user-select: none;
+  backdrop-filter: blur(6px);
+  transition:
+    border-color var(--dur) var(--ease),
+    transform var(--dur) var(--ease),
+    opacity var(--dur-slow) var(--ease),
+    background var(--dur) var(--ease);
+  white-space: nowrap;
+}
+
+.robot:hover,
+.hovered {
+  border-color: color-mix(in srgb, var(--agent) 55%, transparent);
+  background: rgba(var(--label-rgb, 12, 19, 33), 0.92);
+}
+
+.selected {
+  border-color: var(--agent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--agent) 40%, transparent),
+    0 8px 26px rgba(0, 0, 0, 0.5);
+}
+
+/* Ficha en calma: solo el punto y el nombre (el modelo y el estado salen al pasar el ratón o al elegirlo). */
+.quiet .model,
+.quiet .status,
+.quiet .reason {
+  display: none;
+}
+
+.quiet {
+  gap: 0;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill, 999px);
+}
+
+.dim {
+  opacity: 0.62;
+}
+
+.leaving {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--agent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--agent) 70%, transparent);
+  flex: none;
+}
+
+.name {
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.model {
+  margin-left: auto;
+  padding-left: 8px;
+  font-size: 10.5px;
+  color: var(--label-dim, #8f9cb4);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--label-dim, #b7c2d6);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status svg {
+  flex: none;
+}
+
+.statusText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.error .status {
+  color: var(--alert-text, #ff9aa6);
+}
+
+.reason {
+  color: var(--alert-text, #ffb3bc);
+  font-size: 11px;
+  white-space: normal;
+  max-width: 190px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.bar {
+  position: relative;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(var(--line-rgb, 150, 180, 230), 0.14);
+  overflow: hidden;
+}
+
+.barFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--agent);
+  transition: width 600ms var(--ease);
+}
+
+.barIndeterminate {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--agent), transparent);
+  animation: slide 1.6s ease-in-out infinite;
+}
+
+.static .barIndeterminate {
+  animation: none;
+  left: 31%;
+  opacity: 0.7;
+}
+
+@keyframes slide {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+.pct {
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+  color: var(--label-dim, #8f9cb4);
+  font-size: 10.5px;
+}
+
+.tone-send .status {
+  color: var(--label-text, #cfe9ff);
+}
+.tone-receive .status {
+  color: var(--label-text, #d9f7ff);
+}
+.tone-done .status {
+  color: var(--label-ok, #7ff0b4);
+}
+
+/* Etiqueta de transferencia */
+.transfer {
+  --agent: #38d6ff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--label-rgb, 9, 14, 25), 0.88);
+  border: 1px solid color-mix(in srgb, var(--agent) 50%, transparent);
+  color: var(--label-text, #e9eef8);
+  font-family: var(--font);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-2);
+  transition:
+    opacity var(--dur-slow) var(--ease),
+    transform var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+  user-select: none;
+}
+
+.transfer:hover {
+  border-color: var(--agent);
+  transform: scale(1.04);
+}
+
+.transferArrived {
+  border-color: color-mix(in srgb, var(--label-ok, #7ff0b4) 60%, transparent);
+}
+
+.transferHidden {
+  opacity: 0;
+}
+
+/* Etiqueta del núcleo */
+.core {
+  font-family: var(--font);
+  color: var(--label-text, #e9f6ff);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--cyan) 55%, transparent);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.coreSub {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--label-dim, #8fb3cc);
+  text-shadow: none;
+}
+
+/* Capa de etiquetas */
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.anchor > * {
+  pointer-events: auto;
+}
+
+.anchor > .core {
+  pointer-events: none;
+}
+
+/* El coordinador te llama por algo nuevo en «Te necesita»: borde dorado que late y campanita sobre la etiqueta. */
+.robot.calling {
+  position: relative;
+  border-color: rgba(255, 201, 77, 0.75);
+  /* Late tres veces y se queda dorado hasta que abres «Te necesita». */
+  animation: call-glow 1.6s ease-in-out 3;
+}
+
+.callBell {
+  position: absolute;
+  left: 50%;
+  top: -19px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffc94d;
+  color: #3a2700;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px rgba(var(--label-rgb, 9, 14, 25), 0.9);
+  transform: translateX(-50%);
+  transform-origin: 50% 20%;
+  animation: call-bell 1.6s ease-in-out 3;
+}
+
+.callBell:hover {
+  background: #ffd773;
+}
+
+.callBell:focus-visible {
+  outline: 2px solid #ffc94d;
+  outline-offset: 2px;
+}
+
+.robot.calling.static,
+.robot.static .callBell {
+  animation: none;
+}
+
+@keyframes call-glow {
+  0%,
+  100% {
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(255, 201, 77, 0);
+  }
+  50% {
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), 0 0 16px 2px rgba(255, 201, 77, 0.45);
+  }
+}
+
+@keyframes call-bell {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1) rotate(0);
+    box-shadow: 0 0 0 2px rgba(var(--label-rgb, 9, 14, 25), 0.9), 0 0 0 0 rgba(255, 201, 77, 0.6);
+  }
+  10% {
+    transform: translateX(-50%) scale(1.08) rotate(14deg);
+  }
+  20% {
+    transform: translateX(-50%) scale(1.08) rotate(-12deg);
+  }
+  30% {
+    transform: translateX(-50%) scale(1.04) rotate(6deg);
+  }
+  50% {
+    transform: translateX(-50%) scale(1.06) rotate(0);
+    box-shadow: 0 0 0 2px rgba(var(--label-rgb, 9, 14, 25), 0.9), 0 0 12px 3px rgba(255, 201, 77, 0.55);
+  }
+}
+
+/* Con «reducir movimiento» del sistema, aunque no se haya tocado «Reducir efectos ambientales»: las etiquetas del 3D
+   no rebotan, la barra de progreso se queda quieta y la llamada del coordinador no late. */
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .barIndeterminate,
+  .robot.calling,
+  .callBell {
+    animation: none;
+  }
+
+  .barIndeterminate {
+    left: 31%;
+    opacity: 0.7;
+  }
+}

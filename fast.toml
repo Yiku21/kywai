@@ -1,0 +1,40 @@
+# Fast Anything (EL4CTEO/fast-anything, MIT o Apache-2.0): mide un comando lento, prueba cambios en una copia
+# aparte y solo da por bueno uno que pase las comprobaciones, dé la misma salida y ahorre tiempo de verdad.
+# Instalar: npm i -g @el4cteo/fast-anything (necesita Node 24.14 o más).
+# Uso: fast-anything scan --whole --workload <nombre>   ·   fast-anything scan --quick -- <comando> (Node/TS/Python)
+
+[[workload]]
+name = "api-movil"
+run = ["node", "node_modules/vitest/vitest.mjs", "run", "src/main/mobileApi.test.ts", "--reporter=dot", "--silent"]
+warmup = 0
+timeout = "180s"
+ignore_lines = ['^\s*(Start at|Duration|Test Files|Tests)\b.*$', '^\s*$']
+
+[[workload]]
+name = "tipos"
+run = ["npm", "run", "-s", "typecheck"]
+warmup = 0
+timeout = "300s"
+
+[[workload]]
+name = "nucleo"
+run = ["npm", "run", "-s", "build:nucleo"]
+warmup = 0
+timeout = "300s"
+ignore_lines = ['.*\b[0-9.]+ ?(ms|s|kB|KB|MB)\b.*']
+
+[[workload]]
+name = "interfaz"
+run = ["npm", "run", "-s", "build:interfaz"]
+warmup = 0
+timeout = "600s"
+ignore_lines = ['.*\b[0-9.]+ ?(ms|s|kB|KB|MB)\b.*']
+
+[checks]
+typecheck = ["npm", "run", "-s", "typecheck"]
+
+[proof]
+runs = 3
+max_runs = 7
+min_gain = "3%"
+max_memory_growth = "15%"

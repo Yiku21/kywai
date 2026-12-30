@@ -1,0 +1,706 @@
+/* Asistente de configuración (ventana modal sobre toda la app) */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--dlg-scrim);
+  backdrop-filter: var(--dlg-scrim-filter);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: min(820px, calc(100vh - 40px));
+  max-height: min(820px, calc(100dvh - 40px));
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--dlg-line);
+  background: var(--dlg-fill);
+  --bg-surface: var(--dlg-in-surface);
+  --bg-elevated: var(--dlg-in-elevated);
+  --bg-input: var(--dlg-in-input);
+  --bg-panel: var(--dlg-in-panel);
+  backdrop-filter: var(--dlg-filter);
+  box-shadow: var(--dlg-shadow);
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 22px 24px 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  color: var(--text-1);
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.close {
+  margin-left: auto;
+  flex: none;
+}
+
+.steps {
+  display: flex;
+  gap: 6px;
+  margin: 10px 24px 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.stepItem {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: var(--radius-ctl);
+  font-size: 12.5px;
+  color: var(--text-3);
+  background: var(--bg-surface);
+  border: 1px solid transparent;
+}
+
+.stepNow {
+  color: var(--text-1);
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.stepDone {
+  color: var(--text-2);
+}
+
+.stepNum {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 650;
+  background: var(--bg-active);
+  color: var(--text-2);
+  flex: none;
+}
+
+.stepNow .stepNum {
+  background: var(--cyan);
+  color: var(--on-accent, #04121c);
+}
+
+.stepDone .stepNum {
+  background: var(--live-soft);
+  color: var(--live);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 24px 8px;
+}
+
+/* Paso 1: tarjetas de agentes */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 10px;
+}
+
+.card {
+  --agent: var(--cyan);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+
+.cardOn {
+  border-color: color-mix(in srgb, var(--agent) 60%, transparent);
+  background: color-mix(in srgb, var(--agent) 7%, var(--bg-surface));
+}
+
+.cardMain {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  border-radius: inherit;
+}
+
+.cardMain:hover {
+  background: var(--bg-hover);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cardName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.tag {
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--agent);
+  background: color-mix(in srgb, var(--agent) 15%, transparent);
+}
+
+.cardWhat {
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.cardAccount {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-chip);
+  border: 1.5px solid var(--border-strong);
+  color: var(--on-accent, #04121c);
+}
+
+.checkOn {
+  border-color: var(--agent);
+  background: var(--agent);
+}
+
+.engines {
+  display: flex;
+  gap: 6px;
+  padding: 0 14px 12px 78px;
+}
+
+.engine {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.engineOn {
+  border-color: var(--agent);
+  color: var(--text-1);
+  background: color-mix(in srgb, var(--agent) 14%, transparent);
+}
+
+/* Pasos 2 a 4: filas */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.sectionHead .lead {
+  flex: 1;
+}
+
+.muted {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.rowTall {
+  align-items: flex-start;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.rowName {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.rowDetail {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.okText {
+  color: var(--live);
+}
+
+.rowActions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.rowSpin {
+  margin-top: 4px;
+  color: var(--text-3);
+}
+
+.state {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.stateOk {
+  color: var(--live);
+  background: var(--live-soft);
+}
+
+.stateMissing {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.okIcon {
+  color: var(--live);
+  flex: none;
+}
+
+.warnIcon {
+  color: var(--warn);
+  flex: none;
+}
+
+.allBtn {
+  align-self: flex-start;
+}
+
+.log {
+  margin: 0;
+  max-height: 210px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--code-bg, #05070f);
+  color: var(--code-text, #9fb0cf);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.loginGuide {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--cyan) 8%, var(--bg-surface));
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.loginGuideLead {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.loginGuideSteps {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.loginGuideNote {
+  margin: 6px 0 0;
+  color: var(--text-3);
+}
+
+.keyForm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.keyIcon {
+  color: var(--text-3);
+  flex: none;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.freeBox {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid color-mix(in srgb, var(--live) 35%, var(--border));
+  background: color-mix(in srgb, var(--live) 6%, var(--bg-surface));
+}
+
+.freeSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-1);
+  cursor: pointer;
+}
+
+.freeSummary svg {
+  color: var(--live);
+  flex: none;
+}
+
+.freeBox[open] .freeSummary {
+  margin-bottom: 8px;
+}
+
+.freeList {
+  margin: 8px 0 2px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.freeList li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.freeList li > span {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.freeList strong {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.localBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.error {
+  margin: 0 24px;
+  padding: 8px 12px;
+  border-radius: var(--radius-chip);
+  font-size: 12.5px;
+  color: var(--alert);
+  background: var(--alert-soft);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px 18px;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+@media (max-width: 560px) {
+  .steps {
+    display: none;
+  }
+  .engines {
+    padding-left: 14px;
+  }
+}
+
+/* Añadir y quitar agentes, y elegir quién coordina. */
+.tagFree {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--live);
+  background: color-mix(in srgb, var(--live) 15%, transparent);
+}
+
+.tagSoft {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--bg-hover);
+}
+
+.cardTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 10px;
+}
+
+.cardTool {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.cardTool:hover {
+  color: var(--text-1);
+  background: var(--bg-hover);
+}
+
+.cardToolDanger {
+  color: var(--alert);
+  border-color: color-mix(in srgb, var(--alert) 55%, transparent);
+  background: var(--alert-soft);
+}
+
+.addCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  text-align: left;
+  border-style: dashed;
+  cursor: pointer;
+  color: var(--text-1);
+}
+
+.addCard:hover {
+  border-color: var(--cyan);
+}
+
+.addIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-card);
+  color: var(--cyan);
+  background: var(--cyan-soft);
+}
+
+/* Último paso: invitación a traer las conversaciones de otras apps. */
+.importBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-ctl);
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.importBox span {
+  flex: 1 1 260px;
+}
+
+/* El modelo de cada agente en su tarjeta: el de cada día a la vista y, al abrirlo, los tres niveles. */
+.cardModels {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 12px 12px;
+}
+
+.cardModelToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.cardModelToggle:hover {
+  border-color: color-mix(in srgb, var(--agent, var(--cyan)) 50%, var(--border-strong));
+}
+
+.cardModelToggle:focus-visible {
+  outline: 2px solid var(--agent, var(--cyan));
+  outline-offset: 1px;
+}
+
+.cardModelLabel {
+  flex: none;
+  color: var(--text-3);
+}
+
+.cardModelName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.cardModelChevron {
+  flex: none;
+  color: var(--text-3);
+  transition: transform var(--dur) var(--ease);
+}
+
+.cardModelOpen .cardModelChevron {
+  transform: rotate(180deg);
+}
+
+.cardModelPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+}
+
+.cardModelNote {
+  margin: 0;
+  padding: 0 12px 12px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.cardModelNote .cardModelName {
+  display: inline;
+  white-space: normal;
+}
+
+@media (max-width: 560px) {
+  .cardModelRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

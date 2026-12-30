@@ -1,0 +1,126 @@
+/* Gráficas de Uso y coste: barras apiladas por día y la actividad en 3D o en cuadrícula. */
+.chart {
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+}
+
+.axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.hit {
+  fill: transparent;
+}
+
+g:hover > .hit {
+  fill: color-mix(in srgb, var(--text-1) 6%, transparent);
+}
+
+.tick {
+  fill: var(--text-3);
+  font-size: 10px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.toggle {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.tBtn {
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tOn {
+  background: var(--bg-elevated);
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.sky {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  max-height: 300px;
+  margin: 0 auto;
+}
+
+/* Las caras de los lados, más oscuras que la de arriba: así se ve el volumen. */
+.left {
+  filter: brightness(0.62);
+}
+
+.right {
+  filter: brightness(0.8);
+}
+
+.grid {
+  display: grid;
+  gap: 3px;
+}
+
+.gridRow {
+  display: contents;
+}
+
+.gridName {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cellBox {
+  height: 16px;
+  border-radius: 3px;
+  background: var(--bg-surface);
+}
+
+/* Las barras y la actividad en 3D, una al lado de la otra; en estrecho, una debajo de otra. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: 12px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+}
+
+.panel .cellBox {
+  background: rgba(var(--line-rgb), 0.08);
+}

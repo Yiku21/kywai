@@ -1,0 +1,261 @@
+// Permisos que piden los agentes en el modo «Preguntarme antes» (⚙ → Ajustes → Permisos de los agentes).
+//
+// Lo que un agente no tiene permitido (un comando, instalar algo, usar internet…) no se deniega en silencio: se te
+// pregunta en el chat y en «Te necesita» (y en Órbita, con notificación) con tres botones, igual que hace Claude Code
+// en su terminal: Denegar, Permitir una vez y Permitir siempre en esta sesión. El agente espera la respuesta.
+//
+// «Esta sesión» es la de kywai: lo permitido así vale para ese agente en ese proyecto hasta que kywai se reinicie.
+// «Permitir siempre en este proyecto» (idea de OpenWorker, 7 dic 2026) lo deja como regla fija: se recuerda tras
+// reiniciar, se ve en Ajustes → Agentes y se quita allí. Los límites fijos (autoPermisos.ts) nunca se permiten así.
+import { createHash } from 'node:crypto'
+import type { PermissionAnswer, PermissionVia } from '@shared/types'
+import { renderMsg, tl, tr, type Msg } from '@shared/i18n'
+import { addInbox, onInboxAction, resolveInboxWhere } from './inbox'
+import { addFixedPermission, allowComputerAlways, getConfig } from './config'
+import { logPermission } from './autoPermisos'
+import { traceNote } from './taskTrace'
+
+export interface PermissionRequest {
+  projectId: string
+  runId: string
+  taskId: string
+  taskTitle: string
+  /** Quien la pide (el agente de la tarea; si es un becario, su jefe). */
+  agentId: string
+  agentName: string
+  /** Qué quiere hacer, en pocas palabras («ejecutar un comando»). */
+  action: Msg | string
+  /** El detalle tal cual (el comando, la web, el archivo, o lo que explicó el agente). */
+  detail: string
+  /** Lo que recuerda «Permitir siempre en esta sesión» (p. ej. «Bash:npm test» o «full»). */
+  key: string
+  /** Ofrece también «Permitir siempre», que se recuerda tras reiniciar (solo ver la pantalla y usar el ratón y el teclado). */
+  always?: boolean
+  /**
+   * Límite fijo (autoPermisos.ts): el motivo. Siempre te lo pregunta (ni lo permitido en la sesión ni las reglas fijas
+   * lo saltan) y solo ofrece Denegar y Permitir una vez.
+   */
+  floor?: string
+}
+
+interface Pending {
+  req: PermissionRequest
+  resolve: (a: PermissionAnswer) => void
+}
+
+const pending = new Map<string, Pending>()
+const allowed = new Set<string>()
+let seq = 0
+
+type Listener = (req: PermissionRequest, inboxId: string, state: 'pending' | PermissionAnswer) => void
+let listener: Listener | null = null
+
+/** El motor se entera de cada petición y de cada respuesta (para el chat y el estado del agente). */
+export function onPermissionChange(fn: Listener): void {
+  listener = fn
+}
+
+const sessionKey = (projectId: string, agentId: string, key: string): string => `${projectId}|${agentId}|${key}`
+
+/** ¿Ya se le permitió esto a este agente en este proyecto «siempre en esta sesión»? */
+export function sessionAllows(projectId: string, agentId: string, key: string): boolean {
+  return allowed.has(sessionKey(projectId, agentId, key))
+}
+
+/** La clave de una regla fija: el proyecto y lo permitido («Bash:npm test», «WebFetch»…). */
+export const fixedKey = (projectId: string, key: string): string => `${projectId}|${key}`
+
+/** ¿Es una regla fija de ese proyecto («Permitir siempre en este proyecto»)? */
+export function fixedAllows(projectId: string, key: string): boolean {
+  return !!getConfig().permisosFijos?.includes(fixedKey(projectId, key))
+}
+
+const isComputerKey = (key: string): boolean => key.startsWith('ordenador:')
+
+/** Apunta una decisión en el registro de permisos. */
+export function logDecision(req: PermissionRequest, allowedNow: boolean, via: PermissionVia, extra: { answer?: string; reason?: string } = {}): void {
+  const who: Record<PermissionVia, string> = {
+    tu: 'lo decidiste tú',
+    sesion: 'permitido antes en esta sesión',
+    fija: 'regla fija del proyecto',
+    lectura: 'comando de solo lectura',
+    revisor: 'revisor automático',
+    fin: 'la tarea terminó sin respuesta'
+  }
+  try {
+    traceNote(req.taskId, `Permiso para ${renderMsg(req.action, 'es')}: ${allowedNow ? 'permitido' : 'denegado'} (${who[via]}${extra.reason ? `: ${extra.reason}` : ''})`)
+  } catch {
+    /* sin registro de tareas (pruebas) */
+  }
+  logPermission({
+    at: Date.now(),
+    projectId: req.projectId,
+    taskId: req.taskId,
+    taskTitle: req.taskTitle,
+    agentName: req.agentName,
+    action: renderMsg(req.action, 'es'),
+    detail: req.detail,
+    allowed: allowedNow,
+    via,
+    ...extra
+  })
+}
+
+/**
+ * Pregunta y espera la respuesta. Si ya estaba permitido en esta sesión, responde al momento sin preguntar. Si la
+ * tarea termina o se detiene antes, la respuesta es «deny» (ver dropPermissions).
+ */
+/** ¿La tarjeta ofrece «Permitir siempre en este proyecto» (regla fija)? Un límite fijo solo se permite una vez. */
+export const offersFixed = (req: PermissionRequest): boolean => !req.floor && !isComputerKey(req.key) && req.key !== 'full'
+
+export function askPermission(req: PermissionRequest): Promise<PermissionAnswer> {
+  if (!req.floor) {
+    if (req.always && getConfig().computerAlways?.includes(req.key)) return Promise.resolve('always')
+    if (sessionAllows(req.projectId, req.agentId, req.key)) {
+      logDecision(req, true, 'sesion')
+      return Promise.resolve('session')
+    }
+    if (!isComputerKey(req.key) && req.key !== 'full' && fixedAllows(req.projectId, req.key)) {
+      logDecision(req, true, 'fija')
+      return Promise.resolve('always')
+    }
+  }
+  const offerFixed = offersFixed(req)
+  const item = addInbox({
+    kind: 'permission',
+    key: `perm:${req.taskId}:${++seq}`,
+    title: tl('{name} pide permiso para {action}', { name: req.agentName, action: req.action }),
+    detail: [
+      req.detail,
+      '',
+      ...(req.floor ? [tl('Siempre te lo pregunto a ti: {why}.', { why: req.floor })] : []),
+      tl('Tarea: «{title}». Espera tu respuesta.', { title: req.taskTitle })
+    ],
+    projectId: req.projectId,
+    runId: req.runId,
+    taskId: req.taskId,
+    agentId: req.agentId,
+    actions: [
+      { id: 'perm-deny', label: tl('Denegar') },
+      { id: 'perm-once', label: tl('Permitir una vez') },
+      ...(req.floor ? [] : [{ id: 'perm-session', label: tl('Permitir siempre en esta sesión') }]),
+      ...(req.always && !req.floor ? [{ id: 'perm-always', label: tl('Permitir siempre') }] : []),
+      ...(offerFixed ? [{ id: 'perm-always', label: tl('Permitir siempre en este proyecto') }] : [])
+    ]
+  })
+  return new Promise((resolve) => {
+    pending.set(item.id, { req, resolve })
+    listener?.(req, item.id, 'pending')
+  })
+}
+
+/** Contesta una petición (los botones del chat y de «Te necesita» acaban aquí). */
+export function answerPermission(inboxId: string, answer: PermissionAnswer): string {
+  const p = pending.get(inboxId)
+  if (!p) throw new Error(tr('Esa petición de permiso ya no espera respuesta'))
+  pending.delete(inboxId)
+  // Un límite fijo solo se permite una vez.
+  if (p.req.floor && answer !== 'deny') answer = 'once'
+  const computer = isComputerKey(p.req.key)
+  if (answer === 'always' && (computer ? !p.req.always : p.req.key === 'full')) answer = 'session'
+  if (answer === 'session') allowed.add(sessionKey(p.req.projectId, p.req.agentId, p.req.key))
+  if (answer === 'always') {
+    if (computer) allowComputerAlways(p.req.key)
+    else addFixedPermission(fixedKey(p.req.projectId, p.req.key))
+  }
+  logDecision(p.req, answer !== 'deny', 'tu', { answer, ...(p.req.floor ? { reason: p.req.floor } : {}) })
+  p.resolve(answer)
+  listener?.(p.req, inboxId, answer)
+  return answer === 'deny'
+    ? tr('Denegado: {name} sigue sin eso', { name: p.req.agentName })
+    : answer === 'once'
+      ? tr('Permitido una vez: {name} sigue', { name: p.req.agentName })
+      : answer === 'always'
+        ? computer
+          ? tr('Permitido siempre: kywai no volverá a preguntarlo (se olvida al cambiar los permisos de los agentes)')
+          : tr('Permitido siempre en este proyecto: queda como regla fija (se quita en Ajustes → Agentes)')
+        : tr('Permitido en esta sesión: {name} no volverá a preguntarlo en este proyecto', { name: p.req.agentName })
+}
+
+/** Retira la tarjeta pendiente de una petición concreta (la herramienta que dejó de esperar). La respuesta será «deny». */
+export function dropPermissionCard(req: PermissionRequest): void {
+  for (const [id, p] of pending) {
+    if (p.req !== req) continue
+    pending.delete(id)
+    resolveInboxWhere((i) => i.id === id, tr('Sin respuesta a tiempo'))
+    logDecision(p.req, false, 'fin', { reason: tr('Sin respuesta a tiempo') })
+    p.resolve('deny')
+    listener?.(p.req, id, 'deny')
+  }
+}
+
+/** ¿La tarea está parada esperando que contestes un permiso? (entonces su silencio no es un cuelgue). */
+export function waitingPermission(taskId: string): boolean {
+  for (const p of pending.values()) if (p.req.taskId === taskId) return true
+  return false
+}
+
+/** La tarea terminó o se detuvo: lo que esperaba respuesta se deniega y su aviso se cierra. */
+export function dropPermissions(taskId: string, resolution: string): void {
+  for (const [id, p] of [...pending]) {
+    if (p.req.taskId !== taskId) continue
+    pending.delete(id)
+    logDecision(p.req, false, 'fin', { reason: resolution })
+    p.resolve('deny')
+    listener?.(p.req, id, 'deny')
+  }
+  resolveInboxWhere((i) => i.kind === 'permission' && i.taskId === taskId, resolution)
+}
+
+/** Solo para las pruebas: olvida lo permitido en la sesión. */
+export function __clearPermissionsForChecks(): void {
+  allowed.clear()
+}
+
+onInboxAction('perm-deny', (i) => answerPermission(i.id, 'deny'))
+onInboxAction('perm-once', (i) => answerPermission(i.id, 'once'))
+onInboxAction('perm-session', (i) => answerPermission(i.id, 'session'))
+onInboxAction('perm-always', (i) => answerPermission(i.id, 'always'))
+
+/**
+ * Lo que recuerda «Permitir siempre» de un comando: ese comando entero. Antes era solo su primer programa, y permitir
+ * `npm test` dejaba pasar `npm test && otra-cosa` sin preguntar. Los largos o de varias líneas, por su huella.
+ */
+function commandKey(cmd: string): string {
+  if (cmd.length <= 300 && !/[\r\n]/.test(cmd)) return cmd
+  return `${cmd.slice(0, 80).replace(/\s+/g, ' ')}… (${createHash('sha256').update(cmd).digest('hex')})`
+}
+
+/** Lo que pide Claude con --permission-prompt-tool, dicho para una persona. */
+export function describeToolRequest(toolName: string, input: Record<string, unknown>): { action: Msg; detail: string; key: string } {
+  const s = (v: unknown): string => (typeof v === 'string' ? v : '')
+  const cmd = s(input.command).trim()
+  switch (toolName) {
+    case 'Bash':
+    case 'PowerShell': {
+      return { action: tl('ejecutar un comando'), detail: clip(cmd || toolName, 1200), key: `${toolName}:${commandKey(cmd)}` }
+    }
+    case 'WebFetch':
+      return { action: tl('abrir una web'), detail: clip(s(input.url), 600), key: 'WebFetch' }
+    case 'WebSearch':
+      return { action: tl('buscar en internet'), detail: clip(s(input.query), 600), key: 'WebSearch' }
+    case 'Write':
+    case 'Edit':
+    case 'MultiEdit':
+    case 'NotebookEdit':
+      return { action: tl('cambiar un archivo'), detail: clip(s(input.file_path) || s(input.notebook_path), 600), key: `${toolName}:${s(input.file_path) || s(input.notebook_path)}` }
+    default: {
+      let json = ''
+      try {
+        json = JSON.stringify(input)
+      } catch {
+        /* sin detalle */
+      }
+      return { action: tl('usar la herramienta {tool}', { tool: toolName }), detail: clip(json, 600), key: toolName }
+    }
+  }
+}
+
+function clip(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text
+}

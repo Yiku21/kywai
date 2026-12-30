@@ -1,0 +1,388 @@
+/* «Equipo en vivo»: tarjeta de cristal abajo a la izquierda del espacio, con una tira de agentes y un escenario de archivos
+   con cursores de colores que se deslizan. Cada color es el del agente (--c); los de kywai son azul, verde y naranja,
+   nunca morado. Con «Efectos reducidos» no hay deslizamientos, ondas ni parpadeos. */
+.card {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 348px;
+  max-width: calc(100% - 76px);
+  max-height: calc(100% - 24px);
+  padding: 8px 10px 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-2);
+  color: var(--text-2);
+  font-size: 12px;
+  animation: presenceIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card[data-reduced] {
+  animation: none;
+}
+
+@keyframes presenceIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.headRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.screenBtn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.screenBtn:hover {
+  background: color-mix(in srgb, var(--cyan) 16%, transparent);
+  border-color: var(--cyan);
+}
+
+.screenBtn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.head {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.title {
+  font-weight: 650;
+}
+
+.count {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.clashPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #fe7c13 18%, transparent);
+  color: #fe7c13;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.chev {
+  margin-left: auto;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.chevFolded {
+  transform: rotate(180deg);
+}
+
+/* La tira de agentes. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 9px 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+
+.chip:hover {
+  background: color-mix(in srgb, var(--c) 24%, transparent);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.chipQuiet {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--c) 7%, transparent);
+}
+
+.chipWait {
+  background: transparent;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.dotLive {
+  animation: presenceDot 1.5s ease-in-out infinite;
+}
+
+@keyframes presenceDot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 60%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 0%, transparent);
+  }
+}
+
+.chipName {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.chipAct {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* El escenario: una fila por archivo (o terminal, web…) y, encima, los cursores. */
+.stage {
+  position: relative;
+  flex: none;
+  border-top: 1px solid var(--border-strong);
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card[data-reduced] .stage {
+  transition: none;
+}
+
+.row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-strong) 55%, transparent);
+  transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+}
+
+.card[data-reduced] .row {
+  transition: none;
+}
+
+.rowFile {
+  cursor: pointer;
+}
+
+.rowFile:hover {
+  background: var(--bg-hover);
+}
+
+.rowCold {
+  opacity: 0.6;
+}
+
+.rowClash {
+  background: color-mix(in srgb, #fe7c13 10%, transparent);
+  box-shadow: inset 2px 0 0 #fe7c13;
+}
+
+.rowIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--text-2);
+}
+
+.path,
+.fname {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path {
+  display: flex;
+  /* Deja sitio a los cursores de la derecha: dos nombres caben sin tapar la ruta. */
+  max-width: calc(100% - 160px);
+}
+
+.dir {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  opacity: 0.7;
+  text-overflow: ellipsis;
+}
+
+.row > .fname,
+.path > .fname {
+  flex: none;
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.path .fname {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.touched {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+
+.touchDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c, var(--text-2));
+  opacity: 0.8;
+}
+
+.clashIcon {
+  flex: none;
+  color: #fe7c13;
+}
+
+/* El cursor: una flecha y la etiqueta con el nombre, del color del agente. Se desliza cuando cambia de fila. */
+.cursor {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+  transition: top 0.6s cubic-bezier(0.22, 1, 0.36, 1), right 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
+}
+
+.card[data-reduced] .cursor {
+  transition: none;
+}
+
+.arrow {
+  flex: none;
+  margin-right: -2px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 92px;
+  margin-top: 8px;
+  padding: 2px 7px;
+  overflow: hidden;
+  border-radius: 6px 8px 8px 8px;
+  background: var(--c);
+  color: var(--ink, #fff);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cursorQuiet {
+  opacity: 0.65;
+}
+
+.caret {
+  width: 2px;
+  height: 11px;
+  margin-left: 2px;
+  background: var(--ink, #fff);
+  animation: presenceCaret 1s steps(2, start) infinite;
+}
+
+@keyframes presenceCaret {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Onda que sale del cursor cada vez que el agente hace algo nuevo (su última acción cambió). */
+.ripple {
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--c);
+  border-radius: 50%;
+  opacity: 0;
+  animation: presenceRipple 0.9s ease-out;
+}
+
+@keyframes presenceRipple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    left: 8px;
+    bottom: 8px;
+    width: calc(100% - 16px);
+    max-width: none;
+  }
+}

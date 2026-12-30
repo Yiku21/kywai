@@ -1,0 +1,2416 @@
+.msg {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+  /* Cada mensaje sube a su sitio y se asienta con muelle; el tuyo, además, sale de la caja de escribir (crece desde
+     abajo). */
+  animation: msgIn var(--spring-ms, 0ms) var(--spring, ease) both;
+  transform-origin: 20% 100%;
+}
+
+/* El chat conserva una entrada breve cuando se reducen los efectos de la app. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root[data-calm]) .msg {
+    --chat-travel: 0.33;
+    animation-duration: 200ms;
+    animation-timing-function: var(--ease-in-ui);
+  }
+}
+
+.msgMine {
+  animation-name: msgMineIn;
+}
+
+/*
+ * Lo tuyo a la derecha (foto, nombre y burbuja) y los agentes a la izquierda, como en cualquier chat. La burbuja lleva
+ * la muesca arriba a la derecha, del lado de tu foto. Lo que escribe un amigo en un proyecto compartido sigue a la
+ * izquierda.
+ */
+.msgRight {
+  grid-template-columns: minmax(0, 1fr) 40px;
+  transform-origin: 80% 100%;
+}
+
+.msgRight > .avatar {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.msgRight > .main {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.msgRight .meta {
+  justify-content: flex-end;
+}
+
+/*
+ * Mismos márgenes a los dos lados: tu burbuja y la del agente empiezan y acaban en las mismas líneas (deja libre la
+ * columna de la foto del otro lado). En el chat estrecho las dos usan todo el ancho (más abajo).
+ */
+.msg:not(.msgRight) > .main {
+  margin-right: 52px;
+}
+
+.msgRight > .main {
+  margin-left: 52px;
+}
+
+.msgRight .replyQuote {
+  align-self: flex-end;
+}
+
+/* Con el chat a todo el ancho, tu burbuja mide lo que mide tu mensaje (un «hola» no ocupa toda la fila). */
+.msgRight .userBubble:not(.editBox) {
+  align-self: flex-end;
+  max-width: 100%;
+}
+
+.msgRight .userBubble {
+  border-top-left-radius: var(--radius-card);
+  border-top-right-radius: 4px;
+}
+
+@keyframes msgIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--chat-travel, var(--m, 1)) * 12px));
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes msgMineIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--chat-travel, var(--m, 1)) * 26px)) scale(calc(1 - var(--chat-travel, var(--m, 1)) * 0.04));
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.userAvatar {
+  color: var(--text-1);
+  background: var(--avatar-bg, linear-gradient(160deg, #2a3650, #172033));
+  border: 1px solid var(--border-strong);
+  width: 36px;
+  height: 36px;
+  margin: 2px;
+}
+
+.faceAvatar {
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  border-color: transparent;
+}
+
+.faceAvatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+button.faceAvatar {
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+button.faceAvatar:hover {
+  transform: scale(1.06) rotate(-4deg);
+}
+
+button.faceAvatar:focus-visible {
+  outline: 2px solid var(--accent, #5ba4ff);
+  outline-offset: 2px;
+}
+
+.robot {
+  margin-top: -2px;
+}
+
+/* Mensajes del coordinador: la pegatina de la cotorra, algo más grande que el robot de los demás. */
+.withMascot {
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+
+.mascot {
+  margin-top: -10px;
+}
+
+/* Orden de kywai: la cotorra y, pegado a ella, el robot del agente; la columna es más ancha para que no pise el nombre. */
+.withPartner {
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+
+.main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* Contenedor de las tarjetas: se reparten según este ancho (ver ../common/cards.module.css). */
+  container: msg / inline-size;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 22px;
+  padding-top: 2px;
+}
+
+.name {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.nameBtn {
+  position: relative;
+  border-radius: 4px;
+  transition: color var(--dur) var(--ease);
+}
+
+/* El nombre es pequeño: responde también un poco por encima y por debajo (32 px de alto, 44 con el dedo). */
+.nameBtn::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((100% - var(--hit-min, 32px)) / 2)) -4px;
+}
+
+.nameBtn:hover {
+  color: color-mix(in srgb, var(--agent, var(--cyan)) 70%, var(--mix-to, #fff));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--agent, var(--cyan)) 50%, transparent);
+}
+
+.time {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Burbujas ---------- */
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--text-1);
+  min-width: 0;
+}
+
+.userBubble {
+  position: relative;
+  background: var(--bg-surface);
+  border-top-left-radius: 4px;
+  font-size: var(--fs-lg);
+  line-height: 1.6;
+}
+
+/* Lápiz de «Editar y reenviar», abajo a la derecha de tu mensaje: discreto hasta pasar por encima. */
+.userBubble:has(.editBtn) {
+  padding-right: 40px;
+}
+
+.editBtn {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text-3);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+
+.msg:hover .editBtn,
+.editBtn:focus-visible {
+  opacity: 1;
+}
+
+.editBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.editBtn:disabled {
+  cursor: progress;
+  opacity: var(--op-disabled);
+}
+
+.userText {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Datos que trajo una rutina (cuerpo del webhook, archivos cambiados): plegados bajo la petición. */
+/* Nota de voz enviada al momento: mientras se pasa a texto, y luego una marca pequeña. */
+.voiceNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.userText + .voiceNote {
+  margin-top: 4px;
+}
+
+.voiceNoteFailed {
+  color: var(--alert);
+}
+
+.routineData {
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.routineData > summary {
+  cursor: pointer;
+  color: var(--text-3);
+}
+
+.routineData > pre {
+  margin: 6px 0 0;
+  max-height: 240px;
+  overflow: auto;
+  padding: 8px;
+  border-radius: var(--radius-chip);
+  background: var(--bg-panel);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * La respuesta de un agente va sin caja, como en ChatGPT o Claude: el texto suelto, con letra un poco mayor, más
+ * interlineado y aire entre párrafos y puntos de lista. El texto ocupa todo el ancho del chat, como las tarjetas: si
+ * la ventana se ensancha, las líneas también. Los errores sí llevan su caja roja para que se vean.
+ */
+.agentBubble {
+  --md-size: var(--fs-lg);
+  --md-lh: 1.7;
+  --md-gap: 16px;
+  --md-li-gap: 10px;
+  padding: 2px 0 0;
+  background: none;
+  border-color: transparent;
+  border-radius: 0;
+  gap: 16px;
+}
+
+.agentBubble .textRow > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.errorBubble {
+  padding: 12px 14px;
+  background: var(--alert-soft);
+  border-color: color-mix(in srgb, var(--alert) 35%, transparent);
+  border-radius: var(--radius-card);
+  border-top-left-radius: 4px;
+}
+
+.textRow {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.textRow > div {
+  flex: 1;
+}
+
+.errorIcon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--alert);
+}
+
+/* Vía rápida del triaje (⚡ al momento / un agente lo miró) bajo la burbuja. */
+.lane {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  cursor: default;
+}
+
+/* Cursor de escritura (streaming). */
+.streaming > :last-child::after,
+.streaming > :is(ul, ol):last-child > li:last-child::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.15em;
+  border-radius: 1px;
+  background: var(--cyan);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+.streaming > :is(ul, ol, pre, table, div):last-child::after {
+  content: none;
+}
+
+@keyframes blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streaming > :last-child::after,
+  .streaming > :is(ul, ol):last-child > li:last-child::after {
+    animation: none;
+  }
+}
+
+.typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+}
+
+/* ---------- Adjuntos ---------- */
+
+.attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.att {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 220px;
+  height: 34px;
+  padding: 0 12px 0 6px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  font-size: var(--fs-sm);
+  color: var(--text-1);
+}
+
+.attBtn {
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.attBtn:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+.attIcon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: rgba(var(--wash-rgb, 255, 255, 255), 0.04);
+}
+
+.attName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Plan ---------- */
+
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.planHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.planIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-ctl);
+  color: var(--text-1);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.planInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.planTitle {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.planSub {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Lo que costó la petición (tiempo, tokens, cuota): abre ⚙ → Consumo. */
+.planUsage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 2px 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.planUsage:hover {
+  color: var(--text-1);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.planUsage svg {
+  flex: none;
+}
+
+/*
+ * Chat estrecho: el texto de cada mensaje usa todo el ancho del panel. La burbuja empieza debajo del avatar (la fila
+ * del nombre se alinea con él) en vez de dejar libre la columna del avatar en toda su altura.
+ */
+@container leftpanel (max-width: 520px) {
+  .meta {
+    min-height: 40px;
+    align-items: center;
+    padding-top: 0;
+  }
+  .main > :not(.meta) {
+    margin-left: -52px;
+  }
+  .msg:not(.msgRight) > .main,
+  .msgRight > .main {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .msgRight .main > :not(.meta) {
+    margin-left: 0;
+    margin-right: -52px;
+  }
+  .bubble {
+    padding: 10px 12px;
+  }
+  .agentBubble:not(.errorBubble) {
+    padding: 2px 0 0;
+  }
+}
+
+/* ---------- Tarjetas de resultado ---------- */
+
+.artifacts {
+  composes: cols from '../common/cards.module.css';
+  --card-gap: 8px;
+  --col-min: 270px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artifact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  transition: border-color var(--dur) var(--ease);
+}
+
+.artifact:hover {
+  border-color: var(--border-strong);
+}
+
+.artifactInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.artifactError {
+  flex-basis: 100%;
+}
+
+@media (max-width: 520px) {
+  .downloadLabel {
+    display: none;
+  }
+}
+
+.artifactName {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.artifactBy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.byDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--agent);
+}
+
+/* ---------- Carpeta de entregables (varios archivos de una tarea) ---------- */
+
+.folder {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  transition: border-color var(--dur) var(--ease);
+}
+
+.folder:hover,
+.folderOpen {
+  border-color: var(--border-strong);
+}
+
+.folderHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.folderToggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.folderToggle:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.folderIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-ctl);
+  color: var(--agent, var(--cyan));
+  background: color-mix(in srgb, var(--agent, var(--cyan)) 14%, var(--bg-elevated));
+  border: 1px solid color-mix(in srgb, var(--agent, var(--cyan)) 30%, transparent);
+}
+
+.folderChevron {
+  flex: none;
+  color: var(--text-3);
+  transition: transform var(--dur) var(--ease);
+}
+
+.folderOpen .folderChevron {
+  transform: rotate(180deg);
+}
+
+.folderList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 0 10px;
+  list-style: none;
+  border-left: 2px solid var(--border);
+}
+
+.folderList .artifact {
+  padding: 8px 10px;
+  background: var(--bg-panel);
+}
+
+/* Archivos de trabajo: una línea pequeña bajo el archivo pedido; al pulsarla se despliegan. */
+.workFiles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Pueden ser decenas: la lista desplegada no se come el chat, se recorre dentro. */
+.workFiles .folderList {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.workFilesActions {
+  display: flex;
+  padding-left: 12px;
+}
+
+/* ---------- Plan propuesto (espera tu visto bueno) ---------- */
+
+.proposal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent);
+  background: color-mix(in srgb, var(--cyan) 6%, var(--bg-panel));
+}
+
+.proposal .planIcon {
+  color: var(--cyan);
+  background: var(--cyan-soft);
+  border-color: color-mix(in srgb, var(--cyan) 30%, transparent);
+}
+
+.proposalClosed {
+  border-color: var(--border);
+  background: var(--bg-panel);
+  opacity: 0.8;
+}
+
+.proposalClosed .planIcon {
+  color: var(--text-3);
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+.proposalTasks {
+  composes: cols from '../common/cards.module.css';
+  --card-gap: 4px;
+  --col-min: 250px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proposalTask > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 2px 6px;
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+  list-style: none;
+}
+
+.proposalTask > summary::-webkit-details-marker {
+  display: none;
+}
+
+.proposalTask > summary:hover {
+  background: var(--bg-hover);
+}
+
+.proposalNum {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.proposalTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proposalTask[open] .proposalTitle {
+  white-space: normal;
+}
+
+.proposalAfter {
+  flex: none;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.proposalDetail {
+  margin: 4px 0 6px 34px;
+  padding: 8px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.proposalMeta {
+  margin: 6px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.proposalActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.proposalHint {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+/* ---------- Cambios de una tarea (ver, pedir cambios, deshacer) ---------- */
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+  padding-left: 4px;
+  min-width: 0;
+}
+
+.changesHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.changesBtn {
+  padding: 2px 8px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.changesBtn:hover:not(:disabled) {
+  background: var(--bg-surface);
+  color: var(--text-1);
+}
+
+.changesBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.changesNote {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.changesBody {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-height: 420px;
+  overflow: auto;
+}
+
+.changesFiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-xs);
+}
+
+.changesFiles li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.changesFiles code {
+  overflow-wrap: anywhere;
+}
+
+.changesStatus {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+/* ---------- 👍/👎 bajo un resultado ---------- */
+
+/* Debajo del mensaje (Responder, Escuchar, 👍/👎, «Respuesta al momento»): solo al pasar el ratón o con el foco, como en
+   Claude. Se queda a la vista si lo marcaste o leyéndose, y siempre en pantallas táctiles (sin ratón). */
+.hoverRow {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.hoverRow:empty {
+  display: none;
+}
+.msg:hover .hoverRow,
+.msg:focus-within .hoverRow,
+.hoverRow:has([aria-pressed='true']) {
+  opacity: 1;
+}
+@media (hover: none) {
+  .hoverRow {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hoverRow {
+    transition: none;
+  }
+}
+
+.rating {
+  display: flex;
+  /* Con el chat estrecho, los botones bajan a otra línea enteros en vez de partir su texto. */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding-left: 4px;
+}
+
+.ratingBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border-radius: var(--radius-chip);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+/* Se ve de 26 × 24 px pero responde en 32 px (44 en pantallas táctiles). */
+.ratingBtn::after {
+  content: '';
+  position: absolute;
+  inset: calc((24px - var(--hit-min, 32px)) / 2) calc((26px - var(--hit-min, 32px)) / 2);
+}
+
+.ratingBtn:hover {
+  background: var(--bg-surface);
+  color: var(--text-1);
+}
+
+.ratingBtn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.ratingBtn > svg {
+  transition: scale var(--spring-bouncy-ms, 0ms) var(--spring-bouncy, ease), rotate var(--spring-bouncy-ms, 0ms) var(--spring-bouncy, ease);
+}
+
+.ratingBtn:active:not(:disabled) > svg {
+  scale: 0.8;
+  transition-duration: 70ms;
+}
+
+.ratingOn {
+  color: var(--text-1);
+  border-color: var(--border);
+  background: var(--bg-surface);
+}
+
+/* El pulgar elegido da un saltito y se queda un poco inclinado. */
+.ratingOn > svg {
+  scale: 1.12;
+  rotate: -8deg;
+}
+
+.replyQuote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0;
+  padding: 3px 8px;
+  border: 0;
+  border-left: 2px solid var(--cyan);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  text-align: left;
+  cursor: pointer;
+}
+
+.replyQuote span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.replyQuote:hover {
+  color: var(--text-1);
+  background: var(--bg-surface);
+}
+
+.videoBtn {
+  width: auto;
+  white-space: nowrap;
+  gap: 6px;
+  padding: 0 8px;
+  margin-left: 6px;
+  font-size: var(--fs-xs);
+}
+
+/* Imágenes, vídeos y PDF entregados: miniaturas compactas como las de Claude (MediaThumbs). */
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  position: relative;
+  width: 196px;
+  max-width: 100%;
+}
+
+.thumbOpen {
+  display: block;
+  width: 100%;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: zoom-in;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.thumb:hover .thumbOpen,
+.thumbOpen:focus-visible {
+  border-color: color-mix(in srgb, var(--cyan) 55%, transparent);
+}
+
+.thumbPic {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-ctl);
+  overflow: hidden;
+  background: var(--bg-input);
+}
+
+.thumbPic img,
+.thumbPic video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumbDoc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--text-3);
+}
+
+.thumbPlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  margin: auto;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+
+.thumbName {
+  display: block;
+  margin-top: 6px;
+  padding: 0 2px;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.thumbBadge {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+  color: var(--text-2);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.thumbDownload {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-ctl);
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.thumb:hover .thumbDownload,
+.thumbDownload:focus-visible,
+.thumbDownload:disabled {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .thumbDownload {
+    opacity: 1;
+  }
+}
+
+.ratingNote {
+  margin-left: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+/* ---------- Sistema ---------- */
+
+.hiloNotice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.system {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  text-align: center;
+}
+
+.system::before,
+.system::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.system > span {
+  max-width: 80%;
+}
+
+/* «Revisar seguridad» (1.26.2): el aviso con sus dos botones, centrado como los avisos del sistema. */
+.assumed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  border-radius: var(--radius-chip);
+  background: var(--warn-soft);
+  font-size: var(--fs-sm);
+}
+
+.assumedText {
+  min-width: 0;
+  flex: 1 1 220px;
+  color: var(--text-2);
+}
+
+.assumedText strong {
+  color: var(--warn);
+}
+
+.securityOffer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-chip);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  text-align: center;
+}
+
+/* Tareas que se quedaron a medias al cerrar la app. */
+.resume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 8px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  background: var(--warn-soft);
+  font-size: var(--fs-sm);
+  color: var(--text-1);
+}
+
+.resumeError {
+  color: var(--alert);
+}
+
+/* Contrato común del plan (plegado). */
+.contract {
+  border-radius: var(--radius-ctl);
+  border: 1px dashed var(--border-strong);
+  padding: 6px 10px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.contract > summary {
+  cursor: pointer;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.contract[open] > summary {
+  margin-bottom: 6px;
+}
+
+/* ---------- Lo que cuenta un agente mientras trabaja ---------- */
+
+.work {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.workState {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.workFailed {
+  color: var(--alert);
+}
+
+.workBlocked {
+  color: var(--warn);
+}
+
+.permissionDone {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--live);
+}
+
+.permissionDenied {
+  color: var(--text-3);
+}
+
+.permissionError {
+  flex-basis: 100%;
+  font-size: var(--fs-xs);
+  color: var(--alert);
+}
+
+.note {
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-1);
+}
+
+.note p {
+  margin: 0;
+}
+
+.toolsHead,
+.stepsHidden {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 1px 0;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.toolsHead:hover,
+.stepsHidden:hover {
+  color: var(--text-2);
+}
+
+.toolsFailed {
+  color: var(--alert);
+}
+
+.toolsChev {
+  flex: none;
+  transition: transform var(--dur) var(--ease);
+}
+
+.toolsChevOpen {
+  transform: rotate(90deg);
+}
+
+.toolItems {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 4px 0 2px 6px;
+  padding: 0;
+  list-style: none;
+  color: var(--text-3);
+}
+
+/* Una herramienta: su línea y, desplegada, el comando, los cambios o el resultado. */
+.toolItem {
+  min-width: 0;
+}
+
+.itemHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  text-align: left;
+}
+
+button.itemHead {
+  cursor: pointer;
+}
+
+button.itemHead:hover {
+  background: var(--bg-hover);
+  color: var(--text-2);
+}
+
+.itemIcon {
+  flex: none;
+}
+
+.itemTitle {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemMono {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+}
+
+.itemOk {
+  flex: none;
+  color: var(--live);
+}
+
+.itemBad {
+  flex: none;
+  color: var(--alert);
+}
+
+.itemMore {
+  padding: 2px 4px;
+  font-size: var(--fs-xs);
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 3px 0 6px 22px;
+}
+
+.itemNote {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.outLabel {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.code {
+  margin: 0;
+  max-height: 260px;
+  overflow: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-2);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.codeBad {
+  border-color: color-mix(in srgb, var(--alert) 35%, transparent);
+}
+
+.codeAdd {
+  display: block;
+  color: var(--label-ok, #6ee7a8);
+  background: rgba(47, 210, 122, 0.08);
+}
+
+.codeDel {
+  display: block;
+  color: var(--alert-text, #ff9aa6);
+  background: rgba(255, 84, 104, 0.08);
+}
+
+/* «+393 −7» */
+.diffStat {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+}
+
+.statAdd {
+  color: var(--label-ok, #6ee7a8);
+}
+
+.statDel {
+  color: var(--alert-text, #ff9aa6);
+}
+
+/* El resumen de todo lo que hizo, con la flecha que lo despliega. */
+.moreHead {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 4px 6px;
+  max-width: 100%;
+  padding: 1px 0;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.moreHead:hover {
+  color: var(--text-2);
+}
+
+.liveLine {
+  display: flex;
+  margin: 0;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.liveLine > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Lo que cuenta y hace, sin raya ni sangría: como en Claude. */
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* La lista de pasos del agente (o las tareas del plan), que se va tachando. */
+.todo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-panel);
+}
+
+.todoList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todoItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.todoIcon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--text-3);
+}
+
+.todoDone {
+  color: var(--text-3);
+}
+
+.todoNow {
+  color: var(--text-1);
+}
+
+.todoSpin {
+  color: var(--agent, var(--cyan));
+}
+
+.todoText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.todoMore {
+  align-self: flex-start;
+  margin-left: 27px;
+  padding: 4px 0 0;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.todoMore:hover {
+  color: var(--text-1);
+}
+
+/* Al terminar: el registro completo y «Seguir en el terminal», en pequeño. */
+.workLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.handoff {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Tarea recién terminada: destello verde una vez. */
+.workCelebrate {
+  border-radius: var(--radius-ctl);
+  animation: workDone 1.8s ease-out;
+}
+
+@keyframes workDone {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--live, #34d399) 60%, transparent);
+    background: color-mix(in srgb, var(--live, #34d399) 14%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workCelebrate {
+    animation: none;
+  }
+}
+
+/* ---------- Tema Órbita: burbujas de cristal ---------- */
+
+:global(:root[data-glass]) .agentBubble {
+  background: var(--glass-bubble, linear-gradient(180deg, rgba(44, 70, 122, 0.42), rgba(20, 34, 66, 0.42)));
+  border-color: var(--glass-line, rgba(120, 175, 255, 0.24));
+  box-shadow: var(--glass-bubble-shadow, inset 0 1px 0 rgba(190, 220, 255, 0.08));
+}
+
+/*
+ * Con cristal, la respuesta del agente lleva caja: que sea la misma burbuja que la tuya (esquinas redondeadas con la
+ * muesca arriba a la izquierda, el mismo margen interior y el mismo brillo de borde). Solo cambia el color, para saber
+ * quién habla. Sin cristal la respuesta sigue sin caja, como texto limpio.
+ */
+:global(:root[data-glass]) .agentBubble:not(.errorBubble) {
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  border-top-left-radius: 4px;
+}
+
+:global(:root[data-glass]) .userBubble {
+  background: var(--glass-bubble-user, linear-gradient(180deg, color-mix(in srgb, var(--cyan) 24%, rgba(var(--float-rgb, 11, 17, 28), 0.92)), color-mix(in srgb, var(--cyan) 14%, rgba(var(--float-rgb, 11, 17, 28), 0.92))));
+  border-color: var(--glass-line, rgba(130, 185, 255, 0.3));
+  box-shadow: var(--glass-bubble-shadow, inset 0 1px 0 rgba(190, 220, 255, 0.08));
+}
+
+@container leftpanel (max-width: 520px) {
+  :global(:root[data-glass]) .agentBubble:not(.errorBubble) {
+    padding: 10px 12px;
+  }
+}
+
+/* Capturas y documentos que el agente va creando: se ven en el chat sin esperar al final. */
+.filesStep {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 4px 19px;
+  list-style: none;
+}
+
+.stepThumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.stepThumb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-surface);
+  overflow: hidden;
+  cursor: zoom-in;
+  text-align: left;
+  color: var(--text-2);
+}
+
+.stepThumb:hover {
+  border-color: color-mix(in srgb, var(--cyan) 55%, transparent);
+}
+
+.stepThumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--bg-input);
+}
+
+.stepThumb span {
+  padding: 0 8px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+}
+
+.docChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.docChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.docChip:hover {
+  color: var(--text-1);
+  background: var(--bg-hover);
+}
+
+.docChip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Rutina que propone Hermes («Crear rutina»): en verde, para no confundirla con un plan. */
+.routineProposal {
+  border-color: color-mix(in srgb, var(--live) 35%, transparent);
+  background: color-mix(in srgb, var(--live) 6%, var(--bg-panel));
+}
+
+.routineProposal .planIcon {
+  color: var(--live);
+  background: var(--live-soft);
+  border-color: color-mix(in srgb, var(--live) 30%, transparent);
+}
+
+.routineRequest {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Habilidades de skills.sh que sugiere Hermes: una fila por habilidad con su «Instalar». */
+.skillProposal .planIcon {
+  color: var(--accent);
+}
+
+.skillList {
+  composes: cols from '../common/cards.module.css';
+  --col-min: 225px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skillItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-chip);
+  background: var(--bg-panel);
+}
+
+.skillInfo {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.skillName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.skillBadge {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  color: var(--live);
+  background: var(--live-soft);
+}
+
+.skillMeta {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skillDone {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--live);
+}
+
+/* ---------- Imágenes adjuntas (miniaturas) y entregables que se abren al pulsarlos ---------- */
+
+.attThumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attThumbsOne {
+  grid-template-columns: minmax(0, 320px);
+}
+
+.attThumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input);
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.attThumb:hover {
+  border-color: color-mix(in srgb, var(--cyan) 55%, transparent);
+}
+
+.attThumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.attThumbsOne .attThumb img {
+  aspect-ratio: auto;
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.artifactOpen {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Tu mensaje en edición (lápiz o clic derecho → Editar): en su sitio, con Cancelar y Enviar. */
+.editBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-color: var(--text-3);
+}
+
+.editInput {
+  width: 100%;
+  min-height: 26px;
+  resize: none;
+  border: 0;
+  outline: none;
+  padding: 0;
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  line-height: inherit;
+}
+
+.editBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.editHint {
+  flex: 1;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.editBar .changesBtn {
+  padding: 4px 12px;
+  font-size: var(--fs-sm);
+}
+
+.editBar .editSend {
+  border-color: var(--text-1);
+  background: var(--text-1);
+  color: var(--on-accent, #071019);
+}
+
+.editBar .editSend:hover:not(:disabled) {
+  background: var(--send-hover, #fff);
+  color: var(--on-accent, #071019);
+}
+
+/* ‹ 2/3 › bajo un mensaje tuyo editado. */
+.versions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 4px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.versionBtn {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.versionBtn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.versionBtn:disabled {
+  opacity: var(--op-disabled);
+  cursor: default;
+}
+
+.versionCount {
+  min-width: 28px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.editInput:focus,
+.editInput:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* ---------- Preguntas del agente con opciones (como la tarjeta de preguntas de Claude) ---------- */
+
+.questions {
+  margin-top: 10px;
+  padding: 12px 12px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--bg-elevated);
+  outline: none;
+}
+
+.questions:focus-visible {
+  border-color: var(--border-focus);
+}
+
+.questionsHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.questionsTitle {
+  flex: 1;
+  min-width: 0;
+  margin: 2px 0 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-1);
+}
+
+.questionsPager {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.questionsNav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.questionsNav:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.questionsNav:disabled {
+  opacity: var(--op-disabled);
+  cursor: default;
+}
+
+.questionsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.questionsList > li + li {
+  border-top: 1px solid var(--border);
+}
+
+/* Con sitio, las opciones pasan a dos columnas y cada una es su propia casilla (sin la raya de en medio). */
+@container msg (min-width: 400px) {
+  .questionsList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .questionsList > li + li {
+    border-top: 0;
+  }
+
+  .questionsList > li > .questionsOption {
+    height: 100%;
+    border: 1px solid var(--border);
+  }
+}
+
+.questionsOption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 6px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.questionsOption:hover:not(:disabled),
+.questionsOption:focus-visible {
+  background: var(--bg-hover);
+  outline: none;
+}
+
+.questionsOption:disabled {
+  cursor: default;
+}
+
+.questionsChosen {
+  background: var(--bg-active);
+}
+
+.questionsNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--radius-chip);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.questionsText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.questionsLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-md);
+  color: var(--text-1);
+}
+
+.questionsRec {
+  padding: 1px 7px;
+  border-radius: var(--radius-chip);
+  background: var(--live-soft);
+  color: var(--live);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+
+.questionsDetail {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.questionsOther {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 8px 6px 0;
+  border-top: 1px solid var(--border);
+}
+
+.questionsInput {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-md);
+  outline: none;
+}
+
+.questionsInput::placeholder {
+  color: var(--text-3);
+}
+
+.questionsDone {
+  margin-top: 8px;
+}
+
+.questionsSummary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 20px;
+  font-size: var(--fs-sm);
+}
+
+.questionsSummaryQ {
+  color: var(--text-3);
+}
+
+.questionsSummaryQ::after {
+  content: ' — ';
+}
+
+.questionsSummaryA {
+  color: var(--text-1);
+}
+
+.questionsTitleBox {
+  flex: 1;
+  min-width: 0;
+}
+
+.questionsHint {
+  margin: 3px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--live);
+}
+
+.questionsNumOn {
+  background: var(--live-soft);
+  border-color: var(--live);
+  color: var(--live);
+}
+
+/* Petición de un amigo en un proyecto compartido «Con mi aprobación»: Lanzar / No lanzar, o cómo quedó. */
+.sharedAsk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  font: var(--fs-sm)/1.45 var(--font);
+  color: var(--text-2);
+}
+
+.sharedAsk > span:first-child {
+  flex-basis: 100%;
+}
+
+.sharedAskGo,
+.sharedAskNo {
+  padding: 5px 12px;
+  border-radius: 8px;
+  font: 600 var(--fs-sm) var(--font);
+  cursor: pointer;
+}
+
+.sharedAskGo {
+  border: 1px solid var(--cyan);
+  background: var(--cyan);
+  color: var(--on-accent, #04121c);
+}
+
+.sharedAskNo {
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text-1);
+}
+
+.sharedAskGo:disabled,
+.sharedAskNo:disabled {
+  opacity: var(--op-disabled);
+  cursor: progress;
+}
+
+.sharedAskError {
+  flex-basis: 100%;
+  color: var(--red, #d64545);
+}
+
+.sharedAskNote {
+  margin: 4px 0 0;
+  font: var(--fs-sm) var(--font);
+  color: var(--text-3);
+}
+
+/* Comentar una línea del diff de una tarea (DiffReview). */
+.codeHead {
+  display: block;
+  color: var(--text-3);
+}
+
+.codeLine > span[role='button'] {
+  cursor: pointer;
+}
+
+.codeLine:hover {
+  outline: 1px solid var(--border);
+}
+
+.lineComment {
+  display: block;
+  margin: 2px 0 4px 12px;
+  padding: 2px 8px;
+  border-left: 2px solid var(--accent, #7aa2ff);
+  color: var(--text-1);
+  font-family: inherit;
+  white-space: pre-wrap;
+}
+
+.lineCommentBox {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 4px 0 6px 12px;
+  white-space: normal;
+}
+
+.lineCommentBox textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-xs);
+}
+
+/* «Hecha con … · N créditos» y «Rehacer con…» bajo una imagen de kywai. */
+.madeWith {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+}
+
+.madeWithBtn {
+  padding: 3px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: inherit;
+  cursor: pointer;
+}
+
+.madeWithBtn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.madeWithBtn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Estilo AF: los mensajes, un punto más grandes para leerse cómodos. */
+:global(:root[data-waves]) .bubble {
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+}
+
+/* Tus mensajes: un tinte suave del color de acento elegido, con borde fino del mismo tono y un canto de luz. */
+:global(:root[data-apariencia]) .userBubble {
+  background: var(--glass-bubble-user, var(--bg-surface));
+  border: 1px solid var(--bubble-user-line, var(--border));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}

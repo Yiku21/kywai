@@ -1,0 +1,30 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "D:\\kywai 2.0\\kywai",
+  "unit": "src/shared/pideLaPizarra.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "pidelapizarra-rs",
+  "exports": [
+    {
+      "name": "pideLaPizarra",
+      "file": "src/shared/pideLaPizarra.ts",
+      "line": 9,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

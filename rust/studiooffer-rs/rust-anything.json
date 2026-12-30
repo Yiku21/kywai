@@ -1,0 +1,54 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "D:\\kywai 2.0\\kywai",
+  "unit": "src/shared/studioOffer.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "studiooffer-rs",
+  "exports": [
+    {
+      "name": "studioWant",
+      "file": "src/shared/studioOffer.ts",
+      "line": 12,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "('video' | 'image') | null",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "wantedPieces",
+      "file": "src/shared/studioOffer.ts",
+      "line": 20,
+      "params": [
+        {
+          "name": "want",
+          "ts_type": "('video' | 'image')",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "advice",
+          "ts_type": "StudioAdvice",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "('base' | 'manim' | 'films' | 'stage3d' | 'chatterbox' | 'comfyui' | 'wan')[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

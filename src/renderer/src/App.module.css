@@ -1,0 +1,363 @@
+.app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  /* En el móvil, 100vh incluye la zona que tapa la barra del navegador: dvh es la altura visible real. */
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--bg-app);
+}
+
+/* Barra lateral a la izquierda y, al lado, el chat y el espacio 3D. */
+.main {
+  display: flex;
+  min-height: 0;
+  /* Como item de la rejilla de .app, no se ensancha por lo que lleve dentro (la barra horizontal se desliza). */
+  min-width: 0;
+}
+
+.side {
+  position: relative;
+  display: flex;
+  flex: none;
+  min-height: 0;
+  padding: 0 0 14px 14px;
+}
+
+.main > .body {
+  flex: 1;
+  min-width: 0;
+}
+
+.body {
+  display: grid;
+  /* El chat es lo importante: el 3D es el escenario. En pantallas grandes el chat ocupa algo menos de un tercio. */
+  grid-template-columns: clamp(380px, 30%, 640px) minmax(0, 1fr);
+  gap: 14px;
+  padding: 0 14px 14px;
+  min-height: 0;
+  /* Al cerrar o abrir un lado (o volver al ancho automático), el reparto se mueve con un muelle suave. */
+  transition: grid-template-columns var(--spring-soft-ms) var(--spring-soft), gap var(--spring-soft-ms) var(--spring-soft);
+}
+
+/* Pantallas grandes: el chat gana sitio para que sus tarjetas (planes, preguntas, publicar…) se repartan en horizontal. */
+@media (min-width: 1600px) {
+  .body {
+    grid-template-columns: clamp(380px, 40%, 800px) minmax(0, 1fr);
+  }
+}
+
+/* Ancho elegido arrastrando el borde del chat (se ajusta solo si luego la ventana se estrecha). */
+.body[data-custom-width='true'] {
+  grid-template-columns: clamp(300px, var(--chat-w), calc(100% - 320px)) minmax(0, 1fr);
+}
+
+.body[data-resizing='true'] {
+  transition: none;
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* Columna del chat: el panel y, en su borde derecho, el asa para cambiarle el ancho. */
+.leftCol {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.leftCol > .left {
+  flex: 1;
+}
+
+/* Sitio fijo en la rejilla: el panel de vista previa de archivos se pone encima del espacio, en su misma celda. */
+.leftCol {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.space {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.body[data-expanded='true'] {
+  grid-template-columns: 0 minmax(0, 1fr);
+  gap: 0;
+}
+
+/* Espacio 3D cerrado del todo: el chat ocupa todo el ancho. El panel sigue montado (la música sigue sonando) pero no
+   se ve ni ocupa sitio, y la escena está parada. */
+.body[data-space-hidden='true'],
+.body[data-space-hidden='true'][data-custom-width='true'] {
+  grid-template-columns: minmax(0, 1fr) 0;
+  gap: 0;
+}
+
+.body[data-space-hidden='true'] .space {
+  visibility: hidden;
+  border-width: 0;
+}
+
+/* Chat de al lado: ocupa la columna del 3D, que sigue montado debajo (la música sigue) pero no se ve y está parado. */
+.body[data-split='true'] .space {
+  visibility: hidden;
+}
+
+/* Con el 3D cerrado, la vista previa de un archivo necesita su columna: la ventana vuelve a partirse en dos (chat y
+   archivo) mientras está abierta. El 3D sigue oculto y parado debajo; al cerrar la vista previa, solo chat otra vez. */
+.body[data-space-hidden='true'][data-preview='true'] {
+  grid-template-columns: clamp(380px, 42%, 640px) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.body[data-space-hidden='true'][data-preview='true'][data-custom-width='true'] {
+  grid-template-columns: clamp(300px, var(--chat-w), calc(100% - 320px)) minmax(0, 1fr);
+}
+
+/* «Hablar con kywai» con la columna de la derecha a la vista: lo que haya en ella (el espacio con sus botones y ventanas,
+   el navegador, otro chat o un archivo) se queda con la mitad de arriba y la llamada va debajo, sin tapar nada. */
+.body[data-live-half] > :not(.leftCol) {
+  margin-bottom: var(--live-h);
+}
+
+.world[data-hidden='true'] {
+  visibility: hidden;
+}
+
+.left {
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  transition:
+    opacity var(--dur-slow) var(--ease),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+/* Mientras arrastras el borde del chat, su panel se marca: se ve qué estás cambiando. */
+.body[data-resizing='true'] .left {
+  border-color: color-mix(in srgb, var(--cyan) 45%, var(--border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan) 18%, transparent);
+}
+
+.body[data-expanded='true'] .left {
+  opacity: 0;
+  pointer-events: none;
+  border-width: 0;
+}
+
+.space {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 10px 10px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--stage, #050913);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cyan) 8%, transparent);
+}
+
+.stage canvas {
+  display: block;
+  outline: none;
+}
+
+/* El modo Demo se distingue visualmente de los datos reales. */
+.space[data-demo='true'] .stage {
+  box-shadow: inset 0 0 0 1px rgba(245, 177, 61, 0.42);
+}
+
+/* Vista previa de archivos abierta: la ventana son dos columnas, chat (el resto) y archivo (--preview-w, el ancho elegido
+   con su divisor; sin elegir, el 42 %). Pasa por delante del reparto del chat y del 3D en todas sus variantes, por eso
+   repite el atributo (más específico). El 3D, si estaba a la vista, queda debajo del archivo. */
+@media (min-width: 950px) {
+  .main > .body[data-preview-split='true'][data-preview-split='true'] {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, var(--preview-w, 42%), calc(100% - 300px));
+    gap: 14px;
+  }
+}
+
+/* Ventana mediana (no a pantalla completa): el chat gana sitio al 3D. */
+@media (max-width: 1439.98px) {
+  .body {
+    grid-template-columns: clamp(400px, 42%, 600px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1100px) {
+  .side {
+    padding: 0 0 10px 10px;
+  }
+  .body {
+    grid-template-columns: clamp(380px, 52%, 600px) minmax(0, 1fr);
+    gap: 10px;
+    padding: 0 10px 10px;
+  }
+}
+
+/* Ventana estrecha: el chat ocupa toda la ventana y el 3D va en la pestaña «Espacio» de la cabecera. */
+@media (max-width: 949.98px) {
+  /* La barra lateral queda plegada en su columna de iconos, a lo largo, bajo el logo de la cabecera. */
+  .side {
+    padding: 0 0 10px 10px;
+  }
+  .body,
+  .body[data-expanded='true'],
+  .body[data-custom-width='true'] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .leftCol,
+  .space {
+    grid-column: 1;
+  }
+  /* La barra lateral pasa a horizontal, bajo la cabecera: el chat gana todo el ancho (Sidebar.tsx, `narrow`). */
+  .main[data-narrow] {
+    flex-direction: column;
+  }
+  .main[data-narrow] > .side {
+    min-width: 0;
+    padding: 0 10px 10px;
+  }
+  .main[data-narrow] > .body {
+    min-height: 0;
+  }
+  .body[data-mobile='chat'] .space {
+    display: none;
+  }
+  .body[data-mobile='space'] .leftCol {
+    display: none;
+  }
+  .body[data-expanded='true'] .left {
+    opacity: 1;
+    pointer-events: auto;
+    border-width: 1px;
+  }
+}
+
+/* ---------- Tema Órbita: cristal esmerilado sobre el espacio ---------- */
+
+/* El espacio 3D ocupa toda la ventana, detrás de la interfaz. */
+.world {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.world canvas {
+  display: block;
+  outline: none;
+}
+
+:global(:root[data-glass]) .app {
+  background: transparent;
+}
+
+/*
+ * El chat deja ver el espacio difuminado detrás. El cristal va en una capa aparte (::before): con backdrop-filter en
+ * el propio panel, lo que se abre dentro con position: fixed quedaría encerrado en él.
+ */
+:global(:root[data-glass]) .left {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border-color: var(--glass-line, rgba(130, 185, 255, 0.32));
+  box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(190, 220, 255, 0.16), 0 0 30px rgba(64, 132, 255, 0.16), 0 16px 48px rgba(0, 0, 0, 0.4));
+}
+
+:global(:root[data-glass]) .left::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--glass-fill, linear-gradient(180deg, rgba(20, 34, 66, 0.42), rgba(6, 12, 28, 0.5)));
+  backdrop-filter: var(--glass-filter, blur(26px) saturate(160%));
+}
+
+/* La zona del espacio es una ventana al mundo: transparente y sin marco (solo sus barras son de cristal). */
+:global(:root[data-glass]) .space {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+:global(:root[data-glass]) .space > * {
+  pointer-events: auto;
+}
+
+:global(:root[data-glass]) .stage {
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+:global(:root[data-glass]) .stage > * {
+  pointer-events: auto;
+}
+
+/* Cargando el espacio 3D (WorldLoading en App.tsx): el logo en puntos, en el centro. */
+.worldLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* ---------- Secciones de arriba (Inicio, Calendario, Colab) ---------- */
+
+/* Inicio: la portada a toda la página, sin barra lateral ni chat. */
+.main[data-rv='inicio'] > .side,
+.main[data-rv='calendario'] > .side,
+.main[data-rv='grabaciones'] > .side,
+.main[data-rv='colab'] > .side {
+  display: none;
+}
+
+.body[data-rv='inicio'][data-rv],
+.body[data-rv='calendario'][data-rv],
+.body[data-rv='afondo'][data-rv],
+.body[data-rv='grabaciones'][data-rv],
+.body[data-rv='codigo'][data-rv],
+.body[data-rv='colab'][data-rv] {
+  grid-template-columns: 0 minmax(0, 1fr);
+  gap: 0;
+}
+
+.body[data-rv='inicio'] > .leftCol,
+.body[data-rv='calendario'] > .leftCol,
+.body[data-rv='afondo'] > .leftCol,
+.body[data-rv='grabaciones'] > .leftCol,
+.body[data-rv='codigo'] > .leftCol,
+.body[data-rv='colab'] > .leftCol {
+  visibility: hidden;
+}
+
+.body[data-rv='inicio'] .stage,
+.body[data-rv='calendario'] .stage,
+.body[data-rv='afondo'] .stage,
+.body[data-rv='grabaciones'] .stage,
+.body[data-rv='codigo'] .stage,
+.body[data-rv='colab'] .stage {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}

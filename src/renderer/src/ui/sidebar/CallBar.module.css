@@ -1,0 +1,163 @@
+/* Llamadas de voz entre amigos: la tarjeta de arriba (suena, llamando, en llamada) que se ve en cualquier parte de kywai. */
+.bar {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid color-mix(in srgb, var(--ok, #3ccf8e) 45%, var(--border));
+  background: var(--bg-elevated);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38);
+  color: var(--text-1);
+  /* Va encima de la cabecera, que en la app de escritorio es zona de arrastre de la ventana (data-frame): sin esto el
+     sistema se queda los clics y el botón rojo de colgar (y el de contestar) no responden. */
+  -webkit-app-region: no-drag;
+}
+
+.bar * {
+  -webkit-app-region: no-drag;
+}
+
+.ringing {
+  border-color: color-mix(in srgb, var(--k-blue) 60%, var(--border));
+  animation: ring 1.2s var(--ease) infinite;
+}
+
+.note {
+  border-color: var(--border);
+}
+
+@keyframes ring {
+  50% {
+    box-shadow:
+      0 12px 34px rgba(0, 0, 0, 0.38),
+      0 0 0 5px color-mix(in srgb, var(--k-blue) 22%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringing {
+    animation: none;
+  }
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--ok, #3ccf8e);
+  background: color-mix(in srgb, var(--ok, #3ccf8e) 16%, transparent);
+}
+
+.ringing .icon {
+  color: var(--k-blue);
+  background: color-mix(in srgb, var(--k-blue) 16%, transparent);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.text strong {
+  font: 700 13px var(--font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text small {
+  color: var(--text-2);
+  font: 500 12px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+.btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg-input);
+  color: var(--text-1);
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--text-2);
+}
+
+.btn:disabled {
+  opacity: var(--op-disabled);
+  cursor: default;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--k-blue);
+  outline-offset: 2px;
+}
+
+.on {
+  background: color-mix(in srgb, var(--alert) 16%, var(--bg-input));
+  border-color: color-mix(in srgb, var(--alert) 55%, var(--border));
+  color: var(--alert);
+}
+
+.accept {
+  border-color: transparent;
+  background: var(--ok, #3ccf8e);
+  color: #06210f;
+}
+
+.hang {
+  border-color: transparent;
+  background: var(--alert);
+  color: #fff;
+}
+
+.hang:hover:not(:disabled),
+.accept:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--text-1);
+}

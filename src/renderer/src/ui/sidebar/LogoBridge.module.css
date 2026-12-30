@@ -1,0 +1,66 @@
+/* Líquido que une la barra plegada con el logo (LogoBridge.tsx): mismo fondo y mismo borde que la barra. Va dentro
+   de la cabecera, por detrás del logo y del resto de su contenido. */
+/* El adorno no participa en la zona de arrastre de la cabecera de Electron. */
+.bridge {
+  -webkit-app-region: none;
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.fill {
+  fill: var(--bg-panel);
+}
+
+/* El contorno sin la base (ahí se funde con la barra): 1 px por dentro del relleno, como el borde de la barra. */
+.edge {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+/* Cristal: el líquido es el mismo cristal esmerilado que la barra, no un color liso. */
+.glass {
+  -webkit-app-region: none;
+  display: none;
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+:global(:root[data-glass]) .glass {
+  display: block;
+  background: var(--glass-fill, rgba(20, 34, 66, 0.42));
+  backdrop-filter: var(--glass-filter, blur(26px) saturate(160%));
+}
+
+:global(:root[data-glass]) .fill {
+  fill: none;
+}
+
+:global(:root[data-glass]) .edge {
+  stroke: var(--glass-line, rgba(130, 185, 255, 0.32));
+}
+
+/* Con el fondo de ondas (data-waves, theme-liquido.css): el recuadro del logo lleva el mismo cristal denso que los paneles. */
+:global(:root[data-waves][data-glass='liquid']) .glass {
+  background: var(--waves-fill);
+  backdrop-filter: blur(14px) saturate(200%) brightness(1.08);
+  box-shadow: var(--waves-edge);
+}
+
+/* Unido a la barra: el recuadro del logo no lleva canto de luz abajo, para que no haya raya en la unión. */
+:global(:root[data-waves][data-glass='liquid'][data-logo-fused]) .glass {
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.6), inset -1px 0 0 rgba(255, 255, 255, 0.22), inset 0 14px 22px -14px rgba(255, 255, 255, 0.28), inset 0 0 38px rgba(255, 255, 255, 0.07);
+  background: var(--waves-rail-fill);
+}
+
+/*
+ * Estilo AF (un solo fondo, la barra lateral es una tarjeta separada del borde): sin el líquido que la unía al logo.
+ * Plegada, la barra es la misma tarjeta, solo que estrecha.
+ */
+:global(:root[data-waves]) .glass,
+:global(:root[data-waves]) .bridge {
+  display: none;
+}

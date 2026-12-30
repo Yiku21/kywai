@@ -1,0 +1,402 @@
+.btn {
+  position: relative;
+}
+
+.badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-chip);
+  background: var(--danger, #e5484d);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.panel {
+  width: min(380px, calc(100vw - 16px));
+  padding: 10px;
+}
+
+.head {
+  padding: 2px 4px 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.headCount {
+  color: var(--text-2);
+  font-weight: 400;
+}
+
+/* Las tareas en pausa que ya no salen arriba: plegadas al pie, con «Recuperar». */
+.history {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.historyToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.historyToggle:hover,
+.historyToggle:focus-visible {
+  color: var(--text-1);
+}
+
+.historyToggle + .list {
+  margin-top: 6px;
+}
+
+.historyChevron {
+  transform: rotate(-90deg);
+}
+
+.historyChevronOpen {
+  transform: none;
+}
+
+.note {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 4px 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--live, #3fb950);
+  border-radius: var(--radius-chip);
+  background: var(--bg-surface);
+  color: var(--text-1);
+}
+
+.noteError {
+  border-left-color: var(--danger, #e5484d);
+}
+
+.noteLink {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent, #4f8cff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.noteLink:hover,
+.noteLink:focus-visible {
+  text-decoration: underline;
+}
+
+.empty {
+  margin: 4px;
+  color: var(--text-2);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-surface);
+}
+
+.k_plan,
+.k_question {
+  border-left-color: var(--accent, #4f8cff);
+}
+
+.k_mac_permission,
+.k_paused,
+.k_stalled {
+  border-left-color: var(--warning, #f5a524);
+}
+
+.k_failed,
+.k_conflict,
+.k_verify_failed {
+  border-left-color: var(--danger, #e5484d);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-3, var(--text-2));
+  font-size: 11px;
+}
+
+.when {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* La X de cada aviso: discreta hasta que pasas por encima. */
+.hide {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -4px -6px -4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: none;
+  color: var(--text-3, var(--text-2));
+  cursor: pointer;
+}
+
+.hide:hover:not(:disabled),
+.hide:focus-visible {
+  background: var(--bg-hover, var(--border));
+  color: var(--text-1);
+}
+
+.hide:disabled {
+  opacity: var(--op-disabled);
+  cursor: default;
+}
+
+.kind {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.title {
+  display: block;
+  margin: 3px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.title:hover {
+  text-decoration: underline;
+}
+
+.detail {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Fallos y bloqueos traen mucho texto: se ven unas líneas y «Ver el detalle» abre el resto. */
+.detailShort {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.more {
+  margin: 2px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent, #4f8cff);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more:hover,
+.more:focus-visible {
+  text-decoration: underline;
+}
+
+/* Contestar en el propio aviso: las preguntas del equipo (opciones + texto) y el cuadro de «Contestarle aquí». */
+.questions,
+.reply {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.questionText {
+  padding: 0;
+  margin-bottom: 4px;
+  color: var(--text-1);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: var(--radius-ctl);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover:not(:disabled) {
+  background: var(--bg-hover, var(--border));
+}
+
+.optionOn {
+  border-color: var(--accent, #4f8cff);
+  background: color-mix(in srgb, var(--accent, #4f8cff) 16%, var(--bg-surface));
+  font-weight: 600;
+}
+
+.recommended {
+  flex: none;
+  color: var(--accent, #4f8cff);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.field {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: var(--radius-ctl);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font: inherit;
+  resize: vertical;
+}
+
+.field::placeholder {
+  color: var(--text-3, var(--text-2));
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--accent, #4f8cff);
+  outline-offset: 1px;
+}
+
+.replyActions {
+  display: flex;
+  gap: 6px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.actions a {
+  text-decoration: none;
+}
+
+/* «Recién terminado» en Resultados: no espera nada de ti. */
+.k_done {
+  border-left-color: var(--live, #3fb950);
+}
+
+/* Algo nuevo en «Te necesita»: la campanita palpita con un brillo suave y se mece un poco tres veces; luego se queda
+   quieta en ámbar hasta abrir la bandeja (nada se mueve solo sin parar). Con cada aviso nuevo vuelve a empezar. */
+.bell {
+  transform-origin: 50% 8%;
+}
+
+.ringing .bell {
+  color: var(--warn, #f5b13d) !important;
+  animation:
+    inboxGlow 1.6s ease-in-out 6,
+    inboxSwing 3.2s ease-in-out 3;
+}
+
+@keyframes inboxGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+    opacity: 0.85;
+  }
+  50% {
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--warn, #f5b13d) 75%, transparent));
+    opacity: 1;
+  }
+}
+
+@keyframes inboxSwing {
+  0%,
+  30%,
+  100% {
+    transform: rotate(0);
+  }
+  5% {
+    transform: rotate(14deg);
+  }
+  10% {
+    transform: rotate(-11deg);
+  }
+  15% {
+    transform: rotate(7deg);
+  }
+  20% {
+    transform: rotate(-4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringing .bell {
+    animation: inboxGlow 2.4s ease-in-out 3;
+  }
+}

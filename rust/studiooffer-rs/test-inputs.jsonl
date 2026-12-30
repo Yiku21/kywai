@@ -1,0 +1,13 @@
+{"fn":"studioWant","args":["/video robots en la playa"]}
+{"fn":"studioWant","args":["hazme un vídeo de mi perro"]}
+{"fn":"studioWant","args":["Make a video about Mars"]}
+{"fn":"studioWant","args":["créame una imagen de un gato astronauta"]}
+{"fn":"studioWant","args":["dibújame un dragón"]}
+{"fn":"studioWant","args":["generate an image of a red car"]}
+{"fn":"studioWant","args":["haz un logo para mi tienda"]}
+{"fn":"studioWant","args":["¿qué tal el vídeo de ayer?"]}
+{"fn":"studioWant","args":["revisa la imagen que te pasé"]}
+{"fn":"studioWant","args":["arregla el bug del login"]}
+{"fn":"wantedPieces","args":["image",{"tier":"pro","pieces":[{"piece":"base","ok":true},{"piece":"manim","ok":true},{"piece":"films","ok":true},{"piece":"stage3d","ok":true},{"piece":"chatterbox","ok":true},{"piece":"comfyui","ok":true},{"piece":"wan","ok":true}],"diskGB":35.5,"graphics":"nvidia"}]}
+{"fn":"wantedPieces","args":["video",{"tier":"pro","pieces":[{"piece":"base","ok":true},{"piece":"manim","ok":true},{"piece":"films","ok":true},{"piece":"stage3d","ok":true},{"piece":"chatterbox","ok":true},{"piece":"comfyui","ok":true},{"piece":"wan","ok":true}],"diskGB":35.5,"graphics":"nvidia"}]}
+{"fn":"wantedPieces","args":["image",{"tier":"ligero","pieces":[{"piece":"base","ok":true},{"piece":"manim","ok":true},{"piece":"films","ok":true},{"piece":"stage3d","ok":true},{"piece":"chatterbox","ok":false,"why":"Pide {need} GB de RAM y este equipo tiene {have} GB","vars":{"need":16,"have":8}},{"piece":"comfyui","ok":false,"why":"Pide una gráfica NVIDIA o un Mac con chip de Apple"},{"piece":"wan","ok":false,"why":"Pide una gráfica NVIDIA con 8 GB o más"}],"diskGB":4.5,"graphics":"none"}]}

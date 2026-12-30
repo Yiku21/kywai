@@ -1,0 +1,365 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 8vh 16px 16px;
+  background: var(--dlg-scrim);
+  backdrop-filter: var(--dlg-scrim-filter);
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, 100%);
+  max-height: 84vh;
+  background: var(--dlg-fill-surface);
+  --bg-surface: var(--dlg-in-surface);
+  --bg-elevated: var(--dlg-in-elevated);
+  --bg-input: var(--dlg-in-input);
+  --bg-panel: var(--dlg-in-panel);
+  backdrop-filter: var(--dlg-filter);
+  border: 1px solid var(--dlg-line);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--dlg-shadow);
+  overflow: hidden;
+  color: var(--text-1);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 4px 16px;
+}
+
+.headIcon {
+  flex: none;
+  color: var(--k-blue);
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sub {
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.close {
+  display: inline-flex;
+  margin-left: auto;
+  padding: 5px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--bg-active);
+  color: var(--text-1);
+}
+
+.intro {
+  margin: 0;
+  padding: 0 16px 8px;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input);
+  color: var(--text-2);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: 14px var(--font);
+  outline: none;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-2);
+  font: 12.5px var(--font);
+  cursor: pointer;
+}
+
+.chip b {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.chip:hover {
+  background: var(--bg-hover);
+}
+
+.chipOn {
+  border-color: var(--tone, var(--k-blue));
+  background: color-mix(in srgb, var(--tone, var(--k-blue)) 18%, transparent);
+  color: var(--text-1);
+}
+
+/* Colores del estado: verde activo, naranja lento, azul dormido; nunca morado. */
+.chip_active {
+  --tone: var(--k-green);
+}
+
+.chip_slow {
+  --tone: var(--k-orange);
+}
+
+.chip_dormant {
+  --tone: var(--k-blue);
+}
+
+.chip_undecided {
+  --tone: var(--text-3);
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.empty {
+  margin: 12px 0;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.error {
+  margin: 8px 0;
+  padding: 0 16px;
+  color: var(--alert);
+  font-size: 13px;
+}
+
+.card {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--bg-panel);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  flex: none;
+  padding: 1px 9px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--tone) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent);
+  color: var(--text-1);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ago {
+  flex: none;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--k-blue);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--k-blue) 14%, transparent);
+  color: var(--text-1);
+  font: 12.5px var(--font);
+  cursor: pointer;
+}
+
+.go:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--k-blue) 26%, transparent);
+}
+
+.go:disabled {
+  opacity: var(--op-disabled);
+  cursor: default;
+}
+
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 0;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.path code,
+.block code {
+  font: 12px var(--mono);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.branchTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.note {
+  margin: 6px 0 0;
+  color: var(--k-orange);
+  font-size: 12.5px;
+}
+
+.block {
+  margin-top: 8px;
+}
+
+.block h4 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.block ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: var(--text-1);
+}
+
+.block li {
+  margin: 2px 0;
+}
+
+.subject {
+  color: var(--text-3);
+}
+
+.muted {
+  margin: 2px 0 0;
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.folder {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  margin-left: -18px;
+}
+
+.copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-2);
+  font: 12px var(--font);
+  cursor: pointer;
+}
+
+.copy:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .backdrop {
+    padding: 0;
+  }
+
+  .box {
+    width: 100%;
+    max-height: 100vh;
+    height: 100vh;
+    border-radius: 0;
+  }
+
+  .cardHead {
+    flex-wrap: wrap;
+  }
+}

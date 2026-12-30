@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "kywai",
+  "version": "2.0.0",
+  "identifier": "app.kywai.escritorio",
+  "build": {
+    "frontendDist": "cargando"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "targets": "all",
+    "icon": [
+      "../build/icon-32.png",
+      "../build/icon-256.png",
+      "../build/icon.png",
+      "../build/icon.ico",
+      "../build/icon.icns"
+    ]
+  }
+}

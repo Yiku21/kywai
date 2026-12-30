@@ -1,0 +1,289 @@
+/* «Inicia sesión» de la primera vez (app de escritorio). Mismo aire que kywai.app: grafito o gris perla, Instrument
+   Serif en el título, Inter en lo demás, botones de 48 px con radio 12 y el principal en el acento metalizado (como la
+   web y el botón de enviar). Cobre también en el foco y en el brillo de detrás. */
+
+.pantalla {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  justify-items: center;
+  overflow-y: auto;
+  background: var(--bg-app);
+  color: var(--text-1);
+  font-family: var(--font);
+}
+
+.brillo {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 70% 40% at 50% 112%, color-mix(in srgb, var(--cyan) 14%, transparent), transparent 70%);
+}
+
+.columna {
+  position: relative;
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  width: min(380px, calc(100% - 40px));
+  padding: 48px 0 24px;
+  text-align: center;
+}
+
+.logo {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 22px;
+}
+
+.titulo {
+  margin: 0 0 10px;
+  font-family: var(--font-display, var(--font));
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.lema {
+  margin: 0 0 28px;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.botones {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.boton,
+.principal,
+.botonFino {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font: 600 15px/1 var(--font);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.boton {
+  width: 100%;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-1);
+}
+
+.boton:hover:not(:disabled) {
+  border-color: var(--text-3);
+}
+
+.principal {
+  width: 100%;
+  border: 1px solid transparent;
+  /* La acción principal en el acento metalizado, como enviar en el chat y los botones de kywai.app. */
+  background: var(--af-accent, var(--cyan));
+  color: var(--af-on-accent, #fff);
+}
+
+.principal:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.boton:active:not(:disabled),
+.principal:active:not(:disabled) {
+  transform: scale(0.96);
+  transition-duration: 70ms;
+}
+
+.boton:disabled,
+.principal:disabled {
+  opacity: var(--op-disabled, 0.7);
+  cursor: default;
+}
+
+.fila .botonFino {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+}
+
+.boton:focus-visible,
+.principal:focus-visible,
+.botonFino:focus-visible,
+.enlaceGris:focus-visible,
+.campo:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 3px;
+}
+
+.marca {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.o {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 18px 0;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.o::before,
+.o::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.campo {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: 400 15px/1.4 var(--font);
+}
+
+.campo::placeholder {
+  color: var(--text-3);
+}
+
+.aviso {
+  margin: 14px 0 0;
+  color: var(--alert);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.codigo {
+  margin: 0 0 18px;
+  font-family: var(--mono);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.espera {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 22px;
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+
+.fila {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.gira {
+  animation: entradaGira 0.9s linear infinite;
+}
+
+@keyframes entradaGira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gira {
+    animation: none;
+  }
+}
+
+.pie {
+  position: relative;
+  padding: 18px 20px 28px;
+}
+
+/* «¿Olvidaste tu contraseña? · Crear cuenta»: enlaces discretos bajo el formulario. */
+.enlaces {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.enlace {
+  border: 0;
+  padding: 2px;
+  background: none;
+  color: var(--text-2);
+  font: 500 13px/1.4 var(--font);
+  cursor: pointer;
+}
+
+.enlace:hover {
+  color: var(--text-1);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.enlace:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Texto plano, subrayado y en gris (el equipo): la opción de alojarlo uno mismo está, pero no compite con iniciar sesión. */
+.enlaceGris {
+  border: 0;
+  padding: 4px 2px;
+  background: none;
+  color: var(--text-3);
+  font: 400 13px/1.4 var(--font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.enlaceGris:hover {
+  color: var(--text-2);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.campoCodigo {
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.campoCodigo::placeholder {
+  font-size: 15px;
+  letter-spacing: normal;
+}

@@ -1,0 +1,714 @@
+/* Pestañas Archivos, Tareas y Resultados. */
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fadeUp var(--dur-slow) var(--ease);
+}
+
+.section > h3 {
+  margin: 0;
+  padding: 0 4px;
+}
+
+.labelError {
+  color: color-mix(in srgb, var(--alert) 75%, var(--text-3));
+}
+
+.sectionEmpty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px dashed var(--border-strong);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Las listas entran en cascada (40 ms entre una fila y la siguiente, hasta la octava): el ojo las sigue en orden. */
+.rows > li,
+.grid > li,
+.resultFolders > li {
+  animation: fadeUp var(--dur) var(--ease) both;
+}
+
+.rows > li:nth-child(2),
+.grid > li:nth-child(2),
+.resultFolders > li:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.rows > li:nth-child(3),
+.grid > li:nth-child(3),
+.resultFolders > li:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.rows > li:nth-child(4),
+.grid > li:nth-child(4),
+.resultFolders > li:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.rows > li:nth-child(5),
+.grid > li:nth-child(5),
+.resultFolders > li:nth-child(5) {
+  animation-delay: 160ms;
+}
+
+.rows > li:nth-child(6),
+.grid > li:nth-child(6),
+.resultFolders > li:nth-child(6) {
+  animation-delay: 200ms;
+}
+
+.rows > li:nth-child(n + 7),
+.grid > li:nth-child(n + 7),
+.resultFolders > li:nth-child(n + 7) {
+  animation-delay: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rows > li,
+  .grid > li,
+  .resultFolders > li {
+    animation: none;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ---------- Filas de archivo ---------- */
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid transparent;
+  text-align: left;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.fileRow:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+
+.rowStatic:disabled {
+  cursor: default;
+}
+
+.fileIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-ctl);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+.fileMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.fileName {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fileMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agentDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--agent);
+}
+
+.rowAction {
+  flex: none;
+  color: var(--text-3);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.fileRow:hover .rowAction,
+.fileRow:focus-visible .rowAction {
+  opacity: 1;
+}
+
+/* ---------- Tareas ---------- */
+
+.taskRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  text-align: left;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.taskRow:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+}
+
+.taskSelected {
+  border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+  background: color-mix(in srgb, var(--cyan) 6%, var(--bg-surface));
+}
+
+.taskStatus {
+  margin-top: 2px;
+}
+
+.taskMain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.taskTitle {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-1);
+}
+
+.taskMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.model {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.deps {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  color: color-mix(in srgb, var(--warn) 70%, var(--text-2));
+}
+
+.deps svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.activity {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskError {
+  font-size: var(--fs-xs);
+  color: var(--alert);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress {
+  flex: 1;
+}
+
+.progressPct {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Resultados ---------- */
+
+/* Una carpeta por tarea: lista de carpetas plegables (el marco viene de Messages.module.css, como en el chat). */
+.resultFolders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Archivos por petición: el título de la lista con el botón de plegar o desplegar todas. */
+.filesBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  margin-bottom: -10px;
+}
+
+.filesBar > h3 {
+  margin: 0;
+}
+
+.folderInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.folderTitle {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folderMeta {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folderBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 2px 4px;
+}
+
+.workToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.workToggle:hover {
+  background: var(--bg-elevated);
+  color: var(--text-1);
+}
+
+.workToggle:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.workChevron {
+  transition: transform var(--dur) var(--ease);
+  transform: rotate(-90deg);
+}
+
+.workChevronOpen {
+  transform: none;
+}
+
+.gridSmall {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.gridSmall .card {
+  gap: 6px;
+  padding: 9px;
+}
+
+.gridSmall .cardName {
+  font-size: var(--fs-sm);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada casilla apila la tarjeta y su botón «Descargar»: así la fila mide lo que ocupan los dos
+   y la tarjeta de abajo no se monta sobre el botón de la de arriba. */
+.grid > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.grid > li > .card {
+  flex: 1;
+  height: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  text-align: left;
+  animation: fadeUp var(--dur-slow) var(--ease);
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    translate var(--spring-ms, 0ms) var(--spring, ease),
+    scale var(--spring-bouncy-ms, 0ms) var(--spring-bouncy, ease);
+}
+
+/* Al pasar por encima, la tarjeta se levanta (con su sombra) y, al pulsarla, cede. */
+.card:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  translate: 0 calc(var(--m, 1) * -3px);
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.6);
+}
+
+.card:active {
+  scale: calc(1 - var(--m, 1) * 0.02);
+  translate: 0 0;
+  transition-duration: var(--dur), var(--dur), var(--dur), 90ms, 70ms;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardKind {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.cardName {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-1);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.cardMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  min-width: 0;
+}
+
+.cardAgent {
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardTime {
+  margin-left: auto;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Progreso estimado (≈): barra más tenue para distinguirlo del progreso real. */
+.progressEstimate [role='progressbar'] > span {
+  opacity: 0.6;
+}
+
+.progressEstimate .progressPct {
+  color: var(--text-3);
+}
+
+/* Filtro por tipo de archivo (Archivos y Resultados). */
+.typeFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 4px;
+  margin-bottom: -6px;
+}
+
+.typeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.typeChip:hover {
+  background: var(--bg-elevated);
+  color: var(--text-1);
+}
+
+.typeChip:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.typeChipOn,
+.typeChipOn:hover {
+  color: var(--accent-text, #dff7ff);
+  background: color-mix(in srgb, var(--cyan) 22%, var(--bg-elevated));
+  border-color: color-mix(in srgb, var(--cyan) 50%, transparent);
+}
+
+.typeChipCount {
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+.typeChipOn .typeChipCount {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* ---------- Miniaturas y «Vista» (Archivos) ---------- */
+
+.filesTools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* La miniatura real de una foto o un vídeo. En «Detalles» ocupa el sitio del icono. */
+.thumbBox {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: var(--radius-ctl);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+.thumbBox > img,
+.thumbBox > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* ▶ en la esquina de los vídeos, para distinguirlos de las fotos de un vistazo. */
+.thumbPlay {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding-left: 1px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+}
+
+/* Vistas de iconos: una rejilla, como el Explorador. --tile es el ancho de cada icono (fijo: cuanto más pequeño, más
+   caben por fila; nunca más ancho que la carpeta). */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(0, min(var(--tile, 104px), 100%)));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fileTile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  padding: 6px;
+  border-radius: var(--radius-card);
+  border: 1px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.fileTile:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+
+.fileTile:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.fileTile .fileName {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+}
+
+.tiles[data-view='sm'] .fileName {
+  font-size: var(--fs-xs);
+}
+
+.tiles[data-view='sm'] .fileTile {
+  padding: 4px;
+}
+
+.thumbTile {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-ctl);
+}
+
+/* Los que no son foto ni vídeo: su icono, centrado en un cuadro del mismo tamaño. */
+.tileIcon {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* Resultados: el filtro por tipo y, al lado, «Ver en grande» (abre la galería). */
+.galleryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

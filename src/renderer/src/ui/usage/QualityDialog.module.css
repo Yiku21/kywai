@@ -1,0 +1,201 @@
+/* Tabla de «Cómo rinde cada agente»: la base es la de Consumo (UsageDialog.module.css). */
+
+.table td {
+  vertical-align: top;
+}
+
+.table thead th {
+  white-space: normal;
+  min-width: 64px;
+  line-height: 1.3;
+  vertical-align: bottom;
+}
+
+.pct {
+  display: block;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.of {
+  display: block;
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.none {
+  color: var(--text-3);
+}
+
+.few {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.agentRow th,
+.agentRow td {
+  background: var(--bg-surface);
+}
+
+.subRow th {
+  padding-left: 22px !important;
+  font-weight: 500 !important;
+  color: var(--text-2) !important;
+}
+
+.subRow td {
+  font-size: 12px;
+}
+
+/* La fila de dificultad ya va debajo de su agente: en la tabla no hace falta repetir el nombre. */
+.subName {
+  display: none;
+}
+
+/* Móvil: cada fila es una tarjeta y cada dato lleva su nombre delante (sin desplazamiento lateral). */
+@media (max-width: 640px) {
+  .wrap {
+    overflow: visible;
+    border: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-ctl);
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+  }
+
+  .subRow {
+    margin-left: 14px;
+    background: transparent !important;
+  }
+
+  .table tr th {
+    grid-column: 1 / -1;
+    padding: 0 0 4px !important;
+    border: none;
+    background: transparent;
+    font-size: 13.5px;
+  }
+
+  .subRow th {
+    font-size: 12.5px !important;
+  }
+
+  .subName {
+    display: inline;
+  }
+
+  .table td {
+    padding: 4px 0;
+    text-align: left;
+    white-space: normal;
+    border: none;
+    background: transparent;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 11px;
+    color: var(--text-3);
+  }
+
+  .pct,
+  .of {
+    display: inline;
+  }
+
+  .of::before {
+    content: ' · ';
+  }
+}
+
+/* Tarjetas de puntuación: una por agente, con su letra grande y un consejo. */
+.scoreCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.scoreCard {
+  --g: var(--text-3);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--g) 45%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--g) 7%, var(--bg-panel));
+}
+
+.gA {
+  --g: #08ba7d;
+}
+
+.gB {
+  --g: #d9a400;
+}
+
+.gC {
+  --g: #fe7c13;
+}
+
+.gD {
+  --g: #e5484d;
+}
+
+.scoreLetter {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--g);
+  border-radius: 50%;
+  color: var(--g);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.scoreText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.scoreText b {
+  color: var(--text-1);
+  font-size: 13.5px;
+}
+
+.scoreNum {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.scoreTip {
+  color: var(--text-3);
+}

@@ -1,0 +1,446 @@
+/* Hilos en el chat (HiloBar.tsx): cabecera, tarjetas y formulario. Colores de kywai: azul trabajando, naranja te necesita, verde listo. */
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.dot_trabajando {
+  background: var(--k-blue);
+  animation: hiloPulse 1.6s ease-in-out infinite;
+}
+
+.dot_te_necesita {
+  background: var(--k-orange);
+  animation: hiloPulse 1.1s ease-in-out infinite;
+}
+
+.dot_listo {
+  background: var(--k-green);
+}
+
+.dot_fallo {
+  background: var(--alert);
+}
+
+.dot_resuelto {
+  background: var(--text-3);
+}
+
+@keyframes hiloPulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot_trabajando,
+  .dot_te_necesita {
+    animation: none;
+  }
+}
+
+.error {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--alert);
+}
+
+.open,
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-ctl);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.back,
+.open {
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-2);
+}
+
+.back:hover,
+.open:hover:not(:disabled) {
+  color: var(--text-1);
+  background: var(--bg-hover);
+}
+
+.open:disabled {
+  opacity: var(--op-disabled);
+  cursor: default;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--k-blue) 7%, var(--bg-panel));
+  min-width: 0;
+}
+
+.headerIcon {
+  flex: none;
+  color: var(--k-blue);
+}
+
+.headerTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.badge {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--bg-active);
+}
+
+.badge_trabajando {
+  color: var(--k-blue);
+  background: color-mix(in srgb, var(--k-blue) 14%, transparent);
+}
+
+.badge_te_necesita {
+  color: var(--k-orange);
+  background: color-mix(in srgb, var(--k-orange) 16%, transparent);
+}
+
+.badge_listo {
+  color: var(--k-green);
+  background: color-mix(in srgb, var(--k-green) 14%, transparent);
+}
+
+.badge_fallo {
+  color: var(--alert);
+  background: var(--alert-soft);
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--k-blue) 32%, transparent);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--k-blue) 6%, var(--bg-panel));
+  min-width: 0;
+}
+
+.cardDot {
+  margin: 6px 4px 0;
+}
+
+.cardBody {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardSub {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Estado y botones: en un sitio estrecho (el hilo abierto en el panel) bajan debajo del texto, sin cortarlo. */
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.goneIcon {
+  color: var(--text-3);
+}
+
+/* Equipo del hilo (mejora 2): quién lleva cada parte y quién revisa, sin abrir el hilo. */
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.member {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+.member strong {
+  font-weight: 600;
+  color: var(--text-1);
+}
+.memberParts {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+.memberReview {
+  color: var(--text-3);
+}
+.headerTeam {
+  flex-basis: 100%;
+  padding-left: 22px;
+}
+.header:has(.headerTeam) {
+  flex-wrap: wrap;
+}
+
+/* Quién trabaja ahora en el hilo, con el icono de su agente (26 dic 2026). */
+.now {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nowItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.nowCompact .nowItem {
+  font-size: var(--fs-xs);
+}
+
+.nowCount {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.nowName {
+  flex: none;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.nowPart {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* «Hilos que propongo» (vista 4, 26 dic 2026): sugerencias de quien coordina, con «Iniciar». */
+.proposals {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 520px;
+}
+
+.proposalsLabel {
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.proposalList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.proposal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 0;
+  font-size: var(--fs-sm);
+  color: var(--text-1);
+}
+
+.proposalIcon {
+  flex: none;
+  color: var(--text-3);
+}
+
+.proposalTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proposalGo {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--cyan);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.proposalGo:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.proposalAll {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 5px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.proposalAll:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.proposalGo:disabled,
+.proposalAll:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.proposalGo:focus-visible,
+.proposalAll:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+/* Icono del agente en el equipo del hilo, con el punto de «trabajando» en la esquina. */
+.memberIcon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.memberLive {
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 0 1.5px var(--bg-surface);
+}
+
+/* «Hacerlo aquí» cuando el otro hilo ya cambió archivos: la pregunta va en la misma tarjeta. */
+.doHereAsk {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-1);
+}
+
+.doHereError {
+  font-size: var(--fs-xs);
+  color: var(--danger, #c0392b);
+}
+
+.noticeLines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.noticeLine {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-1);
+}
+
+.noticeOpen {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--k-blue);
+  cursor: pointer;
+}
+
+.noticeOpen:hover {
+  text-decoration: underline;
+}
+
+.noticeDot {
+  align-self: center;
+}
+
+.noticeOpen:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

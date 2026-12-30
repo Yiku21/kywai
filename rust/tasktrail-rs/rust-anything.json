@@ -1,0 +1,42 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "D:\\kywai 2.0\\kywai",
+  "unit": "src/shared/taskTrail.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "tasktrail-rs",
+  "exports": [
+    {
+      "name": "bumpTrail",
+      "file": "src/shared/taskTrail.ts",
+      "line": 18,
+      "params": [
+        {
+          "name": "trail",
+          "ts_type": "readonly TrailFile[] | undefined",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "path",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "now",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "TrailFile[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

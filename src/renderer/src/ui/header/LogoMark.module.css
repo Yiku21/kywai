@@ -1,0 +1,108 @@
+.logo {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius-card);
+  background: var(--logo-bg, linear-gradient(160deg, #18233a, #0d1422));
+  border: 1px solid var(--border-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--wash-rgb, 255, 255, 255), 0.05),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.lens,
+.rim {
+  display: none;
+}
+
+/*
+ * Con el cristal líquido (data-glass) el recuadro del logo es una esfera de cristal: las gotas flotan dentro (con un
+ * vaivén lento), el borde las curva (una copia más grande y desenfocada que solo se ve en el aro, como una lente) y la
+ * luz recorre la esfera: brillo blanco arriba a la izquierda, reflejo cálido y azul abajo y un canto de luz. Unido a la
+ * barra plegada vuelve el dibujo suelto (data-logo-joined). --s es el diámetro en px (LogoMark.tsx).
+ */
+:global(:root[data-glass='liquid']:not([data-logo-joined])) .logo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, rgba(150, 185, 255, 0.28), rgba(12, 20, 42, 0.78) 68%);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+:global(:root[data-glass='liquid']:not([data-logo-joined])) .drops {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 calc(var(--s, 38px) * 0.05) calc(var(--s, 38px) * 0.06) rgba(0, 0, 0, 0.45));
+  animation: logoOrbFloat 5s ease-in-out infinite;
+}
+
+:global(:root[data-glass='liquid']:not([data-logo-joined])) .lens {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  transform: scale(1.5);
+  filter: blur(calc(var(--s, 38px) * 0.07)) saturate(1.4);
+  opacity: 0.95;
+  /* Solo el aro: el centro, con el logo nítido, queda limpio. */
+  -webkit-mask-image: radial-gradient(circle, transparent 52%, #000 80%);
+  mask-image: radial-gradient(circle, transparent 52%, #000 80%);
+}
+
+:global(:root[data-glass='liquid']:not([data-logo-joined])) .rim {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.8),
+    inset -1px -1.5px 1px rgba(255, 170, 100, 0.6),
+    inset calc(var(--s, 38px) * 0.05) calc(var(--s, 38px) * 0.06) calc(var(--s, 38px) * 0.12) -3px rgba(150, 200, 255, 0.55),
+    inset calc(var(--s, 38px) * -0.05) calc(var(--s, 38px) * -0.07) calc(var(--s, 38px) * 0.14) -3px rgba(255, 150, 70, 0.5),
+    inset 0 0 calc(var(--s, 38px) * 0.3) rgba(0, 0, 0, 0.4);
+  background:
+    radial-gradient(ellipse 46% 30% at 36% 20%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 40% 22% at 66% 88%, rgba(180, 215, 255, 0.35), rgba(180, 215, 255, 0) 100%);
+}
+
+@keyframes logoOrbFloat {
+  0%,
+  100% {
+    transform: translateY(calc(var(--s, 38px) * 0.012));
+  }
+  50% {
+    transform: translateY(calc(var(--s, 38px) * -0.03));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(:root[data-glass='liquid']:not([data-logo-joined])) .drops {
+    animation: none;
+  }
+}
+
+/*
+ * Estilo AF (sin cristal, 7 dic 2026: «¿por qué mi icono se ve distinto?»): el logo vuelve a ser solo las tres
+ * gotas, como en la maqueta, sin la esfera de cristal, su aro ni el vaivén.
+ */
+:global(:root:root[data-apariencia]) .logo {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:global(:root:root[data-apariencia]) .lens,
+:global(:root:root[data-apariencia]) .rim {
+  display: none;
+}
+
+:global(:root:root[data-apariencia]) .drops {
+  width: 100%;
+  height: 100%;
+  filter: none;
+  animation: none;
+}

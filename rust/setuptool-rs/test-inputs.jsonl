@@ -1,0 +1,27 @@
+{"fn":"parseSetupToolId","args":["node"]}
+{"fn":"parseSetupToolId","args":["brew"]}
+{"fn":"parseSetupToolId","args":["python"]}
+{"fn":"parseSetupToolId","args":["uv"]}
+{"fn":"parseSetupToolId","args":["claude"]}
+{"fn":"parseSetupToolId","args":["codex"]}
+{"fn":"parseSetupToolId","args":["gemini"]}
+{"fn":"parseSetupToolId","args":["hermes"]}
+{"fn":"parseSetupToolId","args":["muse"]}
+{"fn":"parseSetupToolId","args":["lmstudio"]}
+{"fn":"parseSetupToolId","args":["ollama"]}
+{"fn":"parseSetupToolId","args":["cli:aider"]}
+{"fn":"parseSetupToolId","args":["cli:deepseek-aider"]}
+{"fn":"parseSetupToolId","args":[""]}
+{"fn":"parseSetupToolId","args":["rm"]}
+{"fn":"parseSetupToolId","args":["cli:"]}
+{"fn":"parseSetupToolId","args":["cli:a b"]}
+{"fn":"parseSetupToolId","args":["cli:../x"]}
+{"fn":"parseSetupToolId","args":["cli:a;b"]}
+{"fn":"parseSetupToolId","args":[42]}
+{"fn":"parseSetupToolId","args":[null]}
+{"fn":"installOrder","args":[[{"id":"cli:vibe"},{"id":"claude"},{"id":"python"},{"id":"node"},{"id":"brew"}]]}
+{"fn":"loginToolOf","args":[{"id":"claude","provider":"claude"}]}
+{"fn":"loginToolOf","args":[{"id":"gemini","provider":"gemini"}]}
+{"fn":"loginToolOf","args":[{"id":"aider","provider":"cli"}]}
+{"fn":"loginToolOf","args":[{"id":"local","provider":"lmstudio"}]}
+{"fn":"loginToolOf","args":[{"id":"local","provider":"ollama"}]}

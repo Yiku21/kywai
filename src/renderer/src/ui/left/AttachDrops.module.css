@@ -1,0 +1,159 @@
+/* Los adjuntos como gotas (ver AttachDrops.tsx). */
+
+.wrap {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  margin-right: 2px;
+  list-style: none;
+}
+
+.bubble {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin: -3px 0;
+  overflow: visible;
+  /* respira muy despacio, como algo líquido */
+  animation: breathe 4.2s ease-in-out infinite;
+}
+
+.glass {
+  stroke: none;
+}
+
+.rim {
+  fill: none;
+  stroke: var(--text-3, #8a94a6);
+  stroke-opacity: 0.55;
+  stroke-width: 1;
+  transition: stroke var(--dur) var(--ease), stroke-opacity var(--dur) var(--ease);
+}
+
+.shine {
+  fill: #fff;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+/* La burbuja grande (big): las gotas en tamaño grande. */
+.wrapBig {
+  display: grid;
+  place-items: center;
+}
+
+.bubble.big {
+  width: 132px;
+  height: 132px;
+  margin: 0;
+}
+
+.big .rim {
+  stroke: var(--cyan);
+  stroke-opacity: 0.7;
+  stroke-width: 0.6;
+}
+
+.tint {
+  fill: var(--cyan);
+  opacity: 0.08;
+}
+
+/* Cada gota cae dentro con un saltito y, cuando llega otra, se recolocan con muelle. */
+.drop {
+  transition: transform var(--spring-ms, 0ms) var(--spring, ease);
+}
+
+.blob {
+  opacity: 0.85;
+  animation: dropIn var(--spring-bouncy-ms, 0ms) var(--spring-bouncy, ease) both;
+}
+
+.gleam {
+  fill: #fff;
+  opacity: 0.3;
+  animation: dropIn var(--spring-bouncy-ms, 0ms) var(--spring-bouncy, ease) both;
+}
+
+.tooBig {
+  fill: none;
+  stroke: var(--red, #ff5c5c);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 1.6;
+}
+
+/* Pesa mucho: borde y halo ámbar. */
+.heavy .rim {
+  stroke: #ffb347;
+  stroke-opacity: 0.95;
+}
+
+.heavy {
+  filter: drop-shadow(0 0 4px rgba(255, 179, 71, 0.45));
+}
+
+/* Algo no se enviará: rojo. */
+.over .rim {
+  stroke: var(--red, #ff5c5c);
+  stroke-opacity: 1;
+}
+
+.over {
+  filter: drop-shadow(0 0 4px rgba(255, 92, 92, 0.45));
+}
+
+/* Al enviar: las gotas suben y se van, una detrás de otra; la burbuja se encoge un poco. */
+.rising {
+  animation: squeeze 700ms var(--ease) both;
+}
+
+.rising .blob,
+.rising .gleam {
+  animation: rise 800ms cubic-bezier(0.5, 0, 0.75, 0) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes dropIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--m, 1) * -22px)) scale(calc(1 - var(--m, 1) * 0.7));
+  }
+  40% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes rise {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--m, 1) * -46px)) scale(calc(1 - var(--m, 1) * 0.6));
+  }
+}
+
+@keyframes squeeze {
+  30% {
+    transform: scale(calc(1 - var(--m, 1) * 0.12));
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(calc(1 + var(--m, 1) * 0.03));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .blob,
+  .rising,
+  .rising .blob,
+.rising .gleam {
+    animation: none;
+  }
+  .drop {
+    transition: none;
+  }
+}

@@ -1,0 +1,176 @@
+/* «Tu día»: tarjeta encima del chat al volver a kywai. */
+.card {
+  margin: 10px 12px 0;
+  padding: 12px 12px 10px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--cyan) 8%, transparent), transparent 65%),
+    var(--bg-surface);
+  animation: fadeUp var(--dur-slow) var(--ease);
+  flex: none;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mascot {
+  flex: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+}
+
+.headText {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+
+.date {
+  margin: 1px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.close:hover {
+  background: var(--bg-panel);
+  color: var(--text-1);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-1);
+}
+
+.icon,
+.iconOk,
+.iconWarn {
+  flex: none;
+  margin-top: 2px;
+  color: var(--cyan);
+}
+
+.iconOk {
+  color: var(--live);
+}
+
+.iconWarn {
+  color: var(--warn);
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sub,
+.link {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--text-1);
+  text-decoration: underline;
+}
+
+.project {
+  opacity: 0.75;
+}
+
+.action {
+  flex: none;
+  min-height: 28px;
+  padding: 3px 11px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.action:hover {
+  border-color: var(--cyan);
+}
+
+.action:active {
+  transform: scale(0.96);
+}
+
+.close:focus-visible,
+.action:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.error {
+  margin: 8px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--alert);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+}

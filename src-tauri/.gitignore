@@ -1,0 +1,3 @@
+/target/
+# scripts/empaquetar-nucleo.mjs: Node y el núcleo para el instalador (se rehace cada vez).
+/nucleo/

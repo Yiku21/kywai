@@ -1,0 +1,286 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: var(--dlg-scrim);
+  backdrop-filter: var(--dlg-scrim-filter);
+}
+
+.dialog {
+  width: min(560px, 100%);
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--dlg-line);
+  background: var(--dlg-fill);
+  --bg-surface: var(--dlg-in-surface);
+  --bg-elevated: var(--dlg-in-elevated);
+  --bg-input: var(--dlg-in-input);
+  --bg-panel: var(--dlg-in-panel);
+  backdrop-filter: var(--dlg-filter);
+  box-shadow: var(--dlg-shadow);
+  padding-bottom: 18px;
+  /* La cabecera se encoge al bajar (abajo): sin esto, el navegador movería el desplazamiento y volvería a crecer. */
+  overflow-anchor: none;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 22px 6px;
+}
+
+.headIcon {
+  margin-top: 3px;
+  color: var(--cyan);
+  flex: none;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--text-1);
+}
+
+.subtitle {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.close {
+  margin-left: auto;
+  flex: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 22px 0;
+}
+
+.muted {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  text-align: left;
+}
+
+.row:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.rowLabel {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.rowHint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.linkItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.linkName {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.link {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.code {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-chip);
+  background: var(--code-bg, #05070f);
+  border: 1px solid var(--border);
+  color: var(--code-text, #b9c8e6);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.regen {
+  align-self: flex-start;
+}
+
+.warn {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-chip);
+  font-size: 12.5px;
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.note {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.error {
+  margin: 12px 22px 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-chip);
+  font-size: 12.5px;
+  color: var(--alert);
+  background: var(--alert-soft);
+}
+
+/* Código de 6 cifras para emparejar el móvil. */
+.pin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.pinCode {
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--text-1);
+}
+
+/* Cabecera que se encoge (19 dic 2026, lib/transiciones.ts pone data-scrolled): se queda arriba al desplazar la
+   ventana y se compacta (menos aire, título más pequeño y sin la línea de explicación). */
+.dialog > .head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--dlg-fill);
+  transition:
+    padding var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.dialog > .head .title {
+  transition: font-size var(--dur) var(--ease);
+}
+
+.dialog > .head .subtitle {
+  max-height: 6em;
+  overflow: hidden;
+  transition:
+    max-height var(--dur) var(--ease),
+    opacity var(--dur) var(--ease),
+    margin var(--dur) var(--ease);
+}
+
+.dialog[data-scrolled] > .head {
+  padding-top: 12px;
+  padding-bottom: 10px;
+  box-shadow: 0 1px 0 var(--dlg-line);
+}
+
+.dialog[data-scrolled] > .head .title {
+  font-size: 15px;
+}
+
+.dialog[data-scrolled] > .head .subtitle {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+}
+
+/* Hoja inferior con muelle: en el móvil (kywai Cloud en el navegador del teléfono) las ventanas salen desde abajo,
+   se pasan un poco y se asientan, como una hoja de verdad. Por debajo sobra un trozo para que al pasarse no se vea
+   el hueco. */
+@media (max-width: 640px) and (pointer: coarse) {
+  .backdrop {
+    place-items: end center;
+    padding: 24px 0 0;
+  }
+
+  .backdrop[role='dialog'][aria-modal='true']:not([data-ghost]) {
+    animation-name: kwSheetScrim;
+    animation-duration: 160ms;
+    animation-timing-function: var(--ease-in-ui);
+  }
+
+  .backdrop > .dialog {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    margin-bottom: -40px;
+    padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    border-bottom: 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    animation: kwSheetIn var(--spring-ms) var(--spring) both;
+  }
+}
+
+@keyframes kwSheetScrim {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes kwSheetIn {
+  from {
+    opacity: var(--m);
+    transform: translateY(calc(var(--m) * 100%));
+  }
+}

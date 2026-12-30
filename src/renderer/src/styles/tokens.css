@@ -1,0 +1,244 @@
+/* Tokens de diseño de kywai. Toda la interfaz usa estas variables. */
+:root {
+  --bg-app: #060a12;
+  --bg-panel: #0b111c;
+  --bg-surface: #101828;
+  --bg-elevated: #152033;
+  --bg-hover: rgba(140, 180, 255, 0.06);
+  --bg-active: rgba(140, 180, 255, 0.1);
+  --bg-input: #0d1422;
+
+  --border: rgba(var(--line-rgb, 150, 180, 230), 0.09);
+  --border-strong: rgba(var(--line-rgb, 150, 180, 230), 0.16);
+  --border-focus: color-mix(in srgb, var(--cyan) 55%, transparent);
+
+  --text-1: #e9eef8;
+  --text-2: #a3b0c6;
+  --text-3: #7f8ba0;
+
+  --cyan: #38d6ff;
+  /* Tinta sobre un fondo de acento (botones principales, insignias). Cada tema la ajusta a su acento. */
+  --on-accent: #04121c;
+  /* Lo desactivado (botones, filas): se ve atenuado pero se lee (con 0,45 el texto quedaba bajo 3:1 en casi todos los temas). */
+  --op-disabled: 0.7;
+  --cyan-soft: color-mix(in srgb, var(--cyan) 12%, transparent);
+  --live: #2fd27a;
+  --live-soft: rgba(47, 210, 122, 0.12);
+  --demo: #f5b13d;
+  --demo-soft: rgba(245, 177, 61, 0.12);
+  --warn: #ffb547;
+  /* Aviso de actualización pendiente (el botón ⚙ brilla): amarillo; más oscuro en los temas claros. */
+  --update: #ffd23f;
+  --update-rgb: 255, 210, 63;
+  --warn-soft: rgba(255, 181, 71, 0.14);
+  --alert: #ff5468;
+  --alert-soft: rgba(255, 84, 104, 0.14);
+
+  --c-gemini: #2a7bff;
+  /* Acento de lo «local» (modelos en tu equipo, etiquetas manuales, avisos). Antes morado de Qwen; ahora azul kywai. */
+  --c-qwen: var(--k-blue);
+  --c-claude: #ff7a1f;
+  --c-codex: #21c07c;
+  --c-sub: #ffc21a;
+
+  /* Colores de la marca kywai (los de las tres gotas del logo). Las barras de progreso de la app los usan. */
+  --k-blue: #207efe;
+  --k-green: #08ba7d;
+  --k-orange: #fe7c13;
+  --k-marca: linear-gradient(90deg, var(--k-blue), var(--k-green), var(--k-orange));
+
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  --radius-ctl: 10px;
+  --radius-chip: 8px;
+  /* Detalles pequeños (casillas, etiquetas) y píldoras. Toda la interfaz usa solo estos radios. */
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+
+  /* Tres niveles de sombra: lo que está más arriba proyecta más (1 apenas despegado, 2 flotante, pop ventanas y menús). */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-2: 0 6px 22px rgba(0, 0, 0, 0.42);
+  --shadow-pop: 0 18px 50px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+
+  /* Tras la letra latina, las del chino y el devanagari (hindi) de cada sistema, para que no salgan con una de reserva fea. */
+  --font: 'Inter Variable', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Kohinoor Devanagari', 'Nirmala UI', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --mono: 'Cascadia Code', 'Consolas', ui-monospace, monospace;
+
+  /* Escala de letra (26 dic 2026): cada texto usa uno de estos tamaños según lo que es, nunca uno suelto.
+     2xs: rótulos en mayúsculas, insignias y contadores · xs: datos secundarios (hora, rama, quién) · sm: botones,
+     listas, tarjetas y avisos · md: texto normal de la interfaz · lg: lo que se lee en el chat · title: títulos de panel. */
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 15px;
+  --fs-title: 19px;
+
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 380ms;
+  /* Lo que se enciende al pasar el ratón: casi al momento (al irse el ratón se apaga con --dur). */
+  --dur-hover-in: 70ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+    --dur-slow: 0ms;
+    --dur-hover-in: 0ms;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/* Sin el «rebote» del móvil que desplaza toda la app al arrastrar. */
+html,
+body {
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--bg-app);
+  color: var(--text-1);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Títulos con las líneas repartidas y párrafos sin una palabra suelta al final (habilidad Make Interfaces Feel
+   Better, n.º 10). */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--cyan) 28%, transparent);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--line-rgb, 150, 180, 230), 0.14);
+  border-radius: 10px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--line-rgb, 150, 180, 230), 0.24);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Lo buscado dentro del mensaje al que llevó el buscador (API de resaltado de CSS, sin tocar el texto). */
+::highlight(cowork-search) {
+  background-color: color-mix(in srgb, var(--cyan) 35%, transparent);
+  color: inherit;
+}
+
+/*
+ * Molde de las ventanas emergentes (1 dic 2026, pedido del equipo): el velo de detrás y la ventana misma salen de estas
+ * variables, así todas se ven igual y cada interfaz las cambia en un solo sitio. Normal: velo oscuro y panel liso.
+ * Con cristal (Frost Glass, Amatista, Vidrio líquido): el vidrio de Ajustes (--glass-* de theme-liquido.css, con el
+ * azul de Frost Glass si el tema no define el suyo). Úsalas en el .backdrop y la ventana de una ventana nueva.
+ */
+:root {
+  --dlg-scrim: rgba(var(--scrim-rgb, 3, 5, 14), 0.66);
+  --dlg-scrim-filter: blur(5px);
+  --dlg-fill: var(--bg-panel);
+  --dlg-fill-surface: var(--bg-surface);
+  --dlg-fill-elevated: var(--bg-elevated);
+  --dlg-line: var(--border-strong);
+  --dlg-shadow: var(--shadow-pop);
+  --dlg-filter: none;
+  /* Lo de dentro de la ventana (tarjetas, filas, campos): en Normal, los fondos de siempre. */
+  --dlg-in-surface: var(--bg-surface);
+  --dlg-in-elevated: var(--bg-elevated);
+  --dlg-in-input: var(--bg-input);
+  --dlg-in-panel: var(--bg-panel);
+}
+
+:root[data-glass] {
+  --dlg-scrim: var(--glass-veil, rgba(3, 6, 16, 0.38));
+  --dlg-scrim-filter: var(--glass-veil-filter, blur(6px));
+  --dlg-fill: var(--glass-fill, rgba(12, 22, 46, 0.8));
+  --dlg-fill-surface: var(--glass-fill, rgba(12, 22, 46, 0.8));
+  --dlg-fill-elevated: var(--glass-fill, rgba(12, 22, 46, 0.8));
+  --dlg-line: var(--glass-line, rgba(130, 185, 255, 0.32));
+  --dlg-shadow: var(--glass-shadow, inset 0 1px 0 rgba(190, 220, 255, 0.14), 0 0 34px rgba(64, 132, 255, 0.2), 0 24px 70px rgba(0, 0, 0, 0.55));
+  --dlg-filter: var(--glass-filter, blur(44px) saturate(170%));
+  /* Con cristal, lo de dentro también es cristal (claro sobre oscuro, blanco sobre claro), no un fondo sólido. */
+  --dlg-in-surface: var(--lg-elevated, rgba(255, 255, 255, 0.06));
+  --dlg-in-elevated: var(--lg-elevated, rgba(255, 255, 255, 0.09));
+  --dlg-in-input: var(--lg-input, rgba(0, 0, 0, 0.18));
+  --dlg-in-panel: var(--lg-elevated, rgba(255, 255, 255, 0.06));
+}
+
+/* Marcadores de los campos de texto (placeholder): el texto terciario del tema. El gris del navegador (#757575) no llega
+ * al mínimo de contraste AA (4,5:1) en casi ningún tema. Los campos con regla propia la conservan (más específica). */
+::placeholder {
+  color: color-mix(in srgb, var(--text-3) 55%, var(--text-2));
+  opacity: 1;
+}
+
+/* Con cristal (Frost Glass, Amatista, Vidrio líquido), el texto terciario se acerca al secundario: el fondo del vidrio es
+ * más claro y cambiante que el sólido del tema, y con el tono terciario normal las horas, pies y ayudas se perdían. */
+:root:root[data-glass] {
+  --text-3: color-mix(in srgb, var(--text-2) 78%, var(--text-1));
+}

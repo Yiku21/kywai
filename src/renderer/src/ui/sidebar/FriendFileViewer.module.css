@@ -1,0 +1,157 @@
+/* Visor de archivos del chat de Amigos (fotos, Markdown, texto, PDF, vídeo…): toda la ventana, con el velo y el cristal de las ventanas emergentes (--dlg-*,
+   tokens.css), así se ve como el resto de ventanas en cada interfaz. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  /* Encima de todo lo de kywai, menos la tarjeta de llamada (2100), que sigue a la vista. */
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  background: var(--dlg-scrim);
+  -webkit-backdrop-filter: var(--dlg-scrim-filter);
+  backdrop-filter: var(--dlg-scrim-filter);
+  -webkit-app-region: no-drag;
+  animation: fadeIn var(--dur) var(--ease);
+}
+
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(640px, 100%);
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--dlg-line);
+  border-radius: var(--radius-pill);
+  background: var(--dlg-fill);
+  -webkit-backdrop-filter: var(--dlg-filter);
+  backdrop-filter: var(--dlg-filter);
+  box-shadow: var(--dlg-shadow);
+  color: var(--text-1);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: 600 13px var(--font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+.btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+
+.image {
+  display: block;
+  min-height: 0;
+  max-width: 100%;
+  /* Lo que deja la barra de arriba (unos 48 px y el hueco). */
+  max-height: calc(100% - 60px);
+  border-radius: 12px;
+  object-fit: contain;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  animation: grow var(--dur-slow, 220ms) var(--ease);
+}
+
+/* Lo que no es una foto: un panel como el de la vista previa de archivos, centrado y ajustado a la ventana. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: min(900px, 100%);
+  height: calc(100% - 60px);
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--dlg-line);
+  border-radius: 14px;
+  background: var(--bg-panel);
+  color: var(--text-1);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  animation: grow var(--dur-slow, 220ms) var(--ease);
+}
+
+.state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  font: 13px var(--font);
+  color: var(--text-2);
+  text-align: center;
+}
+
+.download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-1);
+  text-decoration: none;
+}
+
+.download:hover {
+  background: var(--bg-hover);
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .image,
+  .panel {
+    animation: none;
+  }
+}

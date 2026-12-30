@@ -1,0 +1,121 @@
+/* Barra de estado de abajo: una línea fina con el equipo, lo que te espera y el equipo (CPU y memoria). */
+.bar {
+  /* Por encima de la capa a pantalla completa (fondo, Inicio, Calendario): sin esto quedaba tapada. */
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-app);
+  color: var(--text-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn:hover {
+  text-decoration: underline;
+}
+
+.btn:focus-visible,
+.pill:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+.dotBusy {
+  background: #207efe;
+}
+
+.warn {
+  color: #d99a00;
+}
+
+.bad {
+  color: #e5484d;
+}
+
+.right {
+  display: inline-flex;
+  gap: 14px;
+  margin-left: auto;
+}
+
+/* La píldora de arriba: ámbar, como «te está esperando». */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 320px;
+  flex: 0 1 auto;
+  height: 30px;
+  white-space: nowrap;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, #f5b301 55%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, #f5b301 14%, transparent);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill:hover {
+  background: color-mix(in srgb, #f5b301 22%, transparent);
+}
+
+.pillDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f5b301;
+}
+
+.pillText {
+  min-width: 0;
+  /* Siempre en una línea dentro de la cápsula; si no cabe, termina en «…» (el texto entero sale al pasar por encima). */
+  white-space: nowrap;
+  line-height: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:global(:root[data-glass]) .bar {
+  background: var(--glass-fill, var(--bg-app));
+  backdrop-filter: var(--glass-filter, none);
+}
+
+/* Con las ondas a la vista, la barra de abajo es parte del mismo fondo (theme-petroleo.css: un solo fondo). */
+:global(:root[data-waves]) .bar {
+  background: transparent;
+  border-top-color: var(--border-strong);
+}

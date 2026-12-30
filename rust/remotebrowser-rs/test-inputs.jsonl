@@ -1,0 +1,27 @@
+{"fn":"sensitiveLabel","args":["Pagar ahora"]}
+{"fn":"sensitiveLabel","args":["Comprar"]}
+{"fn":"sensitiveLabel","args":["Eliminar cuenta"]}
+{"fn":"sensitiveLabel","args":["Enviar"]}
+{"fn":"sensitiveLabel","args":["Publicar"]}
+{"fn":"sensitiveLabel","args":["Confirmar pedido"]}
+{"fn":"sensitiveLabel","args":["Delete"]}
+{"fn":"sensitiveLabel","args":["Place order"]}
+{"fn":"sensitiveLabel","args":["Send money"]}
+{"fn":"sensitiveLabel","args":["Guardar"]}
+{"fn":"sensitiveLabel","args":["Siguiente"]}
+{"fn":"sensitiveLabel","args":["Buscar"]}
+{"fn":"sensitiveLabel","args":["Cancelar"]}
+{"fn":"sensitiveLabel","args":["Ver detalles"]}
+{"fn":"sensitiveLabel","args":["Sign in"]}
+{"fn":"sensitiveLabel","args":["Post"]}
+{"fn":"sensitiveLabel","args":["Guardar borrador"]}
+{"fn":"hostOf","args":["https://www.Ejemplo.com/a?b=1"]}
+{"fn":"hostOf","args":["http://x.org"]}
+{"fn":"hostOf","args":["chrome://settings"]}
+{"fn":"hostOf","args":["file:///etc/passwd"]}
+{"fn":"hostOf","args":["javascript:alert(1)"]}
+{"fn":"hostOf","args":["no es url"]}
+{"fn":"hostOf","args":["https://www.Ejemplo.com/a"]}
+{"fn":"isRemoteBrowserTool","args":["mi_navegador_clic"]}
+{"fn":"isRemoteBrowserTool","args":["navegador_clic"]}
+{"fn":"isRemoteBrowserTool","args":["mi_navegador_describir"]}

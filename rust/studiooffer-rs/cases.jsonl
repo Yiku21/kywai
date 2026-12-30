@@ -1,0 +1,465 @@
+{"fn":"studioWant","args":["straße"],"ok":null}
+{"fn":"studioWant","args":["İstanbulns:key.path"],"ok":null}
+{"fn":"studioWant","args":["ns:key.path"],"ok":null}
+{"fn":"studioWant","args":["  padded  "],"ok":null}
+{"fn":"studioWant","args":[":"],"ok":null}
+{"fn":"studioWant","args":["﻿bom﻿bom"],"ok":null}
+{"fn":"studioWant","args":["hello world"],"ok":null}
+{"fn":"studioWant","args":["ékey_name-1"],"ok":null}
+{"fn":"studioWant","args":["  padded  ﻿bom"],"ok":null}
+{"fn":"studioWant","args":["trailing."],"ok":null}
+{"fn":"studioWant","args":["Hello World"],"ok":null}
+{"fn":"studioWant","args":["a😀b😀c"],"ok":null}
+{"fn":"studioWant","args":["{name} has {count} items"],"ok":null}
+{"fn":"studioWant","args":["İstanbul"],"ok":null}
+{"fn":"studioWant","args":["a.b.cns:key.path"],"ok":null}
+{"fn":"studioWant","args":["./x/**/*.json"],"ok":null}
+{"fn":"studioWant","args":["a.leading"],"ok":null}
+{"fn":"studioWant","args":["ΣΊΣΥΦΟΣ"],"ok":null}
+{"fn":"studioWant","args":["HELLO"],"ok":null}
+{"fn":"studioWant","args":["a..b"],"ok":null}
+{"fn":"studioWant","args":["ünïcödé"],"ok":null}
+{"fn":"studioWant","args":["src/a/b.ts  padded  "],"ok":null}
+{"fn":"studioWant","args":["aba"],"ok":null}
+{"fn":"studioWant","args":["  padded  Hello World"],"ok":null}
+{"fn":"studioWant","args":["é"],"ok":null}
+{"fn":"studioWant","args":["a😀b😀ckey_name-1"],"ok":null}
+{"fn":"studioWant","args":["😀"],"ok":null}
+{"fn":"studioWant","args":["a.b.c"],"ok":null}
+{"fn":"studioWant","args":["abca😀b😀c"],"ok":null}
+{"fn":"studioWant","args":[":a"],"ok":null}
+{"fn":"studioWant","args":["line1\nline2"],"ok":null}
+{"fn":"studioWant","args":["tab\tseparated"],"ok":null}
+{"fn":"studioWant","args":["./x/**/*.jsonemoji 👍🏽 mix"],"ok":null}
+{"fn":"studioWant","args":["src/a/b.ts"],"ok":null}
+{"fn":"studioWant","args":["key_name-1"],"ok":null}
+{"fn":"studioWant","args":["hello"],"ok":null}
+{"fn":"studioWant","args":["﻿bom"],"ok":null}
+{"fn":"studioWant","args":["ab"],"ok":null}
+{"fn":"studioWant","args":["ΣΊΣΥΦΟΣemoji 👍🏽 mix"],"ok":null}
+{"fn":"studioWant","args":["abc"],"ok":null}
+{"fn":"studioWant","args":[":日本語のテキスト"],"ok":null}
+{"fn":"studioWant","args":["  padded  {name} has {count} items"],"ok":null}
+{"fn":"studioWant","args":["emoji 👍🏽 mix"],"ok":null}
+{"fn":"studioWant","args":["a"],"ok":null}
+{"fn":"studioWant","args":["日本語のテキスト"],"ok":null}
+{"fn":"studioWant","args":["日本語のテキスト:"],"ok":null}
+{"fn":"studioWant","args":["a:b:c"],"ok":null}
+{"fn":"studioWant","args":["a:b:cHELLO"],"ok":null}
+{"fn":"studioWant","args":["a.b.ca:b:c"],"ok":null}
+{"fn":"studioWant","args":["é:"],"ok":null}
+{"fn":"studioWant","args":[""],"ok":null}
+{"fn":"studioWant","args":["abemoji 👍🏽 mix"],"ok":null}
+{"fn":"studioWant","args":["a..bns:key.path"],"ok":null}
+{"fn":"studioWant","args":["src/a/b.tsa..b"],"ok":null}
+{"fn":"studioWant","args":["key_name-1﻿bom"],"ok":null}
+{"fn":"studioWant","args":["é日本語のテキスト"],"ok":null}
+{"fn":"studioWant","args":["line1\nline2HELLO"],"ok":null}
+{"fn":"studioWant","args":["😀é"],"ok":null}
+{"fn":"studioWant","args":["./x/**/*.jsonstraße"],"ok":null}
+{"fn":"studioWant","args":["emoji 👍🏽 mix.leading"],"ok":null}
+{"fn":"studioWant","args":["😀key_name-1"],"ok":null}
+{"fn":"studioWant","args":["straßeé"],"ok":null}
+{"fn":"studioWant","args":["hello world:"],"ok":null}
+{"fn":"studioWant","args":["line1\nline2.leading"],"ok":null}
+{"fn":"studioWant","args":["src/a/b.tsline1\nline2"],"ok":null}
+{"fn":"studioWant","args":["ns:key.pathtab\tseparated"],"ok":null}
+{"fn":"studioWant","args":[".leading﻿bom"],"ok":null}
+{"fn":"studioWant","args":["﻿bomHello World"],"ok":null}
+{"fn":"studioWant","args":["{name} has {count} itemsline1\nline2"],"ok":null}
+{"fn":"studioWant","args":[".leading"],"ok":null}
+{"fn":"studioWant","args":["HELLOa.b.c"],"ok":null}
+{"fn":"studioWant","args":["Hello WorldHello World"],"ok":null}
+{"fn":"studioWant","args":["straßekey_name-1"],"ok":null}
+{"fn":"studioWant","args":["ΣΊΣΥΦΟΣa.b.c"],"ok":null}
+{"fn":"studioWant","args":["src/a/b.tsa.b.c"],"ok":null}
+{"fn":"studioWant","args":[".leadingΣΊΣΥΦΟΣ"],"ok":null}
+{"fn":"studioWant","args":["hello  padded  "],"ok":null}
+{"fn":"studioWant","args":["a😀b😀ca..b"],"ok":null}
+{"fn":"studioWant","args":["trailing.ΣΊΣΥΦΟΣ"],"ok":null}
+{"fn":"studioWant","args":["a:b:c{name} has {count} items"],"ok":null}
+{"fn":"studioWant","args":["HELLOünïcödé"],"ok":null}
+{"fn":"studioWant","args":["a..bünïcödé"],"ok":null}
+{"fn":"studioWant","args":["a.b.cİstanbul"],"ok":null}
+{"fn":"studioWant","args":["日本語のテキストa..b"],"ok":null}
+{"fn":"studioWant","args":["hellotab\tseparated"],"ok":null}
+{"fn":"studioWant","args":["src/a/b.tshello"],"ok":null}
+{"fn":"studioWant","args":["abkey_name-1"],"ok":null}
+{"fn":"studioWant","args":["trailing.ns:key.path"],"ok":null}
+{"fn":"studioWant","args":["日本語のテキストa😀b😀c"],"ok":null}
+{"fn":"studioWant","args":["﻿boma"],"ok":null}
+{"fn":"studioWant","args":["{name} has {count} itemsa..b"],"ok":null}
+{"fn":"studioWant","args":["ns:key.pathtrailing."],"ok":null}
+{"fn":"studioWant","args":["emoji 👍🏽 mixa.b.c"],"ok":null}
+{"fn":"studioWant","args":["HELLOtab\tseparated"],"ok":null}
+{"fn":"studioWant","args":["hello.leading"],"ok":null}
+{"fn":"studioWant","args":["ünïcödétab\tseparated"],"ok":null}
+{"fn":"studioWant","args":["straßestraße"],"ok":null}
+{"fn":"studioWant","args":[".leading./x/**/*.json"],"ok":null}
+{"fn":"studioWant","args":["a.b.ctrailing."],"ok":null}
+{"fn":"studioWant","args":["İstanbulİstanbul"],"ok":null}
+{"fn":"studioWant","args":["a😀b😀cΣΊΣΥΦΟΣ"],"ok":null}
+{"fn":"studioWant","args":[":İstanbul"],"ok":null}
+{"fn":"studioWant","args":["a.b.c./x/**/*.json"],"ok":null}
+{"fn":"studioWant","args":[":straße"],"ok":null}
+{"fn":"studioWant","args":["😀.leading"],"ok":null}
+{"fn":"studioWant","args":["日本語のテキストab"],"ok":null}
+{"fn":"studioWant","args":["  padded  tab\tseparated"],"ok":null}
+{"fn":"studioWant","args":["a..bkey_name-1"],"ok":null}
+{"fn":"studioWant","args":["a./x/**/*.json"],"ok":null}
+{"fn":"studioWant","args":["straßeabc"],"ok":null}
+{"fn":"studioWant","args":["ns:key.pathhello"],"ok":null}
+{"fn":"studioWant","args":["日本語のテキスト.leading"],"ok":null}
+{"fn":"studioWant","args":["😀a.b.c"],"ok":null}
+{"fn":"studioWant","args":["é😀"],"ok":null}
+{"fn":"studioWant","args":[".leadingsrc/a/b.ts"],"ok":null}
+{"fn":"studioWant","args":["ΣΊΣΥΦΟΣ{name} has {count} items"],"ok":null}
+{"fn":"studioWant","args":["line1\nline2a:b:c"],"ok":null}
+{"fn":"studioWant","args":["aa😀b😀c"],"ok":null}
+{"fn":"studioWant","args":["key_name-1abc"],"ok":null}
+{"fn":"studioWant","args":["emoji 👍🏽 mixİstanbul"],"ok":null}
+{"fn":"studioWant","args":["ab  padded  "],"ok":null}
+{"fn":"studioWant","args":["aa..b"],"ok":null}
+{"fn":"studioWant","args":["a.b.cline1\nline2"],"ok":null}
+{"fn":"studioWant","args":["abcİstanbul"],"ok":null}
+{"fn":"studioWant","args":["line1\nline2tab\tseparated"],"ok":null}
+{"fn":"studioWant","args":["hello worldHello World"],"ok":null}
+{"fn":"studioWant","args":["😀﻿bom"],"ok":null}
+{"fn":"studioWant","args":["ΣΊΣΥΦΟΣİstanbul"],"ok":null}
+{"fn":"studioWant","args":["a..b:"],"ok":null}
+{"fn":"studioWant","args":["😀hello"],"ok":null}
+{"fn":"studioWant","args":["ΣΊΣΥΦΟΣa😀b😀c"],"ok":null}
+{"fn":"studioWant","args":["key_name-1😀"],"ok":null}
+{"fn":"studioWant","args":["tab\tseparated﻿bom"],"ok":null}
+{"fn":"studioWant","args":["key_name-1{name} has {count} items"],"ok":null}
+{"fn":"studioWant","args":["ns:key.path😀"],"ok":null}
+{"fn":"studioWant","args":[".leadinghello"],"ok":null}
+{"fn":"studioWant","args":["Hello World:"],"ok":null}
+{"fn":"studioWant","args":["{name} has {count} itemsa"],"ok":null}
+{"fn":"studioWant","args":["a:b:cabc"],"ok":null}
+{"fn":"studioWant","args":["trailing.😀"],"ok":null}
+{"fn":"studioWant","args":["a..bHello World"],"ok":null}
+{"fn":"studioWant","args":["Hello Worldtrailing."],"ok":null}
+{"fn":"studioWant","args":["a.b.c.leading"],"ok":null}
+{"fn":"studioWant","args":["aHELLO"],"ok":null}
+{"fn":"studioWant","args":["tab\tseparatedHELLO"],"ok":null}
+{"fn":"studioWant","args":["ΣΊΣΥΦΟΣHello World"],"ok":null}
+{"fn":"studioWant","args":["a😀b😀ca.b.c"],"ok":null}
+{"fn":"studioWant","args":["emoji 👍🏽 mixab"],"ok":null}
+{"fn":"studioWant","args":["ans:key.path"],"ok":null}
+{"fn":"studioWant","args":["./x/**/*.json😀"],"ok":null}
+{"fn":"studioWant","args":["a..bline1\nline2"],"ok":null}
+{"fn":"studioWant","args":[".leading  padded  "],"ok":null}
+{"fn":"studioWant","args":["line1\nline2İstanbul"],"ok":null}
+{"fn":"studioWant","args":["{name} has {count} items  padded  "],"ok":null}
+{"fn":"studioWant","args":["﻿bomhello world"],"ok":null}
+{"fn":"studioWant","args":["  padded  a.b.c"],"ok":null}
+{"fn":"studioWant","args":["😀tab\tseparated"],"ok":null}
+{"fn":"studioWant","args":["aünïcödé"],"ok":null}
+{"fn":"studioWant","args":["straßehello"],"ok":null}
+{"fn":"studioWant","args":["﻿bomtrailing."],"ok":null}
+{"fn":"studioWant","args":["HELLOé"],"ok":null}
+{"fn":"studioWant","args":["key_name-1emoji 👍🏽 mix"],"ok":null}
+{"fn":"studioWant","args":["straßens:key.path"],"ok":null}
+{"fn":"studioWant","args":["😀:"],"ok":null}
+{"fn":"studioWant","args":["a.b.cHello World"],"ok":null}
+{"fn":"studioWant","args":[":HELLO"],"ok":null}
+{"fn":"studioWant","args":["emoji 👍🏽 mix😀"],"ok":null}
+{"fn":"studioWant","args":["HELLOemoji 👍🏽 mix"],"ok":null}
+{"fn":"studioWant","args":["ΣΊΣΥΦΟΣa:b:c"],"ok":null}
+{"fn":"studioWant","args":["emoji 👍🏽 mixa"],"ok":null}
+{"fn":"studioWant","args":["abcHello World"],"ok":null}
+{"fn":"studioWant","args":["HELLO:"],"ok":null}
+{"fn":"studioWant","args":["日本語のテキストstraße"],"ok":null}
+{"fn":"studioWant","args":["key_name-1ns:key.path"],"ok":null}
+{"fn":"studioWant","args":["./x/**/*.jsonabc"],"ok":null}
+{"fn":"studioWant","args":["tab\tseparatedHello World"],"ok":null}
+{"fn":"studioWant","args":[":tab\tseparated"],"ok":null}
+{"fn":"studioWant","args":["a..bİstanbul"],"ok":null}
+{"fn":"studioWant","args":["HELLOΣΊΣΥΦΟΣ"],"ok":null}
+{"fn":"studioWant","args":["ns:key.pathİstanbul"],"ok":null}
+{"fn":"studioWant","args":["HELLOkey_name-1"],"ok":null}
+{"fn":"studioWant","args":["tab\tseparateda"],"ok":null}
+{"fn":"studioWant","args":[".leadinghello world"],"ok":null}
+{"fn":"studioWant","args":["helloab"],"ok":null}
+{"fn":"studioWant","args":["helloa"],"ok":null}
+{"fn":"studioWant","args":["./x/**/*.jsonhello world"],"ok":null}
+{"fn":"studioWant","args":["a😀b😀chello"],"ok":null}
+{"fn":"studioWant","args":["ns:key.pathünïcödé"],"ok":null}
+{"fn":"studioWant","args":["hello world﻿bom"],"ok":null}
+{"fn":"studioWant","args":["hello worldİstanbul"],"ok":null}
+{"fn":"studioWant","args":["İstanbul﻿bom"],"ok":null}
+{"fn":"studioWant","args":["ΣΊΣΥΦΟΣab"],"ok":null}
+{"fn":"studioWant","args":["日本語のテキストhello"],"ok":null}
+{"fn":"studioWant","args":["ünïcödéé"],"ok":null}
+{"fn":"studioWant","args":["日本語のテキスト😀"],"ok":null}
+{"fn":"studioWant","args":["hello worlda:b:c"],"ok":null}
+{"fn":"studioWant","args":[":  padded  "],"ok":null}
+{"fn":"studioWant","args":["src/a/b.ts{name} has {count} items"],"ok":null}
+{"fn":"studioWant","args":["{name} has {count} itemsabc"],"ok":null}
+{"fn":"studioWant","args":["😀😀"],"ok":null}
+{"fn":"studioWant","args":["héllo wörld"],"ok":null}
+{"fn":"studioWant","args":["👍🏽 thumbs"],"ok":null}
+{"fn":"studioWant","args":["日本語"],"ok":null}
+{"fn":"studioWant","args":["ılık ırmak"],"ok":null}
+{"fn":"studioWant","args":["👨‍👩‍👧 family"],"ok":null}
+{"fn":"studioWant","args":["a b"],"ok":null}
+{"fn":"studioWant","args":["a😀b"],"ok":null}
+{"fn":"studioWant","args":["a²b x½ y①"],"ok":null}
+{"fn":"studioWant","args":["aⅠb Ⅻ"],"ok":null}
+{"fn":"studioWant","args":["a𐐀b 𝐀bc"],"ok":null}
+{"fn":"studioWant","args":["कि ٣٤"],"ok":null}
+{"fn":"studioWant","args":["Iı İi"],"ok":null}
+{"fn":"studioWant","args":["K K k"],"ok":null}
+{"fn":"studioWant","args":["ſ s S"],"ok":null}
+{"fn":"studioWant","args":["x‍y 👨‍👩‍👧"],"ok":null}
+{"fn":"studioWant","args":["a b c　d"],"ok":null}
+{"fn":"studioWant","args":["١٢٣ ٤٥"],"ok":null}
+{"fn":"studioWant","args":["𝟘𝟙 ²³"],"ok":null}
+{"fn":"studioWant","args":["snake_case foo-bar o'neil"],"ok":null}
+{"fn":"studioWant","args":["ǅungla Ǆ"],"ok":null}
+{"fn":"studioWant","args":["one\r\ntwo threefour"],"ok":null}
+{"fn":"studioWant","args":["café café"],"ok":null}
+{"fn":"studioWant","args":["ΣΑΣ σας ς"],"ok":null}
+{"fn":"wantedPieces","args":[".leading",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["a.b.cline1\nline2",{"tier":"completo","pieces":[{"piece":"films","ok":false,"why":"ns:key.path"}],"diskGB":10,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["./x/**/*.json",{"tier":"completo","pieces":[{"piece":"manim","ok":true,"vars":null},{"piece":"films","ok":false,"vars":null},{"piece":"comfyui","ok":true,"vars":null}],"diskGB":10,"graphics":"apple"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["a.b.cemoji 👍🏽 mix","x"],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["Hello World",{"tier":"completo","pieces":[{"piece":"base","ok":true,"why":"ab"},{"piece":"stage3d","ok":false,"why":"src/a/b.ts","vars":null},{"piece":"films","ok":true,"why":"./x/**/*.json"}],"diskGB":0,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["hello",{"tier":"ligero","pieces":[{"piece":"chatterbox","ok":true,"why":"  padded  ","vars":null},{"piece":"comfyui","ok":true,"why":"a:b:c"}],"diskGB":2147483648,"graphics":"apple"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["emoji 👍🏽 mix",{"tier":"pro","pieces":[{"piece":"chatterbox","ok":true,"why":"a..b"}],"diskGB":{"$num":"-Infinity"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["  padded  ",{"tier":"ligero","pieces":[{"piece":"films","ok":true,"why":"ab","vars":null},{"piece":"chatterbox","ok":true,"vars":null},{"piece":"wan","ok":false,"vars":null}],"diskGB":3,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["Hello World",{"tier":"pro","pieces":[],"diskGB":1000000,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a..b",{"tier":"ligero","pieces":[{"piece":"manim","ok":false,"why":"./x/**/*.json"},{"piece":"films","ok":true,"why":"日本語のテキスト😀","vars":null}],"diskGB":100,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["hello worldns:key.path",{"tier":"ligero","pieces":[],"diskGB":10,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["İstanbul",{"tier":"pro","pieces":[{"piece":"films","ok":false,"why":"ΣΊΣΥΦΟΣ","vars":null}],"diskGB":2,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["tab\tseparated",{"tier":"ligero","pieces":[],"diskGB":{"$num":"-Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["ab",{"tier":"ligero","pieces":[],"diskGB":0.5,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["HELLO",{"tier":"pro","pieces":[],"diskGB":{"$num":"Infinity"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["line1\nline2",["a",1]],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["key_name-1",{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["İstanbul",{"tier":"ligero","pieces":[{"piece":"wan","ok":false,"vars":null},{"piece":"stage3d","ok":true,"vars":null}],"diskGB":2,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["a..b",{"tier":"ligero","pieces":[{"piece":"chatterbox","ok":true,"vars":null},{"piece":"stage3d","ok":true},{"piece":"stage3d","ok":false,"why":"emoji 👍🏽 mix","vars":null}],"diskGB":{"$num":"Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["hello",{"tier":"pro","pieces":[{"piece":"stage3d","ok":true,"why":"ΣΊΣΥΦΟΣ","vars":null},{"piece":"films","ok":true,"why":"é﻿bom","vars":null},{"piece":"comfyui","ok":false,"why":"a😀b😀c","vars":null}],"diskGB":42,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a..bΣΊΣΥΦΟΣ",{"tier":"completo","pieces":[],"diskGB":10,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a😀b😀c",{"tier":"completo","pieces":[{"piece":"stage3d","ok":true,"why":"a:b:c"}],"diskGB":0.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["HELLOünïcödé",{"tier":"ligero","pieces":[{"piece":"comfyui","ok":false,"why":"ΣΊΣΥΦΟΣ"},{"piece":"films","ok":false},{"piece":"films","ok":true,"why":"hello","vars":null}],"diskGB":{"$num":"-Infinity"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a.b.c./x/**/*.json",{"tier":"completo","pieces":[],"diskGB":42,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["hello",{"tier":"ligero","pieces":[],"diskGB":-2.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["straße",{"tier":"completo","pieces":[{"piece":"chatterbox","ok":true,"why":"straße","vars":null},{"piece":"manim","ok":true,"why":"Hello World","vars":null}],"diskGB":{"$num":"Infinity"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["  padded  ",{"tier":"ligero","pieces":[{"piece":"stage3d","ok":false,"why":"日本語のテキスト","vars":null}],"diskGB":100,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["😀",{"tier":"completo","pieces":[{"piece":"chatterbox","ok":false,"why":"﻿bom","vars":null}],"diskGB":{"$num":"-0"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["./x/**/*.json﻿bom",{"tier":"ligero","pieces":[{"piece":"comfyui","ok":true}],"diskGB":2,"graphics":"apple"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["﻿bomΣΊΣΥΦΟΣ",{}],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["trailing.",{"tier":"pro","pieces":[{"piece":"films","ok":false,"vars":null},{"piece":"films","ok":true},{"piece":"chatterbox","ok":false,"why":"hello","vars":null}],"diskGB":-1,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["ünïcödé",{"tier":"pro","pieces":[{"piece":"comfyui","ok":false,"why":"a:b:c"}],"diskGB":10,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["a.b.c",{}],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["{name} has {count} items",{"tier":"ligero","pieces":[{"piece":"manim","ok":true,"why":"a"},{"piece":"wan","ok":false,"why":"﻿bom","vars":null},{"piece":"comfyui","ok":false,"why":"abchello world","vars":null}],"diskGB":0.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["",{"tier":"ligero","pieces":[{"piece":"chatterbox","ok":false,"why":"helloHELLO"},{"piece":"comfyui","ok":false,"why":"tab\tseparated","vars":null},{"piece":"films","ok":false,"why":"emoji 👍🏽 mix"}],"diskGB":1,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["hello",{"tier":"completo","pieces":[{"piece":"chatterbox","ok":true,"why":"straße","vars":null},{"piece":"chatterbox","ok":false,"vars":null}],"diskGB":-2.5,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["./x/**/*.jsona..b",{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["HELLO",{"tier":"completo","pieces":[{"piece":"stage3d","ok":false,"why":"hello world","vars":null},{"piece":"wan","ok":true,"vars":null},{"piece":"chatterbox","ok":false,"why":"a","vars":null}],"diskGB":-1,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["./x/**/*.json",[]],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["./x/**/*.json",["a",1]],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":[".leading",{"tier":"pro","pieces":[],"diskGB":{"$num":"-Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":[":",{"tier":"completo","pieces":[{"piece":"films","ok":false,"why":"hello world","vars":null},{"piece":"comfyui","ok":true,"why":"日本語のテキスト"},{"piece":"manim","ok":false,"why":"a😀b😀c","vars":null}],"diskGB":9007199254740992,"graphics":"none"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["a😀b😀c",{"tier":"pro","pieces":[{"piece":"base","ok":true,"why":"tab\tseparated","vars":null}],"diskGB":9007199254740992,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["ab",{"tier":"completo","pieces":[{"piece":"comfyui","ok":false,"why":"line1\nline2","vars":null}],"diskGB":{"$num":"Infinity"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a..b",true],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["ΣΊΣΥΦΟΣ",{"tier":"completo","pieces":[{"piece":"base","ok":false,"why":"hello world","vars":null}],"diskGB":1000,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["line1\nline2",{"tier":"pro","pieces":[],"diskGB":3,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["./x/**/*.json",{"tier":"pro","pieces":[{"piece":"chatterbox","ok":false,"why":"line1\nline2a","vars":null}],"diskGB":{"$num":"Infinity"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["straße",{"tier":"completo","pieces":[{"piece":"wan","ok":true,"vars":null}],"diskGB":-2.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a😀b😀c",{"tier":"completo","pieces":[],"diskGB":2,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["{name} has {count} items",{"tier":"completo","pieces":[{"piece":"manim","ok":false}],"diskGB":{"$num":"Infinity"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["ΣΊΣΥΦΟΣ",{"tier":"completo","pieces":[{"piece":"chatterbox","ok":false,"why":"","vars":null}],"diskGB":42,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["abc",{"tier":"ligero","pieces":[{"piece":"chatterbox","ok":true,"why":"  padded  a:b:c","vars":null}],"diskGB":{"$num":"-0"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["emoji 👍🏽 mix./x/**/*.json",{"tier":"pro","pieces":[],"diskGB":2147483648,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["😀",{"tier":"completo","pieces":[{"piece":"wan","ok":false,"why":"hello world","vars":null},{"piece":"stage3d","ok":false}],"diskGB":9007199254740992,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":[":",{"tier":"completo","pieces":[{"piece":"films","ok":false,"why":"astraße","vars":null},{"piece":"base","ok":false,"why":"😀"},{"piece":"stage3d","ok":true,"why":"hello world","vars":null}],"diskGB":1000,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a","x"],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["emoji 👍🏽 mix",true],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["",{"tier":"ligero","pieces":[],"diskGB":9007199254740992,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["Hello World",{"tier":"completo","pieces":[{"piece":"stage3d","ok":false,"why":"straße","vars":null},{"piece":"comfyui","ok":false,"why":"src/a/b.ts"},{"piece":"comfyui","ok":true,"vars":null}],"diskGB":-2.5,"graphics":"nvidia"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["emoji 👍🏽 mix",{"tier":"ligero","pieces":[{"piece":"comfyui","ok":true,"why":"./x/**/*.json"},{"piece":"films","ok":true,"why":"  padded  "}],"diskGB":{"$num":"-0"},"graphics":"apple"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["é",{"tier":"ligero","pieces":[{"piece":"wan","ok":false,"vars":null},{"piece":"stage3d","ok":true,"why":"Hello World","vars":null}],"diskGB":1,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a.b.c",{"tier":"completo","pieces":[],"diskGB":0,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a..b",{"tier":"completo","pieces":[{"piece":"manim","ok":false,"why":"ünïcödé","vars":null}],"diskGB":{"$num":"-Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["Hello World",{"tier":"completo","pieces":[{"piece":"stage3d","ok":true,"why":"ab","vars":null}],"diskGB":{"$num":"-Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["emoji 👍🏽 mix",{"tier":"ligero","pieces":[{"piece":"comfyui","ok":true,"why":"ns:key.path"}],"diskGB":9007199254740992,"graphics":"apple"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["a😀b😀cé",{"tier":"ligero","pieces":[{"piece":"base","ok":true,"why":"src/a/b.ts","vars":null},{"piece":"base","ok":true,"why":"ΣΊΣΥΦΟΣ","vars":null},{"piece":"base","ok":false,"why":"src/a/b.ts"}],"diskGB":0.5,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["Hello World",{"tier":"ligero","pieces":[{"piece":"wan","ok":false,"why":"src/a/b.ts"},{"piece":"manim","ok":false,"vars":null},{"piece":"comfyui","ok":true,"why":"tab\tseparated","vars":null}],"diskGB":3,"graphics":"apple"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["hello world",{"tier":"ligero","pieces":[],"diskGB":1000,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["ab",{"tier":"completo","pieces":[{"piece":"comfyui","ok":true,"why":"ns:key.path","vars":null},{"piece":"chatterbox","ok":false,"why":":","vars":null}],"diskGB":100,"graphics":"none"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["hello world:",{"tier":"pro","pieces":[{"piece":"chatterbox","ok":false,"vars":null},{"piece":"chatterbox","ok":false,"why":"ünïcödé","vars":null}],"diskGB":1000000,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["tab\tseparated",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null}],"diskGB":-1,"graphics":"apple"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["é",{"tier":"pro","pieces":[],"diskGB":2,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a:b:c",{"tier":"completo","pieces":[{"piece":"stage3d","ok":true,"why":"İstanbul","vars":null}],"diskGB":1,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a",{"tier":"pro","pieces":[],"diskGB":0,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["src/a/b.ts",{"tier":"completo","pieces":[{"piece":"base","ok":true,"why":"a:b:cstraße"},{"piece":"chatterbox","ok":true,"vars":null},{"piece":"manim","ok":true,"why":"a","vars":null}],"diskGB":{"$num":"Infinity"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a.b.ckey_name-1",{"tier":"pro","pieces":[],"diskGB":0.5,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["hello",{"tier":"ligero","pieces":[{"piece":"films","ok":false,"why":"./x/**/*.json","vars":null},{"piece":"stage3d","ok":true,"vars":null}],"diskGB":-2.5,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["日本語のテキスト",null],"error":"Cannot read properties of null (reading 'pieces')"}
+{"fn":"wantedPieces","args":["  padded  ",{"a":"b"}],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["emoji 👍🏽 mix",{"tier":"completo","pieces":[{"piece":"stage3d","ok":true},{"piece":"base","ok":false,"why":"abcns:key.path","vars":null},{"piece":"comfyui","ok":true,"why":"abc","vars":null}],"diskGB":1000,"graphics":"nvidia"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["straße",{"tier":"pro","pieces":[{"piece":"films","ok":false,"why":"","vars":null},{"piece":"manim","ok":true,"why":"hello world"},{"piece":"wan","ok":false,"vars":null}],"diskGB":2,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["日本語のテキストa:b:c",{"tier":"pro","pieces":[{"piece":"base","ok":true,"why":"﻿bom","vars":null}],"diskGB":1,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["tab\tseparated",{"tier":"ligero","pieces":[{"piece":"wan","ok":true,"why":"line1\nline2é","vars":null},{"piece":"base","ok":false,"why":"line1\nline2","vars":null},{"piece":"base","ok":false,"why":"a:b:cemoji 👍🏽 mix","vars":null}],"diskGB":1,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["ünïcödé",{"tier":"completo","pieces":[{"piece":"comfyui","ok":false,"vars":null},{"piece":"films","ok":false,"why":"line1\nline2","vars":null},{"piece":"wan","ok":false}],"diskGB":{"$num":"-0"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["tab\tseparated",{"tier":"completo","pieces":[{"piece":"manim","ok":false,"why":"a.b.c","vars":null}],"diskGB":{"$num":"NaN"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["HELLOline1\nline2",{"tier":"completo","pieces":[],"diskGB":1,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["abc",{"tier":"completo","pieces":[{"piece":"wan","ok":false,"why":"a.b.cHELLO","vars":null},{"piece":"films","ok":true,"why":"  padded  hello world"}],"diskGB":{"$num":"-Infinity"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["﻿bom",{"tier":"pro","pieces":[{"piece":"films","ok":true,"why":".leading","vars":null},{"piece":"films","ok":true,"why":"","vars":null},{"piece":"wan","ok":true,"vars":null}],"diskGB":1000000,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["HELLO",{"tier":"completo","pieces":[{"piece":"stage3d","ok":false}],"diskGB":2,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["hello",{"tier":"pro","pieces":[],"diskGB":9007199254740992,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":[".leading.leading",{"tier":"ligero","pieces":[{"piece":"chatterbox","ok":false},{"piece":"manim","ok":false,"why":"ünïcödé"}],"diskGB":{"$num":"NaN"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["line1\nline2",{"tier":"pro","pieces":[],"diskGB":{"$num":"Infinity"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["ünïcödé",null],"error":"Cannot read properties of null (reading 'pieces')"}
+{"fn":"wantedPieces","args":["日本語のテキスト",{"tier":"ligero","pieces":[{"piece":"manim","ok":false,"vars":null},{"piece":"chatterbox","ok":true,"why":"abc","vars":null}],"diskGB":{"$num":"-Infinity"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a:b:c",{"tier":"completo","pieces":[],"diskGB":2,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["ns:key.path",{"tier":"pro","pieces":[{"piece":"chatterbox","ok":true,"why":"hello","vars":null},{"piece":"stage3d","ok":true,"why":"HELLO","vars":null},{"piece":"comfyui","ok":true,"why":"a😀b😀c","vars":null}],"diskGB":{"$num":"Infinity"},"graphics":"nvidia"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["é",{"tier":"completo","pieces":[{"piece":"base","ok":true,"vars":null}],"diskGB":1000000,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a.b.c",{"tier":"completo","pieces":[{"piece":"stage3d","ok":false,"why":"./x/**/*.json","vars":null},{"piece":"wan","ok":false,"why":""},{"piece":"manim","ok":false,"why":"hello world","vars":null}],"diskGB":{"$num":"Infinity"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":[".leading",{"tier":"completo","pieces":[],"diskGB":{"$num":"Infinity"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":[":",{"tier":"ligero","pieces":[{"piece":"manim","ok":true,"why":""},{"piece":"base","ok":false,"why":"ab"},{"piece":"manim","ok":true,"why":"  padded  ","vars":null}],"diskGB":1000000,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["İstanbul",{"tier":"ligero","pieces":[{"piece":"chatterbox","ok":true,"why":""},{"piece":"stage3d","ok":true,"why":"a😀b😀c","vars":null},{"piece":"comfyui","ok":false,"vars":null}],"diskGB":{"$num":"-0"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":[":",0],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["abns:key.path",{"tier":"pro","pieces":[{"piece":"chatterbox","ok":true,"vars":null},{"piece":"base","ok":true,"vars":null}],"diskGB":1000,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["日本語のテキスト",{"tier":"completo","pieces":[{"piece":"base","ok":true,"why":"key_name-1","vars":null},{"piece":"wan","ok":true,"why":"tab\tseparated.leading","vars":null},{"piece":"wan","ok":true,"why":"﻿bom","vars":null}],"diskGB":100,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a",{"tier":"completo","pieces":[{"piece":"base","ok":false,"why":"","vars":null},{"piece":"chatterbox","ok":true,"why":"a..b","vars":null}],"diskGB":{"$num":"-0"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["a.b.c",{"tier":"completo","pieces":[{"piece":"comfyui","ok":true,"why":"a😀b😀c","vars":null},{"piece":"wan","ok":true,"why":"ans:key.path","vars":null}],"diskGB":{"$num":"-Infinity"},"graphics":"apple"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["./x/**/*.json",{"tier":"completo","pieces":[{"piece":"wan","ok":false,"vars":null},{"piece":"base","ok":false}],"diskGB":-1,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["hello",{"tier":"ligero","pieces":[],"diskGB":{"$num":"Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["ahello",{"tier":"pro","pieces":[{"piece":"stage3d","ok":true,"why":"./x/**/*.json","vars":null},{"piece":"chatterbox","ok":false,"why":"abc","vars":null},{"piece":"films","ok":true,"why":"é","vars":null}],"diskGB":10,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a:b:c.leading",{"a":{"b":"c"}}],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["😀",{"tier":"completo","pieces":[],"diskGB":{"$num":"-0"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":[":",{"tier":"ligero","pieces":[{"piece":"comfyui","ok":true,"why":"HELLOsrc/a/b.ts","vars":null}],"diskGB":0.5,"graphics":"none"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["hello world",{"tier":"ligero","pieces":[{"piece":"manim","ok":true,"vars":null},{"piece":"wan","ok":true,"why":"ns:key.path","vars":null}],"diskGB":1000,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["ab",{"tier":"ligero","pieces":[{"piece":"chatterbox","ok":true,"why":"﻿bom{name} has {count} items","vars":null},{"piece":"films","ok":true,"why":"😀line1\nline2","vars":null},{"piece":"stage3d","ok":false,"why":"İstanbul","vars":null}],"diskGB":1000,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["  padded  ",["a",1]],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["tab\tseparateda:b:c",{"tier":"ligero","pieces":[],"diskGB":42,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a..b",null],"error":"Cannot read properties of null (reading 'pieces')"}
+{"fn":"wantedPieces","args":["ns:key.path",{"tier":"pro","pieces":[{"piece":"stage3d","ok":true,"why":"abc","vars":null},{"piece":"stage3d","ok":false,"why":".leading"}],"diskGB":1,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a:b:c",{"tier":"pro","pieces":[],"diskGB":0,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["src/a/b.ts",{"tier":"ligero","pieces":[{"piece":"chatterbox","ok":true,"why":":","vars":null}],"diskGB":{"$num":"-Infinity"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["a:b:c",{"tier":"pro","pieces":[{"piece":"chatterbox","ok":true,"why":"./x/**/*.json","vars":null}],"diskGB":0.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["trailing.",{"tier":"ligero","pieces":[{"piece":"base","ok":false,"why":"a","vars":null},{"piece":"manim","ok":true,"why":"emoji 👍🏽 mix"},{"piece":"manim","ok":false,"why":"src/a/b.tshello world","vars":null}],"diskGB":0.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a:b:c",{"tier":"pro","pieces":[],"diskGB":{"$num":"NaN"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["emoji 👍🏽 mixΣΊΣΥΦΟΣ",{"tier":"ligero","pieces":[],"diskGB":{"$num":"NaN"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["😀",{"tier":"pro","pieces":[{"piece":"comfyui","ok":false,"why":":İstanbul","vars":null},{"piece":"base","ok":false,"why":"﻿bom","vars":null},{"piece":"base","ok":true,"vars":null}],"diskGB":{"$num":"-0"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["ns:key.path",{"tier":"ligero","pieces":[],"diskGB":10,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["é",{"tier":"ligero","pieces":[{"piece":"wan","ok":false,"vars":null}],"diskGB":1000,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":[".leading",{"tier":"completo","pieces":[{"piece":"manim","ok":true,"why":"a😀b😀c"}],"diskGB":{"$num":"NaN"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":[".leading",{"tier":"pro","pieces":[{"piece":"films","ok":true,"why":"a😀b😀c","vars":null},{"piece":"manim","ok":false,"why":"{name} has {count} itemsé"},{"piece":"chatterbox","ok":true,"why":"ΣΊΣΥΦΟΣ","vars":null}],"diskGB":0,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["﻿bomkey_name-1",{"tier":"completo","pieces":[{"piece":"base","ok":true,"why":"ab日本語のテキスト","vars":null},{"piece":"wan","ok":false,"vars":null},{"piece":"base","ok":true,"why":"ΣΊΣΥΦΟΣ","vars":null}],"diskGB":10,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["trailing.",{"tier":"completo","pieces":[{"piece":"manim","ok":true,"vars":null}],"diskGB":0,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["emoji 👍🏽 mix",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"why":".leading","vars":null}],"diskGB":10,"graphics":"apple"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["./x/**/*.json",{"tier":"pro","pieces":[{"piece":"manim","ok":false,"why":"é","vars":null},{"piece":"stage3d","ok":false,"why":"emoji 👍🏽 mix","vars":null},{"piece":"films","ok":true,"why":"é","vars":null}],"diskGB":3,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["trailing.",{"tier":"ligero","pieces":[{"piece":"stage3d","ok":false,"vars":null},{"piece":"chatterbox","ok":false,"vars":null},{"piece":"wan","ok":false,"why":"ns:key.patha😀b😀c","vars":null}],"diskGB":-2.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["hellotrailing.",{"tier":"pro","pieces":[{"piece":"chatterbox","ok":false,"why":"straße","vars":null}],"diskGB":3,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["emoji 👍🏽 mixsrc/a/b.ts",{"tier":"pro","pieces":[{"piece":"chatterbox","ok":true,"why":"Hello World","vars":null},{"piece":"base","ok":false,"why":"tab\tseparated","vars":null},{"piece":"stage3d","ok":true,"vars":null}],"diskGB":42,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["😀",{"tier":"pro","pieces":[{"piece":"base","ok":false,"why":"tab\tseparatedİstanbul"},{"piece":"films","ok":true}],"diskGB":9007199254740992,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a.b.c",{"tier":"ligero","pieces":[{"piece":"stage3d","ok":true,"why":"  padded  "},{"piece":"manim","ok":true,"why":"","vars":null},{"piece":"stage3d","ok":false,"vars":null}],"diskGB":{"$num":"Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["key_name-1",{"tier":"completo","pieces":[],"diskGB":1000000,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["hello:",{"a":"b"}],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["src/a/b.ts",{"tier":"pro","pieces":[{"piece":"manim","ok":false,"vars":null}],"diskGB":{"$num":"-0"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a😀b😀c",{"tier":"pro","pieces":[{"piece":"wan","ok":false},{"piece":"base","ok":false,"why":"trailing.emoji 👍🏽 mix","vars":null},{"piece":"comfyui","ok":false,"why":"line1\nline2","vars":null}],"diskGB":100,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["İstanbul",{"tier":"ligero","pieces":[{"piece":"stage3d","ok":true,"why":".leading"},{"piece":"comfyui","ok":false},{"piece":"comfyui","ok":false,"why":"trailing.","vars":null}],"diskGB":42,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a😀b😀c",{"tier":"completo","pieces":[{"piece":"wan","ok":false,"vars":null},{"piece":"comfyui","ok":false,"why":"ab","vars":null},{"piece":"chatterbox","ok":true,"why":"","vars":null}],"diskGB":9007199254740992,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a",{"tier":"ligero","pieces":[],"diskGB":10,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["ünïcödé",{"tier":"completo","pieces":[{"piece":"comfyui","ok":false,"why":"Hello World","vars":null},{"piece":"base","ok":false,"why":"hello","vars":null}],"diskGB":2147483648,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a.b.c",{"tier":"completo","pieces":[{"piece":"wan","ok":true,"why":"éline1\nline2","vars":null}],"diskGB":{"$num":"-0"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":[".leading",{"tier":"completo","pieces":[],"diskGB":2,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["ΣΊΣΥΦΟΣ",{"tier":"ligero","pieces":[{"piece":"wan","ok":false,"why":"ns:key.path"}],"diskGB":-2.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["é",{"tier":"completo","pieces":[{"piece":"stage3d","ok":true,"why":"a..b","vars":null}],"diskGB":3,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["😀",{"tier":"completo","pieces":[{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null},{"piece":"wan","ok":true,"why":"./x/**/*.json","vars":null},{"piece":"stage3d","ok":true,"why":"  padded  ","vars":null}],"diskGB":1000,"graphics":"none"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["tab\tseparated",{"tier":"ligero","pieces":[],"diskGB":{"$num":"NaN"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a.b.c",{"tier":"pro","pieces":[{"piece":"stage3d","ok":true,"why":"ΣΊΣΥΦΟΣ"}],"diskGB":-2.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["ns:key.path",{"tier":"pro","pieces":[{"piece":"manim","ok":false,"why":"{name} has {count} items"},{"piece":"base","ok":false,"why":"a.b.c"}],"diskGB":2,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["é",{"tier":"ligero","pieces":[{"piece":"comfyui","ok":false,"why":"tab\tseparated","vars":null},{"piece":"chatterbox","ok":true,"why":"key_name-1{name} has {count} items"}],"diskGB":-1,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["straße",{"tier":"completo","pieces":[{"piece":"wan","ok":true,"why":"hello"}],"diskGB":100,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["Hello World.leading",["a",1]],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["  padded  HELLO",{"tier":"pro","pieces":[{"piece":"chatterbox","ok":false,"why":"ns:key.path","vars":null}],"diskGB":100,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["key_name-1tab\tseparated",{"a":"b"}],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["{name} has {count} itemsΣΊΣΥΦΟΣ",{"a":"b"}],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["a.b.c",{"tier":"completo","pieces":[{"piece":"chatterbox","ok":false},{"piece":"wan","ok":false,"why":"trailing..leading","vars":null},{"piece":"comfyui","ok":false,"why":"HELLO","vars":null}],"diskGB":{"$num":"-0"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["  padded  ",{"tier":"completo","pieces":[{"piece":"manim","ok":false,"why":".leading","vars":null},{"piece":"chatterbox","ok":false,"why":"a.b.c","vars":null}],"diskGB":2,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["line1\nline2",{"tier":"pro","pieces":[{"piece":"base","ok":true,"vars":null},{"piece":"wan","ok":true,"vars":null}],"diskGB":-2.5,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["hello",{"tier":"completo","pieces":[],"diskGB":2,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["日本語のテキスト",{"tier":"pro","pieces":[{"piece":"films","ok":true,"why":"Hello WorldHello World","vars":null}],"diskGB":10,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["😀",{"tier":"ligero","pieces":[{"piece":"manim","ok":true,"why":"emoji 👍🏽 mix﻿bom"},{"piece":"comfyui","ok":true,"vars":null},{"piece":"chatterbox","ok":false,"why":"ünïcödé{name} has {count} items","vars":null}],"diskGB":1000000,"graphics":"apple"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["  padded  ",{"tier":"pro","pieces":[{"piece":"chatterbox","ok":true,"why":"HELLOa.b.c","vars":null},{"piece":"wan","ok":true,"why":"a","vars":null},{"piece":"wan","ok":false,"vars":null}],"diskGB":{"$num":"-Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["line1\nline2",{"tier":"pro","pieces":[{"piece":"films","ok":true,"vars":null}],"diskGB":42,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["a😀b😀c",{"tier":"ligero","pieces":[{"piece":"wan","ok":true,"why":"😀"}],"diskGB":10,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["tab\tseparated",{"tier":"completo","pieces":[],"diskGB":-2.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["trailing.ünïcödé",{"tier":"completo","pieces":[{"piece":"comfyui","ok":false,"why":"key_name-1é","vars":null},{"piece":"comfyui","ok":false,"why":"straßehello","vars":null},{"piece":"comfyui","ok":true,"vars":null}],"diskGB":{"$num":"-0"},"graphics":"apple"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":[":",{"tier":"ligero","pieces":[],"diskGB":1000,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["﻿bom",{"tier":"ligero","pieces":[{"piece":"base","ok":false}],"diskGB":2147483648,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["./x/**/*.json",{"tier":"ligero","pieces":[],"diskGB":{"$num":"-Infinity"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["emoji 👍🏽 mix",null],"error":"Cannot read properties of null (reading 'pieces')"}
+{"fn":"wantedPieces","args":["Hello World",{"tier":"ligero","pieces":[{"piece":"films","ok":true,"why":"HELLO","vars":null},{"piece":"chatterbox","ok":false}],"diskGB":{"$num":"-0"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a😀b😀c",{"tier":"pro","pieces":[],"diskGB":1000,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["src/a/b.ts",{"tier":"pro","pieces":[{"piece":"base","ok":true,"why":"a:b:c","vars":null},{"piece":"comfyui","ok":false,"vars":null}],"diskGB":-2.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["line1\nline2",{"tier":"pro","pieces":[],"diskGB":{"$num":"NaN"},"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":[".leading",{"tier":"completo","pieces":[{"piece":"base","ok":false,"why":"日本語のテキスト","vars":null}],"diskGB":3,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["日本語のテキストa..b",{"tier":"pro","pieces":[{"piece":"wan","ok":true,"why":"ünïcödé","vars":null}],"diskGB":0.5,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["😀",{"tier":"pro","pieces":[{"piece":"wan","ok":true,"why":"a..b"},{"piece":"comfyui","ok":false,"vars":null},{"piece":"base","ok":true,"why":"hello","vars":null}],"diskGB":{"$num":"-Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["﻿bom",{"tier":"ligero","pieces":[{"piece":"wan","ok":false,"why":"src/a/b.ts","vars":null},{"piece":"wan","ok":false,"why":"ünïcödé","vars":null}],"diskGB":{"$num":"-Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["  padded  ünïcödé",{"tier":"pro","pieces":[{"piece":"base","ok":true,"vars":null}],"diskGB":1000000,"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["./x/**/*.json",0],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["line1\nline2",{"tier":"completo","pieces":[{"piece":"stage3d","ok":true,"why":"ΣΊΣΥΦΟΣ","vars":null}],"diskGB":0.5,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":[".leading",{"tier":"ligero","pieces":[],"diskGB":-1,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["日本語のテキスト",{"tier":"pro","pieces":[{"piece":"chatterbox","ok":false,"why":"emoji 👍🏽 mix日本語のテキスト"}],"diskGB":{"$num":"NaN"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["a.b.c",{"tier":"pro","pieces":[],"diskGB":{"$num":"NaN"},"graphics":"nvidia"}],"ok":[]}
+{"fn":"wantedPieces","args":["key_name-1",{"tier":"completo","pieces":[],"diskGB":-1,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["trailing.",{"tier":"completo","pieces":[],"diskGB":{"$num":"-Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["tab\tseparated",{"tier":"completo","pieces":[],"diskGB":0,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":[":",{"tier":"completo","pieces":[{"piece":"manim","ok":true,"vars":null}],"diskGB":{"$num":"-Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["key_name-1",{"tier":"pro","pieces":[{"piece":"base","ok":true,"why":"line1\nline2HELLO","vars":null},{"piece":"stage3d","ok":false,"vars":null},{"piece":"films","ok":true,"why":"Hello World"}],"diskGB":1,"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["ab",[]],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["a",{"tier":"ligero","pieces":[{"piece":"stage3d","ok":false,"why":"emoji 👍🏽 mix","vars":null},{"piece":"chatterbox","ok":false,"why":"日本語のテキスト","vars":null}],"diskGB":{"$num":"Infinity"},"graphics":"none"}],"ok":[]}
+{"fn":"wantedPieces","args":["key_name-1",0],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["a:b:c",{"tier":"ligero","pieces":[],"diskGB":42,"graphics":"apple"}],"ok":[]}
+{"fn":"wantedPieces","args":["HELLO",[]],"error":"Cannot read properties of undefined (reading 'filter')"}
+{"fn":"wantedPieces","args":["héllo wörld",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["👍🏽 thumbs",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["日本語",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["é",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["İstanbul",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["straße",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["ılık ırmak",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["👨‍👩‍👧 family",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["a b",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["ΣΊΣΥΦΟΣ",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["a😀b",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["﻿bom",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["a²b x½ y①",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["aⅠb Ⅻ",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["a𐐀b 𝐀bc",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["कि ٣٤",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["Iı İi",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["K K k",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["ſ s S",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["x‍y 👨‍👩‍👧",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["a b c　d",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["١٢٣ ٤٥",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["𝟘𝟙 ²³",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["snake_case foo-bar o'neil",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["ǅungla Ǆ",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["one\r\ntwo threefour",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["café café",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"wantedPieces","args":["ΣΑΣ σας ς",{"tier":"pro","pieces":[{"piece":"comfyui","ok":true,"vars":null},{"piece":"comfyui","ok":true,"why":"src/a/b.ts","vars":null}],"diskGB":2147483648,"graphics":"none"}],"ok":["comfyui","comfyui"]}
+{"fn":"studioWant","args":["/video robots en la playa"],"ok":"video"}
+{"fn":"studioWant","args":["hazme un vídeo de mi perro"],"ok":"video"}
+{"fn":"studioWant","args":["Make a video about Mars"],"ok":"video"}
+{"fn":"studioWant","args":["créame una imagen de un gato astronauta"],"ok":"image"}
+{"fn":"studioWant","args":["dibújame un dragón"],"ok":"image"}
+{"fn":"studioWant","args":["generate an image of a red car"],"ok":"image"}
+{"fn":"studioWant","args":["haz un logo para mi tienda"],"ok":"image"}
+{"fn":"studioWant","args":["¿qué tal el vídeo de ayer?"],"ok":null}
+{"fn":"studioWant","args":["revisa la imagen que te pasé"],"ok":null}
+{"fn":"studioWant","args":["arregla el bug del login"],"ok":null}
+{"fn":"wantedPieces","args":["image",{"tier":"pro","pieces":[{"piece":"base","ok":true},{"piece":"manim","ok":true},{"piece":"films","ok":true},{"piece":"stage3d","ok":true},{"piece":"chatterbox","ok":true},{"piece":"comfyui","ok":true},{"piece":"wan","ok":true}],"diskGB":35.5,"graphics":"nvidia"}],"ok":["comfyui"]}
+{"fn":"wantedPieces","args":["video",{"tier":"pro","pieces":[{"piece":"base","ok":true},{"piece":"manim","ok":true},{"piece":"films","ok":true},{"piece":"stage3d","ok":true},{"piece":"chatterbox","ok":true},{"piece":"comfyui","ok":true},{"piece":"wan","ok":true}],"diskGB":35.5,"graphics":"nvidia"}],"ok":["base","manim","films","stage3d","chatterbox","comfyui","wan"]}
+{"fn":"wantedPieces","args":["image",{"tier":"ligero","pieces":[{"piece":"base","ok":true},{"piece":"manim","ok":true},{"piece":"films","ok":true},{"piece":"stage3d","ok":true},{"piece":"chatterbox","ok":false,"why":"Pide {need} GB de RAM y este equipo tiene {have} GB","vars":{"need":16,"have":8}},{"piece":"comfyui","ok":false,"why":"Pide una gráfica NVIDIA o un Mac con chip de Apple"},{"piece":"wan","ok":false,"why":"Pide una gráfica NVIDIA con 8 GB o más"}],"diskGB":4.5,"graphics":"none"}],"ok":[]}

@@ -1,0 +1,494 @@
+/* Doble clase: gana al ancho de 560 px del diálogo base, cargue en el orden que cargue. */
+.dialog.dialog {
+  width: min(900px, 100%);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px 22px 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.segBtn {
+  padding: 5px 12px;
+  border-radius: var(--radius-chip);
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.segBtn:hover {
+  color: var(--text-1);
+}
+
+.segOn {
+  color: var(--text-1);
+  background: var(--bg-active);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.export {
+  margin-left: auto;
+}
+
+.empty {
+  margin: 6px 0 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  min-width: 0;
+}
+
+.cardLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.cardBig {
+  font-size: 22px;
+  font-weight: 650;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.cardSub {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.h3 {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text-1);
+}
+
+.quotaList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.quotaList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.quotaList strong {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.quotaDelta {
+  font-weight: 650;
+  color: var(--warn);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 7px 10px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+}
+
+.table th:first-child,
+.table td:first-child,
+.table tbody th {
+  text-align: left;
+}
+
+.table thead th {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-3);
+  background: var(--bg-surface);
+}
+
+.table tbody th {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.bad {
+  color: var(--alert) !important;
+}
+
+.runs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run {
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.run[open] {
+  padding-bottom: 10px;
+}
+
+.run[open] .tableWrap {
+  margin: 0 10px;
+}
+
+.runSummary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.runSummary:hover {
+  color: var(--text-1);
+}
+
+.runWhen {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.runText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-1);
+}
+
+.runNums {
+  grid-column: 2 / -1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+.status {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.st_ok {
+  color: var(--live);
+  background: var(--live-soft);
+}
+
+.st_failed {
+  color: var(--alert);
+  background: var(--alert-soft);
+}
+
+.st_cancelled {
+  color: var(--text-3);
+  background: var(--bg-active);
+}
+
+.st_running {
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 14%, transparent);
+}
+
+.runFoot {
+  margin: 8px 12px 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+@media (max-width: 560px) {
+  .body {
+    padding: 8px 14px 0;
+  }
+  .export {
+    margin-left: 0;
+  }
+  .runSummary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .runWhen {
+    grid-column: 1 / -1;
+  }
+}
+
+.link {
+  padding: 0;
+  font: inherit;
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Créditos kywai (KywaiCreditsPanel) */
+.creditsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.creditsHead .h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.creditsIcon {
+  color: var(--live);
+}
+
+.creditsCard {
+  border-color: color-mix(in srgb, var(--live) 45%, var(--border));
+}
+
+.creditKinds {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.creditKinds li {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.2fr) minmax(60px, 2fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.creditKindName {
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.creditTrack {
+  height: 6px;
+}
+
+.creditKindNum {
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .creditKinds li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .creditTrack {
+    display: none;
+  }
+}
+
+/* «¿Dónde se van mis tokens?»: una barra repartida y su leyenda. */
+.stack {
+  display: flex;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+.stackSeg {
+  flex-basis: 0;
+  min-width: 3px;
+}
+
+.segWork {
+  background: var(--cyan);
+}
+
+.segCoord {
+  background: var(--demo);
+}
+
+.segVerify {
+  background: var(--live);
+}
+
+.segFailed {
+  background: var(--alert);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+/* Prueba gratis de kywai Cloud (TrialCard): verde de kywai, y el cobro en naranja */
+.trialCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, #08ba7d 55%, var(--border));
+  border-radius: var(--radius-ctl);
+  background: color-mix(in srgb, #08ba7d 9%, transparent);
+}
+
+.trialIcon {
+  flex: none;
+  color: #08ba7d;
+}
+
+.trialBody {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.trialBody strong {
+  font-size: 13.5px;
+}
+
+.trialCharge {
+  color: #fe7c13;
+  font-weight: 600;
+}
+
+.trialOk {
+  color: #08ba7d;
+  font-weight: 600;
+}
+
+/* «Solo esta petición: …» cuando se abre desde el contador de una petición del chat. */
+.singleTitle {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.singleTitle strong {
+  color: var(--text-1);
+  font-weight: 600;
+}

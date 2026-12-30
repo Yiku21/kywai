@@ -1,0 +1,14 @@
+{"fn":"bumpTrail","args":[{"$undefined":true},"src/a.ts",1000]}
+{"fn":"bumpTrail","args":[[{"path":"src/a.ts","n":1,"at":1000}],"src/b.ts",2000]}
+{"fn":"bumpTrail","args":[[{"path":"src/b.ts","n":1,"at":2000},{"path":"src/a.ts","n":1,"at":1000}],"src/a.ts",3000]}
+{"fn":"bumpTrail","args":[{"$undefined":true},"f0",0]}
+{"fn":"bumpTrail","args":[[{"path":"f0","n":1,"at":0}],"f1",1]}
+{"fn":"bumpTrail","args":[[{"path":"f1","n":1,"at":1},{"path":"f0","n":1,"at":0}],"f2",2]}
+{"fn":"bumpTrail","args":[[{"path":"f2","n":1,"at":2},{"path":"f1","n":1,"at":1},{"path":"f0","n":1,"at":0}],"f3",3]}
+{"fn":"bumpTrail","args":[[{"path":"f3","n":1,"at":3},{"path":"f2","n":1,"at":2},{"path":"f1","n":1,"at":1},{"path":"f0","n":1,"at":0}],"f4",4]}
+{"fn":"bumpTrail","args":[[{"path":"f4","n":1,"at":4},{"path":"f3","n":1,"at":3},{"path":"f2","n":1,"at":2},{"path":"f1","n":1,"at":1},{"path":"f0","n":1,"at":0}],"f5",5]}
+{"fn":"bumpTrail","args":[[{"path":"f5","n":1,"at":5},{"path":"f4","n":1,"at":4},{"path":"f3","n":1,"at":3},{"path":"f2","n":1,"at":2},{"path":"f1","n":1,"at":1},{"path":"f0","n":1,"at":0}],"f6",6]}
+{"fn":"bumpTrail","args":[[{"path":"f6","n":1,"at":6},{"path":"f5","n":1,"at":5},{"path":"f4","n":1,"at":4},{"path":"f3","n":1,"at":3},{"path":"f2","n":1,"at":2},{"path":"f1","n":1,"at":1},{"path":"f0","n":1,"at":0}],"f7",7]}
+{"fn":"bumpTrail","args":[[{"path":"f7","n":1,"at":7},{"path":"f6","n":1,"at":6},{"path":"f5","n":1,"at":5},{"path":"f4","n":1,"at":4},{"path":"f3","n":1,"at":3},{"path":"f2","n":1,"at":2},{"path":"f1","n":1,"at":1},{"path":"f0","n":1,"at":0}],"f8",8]}
+{"fn":"bumpTrail","args":[[{"path":"f8","n":1,"at":8},{"path":"f7","n":1,"at":7},{"path":"f6","n":1,"at":6},{"path":"f5","n":1,"at":5},{"path":"f4","n":1,"at":4},{"path":"f3","n":1,"at":3},{"path":"f2","n":1,"at":2},{"path":"f1","n":1,"at":1}],"f9",9]}
+{"fn":"bumpTrail","args":[[{"path":"f9","n":1,"at":9},{"path":"f8","n":1,"at":8},{"path":"f7","n":1,"at":7},{"path":"f6","n":1,"at":6},{"path":"f5","n":1,"at":5},{"path":"f4","n":1,"at":4},{"path":"f3","n":1,"at":3},{"path":"f2","n":1,"at":2}],"f10",10]}

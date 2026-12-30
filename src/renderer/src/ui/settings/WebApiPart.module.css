@@ -1,0 +1,322 @@
+/* Webs como API: los interruptores de cada web, con su semáforo. */
+.notice {
+  padding: 10px 12px;
+  border-radius: var(--radius-card);
+  border: 1px solid color-mix(in srgb, var(--warn, #f5a524) 45%, transparent);
+  background: color-mix(in srgb, var(--warn, #f5a524) 10%, transparent);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.groupName {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.dotVerde {
+  background: var(--label-ok, #34d399);
+}
+
+.dotAmbar {
+  background: var(--warn, #f5a524);
+}
+
+.dotRojo {
+  background: var(--danger, #ef5b5b);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  height: 26px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+button.chip:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text-2) 10%, transparent);
+}
+
+button.chip:focus-visible {
+  outline: 2px solid var(--cyan, #4fc3ff);
+  outline-offset: 1px;
+}
+
+.chip:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.verde.on {
+  color: var(--text);
+  border-color: var(--label-ok, #34d399);
+  background: color-mix(in srgb, var(--label-ok, #34d399) 18%, transparent);
+}
+
+.ambar.on {
+  color: var(--text);
+  border-color: var(--warn, #f5a524);
+  background: color-mix(in srgb, var(--warn, #f5a524) 20%, transparent);
+}
+
+.rojo {
+  cursor: default;
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.dotPropia {
+  background: var(--cyan, #4fc3ff);
+}
+
+.propia.on {
+  color: var(--text);
+  border-color: var(--cyan, #4fc3ff);
+  background: color-mix(in srgb, var(--cyan, #4fc3ff) 18%, transparent);
+}
+
+.ownItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.forget {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.forget:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text-2) 14%, transparent);
+  color: var(--text);
+}
+
+.forget:focus-visible {
+  outline: 2px solid var(--cyan, #4fc3ff);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.input {
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input, var(--bg-surface));
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+}
+
+.input:focus {
+  border-color: var(--cyan);
+  outline: 0;
+}
+
+.paramName {
+  color: var(--text-3);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.okBox {
+  padding: 8px 10px;
+  border-radius: var(--radius-ctl);
+  background: color-mix(in srgb, var(--label-ok, #34d399) 14%, transparent);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.sample {
+  display: block;
+  margin-top: 4px;
+  max-height: 4.5em;
+  overflow: hidden;
+  color: var(--text-3);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+/* Rehecho en 1.121.0: asistente de «Añadir una web», tabla de lo leído y lista de «Tus webs». */
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.stepNum {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cyan, #4fc3ff) 22%, transparent);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.examples3 {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 560px) {
+  .examples,
+  .examples3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fold {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  font-size: 12.5px;
+}
+
+.fold > summary {
+  cursor: pointer;
+  color: var(--text-2);
+}
+
+.fold > summary:focus-visible {
+  outline: 2px solid var(--cyan, #4fc3ff);
+  outline-offset: 2px;
+}
+
+.foldBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ownList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ownRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ownHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tableWrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.table th,
+.table td {
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+
+.table th {
+  color: var(--text-3);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.detail {
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.detail > summary {
+  cursor: pointer;
+}

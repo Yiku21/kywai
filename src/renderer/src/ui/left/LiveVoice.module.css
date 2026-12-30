@@ -1,0 +1,910 @@
+/* «Hablar con kywai»: la llamada es el logo de kywai animado, encima de la caja del chat. */
+.anchor {
+  display: inline-flex;
+}
+
+.panel {
+  /* Sale de la esquina del botón (a la derecha, junto a enviar), como si el logo pequeño creciera hasta la tarjeta. */
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 30;
+  transform-origin: calc(100% - 52px) calc(100% + 26px);
+  animation: grow 320ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  /* Ancho fijo: que no salte al cambiar el texto del estado. */
+  width: 268px;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  padding: 14px 18px 12px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--bg-elevated);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
+  color: var(--text-1);
+}
+
+/* Con la Interfaz de cristal (Frost Glass, Amatista, Vidrio líquido) la tarjeta de la llamada es de cristal como las ventanas. */
+:global(:root[data-glass]) .panel {
+  background: var(--dlg-fill);
+  border-color: var(--dlg-line);
+  backdrop-filter: var(--dlg-filter);
+  box-shadow: var(--dlg-shadow);
+}
+
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: scale(0.12);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* En la columna de la derecha: su mitad de abajo entera (App.module.css encoge lo de arriba), con el alto y el ancho de fuera. */
+.floating {
+  position: fixed;
+  right: auto;
+  z-index: 60;
+  max-width: none;
+  justify-content: center;
+  transform-origin: 50% 100%;
+  padding-bottom: 14px;
+  overflow: hidden auto;
+  border-radius: var(--radius-panel);
+  box-shadow: none;
+}
+
+.floating:not(.reading) .stageAvatar {
+  width: 116px;
+  height: 116px;
+}
+
+/* Columna ancha: la cara, el estado y los botones a la izquierda; lo que se va diciendo, a la derecha y a todo lo alto. */
+.floating.wide {
+  display: grid;
+  grid-template-columns: minmax(296px, 32%) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  justify-items: center;
+  align-items: center;
+  gap: 8px 18px;
+  overflow: hidden;
+}
+
+.floating.wide > :not(.talk) {
+  grid-column: 1;
+}
+
+.floating.wide > .stageAvatar,
+.floating.wide > .stage {
+  align-self: end;
+}
+
+.floating .holdTalk {
+  white-space: nowrap;
+}
+
+.floating.wide .state {
+  white-space: normal;
+}
+
+.floating.wide .talk {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: stretch;
+  justify-self: stretch;
+  margin: 0;
+  padding: 2px 6px 2px 18px;
+  border-top: 0;
+  border-left: 1px solid var(--border);
+}
+
+.floating > :not(.talk),
+.reading > :not(.talk) {
+  flex-shrink: 0;
+}
+
+/* La conversación abierta encima de la caja del chat: más ancha y con la cara pequeña, para leer sin colgar. */
+.reading:not(.docked, .floating) {
+  width: 360px;
+}
+
+.docked:not(.reading) .stageAvatar {
+  width: 116px;
+  height: 116px;
+}
+
+.reading .stageAvatar {
+  width: 72px;
+  height: 72px;
+  margin-block: -6px -2px;
+}
+
+.reading .stage {
+  zoom: 0.6;
+}
+
+/* Lo que se va diciendo: tú a la derecha, kywai a la izquierda y el equipo en el centro, como en el chat. */
+.talk {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: stretch;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  scrollbar-width: thin;
+}
+
+.floating .talk {
+  flex: 1 1 auto;
+}
+
+.reading:not(.docked, .floating) .talk {
+  max-height: min(320px, 38dvh);
+  padding-right: 4px;
+}
+
+.talk > * {
+  flex-shrink: 0;
+}
+
+.talk.talkShort {
+  max-height: 66px;
+  overflow: hidden;
+  padding-top: 0;
+  border-top: 0;
+  cursor: pointer;
+}
+
+/* La flecha sale al pasar el ratón por la llamada (con el dedo, siempre). */
+.talkToggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 22px;
+  margin-block: -4px -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+
+.panel:hover .talkToggle,
+.talkToggle:focus-visible,
+.talkToggleOn {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .talkToggle {
+    opacity: 1;
+  }
+}
+
+.talkToggle:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.talkToggle:focus-visible,
+.talk:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.line {
+  margin: 0;
+  max-width: 85%;
+  padding: 6px 10px;
+  border-radius: 14px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  animation: lineIn 220ms ease-out both;
+}
+
+.line[data-who='user'] {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: color-mix(in srgb, var(--cyan) 18%, transparent);
+}
+
+.line[data-who='voice'] {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+
+.line[data-who='team'] {
+  align-self: center;
+  max-width: 95%;
+  padding: 2px 8px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.talkShort .line {
+  max-width: 100%;
+}
+
+/* Dentro del «Espacio de trabajo»: una tarjeta más del panel, que crece hacia arriba. */
+.docked {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+  padding: 12px 12px 10px;
+  transform-origin: 50% 100%;
+  box-shadow: none;
+}
+
+@keyframes lineIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* El botón: el logo de kywai en pequeño. Encendido, gira despacio como el grande (y deprisa mientras conecta). */
+.button {
+  display: grid;
+  place-items: center;
+}
+
+.mini {
+  width: 20px;
+  height: 20px;
+  transition: transform 200ms ease;
+}
+
+.button:hover .mini {
+  transform: scale(1.12);
+}
+
+.miniOn {
+  animation: spin 3.2s linear infinite;
+}
+
+.miniFast {
+  animation-duration: 1.2s;
+}
+
+.buttonOn {
+  background: color-mix(in srgb, var(--cyan) 14%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .miniOn,
+  .line {
+    animation: none;
+  }
+}
+
+/* El escenario: el latido de fondo y el logo, que gira siempre y cambia de tamaño según lo que pasa. */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+}
+
+/* La cara animada (prueba, LiveAvatar.tsx): el lienzo es transparente y algo más grande que el logo. */
+.stageAvatar {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  margin-block: -12px -6px;
+}
+
+/* El orbe de cristal líquido (GlassOrb.tsx) detrás de las gotas del logo, con Vidrio líquido. */
+.orb {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow:
+    inset 1px 1px 0 rgb(255 255 255 / 45%),
+    inset -1px -1px 0 rgb(255 255 255 / 16%),
+    0 6px 18px rgb(0 0 0 / 35%);
+}
+
+.stage[data-orb] .spin {
+  width: 60px;
+  height: 60px;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 45%));
+}
+
+.pulse {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(32 126 254 / 34%), rgb(8 186 125 / 12%) 60%, transparent 72%);
+  opacity: 0;
+}
+
+.size {
+  display: grid;
+  place-items: center;
+  transition: transform 260ms ease;
+}
+
+.spin {
+  width: 76px;
+  height: 76px;
+  animation: spin 3.2s linear infinite;
+}
+
+/* Conectando: gira más deprisa y late el fondo. */
+.connecting .spin {
+  animation-duration: 1.4s;
+}
+
+.connecting .pulse {
+  animation: pulse 1.3s ease-out infinite;
+}
+
+/* Lista para escucharte: un poco más pequeño, con un aro azul que respira despacio. */
+.listening .size {
+  transform: scale(0.86);
+}
+
+.ring {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  opacity: 0;
+  transition:
+    opacity 200ms ease,
+    border-color 200ms ease;
+}
+
+.listening .ring {
+  opacity: 1;
+  border-color: rgb(32 126 254 / 55%);
+  animation: breathe 2.6s ease-in-out infinite;
+}
+
+/* Te oye: el aro se pone verde y crece con tu voz; el logo se inclina hacia ti. */
+.hearing .size {
+  transform: scale(calc(0.9 + var(--mic, 0) * 0.12));
+  transition: transform 90ms linear;
+}
+
+.hearing .ring {
+  opacity: 1;
+  border-color: rgb(8 186 125 / 85%);
+  box-shadow: 0 0 calc(6px + var(--mic, 0) * 18px) rgb(8 186 125 / 55%);
+  transform: scale(calc(1 + var(--mic, 0) * 0.14));
+  transition:
+    transform 90ms linear,
+    box-shadow 90ms linear;
+}
+
+.hearing .pulse {
+  opacity: calc(0.25 + var(--mic, 0) * 0.6);
+  background: radial-gradient(circle, rgb(8 186 125 / 34%), transparent 70%);
+}
+
+/* Pensando: el logo gira deprisa, el aro ámbar va y viene y tres gotas dan vueltas alrededor. */
+.thinking .spin {
+  animation-duration: 0.9s;
+}
+
+.thinking .size {
+  transform: scale(0.82);
+}
+
+.thinking .ring {
+  opacity: 1;
+  border-color: rgb(255 179 71 / 75%);
+  border-style: dashed;
+  animation: spin 4s linear infinite reverse;
+}
+
+.orbit {
+  position: absolute;
+  inset: 0;
+  animation: spin 1.6s linear infinite;
+}
+
+.orbit i {
+  position: absolute;
+  top: 2px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffb347;
+  box-shadow: 0 0 8px rgb(255 179 71 / 70%);
+  transform-origin: 4px 54px;
+}
+
+.orbit i:nth-child(2) {
+  transform: rotate(120deg);
+  background: #207efe;
+  box-shadow: 0 0 8px rgb(32 126 254 / 70%);
+}
+
+.orbit i:nth-child(3) {
+  transform: rotate(240deg);
+  background: #08ba7d;
+  box-shadow: 0 0 8px rgb(8 186 125 / 70%);
+}
+
+/* El estado escrito, con una carga de puntos del color de lo que pasa (DotMatrix). */
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-2, var(--text-1));
+}
+
+.dot {
+  flex: none;
+}
+
+.state[data-tone='listening'] {
+  color: #5aa2ff;
+}
+
+.state[data-tone='hearing'] {
+  color: #08ba7d;
+}
+
+.state[data-tone='thinking'] {
+  color: #ffb347;
+}
+
+.state[data-tone='speaking'] .dot {
+  color: #08ba7d;
+}
+
+.state[data-tone='muted'] {
+  color: var(--alert);
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+    transform: scale(1.05);
+  }
+}
+
+/* Hablando: crece y mengua sin parar, como una voz (más amplio cuanto más fuerte suena). */
+.speaking .size {
+  transition: none;
+  animation: talk 0.9s ease-in-out infinite;
+}
+
+.speaking .pulse {
+  opacity: calc(0.35 + var(--level, 0) * 0.65);
+  transform: scale(calc(1 + var(--level, 0) * 0.25));
+  transition:
+    opacity 90ms linear,
+    transform 90ms linear;
+}
+
+.failed .spin {
+  animation: none;
+  filter: grayscale(0.85);
+  opacity: 0.6;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes talk {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  18% {
+    transform: scale(1.16);
+  }
+  32% {
+    transform: scale(1.03);
+  }
+  52% {
+    transform: scale(1.22);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+  84% {
+    transform: scale(1.13);
+  }
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.error {
+  max-width: 280px;
+  font-size: var(--fs-sm);
+  text-align: center;
+  color: var(--alert);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.round {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--text-1) 14%, transparent);
+  background: color-mix(in srgb, var(--text-1) 7%, transparent);
+  color: var(--text-1);
+  transition:
+    background 140ms ease,
+    transform 140ms ease;
+}
+
+.round:hover {
+  background: color-mix(in srgb, var(--text-1) 13%, transparent);
+  transform: translateY(-1px);
+}
+
+/* «Mantén para hablar» (pulsar para hablar): una pastilla que se pone verde mientras la mantienes. */
+.holdTalk {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background 120ms ease,
+    transform 120ms ease;
+}
+
+.holdTalk:hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.holdTalkOn,
+.holdTalkOn:hover {
+  border-style: solid;
+  border-color: transparent;
+  color: #fff;
+  background: #08ba7d;
+  transform: scale(0.97);
+}
+
+/* Micro en silencio: se nota de un vistazo. */
+.round[aria-pressed='true'] {
+  color: var(--alert);
+  border-color: color-mix(in srgb, var(--alert) 45%, transparent);
+  background: color-mix(in srgb, var(--alert) 12%, transparent);
+}
+
+.hang,
+.hang:hover {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(160deg, #ff6b78, #e5384a);
+  box-shadow: 0 4px 14px rgb(229 56 74 / 35%);
+}
+
+/* La llamada recogida mientras el equipo trabaja: una pastilla con el logo, «kywai trabaja», Hablar y colgar. */
+.waiting {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  padding: 7px 7px 7px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-elevated) 94%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 28%);
+  color: var(--text-1);
+  transform-origin: calc(100% - 40px) 100%;
+  animation: shrinkIn 280ms cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+}
+
+.waitingFloat {
+  position: fixed;
+  right: auto;
+  z-index: 60;
+  width: auto;
+  transform-origin: 50% 100%;
+}
+
+.waitAvatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -4px;
+}
+
+.waitLogo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.waitSpin {
+  animation: spin 6s linear infinite;
+}
+
+.waitingDock {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: auto;
+  width: 100%;
+  box-shadow: none;
+}
+
+.waitText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.waitTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.waitHint {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.waitTalk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  border-radius: 999px;
+}
+
+.round.waitHang {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+@keyframes shrinkIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .waiting,
+  .waitSpin,
+  .speaking .size,
+  .connecting .pulse,
+  .ring,
+  .orbit,
+  .dot {
+    animation: none !important;
+  }
+}
+
+/* Aviso «falta configurar la voz»: los pasos que tocan, la clave aquí mismo y un botón a Ajustes. */
+.setup {
+  align-items: stretch;
+  gap: 10px;
+  width: 340px;
+  padding: 16px 18px 14px;
+  text-align: left;
+}
+
+.setupClose {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.setupHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 24px;
+}
+
+.setupIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cyan-soft);
+  color: var(--cyan);
+}
+
+.setupTitle {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.setupLead {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.setupSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.setupSteps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.setupNum {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -1px;
+  border-radius: 50%;
+  background: var(--bg-active);
+  color: var(--text-1);
+  font-size: var(--fs-2xs);
+  font-weight: 650;
+}
+
+.setupLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cyan);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.setupLink:hover {
+  text-decoration: underline;
+}
+
+.setupKey {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input);
+}
+
+.setupKey:focus-within {
+  border-color: var(--border-focus);
+}
+
+.setupKeyIcon {
+  flex: none;
+  color: var(--text-3);
+}
+
+.setupKey input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+
+.setupNote {
+  margin: -4px 0 0;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.setupActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.setupSettings {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

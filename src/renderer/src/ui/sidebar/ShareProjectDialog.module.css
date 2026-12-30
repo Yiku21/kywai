@@ -1,0 +1,126 @@
+.box {
+  width: min(520px, 100%);
+  max-height: 84vh;
+}
+
+.content {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lead {
+  margin: 0;
+  font: 13.5px/1.5 var(--font);
+  color: var(--text-2);
+}
+
+.modes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.modes legend {
+  margin-bottom: 6px;
+  font: 600 12px var(--font);
+  color: var(--text-3);
+}
+
+.mode {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.mode input {
+  margin-top: 3px;
+}
+
+.mode span {
+  display: grid;
+  gap: 2px;
+  font: 13.5px var(--font);
+  color: var(--text-1);
+}
+
+.mode small {
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.modeOn {
+  border-color: var(--cyan);
+  background: var(--bg-hover);
+}
+
+.pick {
+  cursor: pointer;
+}
+
+.picked {
+  background: var(--bg-hover);
+}
+
+.select {
+  flex: none;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font: 13px var(--font);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  font: 13.5px var(--font);
+}
+
+.facts dt {
+  color: var(--text-3);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--text-1);
+}
+
+.danger {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: none;
+  color: var(--red, #d64545);
+  font: 13px var(--font);
+  cursor: pointer;
+}
+
+.danger:hover {
+  background: var(--bg-hover);
+}
+
+.danger:disabled {
+  opacity: var(--op-disabled);
+  cursor: default;
+}

@@ -1,0 +1,326 @@
+/* Peluche de un agente (PlushAvatar.tsx). Las variables --plush-lx / --plush-ly (−1…1) las pone el escuchador del puntero. */
+.plush {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  --plush-lx: 0;
+  --plush-ly: 0;
+  --plush-seed: 0s;
+}
+.body {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 88%;
+  transition: rotate 0.35s ease, translate 0.35s ease;
+  rotate: calc(var(--plush-lx) * 4deg);
+}
+.art {
+  position: absolute;
+  inset: 0;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  isolation: isolate;
+}
+/* Los peluches blancos de base se tiñen con el color del agente (multiplicar respeta el pelo y deja el visor negro). */
+.tinted::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--plush-tint);
+  mix-blend-mode: multiply;
+  -webkit-mask-image: var(--plush-img);
+  mask-image: var(--plush-img);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.top {
+  animation: plush-sway 3.2s ease-in-out infinite;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.gaze {
+  transform: translate(calc(var(--plush-lx) * 4px), calc(var(--plush-ly) * 3px));
+  transition: transform 0.18s ease-out;
+}
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: plush-blink 4.1s infinite;
+}
+.blush {
+  transition: opacity 0.3s;
+}
+
+/* —— Movimientos del cuerpo —— */
+.breathe .body {
+  animation: plush-breathe 3.4s ease-in-out infinite;
+}
+.busy .body {
+  animation: plush-busy 0.9s ease-in-out infinite;
+}
+.hop .body {
+  animation: plush-hop 0.7s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+}
+.shake .body {
+  animation: plush-shake 0.45s ease-in-out 3;
+}
+.ponder .body {
+  animation: plush-ponder 2.4s ease-in-out infinite;
+}
+.doze .body {
+  animation: plush-doze 3.8s ease-in-out infinite;
+}
+.calm .body,
+.calm .top {
+  animation: none;
+}
+.dim {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+.pokeable {
+  cursor: pointer;
+}
+.pokeable:active .body {
+  scale: 0.94 1.04;
+}
+
+@keyframes plush-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.015, 0.985) translateY(1%);
+  }
+}
+@keyframes plush-busy {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-2%) rotate(1.5deg);
+  }
+}
+@keyframes plush-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+  45% {
+    transform: translateY(-9%) scale(0.98, 1.03);
+  }
+}
+@keyframes plush-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4%) rotate(-3deg);
+  }
+  75% {
+    transform: translateX(4%) rotate(3deg);
+  }
+}
+@keyframes plush-ponder {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(4deg) translateY(-1%);
+  }
+}
+@keyframes plush-doze {
+  0%,
+  100% {
+    transform: rotate(-4deg) translateY(3%);
+  }
+  50% {
+    transform: rotate(5deg) translateY(4%);
+  }
+}
+@keyframes plush-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes plush-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  95.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* —— Detalles alrededor de la cabeza (solo en tamaños grandes) —— */
+.fxThink,
+.fxZzz,
+.fxHearts,
+.fxBurst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.fxThink {
+  inset: auto 6% auto auto;
+  top: 2%;
+  display: flex;
+  gap: 6%;
+  width: 34%;
+}
+.fxThink i {
+  flex: 1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #eef6e6;
+  box-shadow: 0 0 8px rgba(197, 255, 217, 0.8);
+  animation: plush-dot 1.2s ease-in-out infinite;
+}
+:global(:root[data-apariencia='claro']) .fxThink i {
+  background: var(--text-2);
+  box-shadow: none;
+}
+.fxThink i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.fxThink i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+.fxBang {
+  position: absolute;
+  right: 4%;
+  top: -6%;
+  font-weight: 800;
+  line-height: 1;
+  font-size: 1.3em;
+  color: #ffcc4d;
+  text-shadow: 0 0 10px rgba(255, 184, 77, 0.8);
+  pointer-events: none;
+  animation: plush-pop 0.8s ease-in-out infinite;
+}
+.fxZzz i,
+.fxHearts i {
+  position: absolute;
+  font-style: normal;
+  font-weight: 700;
+  animation: plush-rise 2.4s ease-in infinite;
+}
+.fxZzz i {
+  color: #cfe6ff;
+  font-size: 1em;
+}
+.fxZzz i,
+.fxHearts i {
+  left: 72%;
+  top: 14%;
+}
+.fxZzz i:nth-child(2),
+.fxHearts i:nth-child(2) {
+  animation-delay: 0.8s;
+  left: 18%;
+}
+.fxZzz i:nth-child(3),
+.fxHearts i:nth-child(3) {
+  animation-delay: 1.6s;
+  left: 50%;
+}
+.fxHearts i {
+  color: #ff7aa8;
+}
+.fxBurst i {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 6%;
+  height: 6%;
+  border-radius: 50%;
+  background: #ffe08a;
+  box-shadow: 0 0 10px #ffb84d;
+  animation: plush-burst 1s ease-out infinite;
+}
+
+@keyframes plush-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-30%);
+  }
+}
+@keyframes plush-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+@keyframes plush-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-120%) scale(1.2);
+  }
+}
+@keyframes plush-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(420%) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .body,
+  .top,
+  .blink,
+  .fxThink i,
+  .fxBang,
+  .fxZzz i,
+  .fxHearts i,
+  .fxBurst i {
+    animation: none !important;
+  }
+}
+
+/* Con kywai detrás de otra app o minimizado, las animaciones de adorno se quedan quietas y siguen al volver
+   (lib/awayPause.ts): sin esto gastaban procesador sin que nadie las viera. */
+:global(:root[data-away]) .plush,
+:global(:root[data-away]) .plush *,
+:global(:root[data-away]) .plush *::before,
+:global(:root[data-away]) .plush *::after {
+  animation-play-state: paused !important;
+}
+

@@ -1,0 +1,43 @@
+/*
+ * Sistema común de tarjetas (1.141.0): cómo se reparten las tarjetas del chat según el ANCHO QUE TIENEN, no según el
+ * de la ventana. Así sirven igual en el móvil, en un ordenador, con el chat ensanchado a mano y en el chat partido.
+ *
+ * Contenedor: cada mensaje del chat (`.main` de Messages.module.css) es el contenedor `msg`. Todas las tarjetas viven
+ * dentro y miden su sitio con él.
+ *
+ * Dos herramientas:
+ *   1. `.cols` — listas de piezas (tareas, habilidades, opciones, resultados, agentes…). Rejilla que mete tantas
+ *      columnas como quepan, con un ancho mínimo por pieza (`--col-min`, 230px por defecto; cámbialo en la lista según
+ *      lo que lleve dentro). Sin puntos de corte: en estrecho es una sola columna, como siempre.
+ *   2. `.split` — formularios en «dos zonas» (lo principal a la izquierda, lo de al lado a la derecha). Usa el punto de
+ *      corte único de las tarjetas anchas: `@container msg (min-width: 480px)`. Los @container no admiten variables:
+ *      si lo cambias, cámbialo también en el bloque final de Messages.module.css («Tarjetas con sitio»).
+ *
+ * Cómo usarlo desde otro .module.css: `composes: cols from '../common/cards.module.css';` en la clase de la lista
+ * (y quita su `display:flex` / `flex-direction`). Ejemplo: .proposalTasks, .skillList, .artifacts en Messages.
+ */
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col-min, 230px)), 1fr));
+  gap: var(--card-gap, 6px);
+  align-items: start;
+}
+
+/* Una pieza de la lista (o de un .split) que ocupa todo el ancho: un encabezado, una nota, la fila de botones. */
+.span {
+  grid-column: 1 / -1;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--card-gap, 10px) 14px;
+  align-items: start;
+}
+
+@container msg (min-width: 480px) {
+  .split {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}

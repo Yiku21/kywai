@@ -1,0 +1,332 @@
+.wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 20px 20px 26px;
+  /* Los mensajes usan todo el ancho del chat (7 dic 2026: «que el chat se adapte al tamaño disponible, sin dos
+     barras vacías a los lados»). Un tema o un mod puede limitarlo con --chat-max. */
+  width: 100%;
+  max-width: var(--chat-max, none);
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/*
+ * Los mensajes que no se ven no se pintan ni se recolocan: en una conversación larga el navegador solo trabaja con
+ * los que hay en pantalla. «auto» recuerda la altura real de cada uno una vez visto, para que la barra de desplazamiento
+ * no salte. El margen deja ver las sombras y los brillos que sobresalen del mensaje.
+ */
+.item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 160px;
+  overflow-clip-margin: 24px;
+}
+
+/* El mensaje al que llevó el buscador: un halo que se apaga solo. */
+.flash {
+  border-radius: var(--radius-panel);
+  animation: flash 2.6s var(--ease);
+}
+
+@keyframes flash {
+  0%,
+  55% {
+    background: color-mix(in srgb, var(--cyan) 12%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--cyan) 12%, transparent);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+.newBtn {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--accent-text, #dff7ff);
+  background: color-mix(in srgb, var(--cyan) 22%, var(--bg-elevated));
+  border: 1px solid color-mix(in srgb, var(--cyan) 45%, transparent);
+  box-shadow: var(--shadow-pop);
+  animation: rise var(--dur) var(--ease);
+  transition: background-color var(--dur) var(--ease);
+}
+
+.newBtn:hover {
+  background: color-mix(in srgb, var(--cyan) 30%, var(--bg-elevated));
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+
+/* ---------- Estado vacío ---------- */
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 24px 16px;
+}
+
+.emptyCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 380px;
+  padding: 26px 20px 22px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--cyan) 7%, transparent), transparent 60%),
+    var(--bg-surface);
+  text-align: center;
+  animation: fadeUp var(--dur-slow) var(--ease);
+}
+
+.team {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.emptyMascot {
+  margin: 0 auto 2px;
+  /* El saludo del chat nuevo se queda como pegatina (con su borde blanco). */
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+}
+
+.planningMascot {
+  margin: -6px 0;
+}
+
+.teamAvatar + .teamAvatar {
+  margin-left: -6px;
+}
+
+.emptyTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.emptyText {
+  margin: 0;
+  max-width: 300px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.example {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  text-align: left;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.example svg {
+  flex: none;
+  color: var(--cyan);
+}
+
+.example:hover {
+  background: var(--bg-elevated);
+  border-color: color-mix(in srgb, var(--cyan) 35%, transparent);
+}
+
+.example:active {
+  transform: scale(0.99);
+}
+
+.demoNote {
+  margin: 6px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--demo);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Mientras el coordinador planifica (respuesta inmediata al enviar). */
+.planning {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-card);
+  border: 1px dashed color-mix(in srgb, var(--agent, var(--live)) 45%, transparent);
+  background: color-mix(in srgb, var(--agent, var(--live)) 7%, transparent);
+}
+
+.planningBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.planningTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.planningEngine {
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.planningClock {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+.planningSub {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+
+.planningDraft {
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 9.5em;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.planningDots {
+  margin-inline: 2px;
+}
+
+/* Tamaño de la letra del chat (Ctrl + rueda): aparece un momento al cambiarlo; pulsarlo vuelve al 100 %. */
+.zoomPill {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 2;
+  min-width: 64px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+  background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-pop);
+  animation: zoomIn var(--dur) var(--ease);
+}
+
+.zoomPill:hover {
+  border-color: color-mix(in srgb, var(--cyan) 55%, transparent);
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Siguientes pasos tras un resultado (fase 2): botones con lo que suele venir después. */
+.nextSteps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 12px;
+  padding: 0 4px;
+}
+
+.nextStepsLabel {
+  margin-right: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-3);
+}
+
+.nextStep {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.nextStep:hover,
+.nextStep:focus-visible {
+  background: var(--bg-hover);
+  border-color: var(--border-focus);
+}

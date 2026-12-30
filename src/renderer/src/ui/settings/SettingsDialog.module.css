@@ -1,0 +1,1112 @@
+/* Ventana de Ajustes: pestañas a la izquierda y su contenido a la derecha (como en Claude). */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 190;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(var(--scrim-rgb, 3, 5, 14), 0.66);
+  backdrop-filter: blur(5px);
+  --s-t2: var(--text-2);
+  --s-t3: var(--text-3);
+  transition: background-color 160ms ease, backdrop-filter 160ms ease;
+}
+
+.win {
+  /* Texto más legible dentro de Ajustes (1 dic 2026, pedido por el equipo): los grises de descripciones y menús se acercan al
+     color principal en todos los temas, también en los de cristal. --s-t2/--s-t3 guardan el gris del tema para no
+     definir una variable en términos de sí misma. */
+  --text-2: color-mix(in srgb, var(--text-1) 42%, var(--s-t2));
+  --text-3: color-mix(in srgb, var(--text-1) 44%, var(--s-t3));
+  --nav-w: 232px;
+  position: relative;
+  display: flex;
+  width: min(860px, 100%);
+  height: min(640px, calc(100dvh - 40px));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  overflow: hidden;
+  transition: width 480ms var(--spring-soft, var(--ease)), height 320ms var(--ease), background-color 160ms ease, backdrop-filter 160ms ease;
+}
+
+:global(:root[data-resizing]) .win {
+  transition: none;
+}
+
+/* Temas de cristal (Frost Glass y Vidrio líquido): la ventana entera es del cristal del tema, como las demás. */
+:global(:root[data-glass]) .backdrop {
+  background: var(--glass-veil, rgba(3, 6, 16, 0.38));
+  backdrop-filter: var(--glass-veil-filter, blur(6px));
+}
+
+:global(:root[data-glass]) .win {
+  border-color: var(--glass-line, rgba(130, 185, 255, 0.32));
+  background: var(--glass-fill, rgba(12, 22, 46, 0.58));
+  box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(190, 220, 255, 0.14), 0 0 34px rgba(64, 132, 255, 0.2), 0 24px 70px rgba(0, 0, 0, 0.55));
+  backdrop-filter: var(--glass-filter, blur(28px) saturate(170%));
+}
+
+.nav {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--nav-w);
+  padding: 18px 10px;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.navTitle {
+  margin: 2px 8px 12px;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+/* Buscador: filtra la lista por el nombre de cada sección y lo que hay dentro. */
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 2px 6px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 9px;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px 0 30px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input, transparent);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+}
+
+.searchInput::placeholder {
+  color: var(--text-3);
+}
+
+.searchInput:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -1px;
+}
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.groupName {
+  margin: 12px 10px 4px;
+  color: var(--text-3);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.noResults {
+  margin: 14px 10px;
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+/* Cada sección lleva su color de la marca (azul, verde o naranja) en el cuadradito del icono. */
+.toneBlue {
+  --tone: var(--k-blue, #207efe);
+}
+
+.toneGreen {
+  --tone: var(--k-green, #08ba7d);
+}
+
+.toneOrange {
+  --tone: var(--k-orange, #fe7c13);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-ctl, 8px);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.tab:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--tone);
+  outline-offset: -2px;
+}
+
+.tabOn,
+.tabOn:hover {
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.tabIcon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--tone);
+  color: #fff;
+}
+
+/* El icono es de tamaño par dentro de un cuadrado par: así cae en píxeles enteros. */
+.tabIcon > svg {
+  display: block;
+  flex: none;
+}
+
+.tabLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* La flecha solo hace falta en ventana estrecha, donde la lista lleva a otra pantalla. */
+.tabArrow {
+  display: none;
+  flex: none;
+  color: var(--text-3);
+}
+
+.body {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 22px 28px 24px;
+  overflow-y: auto;
+  container: ajustes / inline-size;
+  /* El panel llega desde la barra: entra deslizando y apareciendo cuando la ventana se abre, y se recoge al revés. */
+  opacity: 0;
+  transform: translateX(-24px);
+  pointer-events: none;
+  transition: opacity 180ms var(--ease), transform 240ms var(--ease);
+}
+
+.winOpen .body {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity 320ms var(--ease) 140ms, transform 420ms var(--spring, var(--ease)) 100ms;
+}
+
+/* «‹ Ajustes»: volver a la barra (solo en pantallas estrechas, donde el panel ocupa todo). */
+.back {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  margin: -6px 0 12px -6px;
+  padding: 6px 10px 6px 6px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back:hover {
+  background: var(--bg-hover);
+}
+
+/* Los botones van por encima del panel: su animación de entrada (.panel, con fill «both») le da capa propia y, sin
+   z-index, el título de la sección tapaba la mitad de abajo de la ✕ y de Maximizar (se veían pero no se pulsaban). */
+.closeMenu {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+}
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+}
+
+/* Maximizar / Restaurar, a la izquierda de la ✕ (ResizableWin.tsx). */
+.maxBtn {
+  position: absolute;
+  top: 14px;
+  right: 52px;
+  z-index: 2;
+}
+
+/* Al cambiar de sección, la nueva aparece con un leve fundido. */
+.panel {
+  animation: panelIn 220ms var(--ease) both;
+}
+
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Con la ventana estirada a lo ancho, las tarjetas y secciones de cada pestaña van en dos columnas para ver más a la
+   vez; los títulos y textos sueltos siguen ocupando todo el ancho. */
+@container ajustes (min-width: 860px) {
+  .panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    align-items: start;
+  }
+
+  .panel > * {
+    grid-column: 1 / -1;
+  }
+
+  .panel > section,
+  .panel > .section,
+  .panel > .block {
+    grid-column: auto;
+  }
+}
+
+.head {
+  margin-bottom: 8px;
+  padding-right: 80px;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.rowDisabled {
+  opacity: 0.5;
+}
+
+.rowIcon {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-2);
+}
+
+.agentDot {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: 3px;
+  border-radius: 50%;
+}
+
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowLabel {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.rowHint {
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.rowCtl {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.switchBtn {
+  display: inline-grid;
+  place-items: center;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: none;
+  cursor: pointer;
+}
+
+.switchBtn:focus-visible {
+  outline: 2px solid var(--border-focus);
+}
+
+.select {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input, transparent);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+}
+
+.liveKey {
+  flex: 1;
+  min-width: 0;
+}
+
+.indent {
+  padding: 6px 0 10px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.block {
+  padding: 14px 0 4px;
+}
+
+.blockHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.blockHead + * {
+  margin-top: 14px;
+}
+
+.expand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.chev {
+  transition: transform var(--dur) var(--ease);
+}
+
+.chevOpen {
+  transform: rotate(180deg);
+}
+
+.error {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-ctl);
+  background: var(--alert-soft);
+  color: var(--alert);
+  font-size: 12.5px;
+}
+
+/* Ventana estrecha: primero la lista de secciones a toda pantalla; al pulsar una, su panel entra por la derecha y «‹ Ajustes» vuelve. */
+@media (max-width: 700px) {
+  .win,
+  .win:not(.winOpen) {
+    width: 100% !important;
+    height: calc(100dvh - 24px) !important;
+  }
+
+  .nav {
+    width: 100%;
+    padding: 16px 14px;
+  }
+
+  .nav {
+    border-right: 0;
+  }
+
+  .tab {
+    height: 44px;
+  }
+
+  .tabArrow {
+    display: block;
+  }
+
+  .body {
+    position: absolute;
+    inset: 0;
+    padding: 16px 16px 20px;
+    background: var(--bg-panel);
+    transform: translateX(100%);
+    opacity: 1;
+  }
+
+  .winOpen .body {
+    transform: none;
+    transition: transform 360ms var(--spring, var(--ease));
+  }
+
+  .back {
+    display: inline-flex;
+  }
+
+  .maxBtn {
+    display: none;
+  }
+}
+
+/* Actualización pendiente: la pestaña «Acerca de» y la fila de actualizar brillan en amarillo, como la rueda ⚙. */
+.tabGlow {
+  color: var(--update);
+}
+
+.tabGlow .tabIcon {
+  background: var(--update);
+}
+
+.tabGlow .tabLabel::after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--update);
+  box-shadow: 0 0 6px 1px rgba(var(--update-rgb), 0.6);
+}
+
+.rowGlow {
+  margin: 0 -10px;
+  padding-left: 10px;
+  padding-right: 10px;
+  border-radius: var(--radius-ctl);
+  background: rgba(var(--update-rgb), 0.1);
+  box-shadow: inset 0 0 0 1px rgba(var(--update-rgb), 0.45);
+}
+
+.rowGlow .rowIcon,
+.rowGlow .rowLabel {
+  color: var(--update);
+}
+
+/* La tecla de «Pulsar para hablar», dibujada como una tecla. */
+.kbd {
+  display: inline-block;
+  min-width: 34px;
+  padding: 3px 9px 4px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 3px;
+  background: var(--bg-input, transparent);
+  color: var(--text-1);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Voz de la conversación: el desplegable y, al lado, ▶ para escuchar cómo suena. */
+.voicePick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.voicePlay {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+/* Cada sección es una tarjeta, abierta de entrada; su cabecera la recoge si estorba. */
+.section {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: color-mix(in srgb, var(--text-1) 3%, transparent);
+}
+
+.sectionOpen {
+  border-color: var(--border);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sectionHead:hover {
+  background: var(--bg-hover);
+}
+
+.sectionHead:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+
+.sectionOpen .sectionHead .rowIcon {
+  color: var(--text-1);
+}
+
+.sectionTitle {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sectionSummary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 12.5px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sectionChev {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-3);
+}
+
+.sectionSummary + .sectionChev {
+  margin-left: 0;
+}
+
+.sectionBody {
+  padding: 0 14px 6px;
+}
+
+/* Dentro de una sección, la primera fila lleva raya arriba y la última no la lleva abajo. */
+.sectionBody > .row:first-child,
+.sectionBody > .block:first-child {
+  border-top: 1px solid var(--border);
+}
+
+/* Una fila justo después de un bloque desplegable (Interfaz tras Tema): su raya de separación. */
+.sectionBody > .block + .row {
+  margin-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.sectionBody > .row:last-child {
+  border-bottom: 0;
+}
+
+/* «Ajustar el vidrio»: los cinco deslizadores del Vidrio líquido. */
+.glassGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 0 10px 32px;
+}
+
+.glassRow {
+  display: grid;
+  grid-template-columns: minmax(80px, 120px) 1fr 7ch;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  color: var(--text-1);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.glassSlider {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+.glassValue {
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.glassReset {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .win,
+  .body,
+  .tab,
+  .tabIcon,
+  .tabArrow,
+  .panel {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* «Conectar kywai cloud con este PC»: lo que hace el equipo para la nube, de un vistazo. */
+.pcChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 0 10px 32px;
+}
+
+.pcChip {
+  padding: 3px 10px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--cyan);
+  color: var(--text-1);
+  font-size: 12px;
+}
+
+.pcChipOff {
+  border-color: var(--border);
+  color: var(--text-3);
+}
+
+/* «Fondo de cristal»: los colores de las ondas (la fila de velocidad usa .glassRow, con más sitio para «100 %»). */
+.waveSwatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.waveSwatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
+}
+
+.waveSwatch[aria-pressed='true'] {
+  border-color: var(--text-1);
+}
+
+.waveColor {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* Registro de permisos (Ajustes → Agentes) */
+.permLog {
+  max-height: 320px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 4px;
+  font-size: 12.5px;
+}
+.permLogRow {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: start;
+  word-break: break-word;
+}
+.permLogRow code {
+  font-size: 11.5px;
+  opacity: 0.85;
+}
+.permLogRow small {
+  opacity: 0.7;
+}
+.permOk {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ok, #2e9d5b);
+}
+.permNo {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--danger, #d0453c);
+}
+
+/* Color de acento (Apariencia): círculos con su nombre debajo; el elegido, con un aro. */
+.accentSwatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 4px 0 2px 30px;
+}
+
+.accentSwatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 56px;
+  padding: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.accentSwatch:hover {
+  color: var(--text-1);
+}
+
+.accentSwatch:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.accentDot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    0 0 0 1px var(--border-strong);
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.accentSwatch:hover .accentDot {
+  transform: scale(1.06);
+}
+
+.accentSwatch[aria-checked='true'] .accentDot {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 35%),
+    0 0 0 2px var(--bg-elevated),
+    0 0 0 4px var(--text-1);
+}
+
+.accentSwatch[aria-checked='true'] .accentName {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+.accentName {
+  font-size: 12px;
+}
+
+.niaLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.niaInput,
+.niaText {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input, transparent);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.niaText:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.niaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 6px;
+}
+
+.niaInput:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+.niaChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.niaChip {
+  padding: 6px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.niaChip:focus-visible {
+  outline: 2px solid var(--border-focus);
+}
+
+.niaChipOn {
+  border-color: var(--accent, var(--live));
+  background: color-mix(in srgb, var(--accent, var(--live)) 16%, transparent);
+}
+
+/* «Quién pasa al Pocket»: una fila por persona, tema o clase de aviso. */
+.pasaBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.pasaList {
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+}
+
+.pasaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+}
+
+/* En estrecho los botones bajan a su propia línea en vez de pisar el texto. */
+.pasaRow > .rowText {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.pasaRow + .pasaRow {
+  border-top: 1px solid var(--border);
+}
+
+.pasaCtl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pasaCtl .niaChip {
+  padding: 5px 11px;
+  font-size: 12.5px;
+}
+
+.memoriaAbre {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.memoriaAbre > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.memoriaAbre:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.memoriaEditor .niaChip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.memoriaFlecha {
+  flex: none;
+  color: var(--text-2);
+  transition: transform 150ms ease-out;
+}
+
+.memoriaFlechaOn {
+  transform: rotate(90deg);
+}
+
+.memoriaEditor {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memoriaFlecha {
+    transition: none;
+  }
+}
+
+.pasaX {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.pasaX:hover {
+  color: var(--text-1);
+}
+
+.pasaX:focus-visible {
+  outline: 2px solid var(--border-focus);
+}
+
+.pocketFoto {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.pasaAdd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pasaAdd .niaChip {
+  flex: none;
+}
+
+.pasaAdd .niaChip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* «Interpretar lo que digo»: lo que despliega el interruptor y la tarjeta con el ejemplo de cada opción. */
+.interpretRow {
+  margin-top: 8px;
+  border-bottom: 0;
+}
+
+.interpretBox {
+  padding: 0 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+}
+
+.voiceTip {
+  position: fixed;
+  z-index: 200;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  font-size: 12.5px;
+  line-height: 1.45;
+  pointer-events: none;
+}
+
+.voiceTip dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: 4px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.voiceTip dt {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.voiceTip dd {
+  margin: 0;
+}

@@ -1,0 +1,12 @@
+{"fn":"splitHashtags","args":["Un gato resuelve el robo 🧀\n\n#gatos #misterio"]}
+{"fn":"splitHashtags","args":["Misterio corto. #gatos #cortos"]}
+{"fn":"splitHashtags","args":["Sin hashtags"]}
+{"fn":"splitHashtags","args":["Uno #a\nDos\n#b #a"]}
+{"fn":"splitHashtags","args":["Hoy #kywai cambia todo\n#ia"]}
+{"fn":"joinCaption","args":["Hola",["#a","#b"]]}
+{"fn":"joinCaption","args":[" Hola ",[]]}
+{"fn":"joinCaption","args":["",["#a"]]}
+{"fn":"normalizeTag","args":[" #Gatos listos! "]}
+{"fn":"normalizeTag","args":["##"]}
+{"fn":"splitHashtags","args":["Gancho\nDos frases.\n\n#a #b #c"]}
+{"fn":"joinCaption","args":["Gancho\nDos frases.",["#a","#b","#c"]]}

@@ -1,0 +1,12 @@
+# Todo el código va con finales de línea LF también en Windows: varias pruebas
+# leen el código fuente y con CRLF fallan solo en Windows.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Los scripts de macOS necesitan finales de línea LF aunque se editen en Windows.
+*.sh text eol=lf
+android/gradlew.bat text eol=crlf
+
+# Las APK publicadas de Órbita son binarias.
+*.apk binary

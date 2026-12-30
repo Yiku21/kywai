@@ -1,0 +1,335 @@
+/* El chat de la barra de agentes: un panel que se despliega sobre la barra (queda dentro de su rejilla, anclada abajo). */
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: min(56vh, 460px);
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 8px 16px;
+  border-bottom: 1px solid var(--border);
+  font: 700 13px var(--font);
+  color: var(--text-1);
+}
+
+.cabecera strong {
+  flex: 1;
+  min-width: 0;
+}
+
+.trabajando {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--k-green) 18%, var(--bg-elevated));
+  font: 600 11px var(--font);
+}
+
+.cerrar {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-3);
+}
+
+.cerrar:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 90px;
+}
+
+.vacio {
+  margin: auto;
+  padding: 12px;
+  text-align: center;
+  color: var(--text-3);
+  font: 500 13px var(--font);
+}
+
+.enlace {
+  color: var(--k-blue);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mensaje {
+  display: grid;
+  gap: 4px;
+  max-width: 92%;
+  align-self: flex-start;
+}
+
+.mio {
+  align-self: flex-end;
+  justify-items: end;
+}
+
+.quien {
+  font: 700 11px var(--font);
+  color: var(--text-3);
+}
+
+.texto {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--bg-hover);
+  color: var(--text-1);
+  font: 500 13px/1.45 var(--font);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.texto p {
+  margin: 0 0 6px;
+}
+
+.texto p:last-child {
+  margin-bottom: 0;
+}
+
+.texto ul,
+.texto ol {
+  margin: 4px 0 6px;
+  padding-left: 18px;
+}
+
+.texto code {
+  font-size: 12px;
+}
+
+.texto a {
+  color: var(--k-blue);
+}
+
+.mio .texto {
+  background: color-mix(in srgb, var(--k-blue) 16%, var(--bg-elevated));
+}
+
+.error .texto {
+  background: color-mix(in srgb, var(--k-orange) 18%, var(--bg-elevated));
+}
+
+.escribiendo {
+  display: block;
+  margin-top: 4px;
+  font: 500 11px var(--font);
+  color: var(--text-3);
+}
+
+.tarjeta {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+}
+
+.tarjetaTitulo {
+  margin: 0;
+  font: 700 12px var(--font);
+  color: var(--text-2);
+}
+
+.pregunta {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.pregunta legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font: 700 13px var(--font);
+  color: var(--text-1);
+}
+
+.opcion {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  text-align: left;
+  color: var(--text-1);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+
+.opcion:hover {
+  background: var(--bg-hover);
+}
+
+.opcionOn {
+  border-color: var(--k-blue);
+  background: color-mix(in srgb, var(--k-blue) 12%, var(--bg-elevated));
+}
+
+.opcionMarca {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  color: #fff;
+}
+
+.opcionOn .opcionMarca {
+  border-color: var(--k-blue);
+  background: var(--k-blue);
+}
+
+.opcionTexto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.opcionTexto small {
+  font: 500 12px var(--font);
+  color: var(--text-3);
+}
+
+.recomendada {
+  margin-left: 6px;
+  font: 700 10px var(--font);
+  font-style: normal;
+  color: var(--k-green);
+}
+
+.propia,
+.campo {
+  min-width: 0;
+  padding: 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-1);
+  font: 500 13px var(--font);
+  flex: 1;
+}
+
+.propia:focus,
+.campo:focus {
+  outline: none;
+  border-color: var(--k-blue);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primario,
+.secundario {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-1);
+  font: 700 12px var(--font);
+  cursor: pointer;
+}
+
+.primario {
+  border-color: var(--k-blue);
+  background: var(--k-blue);
+  color: #fff;
+}
+
+.primario:disabled,
+.secundario:disabled {
+  opacity: var(--op-disabled);
+  cursor: default;
+}
+
+.tareas {
+  margin: 0;
+  padding-left: 18px;
+  font: 500 13px/1.4 var(--font);
+  color: var(--text-1);
+}
+
+.tareas small {
+  color: var(--text-3);
+}
+
+.estado {
+  margin: 0;
+  font: 600 12px var(--font);
+  color: var(--text-3);
+}
+
+.fallo {
+  margin: 0;
+  padding: 0 14px 4px;
+  font: 600 12px var(--font);
+  color: var(--k-orange);
+}
+
+.escribir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 10px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.enviar {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-3);
+}
+
+.enviarOn {
+  background: var(--k-blue);
+  color: #fff;
+}
+
+.enviar:disabled {
+  opacity: var(--op-disabled);
+}
+
+.giro {
+  animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}

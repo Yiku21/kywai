@@ -1,0 +1,278 @@
+.trigger {
+  border-color: var(--border);
+  background: var(--bg-surface);
+}
+
+.menu {
+  width: 320px;
+  padding: 6px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: var(--radius-chip);
+  text-align: left;
+  color: var(--text-1);
+  transition: background-color var(--dur) var(--ease);
+}
+
+.item:hover:not(:disabled):not(.static),
+.item:focus-visible {
+  background: var(--bg-hover);
+}
+
+.item:focus-visible {
+  outline-offset: -2px;
+}
+
+.item:disabled {
+  opacity: var(--op-disabled);
+  cursor: not-allowed;
+}
+
+.static {
+  cursor: default;
+}
+
+.itemIcon {
+  flex: none;
+  color: var(--text-2);
+}
+
+.itemText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.itemLabel {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.itemHint {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--border);
+}
+
+.error {
+  margin: 4px 10px 6px;
+  font-size: 12px;
+  color: var(--alert);
+}
+
+/* Dónde estás (servidor, cliente de escritorio o navegador): primera fila del menú, con su color. */
+.where {
+  --role: var(--text-2);
+}
+
+.where_server {
+  --role: var(--cyan);
+}
+
+/* El cliente de escritorio y kywai Cloud, en el naranja de kywai (nunca morado). */
+.where_client,
+.where_cloud {
+  --role: var(--k-orange);
+}
+
+.whereIcon {
+  flex: none;
+  color: var(--role);
+}
+
+.where .itemLabel {
+  color: var(--role);
+}
+
+/* Ajustes plegados: el desplegable lleva una flecha y los interruptores quedan sangrados debajo. */
+.chevron {
+  flex: none;
+  color: var(--text-3);
+  transition: transform var(--dur) var(--ease);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.group {
+  margin: 0 0 4px 14px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border-strong);
+}
+
+/* Volumen dentro del menú de Ajustes (barra lateral). */
+.sound {
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px 4px 36px;
+}
+
+/* Atajo de teclado a la derecha de «Ajustes…». */
+.kbd {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: 11px var(--mono);
+  color: var(--text-3);
+}
+
+.danger,
+.danger .itemIcon {
+  color: var(--alert);
+}
+
+/* Actualización pendiente: la rueda ⚙ y la opción de actualizar brillan en amarillo. Late tres veces y se queda
+   amarilla con su punto (nada se mueve solo sin parar mientras trabajas). */
+.glowBtn {
+  position: relative;
+  color: var(--update) !important;
+  animation: updateGlow 2.4s ease-in-out 3;
+}
+
+.glowBtn::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--update);
+  box-shadow: 0 0 0 2px var(--bg-panel);
+}
+
+@keyframes updateGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(var(--update-rgb), 0);
+    filter: drop-shadow(0 0 0 rgba(var(--update-rgb), 0));
+  }
+  50% {
+    box-shadow: 0 0 10px 1px rgba(var(--update-rgb), 0.45);
+    filter: drop-shadow(0 0 4px rgba(var(--update-rgb), 0.7));
+  }
+}
+
+.glowItem {
+  background: rgba(var(--update-rgb), 0.12);
+  box-shadow: inset 0 0 0 1px rgba(var(--update-rgb), 0.45);
+}
+
+.glowItem .itemIcon,
+.glowItem .itemLabel {
+  color: var(--update);
+}
+
+.glowItem:hover:not(:disabled),
+.glowItem:focus-visible {
+  background: rgba(var(--update-rgb), 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glowBtn {
+    animation: none;
+    box-shadow: 0 0 8px 1px rgba(var(--update-rgb), 0.4);
+  }
+}
+
+/* Dónde estás, en una sola línea (la explicación sale al pasar el ratón). */
+.whereLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Ajustes rápidos: lo que más se toca, sin abrir la ventana de Ajustes. */
+.quick {
+  min-height: 38px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.quick .itemLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.quickCtl {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.select {
+  max-width: 150px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  background: var(--bg-input, transparent);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.switchBtn {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.switchBtn:disabled {
+  opacity: var(--op-disabled);
+  cursor: not-allowed;
+}
+
+/* Botón de cuenta arriba a la derecha (7 dic 2026): tu cara, la misma del chat; abre tu tarjeta y los ajustes. */
+.accountFace {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.accountCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 12px;
+}
+
+.accountCardFace {
+  flex: none;
+  border-radius: 50%;
+}
+
+.accountText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.accountName {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

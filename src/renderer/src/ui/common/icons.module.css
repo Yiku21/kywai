@@ -1,0 +1,79 @@
+.status {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  line-height: 0;
+}
+
+.running {
+  color: var(--cyan);
+}
+.done {
+  color: var(--live);
+}
+
+/* Acción secundaria: al terminar una tarea, la ✓ se dibuja con un trazo (320 ms) dentro de su círculo. */
+.done svg path {
+  stroke-dasharray: 9;
+  stroke-dashoffset: 9;
+  animation: drawCheck 320ms 60ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@keyframes drawCheck {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .done svg path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+.failed {
+  color: var(--alert);
+}
+.cancelled {
+  color: var(--text-3);
+}
+.pending {
+  color: var(--text-3);
+}
+.blocked {
+  color: var(--warn);
+}
+.needsYou {
+  color: var(--warn);
+}
+
+.tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius-ctl);
+  color: var(--k);
+  background: color-mix(in srgb, var(--k) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--k) 22%, transparent);
+}
+
+.pdf {
+  color: var(--alert);
+  flex: none;
+}
+.image {
+  color: var(--live);
+  flex: none;
+}
+.video {
+  color: var(--warn);
+  flex: none;
+}
+.audio {
+  color: var(--c-gemini);
+  flex: none;
+}
+.other {
+  color: var(--text-2);
+  flex: none;
+}

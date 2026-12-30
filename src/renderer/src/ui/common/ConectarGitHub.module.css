@@ -1,0 +1,49 @@
+.caja {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.caja p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.titulo {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.caja .codigo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.codigo output {
+  font-family: var(--mono);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: var(--text-1);
+  user-select: all;
+}
+
+.caja .error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-ctl);
+  background: var(--warn-soft);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.error svg {
+  flex: none;
+}

@@ -1,0 +1,698 @@
+/* Amigos de kywai Cloud: piezas compartidas por el panel (FriendsPanel.module.css) y «Compartir con un amigo». */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.headIcon {
+  flex: none;
+  color: var(--cyan);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 600 15px var(--font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-ctl);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.icon:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.close {
+  margin-left: auto;
+}
+
+.me {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input);
+}
+
+.meLabel {
+  font: 12px var(--font);
+  color: var(--text-3);
+}
+
+.meCode {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--text-1);
+  font: 600 19px var(--mono);
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.meCode svg {
+  color: var(--text-3);
+}
+
+.meCode:hover svg {
+  color: var(--cyan);
+}
+
+.meHint {
+  font: 12px var(--font);
+  color: var(--text-2);
+}
+
+.meName {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.nameRow {
+  display: flex;
+  gap: 8px;
+}
+
+.nameRow input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-surface);
+  color: var(--text-1);
+  font: 14px var(--font);
+}
+
+.nameRow input::placeholder {
+  color: var(--text-3);
+}
+
+.nameRow input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+
+.add {
+  display: flex;
+  gap: 8px;
+}
+
+.add input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: 14px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.add input::placeholder {
+  font-family: var(--font);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-3);
+}
+
+.add input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+
+.primary,
+.primarySmall,
+.ghost,
+.danger {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radius-ctl);
+  font: 600 13px var(--font);
+  cursor: pointer;
+}
+
+.primary {
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  background: var(--cyan);
+  color: var(--on-accent);
+}
+
+.primarySmall {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  background: var(--cyan);
+  color: var(--on-accent);
+}
+
+.ghost {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text-2);
+}
+
+.ghost:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.danger {
+  padding: 4px 10px;
+  border: 1px solid var(--warn);
+  background: none;
+  color: var(--warn);
+}
+
+.primary:disabled,
+.primarySmall:disabled,
+.ghost:disabled {
+  opacity: var(--op-disabled);
+  cursor: default;
+}
+
+.note {
+  margin: -4px 0 0;
+  font: 13px var(--font);
+  color: var(--text-2);
+}
+
+.noteError {
+  margin: 0;
+  font: 13px var(--font);
+  color: var(--warn);
+}
+
+.chat .noteError {
+  padding: 0 14px 6px;
+}
+
+.group {
+  display: grid;
+  gap: 4px;
+}
+
+.group h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 2px;
+  font: 600 12px var(--font);
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.count {
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--warn);
+  color: var(--on-accent);
+  font-size: 11px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-ctl);
+  background: none;
+  color: var(--text-1);
+  text-align: left;
+  font: 14px var(--font);
+}
+
+.incoming {
+  border-color: var(--border);
+  background: var(--bg-input);
+  flex-wrap: wrap;
+}
+
+.friend {
+  cursor: pointer;
+}
+
+.friend:hover {
+  background: var(--bg-hover);
+}
+
+.face {
+  flex: none;
+  display: block;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.face svg,
+.face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.who strong {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 11px var(--mono);
+  color: var(--text-3);
+  letter-spacing: 0.05em;
+}
+
+.who small.status {
+  font-family: var(--font);
+  letter-spacing: 0;
+}
+
+.unread {
+  flex: none;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--cyan);
+  color: var(--on-accent);
+  font: 700 11px var(--font);
+  text-align: center;
+}
+
+.hint {
+  margin: 0;
+  font: 13px var(--font);
+  color: var(--text-3);
+  line-height: 1.45;
+}
+
+.mail {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 8px;
+  font: 13px var(--font);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.pick {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  color: var(--text-3);
+  text-align: center;
+  font: 14px var(--font);
+}
+
+.pick p {
+  margin: 0;
+  max-width: 260px;
+}
+
+.chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.chatHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.messages:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -2px;
+}
+
+.msg {
+  align-self: flex-start;
+  max-width: min(78%, 520px);
+  padding: 8px 11px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--bg-active);
+  border: 1px solid var(--border);
+}
+
+.msg p {
+  margin: 0;
+  font: 14px/1.45 var(--font);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg time {
+  display: block;
+  margin-top: 3px;
+  font: 11px var(--font);
+  color: var(--text-3);
+}
+
+.mine {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--cyan-soft);
+  border-color: transparent;
+}
+
+.mine time {
+  text-align: right;
+}
+
+/* Con cristal, tu burbuja lleva un azul que se ve sobre el vidrio denso (el --cyan-soft de fondo liso se perdía). */
+:global(:root[data-glass]) .mine {
+  background: color-mix(in srgb, var(--accent, #207efe) 38%, transparent);
+  border-color: color-mix(in srgb, var(--accent, #207efe) 55%, transparent);
+}
+
+.compose {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+}
+
+.composeBox {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  /* Una sola columna que nunca pasa del hueco: sin esto, el nombre largo de un archivo adjunto ensanchaba la columna
+     y la tarjeta se montaba encima del micrófono y de Enviar. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.attach {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+}
+
+.attach:disabled {
+  opacity: var(--op-disabled);
+  cursor: default;
+}
+
+.chip {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: var(--radius-ctl);
+  background: var(--bg-active);
+  font: 12px var(--font);
+  color: var(--text-2);
+}
+
+.chip > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  cursor: pointer;
+  padding: 2px;
+}
+
+.chip button:hover {
+  color: var(--text-1);
+}
+
+.progress {
+  margin: 0;
+  padding: 0 14px 4px;
+  font: 12px var(--font);
+  color: var(--cyan);
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  /* Nunca más ancha que la burbuja: con el panel estrecho, 200 px fijos la sacaban por el borde, encima del cristal. */
+  min-width: min(200px, 100%);
+  max-width: 100%;
+  margin: 1px 0 4px;
+  padding: 7px 9px;
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input);
+  color: var(--text-1);
+  text-decoration: none;
+}
+
+a.file:hover {
+  background: var(--bg-hover);
+}
+
+/* La tarjeta de un archivo enviado: el nombre lo abre dentro de kywai y la flecha lo descarga. */
+.fileOpen {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: -7px 0 -7px -9px;
+  padding: 7px 0 7px 9px;
+  border: 0;
+  border-radius: var(--radius-ctl) 0 0 var(--radius-ctl);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fileOpen > svg {
+  flex: none;
+  color: var(--text-2);
+}
+
+.fileOpen > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.fileOpen:hover strong {
+  text-decoration: underline;
+}
+
+.fileOpen:focus-visible,
+.fileDown:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+
+.fileDown {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -4px -4px -4px 0;
+  border-radius: 999px;
+  color: var(--text-2);
+}
+
+.fileDown:hover {
+  background: var(--bg-hover);
+  color: var(--text-1);
+}
+
+.file > svg {
+  flex: none;
+  color: var(--text-2);
+}
+
+.file > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.file strong {
+  font: 600 13px var(--font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file small {
+  font: 11px var(--font);
+  color: var(--text-3);
+}
+
+.fileGone {
+  opacity: 0.7;
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  margin: 1px 0 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: zoom-in;
+}
+
+.image:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.image img {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: var(--bg-input);
+}
+
+.compose textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  background: var(--bg-input);
+  color: var(--text-1);
+  font: 14px/1.4 var(--font);
+}
+
+.compose textarea:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+
+.compose .primary {
+  height: 38px;
+  width: 42px;
+  padding: 0;
+}
+
+
+.loading,
+.empty,
+.error {
+  margin: 0;
+  padding: 28px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 14px var(--font);
+  color: var(--text-2);
+  text-align: center;
+}
+
+.error {
+  color: var(--warn);
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 720px) {
+  .msg {
+    max-width: 86%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
+.icon:disabled {
+  opacity: var(--op-disabled);
+  cursor: default;
+  background: none;
+  color: var(--text-2);
+}

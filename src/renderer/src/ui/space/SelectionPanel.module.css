@@ -1,0 +1,591 @@
+.panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  width: 330px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-strong);
+  background: rgba(var(--float-rgb, 11, 17, 28), 0.88);
+  backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  font-size: 13px;
+  animation: slideIn var(--dur-slow) var(--ease);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+/* ---------- Cabecera ---------- */
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.headInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+  padding-top: 2px;
+}
+
+.kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.model {
+  color: color-mix(in srgb, var(--agent, var(--cyan)) 60%, var(--text-1));
+  font-weight: 500;
+}
+
+.dotSep {
+  color: var(--text-3);
+}
+
+.parent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.close {
+  margin: -4px -6px 0 0;
+}
+
+/* ---------- Estado ---------- */
+
+.statusRow {
+  --tone: var(--live);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 24%, transparent);
+}
+
+.statusIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--tone);
+}
+
+.statusInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.statusText {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--tone) 50%, var(--text-1));
+}
+
+.reason {
+  font-size: 12px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  background: color-mix(in srgb, var(--warn) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  font-size: 12.5px;
+}
+
+.noticeHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--warn);
+  overflow-wrap: anywhere;
+}
+
+.noticeHead svg {
+  flex: none;
+}
+
+.noticeBody {
+  margin-top: 6px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.noticeClamp {
+  max-height: 7.5em;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.noticeMore {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--warn);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.noticeHint {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.location {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+/* «Reiniciar agente» cuando falla. */
+.reset {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 8px;
+}
+
+.thinking {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--border);
+}
+
+.thinkingText {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.thinkingTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.thinkingSwitch {
+  flex: none;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--radius-chip);
+}
+
+.thinkingSwitch:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.resetBtn {
+  flex: none;
+}
+
+.resetNote {
+  flex: 1 1 160px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.resetBad {
+  color: var(--alert);
+}
+
+.role {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+/* ---------- Secciones ---------- */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.muted {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-ctl);
+  background: rgba(var(--wash-rgb, 255, 255, 255), 0.03);
+  border: 1px solid var(--border);
+}
+
+.taskLink {
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+
+.taskLink:hover {
+  border-color: color-mix(in srgb, var(--agent) 45%, var(--border));
+  background: rgba(var(--wash-rgb, 255, 255, 255), 0.05);
+}
+
+.traceBtn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px -4px -2px;
+  padding: 6px 8px;
+  border-radius: var(--radius-chip);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--agent);
+  text-align: left;
+}
+
+.traceBtn:hover,
+.traceBtn:focus-visible {
+  background: var(--bg-hover);
+}
+
+.traceBtn .resultGo {
+  margin-left: auto;
+}
+
+.traceBtn:hover .resultGo {
+  transform: translateX(2px);
+  color: var(--text-1);
+}
+
+.recentRow {
+  width: 100%;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border-radius: var(--radius-chip);
+  text-align: left;
+  box-sizing: content-box;
+}
+
+.recentRow:hover,
+.recentRow:focus-visible {
+  background: var(--bg-hover);
+}
+
+.taskHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.taskHead > :first-child {
+  margin-top: 2px;
+}
+
+.taskTitle {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-1);
+}
+
+.taskDesc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.taskModel {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.taskFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progressRow > :first-child {
+  flex: 1;
+}
+
+.pct {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-1);
+}
+
+.pctMuted {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.depRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.depTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activity {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.when {
+  flex: none;
+  font-size: 12px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.resultRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid transparent;
+  text-align: left;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.resultRow:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+
+.resultRow:disabled {
+  cursor: default;
+}
+
+.resultName {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resultGo {
+  flex: none;
+  color: var(--text-3);
+  transition: transform var(--dur) var(--ease);
+}
+
+.resultRow:hover .resultGo {
+  transform: translateX(2px);
+  color: var(--text-1);
+}
+
+.fileIcon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-ctl);
+  background: rgba(var(--wash-rgb, 255, 255, 255), 0.04);
+  border: 1px solid var(--border);
+}
+
+.footer {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- Transferencia ---------- */
+
+.route {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.routeArrow {
+  color: var(--text-3);
+  flex: none;
+}
+
+.endpoint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px 0 5px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--agent) 55%, var(--text-1));
+  background: color-mix(in srgb, var(--agent) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--agent) 26%, transparent);
+}
+
+.endpointIcon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: var(--agent);
+  background: color-mix(in srgb, var(--agent) 18%, transparent);
+}
+
+.summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+@media (max-width: 760px) {
+  .panel {
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100% - 16px);
+  }
+}
+
+/* Tema Órbita: cristal esmerilado sobre el espacio. */
+:global(:root[data-glass]) .panel {
+  border-color: var(--glass-line, rgba(130, 185, 255, 0.3));
+  background: var(--glass-fill, rgba(10, 18, 40, 0.5));
+  box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(190, 220, 255, 0.12), 0 0 30px rgba(64, 132, 255, 0.16), 0 18px 50px rgba(0, 0, 0, 0.45));
+  backdrop-filter: var(--glass-filter, blur(24px) saturate(160%));
+}
+
+/* Vidrio líquido: la ficha va llena de texto pequeño, así que su vidrio oscurece un poco más lo de detrás (el «regular»
+   de Apple se oscurece sobre fondos claros) para que se lea encima de los agentes de colores. */
+/* 23 nov 2026 («las letras no se ven bien por el contraste»): el tinte era siempre gris oscuro y a medias, así
+   que en los temas claros (letras oscuras) salía oscuro sobre oscuro y en los oscuros el gris de las pistas se perdía
+   sobre fondos claros. Ahora se tiñe con el color flotante del tema (claro en los claros, oscuro en los oscuros) y más
+   tapado, para que todo el texto pase de 4,5:1 sobre cualquier fondo y con cualquier ajuste del vidrio. */
+:global(:root[data-glass='liquid']) .panel {
+  background: linear-gradient(180deg, rgba(var(--float-rgb, 22, 22, 34), 0.82), rgba(var(--float-rgb, 14, 14, 24), 0.9));
+}

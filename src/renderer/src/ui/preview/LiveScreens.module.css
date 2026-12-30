@@ -1,0 +1,635 @@
+/* «Pantalla en vivo»: una cuadrícula de terminales, uno por agente, con lo que escribe y ejecuta. El color de cada uno (--c) es el de su
+   cursor; los de kywai son azul, verde y naranja, nunca morado. Con «Efectos reducidos» no hay parpadeos ni giros. */
+.scroll {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  grid-auto-rows: minmax(190px, auto);
+  align-content: start;
+  gap: 10px;
+  min-height: 0;
+  padding: 10px;
+  overflow-y: auto;
+  background: var(--bg-panel);
+}
+
+/* Solo los que trabajan, repartidos a partes iguales por todo el panel (columnas y filas las pone screensLayout). */
+.tiles {
+  grid-auto-rows: unset;
+  align-content: stretch;
+}
+
+.tile {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tile > .screen {
+  flex: 1;
+  max-height: none;
+}
+
+/* Cada agente es una tarjeta de terminal: cabecera, la pantalla oscura con lo que escribe y un pie con su estado. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: 300px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--c) 22%, var(--border));
+  border-radius: var(--radius-card);
+  background: #0b0f15;
+  transition: border-color 0.2s ease;
+}
+
+/* Quien trabaja resalta con su color; quien espera, en ámbar (como «te está esperando»). */
+.busy {
+  border-color: color-mix(in srgb, var(--c) 60%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 14%, transparent);
+}
+
+.waiting {
+  border-color: #f5b301;
+  box-shadow: 0 0 0 1px color-mix(in srgb, #f5b301 25%, transparent);
+}
+
+.quiet {
+  border-style: dashed;
+}
+
+/* Quien ya terminó o no ha hecho nada: su terminal quieto y algo más apagado. */
+.idle {
+  opacity: 0.82;
+}
+
+.ago {
+  margin-left: auto;
+  white-space: nowrap;
+  color: #6b7a8c;
+  font-family: var(--font-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+  font-size: 11px;
+}
+
+.sHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 8px 7px 10px;
+  background: #121821;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: #e6edf5;
+  font-size: 12px;
+}
+
+.who {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.who:focus-visible,
+.open:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.dotLive {
+  animation: screenDot 1.5s ease-in-out infinite;
+}
+
+@keyframes screenDot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 60%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 0%, transparent);
+  }
+}
+
+.name {
+  font-weight: 650;
+}
+
+/* Lo que hace ahora, en una etiqueta de su color (como la del proyecto en una sesión). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  padding: 1px 7px;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--c) 16%, transparent);
+  color: color-mix(in srgb, var(--c) 45%, #fff);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #8a97a8;
+  cursor: pointer;
+}
+
+.open:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e6edf5;
+}
+
+/* El pie: el estado en una píldora y, a la derecha, cuándo hizo lo último. */
+.sFoot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.07);
+  color: #9fb0c4;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pillDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pillWork {
+  background: color-mix(in srgb, #207efe 18%, transparent);
+  color: #6fb0ff;
+}
+
+.pillWait {
+  background: color-mix(in srgb, #f5b301 20%, transparent);
+  color: #f5c94a;
+}
+
+.pillBad {
+  background: color-mix(in srgb, #e5484d 18%, transparent);
+  color: #ff6a6f;
+}
+
+/* La pantalla del agente: siempre oscura, como un terminal, y enseña lo último (lo de arriba se corta). */
+.sBody {
+  --text-1: #d6e2f0;
+  --text-2: #9fb0c4;
+  --text-3: #6b7a8c;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px 10px 12px;
+  color: var(--text-1);
+}
+
+/* Los pasos anteriores: más apagados que lo que hace ahora, que va debajo y en grande. */
+.past {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.past li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.past li > svg {
+  flex: none;
+  color: var(--text-3);
+}
+
+.past li > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.past .pastOk > svg {
+  color: #08ba7d;
+}
+
+.past .pastBad,
+.past .pastBad > svg {
+  color: #ff6a6f;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 11.5px;
+}
+
+.fileName {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font-family: var(--font-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code {
+  flex: none;
+  margin: 0;
+  color: var(--text-1);
+  font-family: var(--font-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  display: block;
+  padding-right: 4px;
+}
+
+.mark {
+  display: inline-block;
+  width: 1.3em;
+  color: var(--text-3);
+  user-select: none;
+}
+
+.add {
+  background: color-mix(in srgb, #08ba7d 16%, transparent);
+}
+
+.add .mark {
+  color: #08ba7d;
+}
+
+.del {
+  background: color-mix(in srgb, #e5484d 14%, transparent);
+  color: var(--text-2);
+}
+
+.del .mark {
+  color: #e5484d;
+}
+
+.term {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.term .code {
+  color: #d6e2f0;
+}
+
+.prompt {
+  color: var(--c);
+  font-weight: 700;
+}
+
+.out {
+  display: block;
+  color: #9fb0c4;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  color: #9fb0c4;
+  font-size: 11.5px;
+}
+
+.good {
+  color: #08ba7d;
+}
+
+.bad {
+  color: #ff6a6f;
+}
+
+.still {
+  animation: none;
+}
+
+.prose {
+  font-size: 12.5px;
+}
+
+.prose .code {
+  font-family: inherit;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+}
+
+.thinking .code {
+  color: var(--text-2);
+  font-style: italic;
+}
+
+.soft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+/* El cursor: barra del color del agente y, a su lado, su nombre. No ocupa sitio en la línea. */
+.cur {
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 1.15em;
+  vertical-align: text-bottom;
+}
+
+.bar {
+  position: absolute;
+  top: 0;
+  left: 1px;
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--c);
+}
+
+.barBlink {
+  animation: screenCaret 1s steps(2, start) infinite;
+}
+
+@keyframes screenCaret {
+  to {
+    visibility: hidden;
+  }
+}
+
+.curTag {
+  position: absolute;
+  top: -1px;
+  left: 7px;
+  z-index: 2;
+  padding: 1px 7px;
+  border-radius: 2px 7px 7px 7px;
+  transform: translateY(2px);
+  background: var(--c);
+  color: var(--ink, #fff);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.curIdle {
+  opacity: 0.6;
+}
+
+.empty {
+  display: flex;
+  grid-column: 1 / -1;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.empty strong {
+  color: var(--text-1);
+  font-size: 14px;
+}
+
+/* La pestaña «En vivo» del panel del espacio: ocupa todo el sitio del 3D, igual que Amigos y kywai Colab. */
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--glass-fill, var(--bg-panel));
+  backdrop-filter: var(--glass-filter, none);
+  color: var(--text-1);
+  /* El reproductor de música minimizado flota abajo: su sitio queda libre (MusicPanel pone --music-dock en el espacio). */
+  padding-bottom: var(--music-dock, 0px);
+}
+
+.tabHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabCount {
+  flex: none;
+  color: var(--text-1);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.place {
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--text-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Interfaz de cristal (Vidrio líquido y Frost Glass): la pestaña no es sólida, es vidrio sobre el fondo, como Amigos:
+   el relleno y el difuminado van en una capa aparte (::before) para que el canto y las luces del tema (data-refract)
+   la dibujen igual que el chat. Las pantallas de dentro se tiñen de su color sobre el vidrio, y solo el terminal queda
+   oscuro (algo translúcido) para que se lea el comando. */
+:global(:root[data-glass]) .root {
+  background: transparent;
+  backdrop-filter: none;
+  border-radius: var(--radius-card);
+}
+
+:global(:root[data-glass]) .root::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--glass-fill, var(--bg-panel));
+  backdrop-filter: var(--glass-filter, none);
+}
+
+:global(:root[data-glass]) .root .tabHead {
+  border-bottom-color: var(--glass-line, rgba(130, 185, 255, 0.2));
+}
+
+:global(:root[data-glass]) .root .scroll {
+  background: transparent;
+}
+
+:global(:root[data-glass]) .root .screen {
+  background: rgba(8, 12, 18, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+:global(:root[data-glass]) .root .sHead {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Nada de la pantalla se encoge: si no cabe, se corta lo de arriba y queda a la vista lo último. */
+.sBody > * {
+  flex: none;
+}
+
+.idleText {
+  color: var(--text-3);
+}
+
+/* Terminal ampliada (botón de ampliar de cada tarjeta): delante de todo, con kywai detrás difuminado. */
+.focusLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 7, 12, 0.55);
+  backdrop-filter: blur(10px) saturate(0.9);
+  -webkit-backdrop-filter: blur(10px) saturate(0.9);
+  animation: focusIn 0.18s ease-out;
+}
+
+@keyframes focusIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.focusLayer .screen.focused {
+  width: min(980px, 100%);
+  height: min(680px, 100%);
+  max-height: none;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent);
+}
+
+.focused .sBody {
+  overflow-y: auto;
+  padding: 14px 18px;
+}
+
+.focused .code {
+  font-size: 13.5px;
+}
+
+.termInput {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #070a0f;
+  font-family: var(--font-mono, ui-monospace, 'SF Mono', Menlo, Consolas, monospace);
+  font-size: 13.5px;
+}
+
+.termInput input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: #e6edf5;
+  font: inherit;
+  caret-color: var(--c);
+  outline: none;
+}
+
+.termInput input::placeholder {
+  color: #5d6b7c;
+}
+
+.termInput .open {
+  margin-left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focusLayer {
+    animation: none;
+  }
+}
+
+.termError {
+  flex-basis: 100%;
+  color: #ff8a80;
+  font-size: 12px;
+}
