@@ -1,10 +1,8 @@
 // Página «Actualizaciones»: todos los cambios de kywai desde el primer día (los datos salen de actualizaciones.json, que pone
 // al día sincronizar-actualizaciones.mjs). Los textos de la página y los hitos van en los 6 idiomas; los cambios anteriores
 // al 20 nov 2026 solo existen en español y salen así (con lang="es") en los demás idiomas.
-import { readFileSync } from 'node:fs'
 import { terminar } from './frases.mjs'
-
-const DATOS = JSON.parse(readFileSync(new URL('./actualizaciones.json', import.meta.url), 'utf8')).dias
+import { DIAS as DATOS } from './cambios.mjs'
 
 export const ACTUALIZACIONES = {
   es: {
