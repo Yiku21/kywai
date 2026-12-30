@@ -1,13 +1,13 @@
 # Publica kywai de escritorio en las Releases de este repositorio (el escaparate público Yiku21/kywai).
 #
-# El código de la app vive en un repositorio PRIVADO (Yiku21/kywai-codigo; desde el 27 nov 2026, kywai-original está
-# congelado). Una vez al día (9:17 UTC, las 3:17 de la
+# kywai se desarrolla en un repositorio PRIVADO (Yiku21/kywai-codigo). Una vez al día (9:17 UTC, las 3:17 de la
 # madrugada en México centro) este flujo mira si su master tiene algo nuevo; si lo tiene, sale UNA versión con todo lo
-# fusionado ese día (regla de Yil, 25 nov 2026: una versión al día). Para publicar antes, «Run workflow» a mano:
+# fusionado ese día (una versión al día). Para publicar antes, «Run workflow» a mano:
 # La opción manual «Solo Órbita» sincroniza el actualizador Android y deja la versión de escritorio para su ciclo habitual.
 # En el flujo completo:
-#   1. Copia aquí lo que es público de verdad: la APK de Órbita (android/release), el MANUAL, docs/mods, la LICENSE y
-#      los instaladores de una línea. Nada más del código entra en este repositorio.
+#   1. Copia aquí lo que es público: la APK de Órbita (android/release) y la app local de código abierto, tal como la
+#      prepara scripts/abierto/exportar.mjs del código: una lista cerrada que se para si ve algo privado. La web, estos
+#      flujos, publicado/, docs/google-play y AGENTS.md son de aquí y no se tocan.
 #   2. Si cambió algo de la app (no solo Órbita o documentos), añade un commit vacío por cada título de commit nuevo
 #      del código: así la ventana «Novedades» de las apps ya instaladas, que compara dos versiones de este
 #      repositorio, sigue enseñando las mejoras.
@@ -155,7 +155,7 @@ jobs:
             fi
           fi
           # El número de versión (desde el 23 nov 2026) es el de package.json del código: 1.1, 1.2… para cada cambio
-          # y 1.1.1, 1.1.2… para los más pequeños; la 2.0 solo cuando Yil lo diga. Si ese número ya está publicado y
+          # y 1.1.1, 1.1.2… para los más pequeños; la 2.0 solo cuando se decida. Si ese número ya está publicado y
           # hay cambios nuevos sin subirlo, se publica el siguiente último número libre (1.1.0 → 1.1.1 → 1.1.2…).
           # Un package.json con 0.x vuelve al número de antes (0.1.<commits del código>).
           base=$(node -p "require(process.argv[1]).version" "$C/package.json" 2>/dev/null || true)
@@ -189,24 +189,44 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "nueva=$nueva" >> "$GITHUB_OUTPUT"
           echo "Código $sha, versión $version, nueva=$nueva"
+      - uses: actions/setup-node@v4
+        if: inputs.solo_orbita != true
+        with:
+          node-version: '22.22.2'
+      # Si el filtro encuentra algo privado, no se copia nada de código: se queda el de antes, sale un aviso y la versión
+      # del día sigue su camino.
+      - name: Preparar la app de código abierto
+        id: abierto
+        if: inputs.solo_orbita != true
+        run: |
+          D="$RUNNER_TEMP/abierto"
+          if ! node "$RUNNER_TEMP/codigo/scripts/abierto/exportar.mjs" "$D" > "$RUNNER_TEMP/abierto.log" 2>&1; then
+            echo "::warning::La copia de código abierto no pasó su filtro: se queda la anterior."; exit 0
+          fi
+          for p in nube dispositivos android ios banco web publicado .github .claude AGENTS.md docs/contexto docs/google-play; do
+            if [ -e "$D/$p" ]; then echo "::warning::La copia de código abierto traía «$p»: se queda la anterior."; exit 0; fi
+          done
+          grep -q 'GNU AFFERO GENERAL PUBLIC LICENSE' "$D/LICENSE" || { echo "::warning::La copia no trae la licencia AGPL: se queda la anterior."; exit 0; }
+          echo "lista=1" >> "$GITHUB_OUTPUT"
       - name: Copiar lo público del código
         id: copiar
         if: inputs.solo_orbita != true
+        env:
+          LISTA: ${{ steps.abierto.outputs.lista }}
         run: |
           C="$RUNNER_TEMP/codigo"
           antes_inst=$(cat scripts/instalar-kywai.sh scripts/instalar-kywai.ps1 2>/dev/null | sha256sum)
-          rm -rf android/release docs/mods
-          mkdir -p android docs scripts
+          rm -rf android/release
+          mkdir -p android scripts
           cp -R "$C/android/release" android/release
-          cp -R "$C/docs/mods" docs/mods
-          cp "$C/docs/MANUAL.md" docs/MANUAL.md
-          cp "$C/LICENSE" LICENSE
-          cp "$C/scripts/instalar-kywai.sh" "$C/scripts/instalar-kywai.ps1" scripts/
-          despues_inst=$(cat scripts/instalar-kywai.sh scripts/instalar-kywai.ps1 | sha256sum)
-          # El escaparate es público: nada de la nube (nube/ del código privado) puede llegar aquí.
-          if [ -e nube ]; then
-            echo "::error::Algo de nube/ del código privado iba a copiarse al escaparate público. No se sigue."; exit 1
+          if [ "$LISTA" = 1 ]; then
+            # Fuera la copia anterior (así se van también los archivos borrados) y encima la nueva.
+            git ls-files -z | grep -zvE '^(web/|\.github/|android/|publicado/|docs/google-play/|AGENTS\.md$)' | xargs -0 -r rm -f
+            cp -R "$RUNNER_TEMP/abierto/." .
+          else
+            cp "$C/scripts/instalar-kywai.sh" "$C/scripts/instalar-kywai.ps1" scripts/
           fi
+          despues_inst=$(cat scripts/instalar-kywai.sh scripts/instalar-kywai.ps1 | sha256sum)
           [ "$antes_inst" = "$despues_inst" ] && echo "instaladores=0" >> "$GITHUB_OUTPUT" || echo "instaladores=1" >> "$GITHUB_OUTPUT"
       - id: subir
         if: inputs.solo_orbita != true
@@ -219,11 +239,12 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           antes=$(cat publicado/codigo.txt 2>/dev/null || true)
-          git add android/release docs/MANUAL.md docs/mods LICENSE scripts/instalar-kywai.sh scripts/instalar-kywai.ps1
-          if git diff --cached --name-only | grep -q '^nube/'; then
-            echo "::error::El commit del escaparate traía archivos de nube/. No se sube."; exit 1
+          # -f: el .gitignore de la app no puede dejar fuera un archivo que la copia sí trae.
+          git add -A -f .
+          if git diff --cached --name-only --diff-filter=AM | grep -qE '^(nube|dispositivos|ios|banco|\.claude|android/app|docs/contexto)/'; then
+            echo "::error::El commit traía archivos privados. No se sube."; exit 1
           fi
-          git diff --cached --quiet || git commit --quiet -m '[skip] Sincroniza Órbita, manual, licencia e instaladores desde el código'
+          git diff --cached --quiet || git commit --quiet -m '[skip] Sincroniza Órbita y la app de código abierto'
           if [ "$NUEVA" = "1" ]; then
             # Un commit vacío por cada mejora (solo el título, como ya sale en «Novedades»), del más viejo al más nuevo.
             if [ -n "$antes" ] && git -C "$C" cat-file -e "$antes^{commit}" 2>/dev/null; then

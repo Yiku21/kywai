@@ -1,5 +1,5 @@
 # Publica la web de kywai.app (carpeta web/) en GitHub Pages con cada push a master que la toque.
-# Este repositorio es el escaparate público: el código de la app NO va aquí (vive en Yiku21/kywai-original, privado).
+# Este repositorio es público: lleva la app local (código abierto). Lo privado (kywai Cloud, pocket, móvil) NO va aquí.
 # Requiere una vez: Settings → Pages → Source: «GitHub Actions» y Custom domain: kywai.app.
 name: Publicar web
 
@@ -30,10 +30,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Comprobar que no se ha colado código de la app
+      - name: Comprobar que no se ha colado nada privado
         run: |
-          for p in src android/app electron.vite.config.ts package.json; do
-            if [ -e "$p" ]; then echo "::error::«$p» es código de la app y no debe estar en el escaparate público"; exit 1; fi
+          for p in nube dispositivos android/app ios banco docs/contexto .claude; do
+            if [ -e "$p" ]; then echo "::error::«$p» es privado y no debe estar en el repositorio público"; exit 1; fi
           done
       - uses: actions/setup-node@v4
         with:
