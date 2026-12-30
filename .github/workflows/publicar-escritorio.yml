@@ -1,8 +1,9 @@
 # Publica kywai de escritorio en las Releases de este repositorio (el escaparate público Yiku21/kywai).
 #
-# kywai se desarrolla en un repositorio PRIVADO (Yiku21/kywai-codigo). Una vez al día (9:17 UTC, las 3:17 de la
-# madrugada en México centro) este flujo mira si su master tiene algo nuevo; si lo tiene, sale UNA versión con todo lo
-# fusionado ese día (una versión al día). Para publicar antes, «Run workflow» a mano:
+# kywai se desarrolla en un repositorio PRIVADO (Yiku21/kywai-codigo). Una vez al día, aquel avisa
+# aquí (publicar-diario.yml) y este flujo mira si su master tiene algo nuevo; si lo tiene, sale UNA versión con todo lo
+# fusionado ese día (una versión al día). Al terminar, aquel arranca los instaladores. Para publicar antes, lanzar
+# «Publicar cada día» allí: con «Run workflow» aquí, los instaladores pueden tardar horas en arrancar.
 # La opción manual «Solo Órbita» sincroniza el actualizador Android y deja la versión de escritorio para su ciclo habitual.
 # En el flujo completo:
 #   1. Copia aquí lo que es público: la APK de Órbita (android/release) y la app local de código abierto, tal como la
@@ -22,8 +23,9 @@
 name: Publicar escritorio
 
 on:
-  schedule:
-    - cron: '17 9 * * *'
+  # El aviso de kywai-codigo. Solo lo puede mandar quien tiene permiso de escritura en este repositorio.
+  repository_dispatch:
+    types: [publicar-escritorio]
   workflow_dispatch:
     inputs:
       solo_orbita:
@@ -108,7 +110,7 @@ jobs:
         if: inputs.solo_orbita != true
         name: ¿Hay versión nueva?
         env:
-          FORZAR: ${{ inputs.forzar }}
+          FORZAR: ${{ inputs.forzar || github.event.client_payload.forzar }}
         run: |
           C="$RUNNER_TEMP/codigo"
           sha=$(git -C "$C" rev-parse HEAD)
