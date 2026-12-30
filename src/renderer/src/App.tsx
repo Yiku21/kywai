@@ -41,6 +41,7 @@ import { LocalSetupToast } from './ui/quota/LocalSetupToast'
 import { DeviceSwitchToast } from './ui/quota/DeviceSwitchToast'
 import { UpdateToast } from './ui/quota/UpdateToast'
 import { ServerFiles } from './ui/files/ServerFiles'
+import { TareasFallidasDialog } from './ui/trace/TareasFallidasDialog'
 import { TaskTraceDialog } from './ui/trace/TaskTraceDialog'
 import { IntroTour } from './ui/tour/IntroTour'
 import { SpaceHeader } from '@/ui/space/SpaceHeader'
@@ -638,6 +639,7 @@ export function App() {
       )}
       <ServerFiles />
       {hermesModelOpen && <HermesModelDialog onClose={() => useCowork.setState({ hermesModelOpen: false })} />}
+      <TareasFallidasDialog />
       <TaskTraceDialog />
       <WhatsNewDialog />
       <LocalSetupToast />

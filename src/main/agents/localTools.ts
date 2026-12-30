@@ -309,7 +309,7 @@ function htmlToText(html: string): string {
     .trim()
 }
 
-export async function fetchText(url: URL, signal: AbortSignal): Promise<{ text: string; type: string }> {
+export async function fetchText(url: URL, signal: AbortSignal): Promise<{ text: string; type: string; url: string }> {
   const res = await fetch(url, {
     headers: { 'user-agent': UA, accept: 'text/html,text/plain,application/json;q=0.9,*/*;q=0.5', 'accept-language': 'es,en;q=0.8' },
     signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
@@ -318,8 +318,10 @@ export async function fetchText(url: URL, signal: AbortSignal): Promise<{ text: 
   if (!res.ok) throw new Error(`La web respondió ${res.status}`)
   publicUrl(res.url || url.href)
   const type = res.headers.get('content-type') ?? ''
+  // Donde acabó tras las redirecciones.
+  const final = res.url || url.href
   const reader = res.body?.getReader()
-  if (!reader) return { text: '', type }
+  if (!reader) return { text: '', type, url: final }
   const chunks: Uint8Array[] = []
   let size = 0
   for (;;) {
@@ -332,7 +334,7 @@ export async function fetchText(url: URL, signal: AbortSignal): Promise<{ text: 
       break
     }
   }
-  return { text: Buffer.concat(chunks).toString('utf8'), type }
+  return { text: Buffer.concat(chunks).toString('utf8'), type, url: final }
 }
 
 export async function webSearch(ctx: Pick<ToolContext, 'signal'>, a: Json): Promise<string> {

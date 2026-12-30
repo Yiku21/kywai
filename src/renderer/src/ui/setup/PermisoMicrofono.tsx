@@ -4,6 +4,7 @@ import { browserPlatform } from '@shared/loginGuide'
 import { isMicDenied, isMicMissing, micSteps } from '@shared/micPermission'
 import { api, isEscritorio, isNubeEnLaApp, isWeb } from '@/lib/api'
 import { t } from '@/lib/i18n'
+import { pedirOrdenNativa } from '@/lib/ordenNativa'
 import { cx } from '../common/util'
 import u from '../common/ui.module.css'
 import s from './PermisoMicrofono.module.css'
@@ -82,7 +83,7 @@ export function PermisoMicrofono({ compact, start = 'unknown', onChange, onClose
   const abrir = async (): Promise<void> => {
     setOpened(true)
     if (isNubeEnLaApp) {
-      window.location.href = AJUSTES_MICRO
+      pedirOrdenNativa(AJUSTES_MICRO)
       return
     }
     try {

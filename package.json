@@ -1,7 +1,7 @@
 {
   "name": "ai-cowork",
   "productName": "kywai",
-  "version": "1.514.1",
+  "version": "1.516.3",
   "description": "Tu equipo de agentes de IA trabajando juntos",
   "main": "./out/nucleo/index.js",
   "private": true,

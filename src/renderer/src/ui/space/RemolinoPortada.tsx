@@ -12,6 +12,7 @@ import type { AgentConfig, Artifact, ConversationSummary, Routine, Task } from '
 import { api } from '@/lib/api'
 import { useComposer } from '@/ui/left/composerStore'
 import { needsYou } from '@shared/inbox'
+import { tareasFallidas } from '@shared/tareasFallidas'
 import { WEEK_ORDER, dayKey, dayShort, monthGrid, nextRoutineRun } from '@shared/routines'
 import { eventosCalendario, eventosEjemplo, ordenCalendario, proximosEventos, type Evento } from './remolinoCalendario'
 import { COLORES_CUENTA, NOMBRE_PROVEEDOR, avisoCalendarios, eventosGoogleLocales, type CuentaGoogle, type EstadoGoogleCalendario, type EventoGoogle } from '@shared/googleCalendario'
@@ -20,6 +21,7 @@ import type { LeftTab } from '@/store/cowork'
 import { VentanaInicio, type VentanaInicioId } from './VentanaInicio'
 import { RutinasDeInicio } from '../left/PlantillasRutinas'
 import { cx } from '@/ui/common/util'
+import { abrirFallidas } from '../trace/irALaTarea'
 import { myAccountUrl } from '../header/myAccount'
 import { greeting } from '@/ui/left/DayBrief'
 import s from './RemolinoPortada.module.css'
@@ -119,7 +121,7 @@ export function RemolinoPortada() {
     return proximosEventos([...demo, ...reales], desde, 3)
   }, [routines, inbox, notasCal, modo, desde])
   const todas = Object.values(tasks) as Task[]
-  const fallos = todas.filter((x) => x.status === 'failed')
+  const fallos = tareasFallidas(todas)
   const ahora = Date.now()
   // Lo que te necesita: preguntas y permisos de la campanita, tareas que fallaron y rutinas de las próximas 24 h.
   const avisos: Aviso[] = []
@@ -127,7 +129,7 @@ export function RemolinoPortada() {
     avisos.push({ id: i.id, tipo: 'clientes', titulo: i.title, detalle: i.detail, boton: t('Ver'), ir: () => useInboxAlert.getState().requestOpen() })
   }
   if (fallos.length) {
-    avisos.push({ id: 'fallos', tipo: 'agenda', titulo: t('{n} tareas te necesitan', { n: fallos.length }), detalle: fallos[0].title, boton: t('Revisar'), ir: () => abrirChats('tasks') })
+    avisos.push({ id: 'fallos', tipo: 'agenda', titulo: fallos.length === 1 ? t('1 tarea te necesita') : t('{n} tareas te necesitan', { n: fallos.length }), detalle: fallos[0].title, boton: t('Revisar'), ir: () => abrirFallidas(fallos, 'todas') })
   }
   const proximas = (routines as Routine[])
     .map((r) => ({ r, at: nextRoutineRun(r) }))

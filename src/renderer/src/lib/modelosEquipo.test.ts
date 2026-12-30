@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { leerRespuesta, puedePrestar } from './modelosEquipo'
+import { describe, expect, it, vi } from 'vitest'
+import { leerRespuesta, mirarModelosEquipo, puedePrestar } from './modelosEquipo'
 
 describe('la ventana contesta cómo están los modelos de este ordenador', () => {
   it('lee la respuesta del núcleo y descarta lo demás', () => {
@@ -17,5 +17,15 @@ describe('la ventana contesta cómo están los modelos de este ordenador', () =>
     expect(puedePrestar()).toBe('si')
     delete w.__KYWAI_EN_APP__
     delete w.__KYWAI_MODELOS__
+  })
+  it('la pregunta va por el puente privado de la ventana, no navegando a la vista de todos', async () => {
+    const w = window as { __KYWAI_ORDEN_NATIVA__?: (url: string) => void; __kywaiModelos?: (r: unknown) => void }
+    const puente = vi.fn()
+    w.__KYWAI_ORDEN_NATIVA__ = puente
+    const r = mirarModelosEquipo()
+    await vi.waitFor(() => expect(puente).toHaveBeenCalledWith('https://kywai-equipo.invalid/modelos'))
+    w.__kywaiModelos?.({ result: { on: true, conectado: true, equipo: 'PC' } })
+    expect(await r).toEqual({ on: true, conectado: true, equipo: 'PC' })
+    delete w.__KYWAI_ORDEN_NATIVA__
   })
 })

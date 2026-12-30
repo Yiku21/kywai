@@ -4,6 +4,7 @@
  * delante y un «CUMPLE» no sale sin que nadie haya probado nada.
  */
 import { spawn } from 'node:child_process'
+import { agentEnv } from './agents/frontera'
 import { killTree } from './agents/spawn'
 import { failingTests } from '@shared/pruebasDeAntes'
 import { ranNoTests } from '@shared/testEvidence'
@@ -57,7 +58,8 @@ const realRunner: ProjectCheckRunner = (dir, command, signal) =>
       cwd: dir,
       windowsHide: true,
       detached: process.platform !== 'win32',
-      env: { ...process.env, CI: '1', NO_COLOR: '1', FORCE_COLOR: '0' },
+      // Sin claves del equipo: reutiliza la lista blanca de los agentes y fija CI/NO_COLOR para los ejecutores de pruebas.
+      env: { ...agentEnv(), CI: '1', NO_COLOR: '1', FORCE_COLOR: '0' },
       stdio: ['ignore', 'pipe', 'pipe']
     })
     const add = (b: Buffer): void => {

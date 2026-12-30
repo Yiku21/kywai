@@ -162,6 +162,13 @@ describe('probar un servidor', () => {
     expect(r.message).toContain('3')
   })
 
+  it('local: si se cierra mientras se le escribe, lo dice y no deja un error suelto', async () => {
+    const script = "require('fs').closeSync(0); console.log(JSON.stringify({ jsonrpc: '2.0', id: 1, result: {} })); setTimeout(() => process.exit(4), 300)"
+    const r = await testStdio({ command: process.execPath, args: ['-e', script], env: {} }, 15_000)
+    expect(r.ok).toBe(false)
+    expect(r.message).toContain('4')
+  })
+
   it('remoto: JSON o eventos, con la sesión y las cabeceras', async () => {
     let auth = ''
     const srv = createServer((req, res) => {

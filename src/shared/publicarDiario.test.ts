@@ -5,7 +5,8 @@ import { principal, publicarEscritorio } from '../../scripts/publicar-diario.mjs
 const vieja = { id: 1, status: 'completed', conclusion: 'success' }
 const nueva = (status: string, conclusion: string | null) => ({ id: 2, status, conclusion })
 const conVueltas = (...lista: unknown[][]) => ({
-  leer: vi.fn(async () => ({ workflow_runs: lista.length > 1 ? lista.shift() : lista[0] })),
+  leer: vi.fn(async (ruta: string): Promise<Record<string, unknown>> =>
+    ruta.endsWith('/releases/latest') ? { tag_name: 'v1.514.1' } : { workflow_runs: lista.length > 1 ? lista.shift() : lista[0] }),
   avisar: vi.fn(async () => null),
   instaladores: vi.fn(async () => null)
 })
@@ -25,14 +26,14 @@ it('un corte de red mientras espera no la para, y al pasar el tope lo dice', asy
   expect(r).toBe('sin-terminar')
 })
 
-it('pide los instaladores después de publicar, y también si la publicación falla (y sale en rojo)', async () => {
+it('pide los instaladores de esa Release después de publicar, y también si la publicación falla (y sale en rojo)', async () => {
   vi.useFakeTimers()
   for (const [final, codigo] of [['success', 0], ['failure', 1]] as const) {
     const api = conVueltas([vieja], [nueva('completed', final), vieja])
     const r = principal([], api)
     await vi.runAllTimersAsync()
     expect(await r).toBe(codigo)
-    expect(api.instaladores).toHaveBeenCalledOnce()
+    expect(api.instaladores).toHaveBeenCalledExactlyOnceWith('v1.514.1')
   }
   vi.useRealTimers()
 })

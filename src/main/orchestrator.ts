@@ -152,7 +152,8 @@ import { pideLaPizarra } from '@shared/pideLaPizarra'
 import { addInbox, onInboxAction, openInbox, resolveInboxWhere } from './inbox'
 import { enPausa } from '@shared/inbox'
 import { setRequestLookup, setReviewerAsker } from './autoPermisos'
-import { askPermission, dropPermissions, offersFixed, onPermissionChange, sessionAllows, waitingPermission, type PermissionRequest } from './permissions'
+import { mustAskAgain, outsideWatcher, setChatOfRun } from './contenidoDeFuera'
+import { againReason, askPermission, dropPermissions, offersFixed, onPermissionChange, sessionAllows, waitingPermission, type PermissionRequest } from './permissions'
 import { claimTaskFiles, releaseTaskFiles, rulesWantAsk } from './reglasComandos'
 import { withAppRunning } from './appEnMarcha'
 import { captureUi, capturePages, pagesToShoot, type UiShots } from './uiShots'
@@ -1870,6 +1871,8 @@ const permissionMessages = new Map<string, { projectId: string; messageId: strin
 setReviewerAsker((prompt, signal, timeoutMs) => quickAsk(prompt, signal, timeoutMs))
 setRequestLookup((runId) => runs.get(runId)?.userText)
 
+setChatOfRun((projectId, runId) => (runs.has(runId) ? conversationOfRun(projectId, runId) : runId))
+
 onPermissionChange((req: PermissionRequest, inboxId: string, state: 'pending' | PermissionAnswer) => {
   try {
     const t = tasks.get(req.taskId)
@@ -1879,7 +1882,7 @@ onPermissionChange((req: PermissionRequest, inboxId: string, state: 'pending' | 
       if (!run) return
       const shell = /^(Bash|PowerShell):/.test(req.key)
       const detail = shell ? `\`\`\`\n${req.detail}\n\`\`\`` : `> ${req.detail.replace(/\n/g, '\n> ')}`
-      const m = agentMessage(run, req.agentId, tr('Necesito tu permiso para {action}:\n\n{detail}', { action: renderMsg(req.action), detail }), { permission: { inboxId, state: 'pending', ...(req.always ? { always: true } : {}), ...(req.floor ? { onlyOnce: true } : {}), ...(offersFixed(req) ? { project: true } : {}) } })
+      const m = agentMessage(run, req.agentId, tr('Necesito tu permiso para {action}:\n\n{detail}', { action: renderMsg(req.action), detail }) + (req.again ? `\n\n${renderMsg(againReason(req.again))}` : ''), { permission: { inboxId, state: 'pending', ...(req.always ? { always: true } : {}), ...(req.floor ? { onlyOnce: true } : {}), ...(offersFixed(req) ? { project: true } : {}) } })
       permissionMessages.set(inboxId, { projectId: req.projectId, messageId: m.id })
       if (working) setRuntime(working, { activity: 'waiting', lastActivity: tr('Esperando tu permiso') })
       return
@@ -7537,7 +7540,10 @@ function teamLine(a: AgentConfig, projectId?: string): string {
 function accessFor(run: Run, t: Task, exec: AgentConfig, parent: AgentConfig | null, tools: boolean): AgentAccess {
   const cfg = accessOf(run.projectId)
   if (cfg !== 'ask') return cfg
-  if (run.meta.get(t.id)?.permission?.granted || sessionAllows(run.projectId, (parent ?? exec).id, 'full')) return 'full'
+  const who = (parent ?? exec).id
+  if (run.meta.get(t.id)?.permission?.granted) return 'full'
+  // Permitido «en esta sesión», pero si en este chat ya se leyó algo de fuera se vuelve a pedir (contenidoDeFuera.ts).
+  if (sessionAllows(run.projectId, who, 'full') && (run.routine || !mustAskAgain(run.projectId, run.id, who, 'full'))) return 'full'
   return exec.provider === 'claude' && tools && !t.direct ? 'ask' : 'project'
 }
 
@@ -9465,6 +9471,7 @@ async function startTaskNow(run: Run, t: Task, agent: AgentConfig, model: string
   if (!t.direct && !special) autoMap(store.workRoot(run.projectId))
   const guardMain = !!run.routine && !run.routineAllowMain
   const looked = mirando(dir)
+  const outside = outsideWatcher(run.projectId, run.id, MCP_SERVER_NAME)
   const attempt = (resuming: string | undefined): Promise<RunAgentResult> => {
     meta.resume = resuming
     const loops = loopGuard(t, meta, exec, ctrl)
@@ -9506,6 +9513,7 @@ async function startTaskNow(run: Run, t: Task, agent: AgentConfig, model: string
           loops?.(u)
           progress.seen(u)
           looked.seen(u)
+          outside(u)
           workDirty(run, t)
         }
       },
@@ -11360,6 +11368,7 @@ async function handlePermissionNeed(run: Run, t: Task, exec: AgentConfig, parent
     taskTitle: t.title,
     agentId: owner.id,
     agentName: owner.name,
+    ...(run.routine ? { risk: null } : run.noche ? { away: true } : {}),
     // Con acceso completo solo pregunta por lo que no se deshace: cada vez, sin «Permitir siempre».
     ...(irreversible
       ? { action: tl('hacer algo que no se puede deshacer'), detail: need, key: 'irreversible', floor: tr('Borrar, pagar, publicar o enviar') }

@@ -6,6 +6,7 @@
 // window.__kywaiEstadoApp) y `/todo` la descarga, la instala en silencio y reabre kywai en tu espacio.
 // Solo en la app que lo sabe hacer (marca window.__KYWAI_APP_ACTUALIZA__); en las anteriores sigue como antes.
 import type { ClientUpdateState } from '@shared/types'
+import { pedirOrdenNativa } from './ordenNativa'
 
 const HOST = 'https://actualizar-app.invalid'
 /** Una app que no contesta en este tiempo no lo sabe hacer: se toma como «no se pudo mirar». */
@@ -54,7 +55,7 @@ export function estadoDesdeVentana(e: EstadoVentana): ClientUpdateState {
 }
 
 function ir(ruta: string): void {
-  window.location.href = HOST + ruta
+  pedirOrdenNativa(HOST + ruta)
 }
 
 /** Quien espera la respuesta de la ventana (si se pregunta dos veces seguidas, la misma respuesta vale para los dos). */

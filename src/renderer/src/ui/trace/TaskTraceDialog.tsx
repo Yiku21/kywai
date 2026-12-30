@@ -11,6 +11,7 @@ import {
   Globe,
   ListTodo,
   LoaderCircle,
+  MessageSquare,
   Search,
   Sparkles,
   SquareTerminal,
@@ -18,6 +19,7 @@ import {
   X
 } from 'lucide-react'
 import type { TraceEntry, TraceTool } from '@shared/types'
+import { motivoDelFallo } from '@shared/tareasFallidas'
 import { traceProblems } from '@shared/traceProblems'
 import { useCowork, useData, type TraceView } from '@/store/cowork'
 import { AgentAvatar } from '../common/AgentBits'
@@ -25,7 +27,7 @@ import { modelLabelFor, useAgentLookup } from '../common/agents'
 import { useEscape, useNow } from '../common/hooks'
 import { TaskStatusIcon, TASK_STATUS_LABEL } from '../common/icons'
 import { MarkdownView } from '../common/MarkdownView'
-import { agentVars, cx, formatDuration } from '../common/util'
+import { agentVars, cx, errorText, formatDuration } from '../common/util'
 import u from '../common/ui.module.css'
 import r from '../header/RemoteAccess.module.css'
 import s from './TaskTraceDialog.module.css'
@@ -33,6 +35,8 @@ import { locale, t } from '@/lib/i18n'
 import { toBody } from '../common/toBody'
 import { MaxButton, titleDoubleClick, useResizableWin } from '../common/ResizableWin'
 import { SeDibuja } from '../common/SeDibuja'
+import { boundChat } from '@/lib/chatPane'
+import { irAlChatDeLaTarea } from './irALaTarea'
 
 const TOOL_ICON: Record<TraceTool, typeof Wrench> = {
   command: SquareTerminal,
@@ -168,6 +172,18 @@ function TraceWindow({ trace }: { trace: TraceView }) {
   const close = (): void => openTrace(null)
   useEscape(true, close)
 
+  const [chatError, setChatError] = useState<string | null>(null)
+  const irAlChat = async (): Promise<void> => {
+    if (!task) return
+    setChatError(null)
+    try {
+      await irAlChatDeLaTarea(task)
+      useCowork.setState({ trace: null, fallidasOpen: null })
+    } catch (e) {
+      setChatError(errorText(e))
+    }
+  }
+
   const entries = trace.entries
   // Pegado al final mientras no subas a leer algo anterior.
   useLayoutEffect(() => {
@@ -243,6 +259,25 @@ function TraceWindow({ trace }: { trace: TraceView }) {
         </header>
 
         <div ref={feed} className={s.feed} onScroll={onScroll} aria-live="polite" aria-busy={running}>
+          {task?.status === 'failed' && (
+            <section className={s.failed} aria-label={t('Por qué falló')}>
+              <h3 className={s.failedTitle}>
+                <CircleAlert size={14} aria-hidden="true" /> {t('Por qué falló')}
+              </h3>
+              <p className={s.failedText}>{motivoDelFallo(task) ?? t('El agente no dejó escrito el motivo.')}</p>
+              {/* En un chat suelto ya estás en el suyo. */}
+              {mode === 'live' && !boundChat && (
+                <button type="button" className={cx(u.btn, u.btnSm)} onClick={() => void irAlChat()}>
+                  <MessageSquare size={14} aria-hidden="true" /> {t('Ir al chat')}
+                </button>
+              )}
+              {chatError && (
+                <p className={s.failedText} role="alert">
+                  {chatError}
+                </p>
+              )}
+            </section>
+          )}
           {task?.description && (
             <details className={s.brief}>
               <summary>{task.acceptance ? t('Encargo y criterio de aceptación') : t('Encargo')}</summary>

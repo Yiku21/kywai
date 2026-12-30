@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowUp, BookOpenText, ChevronRight, CircleAlert, Download, FileText, Folder, FolderOpen, GitBranch, LoaderCircle, MessageCircleQuestion, Play, RefreshCw, Search, Square, Trash2, Waypoints } from 'lucide-react'
+import { ArrowLeft, ArrowUp, BookOpenText, ChevronRight, CircleAlert, Download, FileText, Folder, FolderOpen, GitBranch, Globe, LoaderCircle, MessageCircleQuestion, Play, RefreshCw, Search, Square, Trash2, Waypoints } from 'lucide-react'
 import { apartados, type AFondoCita, type AFondoDetalle, type AFondoPagina, type AFondoResumen } from '@shared/aFondo'
 import type { ProjectSummary } from '@shared/types'
 import { api, isWeb } from '@/lib/api'
@@ -18,8 +18,8 @@ import { SeDibuja } from '../common/SeDibuja'
 const trabajando = (g: Pick<AFondoResumen, 'estado'>): boolean => g.estado === 'leyendo' || g.estado === 'indice' || g.estado === 'escribiendo'
 const cuando = (ts: number): string => new Date(ts).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
-function estadoDe(g: Pick<AFondoResumen, 'estado' | 'listas'>, total: number): string {
-  if (g.estado === 'leyendo') return t('Leyendo el código…')
+function estadoDe(g: Pick<AFondoResumen, 'estado' | 'listas' | 'origen'>, total: number): string {
+  if (g.estado === 'leyendo') return g.origen.tipo === 'web' ? t('Leyendo la web…') : t('Leyendo el código…')
   if (g.estado === 'indice') return t('Preparando el índice…')
   if (g.estado === 'escribiendo') return t('Escribiendo: {n} de {total} páginas', { n: g.listas, total })
   if (g.estado === 'parado') return total ? t('Parado en {n} de {total} páginas', { n: g.listas, total }) : t('Parado antes de empezar')
@@ -48,7 +48,7 @@ function Descargar({ id, nombre, className, fallo }: { id: string; nombre: strin
   )
 }
 
-/** «Investigación» (24 dic 2026): das un repositorio, una carpeta o un proyecto y kywai lo explica por páginas. */
+/** «Investigación» (24 dic 2026): das una web, un repositorio, una carpeta o un proyecto y kywai lo explica por páginas. */
 export function AFondo() {
   const [abierta, setAbierta] = useState<string | null>(null)
   return (
@@ -129,7 +129,7 @@ function Portada({ abrir }: { abrir: (id: string) => void }) {
         <BookOpenText size={40} strokeWidth={1.6} aria-hidden="true" className={r.calIcono} />
         <span>
           <h2 className={r.calTituloGrande}>{t('Investigación')}</h2>
-          <p className={r.iniSub}>{t('Dale un código y te lo explica por páginas, con su mapa, y contesta lo que le preguntes.')}</p>
+          <p className={r.iniSub}>{t('Dale una web o un código y te lo explica por páginas, dice de dónde sale cada cosa y contesta lo que le preguntes.')}</p>
         </span>
       </header>
       <form
@@ -143,7 +143,7 @@ function Portada({ abrir }: { abrir: (id: string) => void }) {
       >
         <div className={s.campo}>
           <Search size={16} aria-hidden="true" />
-          <input value={valor} onChange={(e) => setValor(e.target.value)} placeholder={t('Repositorio de GitHub, carpeta o proyecto')} aria-label={t('Qué quieres que te explique')} spellCheck={false} autoCapitalize="off" />
+          <input value={valor} onChange={(e) => setValor(e.target.value)} placeholder={t('Una web, un repositorio, una carpeta o un proyecto')} aria-label={t('Qué quieres que te explique')} spellCheck={false} autoCapitalize="off" />
           {isWeb && (
             <button type="button" className={cx(u.btn, u.btnSm, u.btnGhost)} disabled={ocupado} onClick={() => void elegirCarpeta()}>
               <FolderOpen size={14} aria-hidden="true" />
@@ -182,7 +182,7 @@ function Portada({ abrir }: { abrir: (id: string) => void }) {
             {guias.map((g) => (
               <li key={g.id}>
                 <button type="button" className={s.tarjeta} onClick={() => abrir(g.id)}>
-                  {g.origen.tipo === 'repo' ? <GitBranch size={18} aria-hidden="true" /> : g.origen.tipo === 'archivo' ? <FileText size={18} aria-hidden="true" /> : <Folder size={18} aria-hidden="true" />}
+                  {g.origen.tipo === 'web' ? <Globe size={18} aria-hidden="true" /> : g.origen.tipo === 'repo' ? <GitBranch size={18} aria-hidden="true" /> : g.origen.tipo === 'archivo' ? <FileText size={18} aria-hidden="true" /> : <Folder size={18} aria-hidden="true" />}
                   <strong>{g.nombre}</strong>
                   <span data-mal={g.estado === 'error' || undefined}>
                     {trabajando(g) && <LoaderCircle size={12} className={s.gira} aria-hidden="true" />}
@@ -251,6 +251,8 @@ function Guia({ id, volver }: { id: string; volver: () => void }) {
       </div>
     )
   const enMarcha = trabajando(g)
+  const web = g.origen.tipo === 'web'
+  const leidas = Object.keys(g.direcciones ?? {}).length
   const faltan = g.paginas.some((p) => p.estado !== 'lista') || !g.paginas.length
 
   return (
@@ -274,7 +276,7 @@ function Guia({ id, volver }: { id: string; volver: () => void }) {
               </button>
             )}
             {g.paginas.length > 0 && (
-              <button type="button" className={cx(u.btn, u.btnSm)} title={t('Lee el código otra vez y escribe todas las páginas de nuevo')} onClick={() => void hacer(() => api!.aFondoReescribir!(id))}>
+              <button type="button" className={cx(u.btn, u.btnSm)} title={web ? t('Lee la web otra vez y escribe todas las páginas de nuevo') : t('Lee el código otra vez y escribe todas las páginas de nuevo')} onClick={() => void hacer(() => api!.aFondoReescribir!(id))}>
                 <RefreshCw size={13} aria-hidden="true" />
                 {t('Escribir de nuevo')}
               </button>
@@ -294,10 +296,13 @@ function Guia({ id, volver }: { id: string; volver: () => void }) {
       </Cabeza>
 
       <nav className={s.indice} aria-label={t('Páginas')}>
-        <button type="button" aria-current={clave === 'mapa' ? 'page' : undefined} disabled={!g.paginas.length} onClick={() => setVista({ tipo: 'mapa' })}>
-          <Waypoints size={15} aria-hidden="true" />
-          <span>{t('Mapa del código')}</span>
-        </button>
+        {!web && (
+          <button type="button" aria-current={clave === 'mapa' ? 'page' : undefined} disabled={!g.paginas.length} onClick={() => setVista({ tipo: 'mapa' })}>
+            <Waypoints size={15} aria-hidden="true" />
+            <span>{t('Mapa del código')}</span>
+          </button>
+        )}
+        {web && leidas > 0 && <p className={s.leidas}>{g.webSigue ? t('Páginas de la web leídas: {n}. Tiene más; para otra parte, pon su dirección.', { n: leidas }) : t('Páginas de la web leídas: {n}', { n: leidas })}</p>}
         {g.preguntas.length > 0 && (
           <button type="button" aria-current={clave === 'preguntas' ? 'page' : undefined} onClick={() => setVista({ tipo: 'preguntas' })}>
             <MessageCircleQuestion size={15} aria-hidden="true" />
@@ -342,7 +347,7 @@ function Guia({ id, volver }: { id: string; volver: () => void }) {
               <Vecinas paginas={g.paginas} actual={pagina.id} abrir={(x) => setVista({ tipo: 'pagina', id: x })} />
             </>
           ) : (
-            enMarcha && <p className={s.pista}>{t('Primero lee el código y prepara el índice. Las páginas irán saliendo aquí según se escriben; puedes salir y volver.')}</p>
+            enMarcha && <p className={s.pista}>{web ? t('Primero lee la web y prepara el índice. Las páginas irán saliendo aquí según se escriben; puedes salir y volver.') : t('Primero lee el código y prepara el índice. Las páginas irán saliendo aquí según se escriben; puedes salir y volver.')}</p>
           )}
         </main>
         {g.paginas.length > 0 && (
@@ -360,7 +365,7 @@ function Guia({ id, volver }: { id: string; volver: () => void }) {
       </div>
 
       {cita ? (
-        <Archivo id={id} cita={cita} cerrar={() => setCita(null)} />
+        <Archivo id={id} cita={cita} direccion={g.direcciones?.[cita.ruta]} cerrar={() => setCita(null)} />
       ) : (
         <aside className={s.enPagina}>
           {pagina && indice.length > 1 && (

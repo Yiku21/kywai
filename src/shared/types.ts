@@ -3676,6 +3676,8 @@ export interface CoworkApi {
   youtubeSignOut?(): Promise<void>
   /** Lo que ha hecho el agente en una tarea, paso a paso (lo nuevo llega por eventos task.trace). */
   getTaskTrace(taskId: string): Promise<TraceEntry[]>
+  /** La conversación donde se hizo una petición (el chat o uno de sus hilos); null si no queda rastro. */
+  conversationOfRun(projectId: string, runId: string): Promise<string | null>
   /** Qué cambió una tarea en la carpeta del proyecto (archivos con +/− y el parche). */
   getTaskChanges(projectId: string, taskId: string): Promise<TaskChangeSet>
   /**

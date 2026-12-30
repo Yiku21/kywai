@@ -80,6 +80,14 @@ describe('A fondo', () => {
     await pulsar('Ver src/a.ts, líneas 2-3')
     expect([...caja.querySelectorAll('aside [data-marca] code')].map((x) => x.textContent)).toEqual(['dos', 'tres'])
   })
+  it('una web: sin mapa del código, y la cita lleva a la página original', async () => {
+    h.api.aFondoDetalle.mockResolvedValue({ ...guia, origen: { tipo: 'web', valor: 'https://a.dev/' }, sinCubrir: [], direcciones: { 'src/a.ts': 'https://a.dev/a' }, webSigue: true })
+    await pulsar('tienda')
+    expect(boton('Mapa del código')).toBeUndefined()
+    expect(caja.querySelector('nav')!.textContent).toContain('Páginas de la web leídas: 1. Tiene más')
+    await pulsar('Ver src/a.ts, líneas 2-3')
+    expect(caja.querySelector('aside header a')!.getAttribute('href')).toBe('https://a.dev/a')
+  })
   it('avisa de la página vieja, y explica una carpeta que faltaba', async () => {
     await pulsar('tienda')
     await pulsar('Pagos')

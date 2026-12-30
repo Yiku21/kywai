@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join, normalize } from 'node:path'
+import { agentEnv } from './agents/frontera'
 import { killTree } from './agents/spawn'
 
 const MAIN = ['server.mjs', 'server.js', 'server.cjs', 'index.mjs', 'index.js', 'app.mjs', 'app.js', 'src/server.mjs', 'src/server.js', 'src/index.mjs', 'src/index.js']
@@ -67,7 +68,8 @@ export async function withAppRunning<T>(dir: string, signal: AbortSignal, use: (
     cwd: dir,
     windowsHide: true,
     detached: process.platform !== 'win32',
-    env: { ...process.env, PORT: String(port), NO_COLOR: '1' },
+    // Lo que ejecuta lo acaban de escribir los agentes: como a ellos, sin las claves del equipo.
+    env: { ...agentEnv(), PORT: String(port), NO_COLOR: '1' },
     stdio: 'ignore'
   })
   let gone = false

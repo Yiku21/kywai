@@ -9,6 +9,7 @@ import type { AFondoDetalle, AFondoMapa, AFondoOrigen, AFondoPagina, AFondoPregu
 import { tr } from '@shared/i18n'
 import { archivosDe, encargoIndice, encargoPagina, encargoPregunta, indicePorCarpetas, leerIndice, limpiarPagina, paginaNueva } from './encargos'
 import { commitDe, leerCodigo, leerTexto, type ArchivoLeido } from './leerCodigo'
+import { leerWeb, webDe, type WebLeida } from './leerWeb'
 import { hacerMapa, sinCubrir } from './mapa'
 
 export type Contestacion = { ok: true; texto: string; agente: string } | { ok: false; error: string }
@@ -30,6 +31,9 @@ export interface AFondoDeps {
   /** Terminó una guía entera (para avisar). */
   lista?: (doc: AFondoResumen) => void
   clonar?: (url: string, destino: string, signal: AbortSignal) => Promise<void>
+  /** ¿Contesta git en esa dirección? */
+  esGit?: (url: string, signal: AbortSignal) => Promise<boolean>
+  leerWeb?: (url: string, destino: string, signal: AbortSignal) => Promise<WebLeida>
 }
 
 interface Guardado extends Omit<AFondoResumen, 'paginas' | 'listas'> {
@@ -39,17 +43,21 @@ interface Guardado extends Omit<AFondoResumen, 'paginas' | 'listas'> {
   solo?: string
   paginas: AFondoPagina[]
   preguntas: AFondoPregunta[]
+  direcciones?: Record<string, string>
+  webSigue?: boolean
 }
 
 const MAX_PREGUNTAS = 60
 const ID = /^[a-z0-9-]{6,40}$/
 /** La carpeta es de un proyecto de la persona: el agente puede abrir ahí más archivos. Lo de fuera, solo lo que se le da. */
 const propia = (d: Guardado): boolean => d.origen.tipo === 'proyecto'
+const esWeb = (d: Guardado): boolean => d.origen.tipo === 'web'
 
 /** «dueño/repo», «github.com/dueño/repo» o una dirección https de git → la dirección que clonar; null si no lo es. */
 export function repoDe(valor: string): { url: string; nombre: string } | null {
   const x = valor.trim().replace(/[?#].*$/, '').replace(/\/+$/, '')
-  if (/^[\w-][\w.-]*\/[\w.-]+$/.test(x) && !/^\.|\/\.+$/.test(x) && !/^[\w.-]+\.(com|org|net|io)\//.test(x)) return { url: `https://github.com/${x.replace(/\.git$/, '')}.git`, nombre: x.replace(/\.git$/, '') }
+  // Un dueño de GitHub no lleva puntos: «ejemplo.dev/docs» es una web.
+  if (/^[\w-]+\/[\w.-]+$/.test(x) && !/\/\.+$/.test(x)) return { url: `https://github.com/${x.replace(/\.git$/, '')}.git`, nombre: x.replace(/\.git$/, '') }
   const ssh = /^git@([\w.-]+):([\w./-]+)$/.exec(x)
   const m = ssh ?? /^(?:https:\/\/)?([\w-]+(?:\.[\w-]+)+)\/([\w./~-]+)$/.exec(x)
   if (!m) return null
@@ -58,6 +66,17 @@ export function repoDe(valor: string): { url: string; nombre: string } | null {
   const camino = (/^(www\.)?github\.com$/i.test(m[1]) ? partes.slice(0, 2) : partes).join('/').replace(/\/-\/.*$/, '').replace(/\.git$/, '')
   if (!camino.includes('/') || camino.split('/').some((p) => /^\.+$/.test(p))) return null
   return { url: `https://${m[1].replace(/^www\./i, '')}/${camino}.git`, nombre: camino }
+}
+
+/** Seguro que es de git, sin preguntarle a nadie: un sitio de repositorios conocido, «.git», ssh o «dueño/repo». */
+const soloGit = (valor: string): boolean => {
+  const x = valor.trim().replace(/[?#].*$/, '').replace(/\/+$/, '')
+  return /\.git$|^git@/.test(x) || /^(https:\/\/)?(www\.)?(github\.com|gitlab\.com|bitbucket\.org|codeberg\.org)\//i.test(x) || /^[\w-]+\/[\w.-]+$/.test(x)
+}
+
+/** Un servidor de git propio («git.miempresa.com/equipo/app») se escribe igual que una web: se le pregunta a git. */
+async function contestaGit(url: string, signal: AbortSignal): Promise<boolean> {
+  return (await correr('git', ['ls-remote', '--heads', '--', url], AbortSignal.any([signal, AbortSignal.timeout(10_000)]))).ok
 }
 
 function correr(cmd: string, args: string[], signal: AbortSignal): Promise<{ ok: boolean; err: string }> {
@@ -137,7 +156,7 @@ export class AFondo {
   }
 
   private resumen(d: Guardado): AFondoResumen {
-    const { raiz: _r, solo: _s, paginas, preguntas: _p, ...resto } = d
+    const { raiz: _r, solo: _s, paginas, preguntas: _p, direcciones: _d, webSigue: _w, ...resto } = d
     return { ...resto, paginas: paginas.length, listas: paginas.filter((p) => p.estado === 'lista').length }
   }
 
@@ -161,13 +180,14 @@ export class AFondo {
     const d = this.doc(id)
     const quieto = !this.enMarcha.has(d.id)
     const archivos = quieto && d.paginas.length ? await this.leido(d) : []
-    // El repositorio descargado no cambia solo; en lo demás, se mira si algún archivo de la página es más nuevo que ella.
-    const viejas = quieto && d.origen.tipo !== 'repo' ? await this.viejas(d, archivos) : new Set<string>()
+    // El repositorio o la web que se descargó no cambia solo; en lo demás, se mira si algún archivo de la página es más nuevo que ella.
+    const viejas = quieto && d.origen.tipo !== 'repo' && !esWeb(d) ? await this.viejas(d, archivos) : new Set<string>()
     return {
       ...this.resumen(d),
       paginas: d.paginas.map((p) => (viejas.has(p.id) ? { ...p, vieja: true } : p)),
       preguntas: d.preguntas,
-      sinCubrir: sinCubrir(archivos, d.paginas)
+      sinCubrir: sinCubrir(archivos, d.paginas),
+      ...(esWeb(d) ? { direcciones: d.direcciones, webSigue: d.webSigue } : {})
     }
   }
 
@@ -225,12 +245,18 @@ export class AFondo {
       if (!st.isDirectory()) solo = basename(abs)
     } else {
       const r = repoDe(valor)
-      if (!r) throw new Error(tr('Escribe la dirección de un repositorio (https://github.com/…), «dueño/repositorio» o la ruta completa de una carpeta.'))
-      origen = { tipo: 'repo', valor: r.url }
-      nombre = r.nombre
+      const w = r && soloGit(valor) ? null : webDe(valor)
+      if (w) {
+        origen = { tipo: 'web', valor: w.url }
+        nombre = w.nombre
+      } else if (r) {
+        origen = { tipo: 'repo', valor: r.url }
+        nombre = r.nombre
+      } else throw new Error(tr('Escribe la dirección de una web o de un repositorio, «dueño/repositorio» o la ruta completa de una carpeta.'))
     }
     // Pedir otra vez lo mismo abre la que ya hay.
-    const ya = [...this.cargar().values()].find((d) => d.origen.tipo === origen.tipo && d.origen.valor === origen.valor)
+    const deGit = origen.tipo === 'web' ? repoDe(valor)?.url : undefined
+    const ya = [...this.cargar().values()].find((d) => (d.origen.tipo === origen.tipo && d.origen.valor === origen.valor) || (deGit && d.origen.tipo === 'repo' && d.origen.valor === deGit))
     if (ya) {
       if (ya.estado === 'error' || ya.estado === 'parado') return this.seguir(ya.id)
       return this.resumen(ya)
@@ -303,7 +329,7 @@ export class AFondo {
     this.guardar(d)
     const pagina = d.paginas.find((x) => x.id === i.paginaId)
     const r = await this.deps
-      .preguntar((tope) => encargoPregunta(d.nombre, d.raiz, pregunta, pagina, d.paginas, antes, archivos, tope), { ligero: true, ...(propia(d) ? { cwd: d.raiz } : {}), agenteId: d.agenteId, signal: AbortSignal.timeout(8 * 60_000) })
+      .preguntar((tope) => encargoPregunta(d.nombre, d.raiz, pregunta, pagina, d.paginas, antes, archivos, tope, esWeb(d)), { ligero: true, ...(propia(d) ? { cwd: d.raiz } : {}), agenteId: d.agenteId, signal: AbortSignal.timeout(8 * 60_000) })
       .catch((e: unknown): Contestacion => ({ ok: false, error: e instanceof Error ? e.message : String(e) }))
     if (r.ok) Object.assign(p, { respuesta: limpiarPagina(r.texto, archivos), agente: r.agente })
     else p.error = r.error
@@ -364,7 +390,20 @@ export class AFondo {
   private async indice(d: Guardado, signal: AbortSignal): Promise<void> {
     d.estado = 'leyendo'
     this.guardar(d)
-    if (d.origen.tipo === 'repo') await this.traerRepo(d, signal)
+    if (esWeb(d)) {
+      const git = repoDe(d.origen.valor)
+      if (git && (await (this.deps.esGit ?? contestaGit)(git.url, signal))) {
+        d.origen = { tipo: 'repo', valor: git.url }
+        d.nombre = git.nombre
+      }
+    }
+    if (signal.aborted) return
+    if (d.origen.tipo === 'repo') await this.traer(d, 'repo', signal, (destino) => (this.deps.clonar ?? clonarRepo)(d.origen.valor, destino, signal))
+    else if (esWeb(d))
+      await this.traer(d, 'web', signal, async (destino) => {
+        const w = await (this.deps.leerWeb ?? leerWeb)(d.origen.valor, destino, signal)
+        return () => Object.assign(d, { direcciones: w.direcciones, webSigue: w.mas })
+      })
     else if (d.origen.tipo === 'proyecto') {
       const p = this.deps.proyecto(d.origen.valor)
       if (!p) throw new Error(tr('Ese proyecto ya no está en kywai.'))
@@ -372,7 +411,7 @@ export class AFondo {
     }
     if (!existsSync(d.raiz)) throw new Error(tr('No existe esa carpeta o ese archivo en el equipo donde trabajan los agentes.'))
     this.codigo.delete(d.id)
-    const [archivos, commit] = await Promise.all([this.leido(d), commitDe(d.raiz)])
+    const [archivos, commit] = await Promise.all([this.leido(d), esWeb(d) ? undefined : commitDe(d.raiz)])
     if (signal.aborted) return
     if (!archivos.length) throw new Error(tr('No hay código ni documentos de texto que explicar ahí.'))
     d.estado = 'indice'
@@ -380,7 +419,7 @@ export class AFondo {
     let paginas: AFondoPagina[] | null = null
     let error = ''
     for (let intento = 0; intento < 2 && !paginas && !signal.aborted; intento++) {
-      const r = await this.deps.preguntar((tope) => encargoIndice(d.nombre, d.raiz, archivos, tope), { ...(propia(d) ? { cwd: d.raiz } : {}), agenteId: d.agenteId, signal })
+      const r = await this.deps.preguntar((tope) => encargoIndice(d.nombre, d.raiz, archivos, tope, esWeb(d)), { ...(propia(d) ? { cwd: d.raiz } : {}), agenteId: d.agenteId, signal })
       if (r.ok) {
         paginas = leerIndice(r.texto, archivos)
         d.agente = r.agente
@@ -395,12 +434,13 @@ export class AFondo {
     d.commit = commit
   }
 
-  private async traerRepo(d: Guardado, signal: AbortSignal): Promise<void> {
-    const repo = join(this.carpeta(d.id), 'repo')
+  /** Descarga a un lado y lo cambia por lo de antes al acabar: si falla, la guía sigue con lo que tenía. */
+  private async traer(d: Guardado, nombre: 'repo' | 'web', signal: AbortSignal, bajar: (destino: string) => Promise<void | (() => void)>): Promise<void> {
+    const repo = join(this.carpeta(d.id), nombre)
     const nuevo = `${repo}-nuevo`
     await fsp.rm(nuevo, { recursive: true, force: true })
     mkdirSync(this.carpeta(d.id), { recursive: true })
-    await (this.deps.clonar ?? clonarRepo)(d.origen.valor, nuevo, signal)
+    const alCambiar = await bajar(nuevo)
     if (signal.aborted) {
       await fsp.rm(nuevo, { recursive: true, force: true })
       return
@@ -408,6 +448,7 @@ export class AFondo {
     await fsp.rm(repo, { recursive: true, force: true, maxRetries: 3 })
     await fsp.rename(nuevo, repo)
     d.raiz = repo
+    alCambiar?.()
   }
 
   private async paginas(d: Guardado, signal: AbortSignal): Promise<void> {
@@ -421,7 +462,7 @@ export class AFondo {
         this.guardar(d)
         const en = Date.now()
         const r = await this.deps
-          .preguntar((tope) => encargoPagina(d.nombre, d.raiz, pagina, d.paginas, archivos, tope), { ligero: true, ...(propia(d) ? { cwd: d.raiz } : {}), agenteId: d.agenteId, signal })
+          .preguntar((tope) => encargoPagina(d.nombre, d.raiz, pagina, d.paginas, archivos, tope, esWeb(d)), { ligero: true, ...(propia(d) ? { cwd: d.raiz } : {}), agenteId: d.agenteId, signal })
           .catch((e: unknown): Contestacion => ({ ok: false, error: e instanceof Error ? e.message : String(e) }))
         if (signal.aborted) return
         const texto = r.ok ? limpiarPagina(r.texto, archivos) : ''

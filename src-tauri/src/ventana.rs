@@ -270,6 +270,7 @@ pub fn construir<'a, M: Manager<Wry>>(
     en: &str,
     relevo: Option<Relevo>,
     con: impl FnOnce(WebviewWindowBuilder<'a, Wry, M>) -> WebviewWindowBuilder<'a, Wry, M>,
+    al_terminar: impl Fn(&WebviewWindow) + Send + Sync + 'static,
 ) -> tauri::Result<WebviewWindow> {
     // Solo al seguir a otra: en un arranque normal se abre en Inicio.
     let ventana = relevo.as_ref().and_then(|_| fs::read_to_string(app.path().app_data_dir().ok()?.join(ARCHIVO_VENTANA)).ok()).filter(|t| ventana_valida(t));
@@ -308,11 +309,12 @@ pub fn construir<'a, M: Manager<Wry>>(
         });
     };
     let al_cargar = ensenar.clone();
-    let w = con(base.on_page_load(move |w, p| {
+    let w = con(base).on_page_load(move |w, p| {
         if p.event() == PageLoadEvent::Finished {
-            al_cargar(w);
+            al_cargar(w.clone());
+            al_terminar(&w);
         }
-    }))
+    })
     .build()?;
     // El color de detrás de la página: sin él, al pasar de la carga a la interfaz hay un fogonazo blanco.
     // Linux no siempre sabe el tema del sistema: ahí vale más el que se vio la última vez.
@@ -446,7 +448,7 @@ pub fn mientras(
                 *puesta.lock().unwrap() = Some(app.handle().clone());
                 // Datos aparte: la carpeta de WebView2 de kywai la va a abrir la nueva mientras esta sigue a la vista.
                 let datos = std::env::temp_dir().join("kywai-ventana-webview");
-                if construir(app, "instalando", Some(Relevo { sitio, lista }), |b| b.data_directory(datos)).is_err() {
+                if construir(app, "instalando", Some(Relevo { sitio, lista }), |b| b.data_directory(datos), |_| {}).is_err() {
                     // Sin ventana: que la de antes no se quede esperándola.
                     let _ = fs::write(&sin_ventana, "");
                 }

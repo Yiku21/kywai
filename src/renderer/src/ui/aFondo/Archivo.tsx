@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { ExternalLink, X } from 'lucide-react'
 import type { AFondoCita, AFondoTrozo } from '@shared/aFondo'
 import { api } from '@/lib/api'
 import { t } from '@/lib/i18n'
@@ -9,7 +9,7 @@ import u from '../common/ui.module.css'
 import s from './AFondo.module.css'
 
 /** El archivo citado, con sus líneas marcadas y a la vista. */
-export function Archivo({ id, cita, cerrar }: { id: string; cita: AFondoCita; cerrar: () => void }) {
+export function Archivo({ id, cita, direccion, cerrar }: { id: string; cita: AFondoCita; direccion?: string; cerrar: () => void }) {
   const [trozo, setTrozo] = useState<AFondoTrozo | null>(null)
   const [fallo, setFallo] = useState('')
   const marca = useRef<HTMLDivElement>(null)
@@ -30,7 +30,12 @@ export function Archivo({ id, cita, cerrar }: { id: string; cita: AFondoCita; ce
   return (
     <aside className={s.archivo} aria-label={cita.ruta}>
       <header>
-        <span title={cita.ruta}>{cita.ruta}</span>
+        <span title={direccion ?? cita.ruta}>{cita.ruta}</span>
+        {direccion && (
+          <a className={u.iconBtn} href={direccion} target="_blank" rel="noreferrer noopener" aria-label={t('Abrir la página original')} title={t('Abrir la página original')}>
+            <ExternalLink size={15} aria-hidden="true" />
+          </a>
+        )}
         <button type="button" className={u.iconBtn} aria-label={t('Cerrar')} title={t('Cerrar')} onClick={cerrar}>
           <X size={16} aria-hidden="true" />
         </button>

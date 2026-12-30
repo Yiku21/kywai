@@ -2,18 +2,19 @@ import { useEffect, useMemo, useState } from 'react'
 import { BellDot, CircleAlert, Coins, Cpu, HardDrive, MemoryStick } from 'lucide-react'
 import type { SystemStats } from '@shared/types'
 import { avisosPendientes } from '@shared/inbox'
+import { fallidasDeHoy } from '@shared/tareasFallidas'
 import { formatMoney, usdTo } from '@shared/costs'
 import { shortTokens, todayUsage } from '@shared/todayUsage'
-import { useCowork, useData, type DataSlice } from '@/store/cowork'
+import { currentData, useCowork, useData, type DataSlice } from '@/store/cowork'
 import { api } from '@/lib/api'
 import { useInboxAlert } from '@/lib/inboxAlert'
 import { locale, t } from '@/lib/i18n'
 import { useMediaQuery } from './common/hooks'
 import { TABS_QUERY } from './left/chatWidth'
 import { cx } from './common/util'
+import { abrirFallidas } from './trace/irALaTarea'
 import s from './StatusBar.module.css'
 
-const DAY = 24 * 3600_000
 /** Cada cuánto se piden la CPU y la memoria (solo con la ventana a la vista). */
 const STATS_MS = 5_000
 
@@ -26,12 +27,7 @@ function busyCount(d: DataSlice): number {
   return busy
 }
 
-function failedToday(d: DataSlice): number {
-  const since = Date.now() - DAY
-  let n = 0
-  for (const task of Object.values(d.tasks)) if (task.status === 'failed' && (task.finishedAt ?? task.lastActivityAt ?? 0) >= since) n++
-  return n
-}
+const failedToday = (d: DataSlice): number => fallidasDeHoy(Object.values(d.tasks)).length
 
 const gb = (b: number): string => (b / 1024 ** 3).toFixed(1)
 
@@ -116,10 +112,15 @@ export function StatusBar() {
         </button>
       )}
       {failed > 0 && (
-        <span className={cx(s.item, s.bad)}>
+        <button
+          type="button"
+          className={cx(s.item, s.btn, s.bad)}
+          onClick={() => abrirFallidas(fallidasDeHoy(Object.values(currentData().tasks)), 'hoy')}
+          title={t('Ver qué falló y por qué')}
+        >
           <CircleAlert size={12} aria-hidden="true" />
           {failed === 1 ? t('1 tarea falló hoy') : t('{n} tareas fallaron hoy', { n: failed })}
-        </span>
+        </button>
       )}
       {stats && (
         <span

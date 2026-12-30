@@ -2,13 +2,13 @@
 // las líneas de donde sale cada cosa, diagramas, un mapa del código y preguntas. El motor está en main/aFondo/ y la
 // pantalla en renderer/src/ui/aFondo/. Aquí, lo que comparten los dos.
 
-export type AFondoTipo = 'proyecto' | 'repo' | 'carpeta' | 'archivo'
+export type AFondoTipo = 'proyecto' | 'repo' | 'carpeta' | 'archivo' | 'web'
 export type AFondoEstado = 'leyendo' | 'indice' | 'escribiendo' | 'listo' | 'parado' | 'error'
 export type AFondoPaginaEstado = 'pendiente' | 'escribiendo' | 'lista' | 'error'
 
 export interface AFondoOrigen {
   tipo: AFondoTipo
-  /** La dirección del repositorio, la ruta de la carpeta o del archivo; en un proyecto de kywai, su id. */
+  /** La dirección del repositorio o de la web, la ruta de la carpeta o del archivo; en un proyecto de kywai, su id. */
   valor: string
 }
 
@@ -62,6 +62,10 @@ export interface AFondoDetalle extends Omit<AFondoResumen, 'paginas'> {
   preguntas: AFondoPregunta[]
   /** Carpetas con código de las que no habla ninguna página. */
   sinCubrir: string[]
+  /** De una web: la dirección de la que salió cada archivo. */
+  direcciones?: Record<string, string>
+  /** De una web: tiene más páginas de las que se leyeron. */
+  webSigue?: boolean
 }
 
 /** Dónde queda una parte: nadie la usa y ella usa a otras, las dos cosas, solo la usan, o ninguna. Las que se usan en círculo van juntas. */

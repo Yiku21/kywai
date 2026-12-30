@@ -163,7 +163,12 @@ export function isReadOnlyCommand(command: string, shell: 'bash' | 'powershell' 
   if (shell === 'powershell' && /[{}()]|::|@['"]|[\u2018-\u201f]|\binvoke-|\biex\b|^\s*[.&]\s/i.test(cmd)) return false
   const segments = splitSegments(cmd, shell)
   if (!segments?.length) return false
-  return segments.every((w) => (shell === 'powershell' ? readOnlyPsSegment(w) : readOnlyBashSegment(w)))
+  return segments.every((w) => isReadOnlySegment(w, shell))
+}
+
+/** Un tramo ya separado (splitSegments) que solo lee. */
+export function isReadOnlySegment(words: string[], shell: 'bash' | 'powershell'): boolean {
+  return shell === 'powershell' ? readOnlyPsSegment(words) : readOnlyBashSegment(words)
 }
 
 // ─────────────────────────────── Límites fijos ───────────────────────────────

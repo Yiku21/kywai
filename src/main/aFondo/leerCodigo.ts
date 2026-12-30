@@ -17,7 +17,7 @@ export interface ArchivoLeido {
 /** Tope de archivos: con más, el resto no se mira (y el mapa seguiría sin caber en una pantalla). */
 export const MAX_ARCHIVOS = 8000
 const MAX_BYTES = 1024 * 1024
-const SALTAR = new Set(['node_modules', 'dist', 'build', 'out', 'release', 'target', 'coverage', 'vendor', '__pycache__', 'venv', 'graphify-out', 'Pods', 'DerivedData'])
+export const SALTAR = new Set(['node_modules', 'dist', 'build', 'out', 'release', 'target', 'coverage', 'vendor', '__pycache__', 'venv', 'graphify-out', 'Pods', 'DerivedData'])
 const TEXTO = new Set(['md', 'mdx', 'rst', 'txt', 'json', 'jsonc', 'yml', 'yaml', 'toml', 'ini', 'cfg', 'xml', 'html', 'css', 'scss', 'sass', 'less', 'gradle', 'properties', 'proto', 'graphql', 'gql', 'prisma', 'cmake', 'mk', 'bat', 'cmd', 'plist', 'ino', 'csproj', 'sln', 'astro', 'ipynb', 'csv'])
 const SIN_EXTENSION = /^(dockerfile|makefile|rakefile|gemfile|procfile|justfile|readme|license|cmakelists\.txt)$/i
 const RUIDO = /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|poetry\.lock|cargo\.lock|composer\.lock|gemfile\.lock|go\.sum)$|\.min\.(js|css)$|\.(map|snap)$/i

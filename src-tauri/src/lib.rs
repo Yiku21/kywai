@@ -28,7 +28,7 @@ mod ventana;
 
 use tauri::{AppHandle, Manager, RunEvent, Url, WebviewWindow};
 
-use origen::{es_espacio, vuelve_al_espacio, DOMINIO_NUBE, HOST_EQUIPO, HOST_PORTAL, HOST_VOLVER};
+use origen::{es_espacio, DOMINIO_NUBE, HOST_EQUIPO, HOST_ESPACIO, HOST_PORTAL, HOST_VOLVER};
 
 /// La carpeta de datos que crea el núcleo dentro de la que le damos (src/main/dataDir.ts: DATA_FOLDER_NAME).
 const CARPETA_NUCLEO: &str = "AI Cowork";
@@ -44,6 +44,9 @@ struct Nucleo(Mutex<Option<Child>>);
 
 /// Cómo llamar al núcleo desde aquí: su puerto, el archivo de su código de acceso y el código del arranque.
 struct Llamada(Mutex<Option<(u16, PathBuf, String)>>);
+
+/// Capacidad en memoria del último origen principal propio; una web anterior no puede reutilizar la suya.
+struct Ordenes(Mutex<Option<(String, String)>>);
 
 /// Lo que pide «Manos libres» al núcleo: encender o apagar el logo y, si viene, el pase para enlazar este PC.
 fn argumentos_manos(url: &Url) -> String {
@@ -395,6 +398,7 @@ fn espacio_guardado(archivo: &Path) -> Option<Url> {
 fn guion_este_equipo() -> String {
     format!(
         r#"(function () {{
+  if (window.top !== window) return;
   if (window.top === window) {{
     // Si un marco ajeno intenta navegar el marco superior, no dispone de allow-top-navigation.
     var aislar = function (raiz) {{
@@ -442,6 +446,7 @@ fn guion_este_equipo() -> String {
     var a = document.createElement('a');
     a.id = 'kywai-este-equipo';
     a.href = 'https://{volver}/';
+    a.addEventListener('click', function (e) {{ e.preventDefault(); window.__KYWAI_ORDEN_NATIVA__(a.href); }});
     a.textContent = '← ' + tx;
     a.title = ti;
     a.setAttribute('style', 'position:fixed;left:12px;bottom:12px;z-index:2147483647;padding:6px 12px;border-radius:999px;font:500 12px/1.4 system-ui,sans-serif;color:#f4f4f5;background:rgba(24,24,27,.82);border:1px solid rgba(255,255,255,.14);text-decoration:none;backdrop-filter:blur(6px)');
@@ -662,11 +667,12 @@ pub fn run() {
                 .build(),
         )
         .setup(move |app| {
+            app.manage(Ordenes(Mutex::new(None)));
             let relevo = relevo.take();
             // Se abre donde estaba la ventana de la kywai que se acaba de actualizar.
             let sigue = relevo.is_some();
             let win = ventana::construir(app, if sigue { "reabriendo" } else { "" }, relevo, |b| b
-                .initialization_script(guion_este_equipo())
+                .initialization_script(format!("{}\n{}", origen::guion_ordenes(), guion_este_equipo()))
                 .on_navigation({
                     let handle = app.handle().clone();
                     move |url| {
@@ -674,21 +680,26 @@ pub fn run() {
                             .get_webview_window("main")
                             .and_then(|w| w.url().ok());
                         let puerto = handle.try_state::<Puerta>().and_then(|p| *p.0.lock().unwrap());
+                        let clave_ordenes = handle.state::<Ordenes>().0.lock().unwrap().as_ref()
+                            .filter(|(o, _)| desde.as_ref().is_some_and(|u| u.origin().ascii_serialization() == *o))
+                            .map(|(_, clave)| clave.clone()).unwrap_or_default();
                         let nube = handle
                             .path()
                             .app_data_dir()
                             .ok()
                             .map(|d| d.join("nucleo").join(CARPETA_NUCLEO).join(ARCHIVO_NUBE))
                             .unwrap_or_else(|| PathBuf::from(ARCHIVO_NUBE));
-                        // Solo la página propia abierta en la ventana puede pedir una función nativa (origen.rs).
-                        if !origen::orden_permitida(desde.as_ref(), &url, puerto, espacio_guardado(&nube).as_ref()) {
-                            return false;
+                        // El origen de la ventana no identifica al marco que navegó: exigimos además su capacidad.
+                        match origen::decidir_navegacion(desde.as_ref(), &url, puerto, espacio_guardado(&nube).as_ref(), &clave_ordenes) {
+                            origen::Navegacion::Pagina => return true,
+                            origen::Navegacion::Rechazar => return false,
+                            origen::Navegacion::Orden => {}
                         }
                         // Caducó la entrada a tu espacio: en vez de pedirte iniciar sesión en Mi cuenta, el núcleo pide
                         // un pase nuevo con la llave de esta app (nubeCliente.ts) y vuelve a entrar.
-                        if vuelve_al_espacio(&url) {
+                        if url.host_str() == Some(HOST_ESPACIO) {
                             let puerto = handle.try_state::<Puerta>().and_then(|p| *p.0.lock().unwrap());
-                            let Some(puerto) = puerto else { return true };
+                            let Some(puerto) = puerto else { return false };
                             let handle = handle.clone();
                             thread::spawn(move || {
                                 if let (Some(w), Ok(u)) = (
@@ -779,7 +790,7 @@ pub fn run() {
                             let handle = handle.clone();
                             thread::spawn(move || {
                                 // La página que lo pidió ya se comprobó arriba (`orden_permitida`) con la dirección
-                                // de ese momento: aquí no se vuelve a leer, que la ventana ya puede estar en otra.
+                                // de ese momento y su capacidad: aquí no se vuelve a leer, que la ventana ya puede estar en otra.
                                 let Some(w) = handle.get_webview_window("main") else { return };
                                 let _ = fs::remove_file(acceso.with_file_name(ARCHIVO_NUBE));
                                 if let Ok(u) = Url::parse(&format!("http://127.0.0.1:{puerto}/?t={}", codigo_vigente(&acceso, codigo))) {
@@ -797,7 +808,32 @@ pub fn run() {
                         tauri::webview::NewWindowResponse::Deny
                     }
                     VentanaNueva::Nada => tauri::webview::NewWindowResponse::Deny,
-                }))?;
+                }), {
+                    let handle = app.handle().clone();
+                    move |w: &WebviewWindow| {
+                        let Ok(desde) = w.url() else { return; };
+                        let puerto = handle.try_state::<Puerta>().and_then(|p| *p.0.lock().unwrap());
+                        let nube = handle.path().app_data_dir().ok()
+                            .map(|d| d.join("nucleo").join(CARPETA_NUCLEO).join(ARCHIVO_NUBE));
+                        let guardado = nube.as_deref().and_then(espacio_guardado);
+                        if !origen::origen_propio(&desde, puerto, guardado.as_ref()) && !es_espacio(&desde) { return; }
+                        let origen = desde.origin().ascii_serialization();
+                        let estado = handle.state::<Ordenes>();
+                        let mut estado = estado.0.lock().unwrap();
+                        let clave = match estado.as_ref().filter(|(o, _)| *o == origen) {
+                            Some((_, clave)) => clave.clone(),
+                            None => match origen::nueva_clave() {
+                                Ok(clave) => clave,
+                                Err(e) => { eprintln!("[kywai] {e}"); return; }
+                            },
+                        };
+                        *estado = Some((origen, clave.clone()));
+                        drop(estado);
+                        if let Some(guion) = origen::guion_autorizar(&desde, puerto, guardado.as_ref(), &clave) {
+                            let _ = w.eval(&guion);
+                        }
+                    }
+                })?;
             app.manage(Puerta(Mutex::new(None)));
             app.manage(Llamada(Mutex::new(None)));
             if !sigue {
@@ -1071,7 +1107,7 @@ mod pruebas {
 
     #[test]
     fn al_caducar_la_entrada_pide_otro_pase() {
-        let v = |u: &str| vuelve_al_espacio(&Url::parse(u).unwrap());
+        let v = |u: &str| origen::vuelve_al_espacio(&Url::parse(u).unwrap());
         assert!(v("https://cuenta.kywai.app/?volver=espacio"));
         assert!(!v("https://cuenta.kywai.app/"));
         assert!(!v("https://cuenta.kywai.app/cuenta?volver=espacio"));

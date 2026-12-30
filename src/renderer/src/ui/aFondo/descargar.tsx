@@ -66,7 +66,7 @@ export async function guiaEnHtml(g: AFondoDetalle, mapa: AFondoMapa | null, dibu
       const cita = leerEnlaceCita(href)
       if (cita) {
         const nombre = `${cita.ruta}${cita.desde ? `:${cita.desde}${cita.hasta && cita.hasta > cita.desde ? `-${cita.hasta}` : ''}` : ''}`
-        const url = enGitHub(g.origen, g.commit, cita)
+        const url = g.direcciones?.[cita.ruta] ?? enGitHub(g.origen, g.commit, cita)
         return url ? <a className="cita" href={url} rel="noreferrer noopener">{nombre}</a> : <span className="cita">{nombre}</span>
       }
       return /^https?:/i.test(href ?? '') ? <a href={href} rel="noreferrer noopener">{children}</a> : <>{children}</>
@@ -185,7 +185,7 @@ export const nombreDeArchivo = (nombre: string): string => `${nombre.replace(/[\
 export async function descargarGuia(id: string): Promise<void> {
   const g = await api!.aFondoDetalle!(id)
   // Sin mapa (la carpeta ya no está, por ejemplo) lo escrito vale igual.
-  const mapa = await api!.aFondoMapa!(id).catch(() => null)
+  const mapa = g.origen.tipo === 'web' ? null : await api!.aFondoMapa!(id).catch(() => null)
   const html = await guiaEnHtml(g, mapa?.bloques.length ? mapa : null, dibujarSuelto)
   descargarBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), nombreDeArchivo(g.nombre))
 }

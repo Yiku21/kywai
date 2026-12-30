@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { DescargaKywai2 } from '@shared/types'
 import { t } from '@/lib/i18n'
+import { pedirOrdenNativa } from '@/lib/ordenNativa'
 import { cx } from '../common/util'
 import s from '../quota/CloudUpdateProgress.module.css'
 
@@ -14,7 +15,7 @@ const VELOCIDAD_MINIMA = 0.1 * MB
  * existen, y la página se queda donde está (src-tauri/src/actualizar.rs, HOST_DESCARGAR y HOST_INSTALAR).
  */
 export function pedirAVentana(que: 'descargar' | 'instalar'): void {
-  window.location.href = que === 'descargar' ? 'https://descargar-actualizacion.invalid/' : 'https://instalar-actualizacion.invalid/'
+  pedirOrdenNativa(que === 'descargar' ? 'https://descargar-actualizacion.invalid/' : 'https://instalar-actualizacion.invalid/')
 }
 
 function mb(bytes: number): string {

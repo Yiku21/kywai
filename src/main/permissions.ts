@@ -13,6 +13,7 @@ import { renderMsg, tl, tr, type Msg } from '@shared/i18n'
 import { addInbox, onInboxAction, resolveInboxWhere } from './inbox'
 import { addFixedPermission, allowComputerAlways, getConfig } from './config'
 import { logPermission } from './autoPermisos'
+import { confirmAgain, mustAskAgain } from './contenidoDeFuera'
 import { traceNote } from './taskTrace'
 
 export interface PermissionRequest {
@@ -36,6 +37,15 @@ export interface PermissionRequest {
    * lo saltan) y solo ofrece Denegar y Permitir una vez.
    */
   floor?: string
+  /**
+   * Con qué clave se vuelve a confirmar si en este chat ya se leyó algo de fuera (contenidoDeFuera.ts). Sin poner, la
+   * misma `key`; null si no puede hacer daño ni sacar datos, o si la lanza una rutina que aprobaste: lo recordado vale.
+   */
+  risk?: string | null
+  /** Del turno de noche: nadie va a contestar. Lo que habría que confirmar otra vez se deja sin hacer, no se queda esperando. */
+  away?: boolean
+  /** Lo rellena askPermission: ya lo tenías permitido y se vuelve a preguntar por lo leído ahí (una web, una app…). */
+  again?: string
 }
 
 interface Pending {
@@ -71,6 +81,29 @@ export function fixedAllows(projectId: string, key: string): boolean {
 }
 
 const isComputerKey = (key: string): boolean => key.startsWith('ordenador:')
+
+/** Lo recordado que ya no vale en este chat por haber leído algo de fuera: de dónde, o null si sigue valiendo. */
+function outsideSince(req: PermissionRequest): string | null {
+  // Ver la pantalla no cambia nada.
+  if (req.risk === null || req.key === 'ordenador:ver') return null
+  return mustAskAgain(req.projectId, req.runId, req.agentId, req.risk ?? req.key)
+}
+
+/** Lo que recordaste de esto, valga o no todavía. */
+function remembered(req: PermissionRequest): { answer: 'session' | 'always'; via?: PermissionVia } | null {
+  if (req.floor) return null
+  if (req.always && getConfig().computerAlways?.includes(req.key)) return { answer: 'always' }
+  if (sessionAllows(req.projectId, req.agentId, req.key)) return { answer: 'session', via: 'sesion' }
+  if (!isComputerKey(req.key) && req.key !== 'full' && fixedAllows(req.projectId, req.key)) return { answer: 'always', via: 'fija' }
+  return null
+}
+
+/** ¿Pasa sin preguntarte por algo que ya permitiste, y que sigue valiendo tras lo leído en este chat? */
+export const alreadyAllowed = (req: PermissionRequest): boolean => !!remembered(req) && !outsideSince(req)
+
+/** Por qué se vuelve a preguntar algo que ya estaba permitido. */
+export const againReason = (from: string): Msg =>
+  tl('Ya lo tenías permitido, pero en este chat se ha leído contenido de fuera ({from}) y esto podría hacer daño o sacar datos. Te lo pregunto una vez más.', { from })
 
 /** Apunta una decisión en el registro de permisos. */
 export function logDecision(req: PermissionRequest, allowedNow: boolean, via: PermissionVia, extra: { answer?: string; reason?: string } = {}): void {
@@ -109,15 +142,17 @@ export function logDecision(req: PermissionRequest, allowedNow: boolean, via: Pe
 export const offersFixed = (req: PermissionRequest): boolean => !req.floor && !isComputerKey(req.key) && req.key !== 'full'
 
 export function askPermission(req: PermissionRequest): Promise<PermissionAnswer> {
-  if (!req.floor) {
-    if (req.always && getConfig().computerAlways?.includes(req.key)) return Promise.resolve('always')
-    if (sessionAllows(req.projectId, req.agentId, req.key)) {
-      logDecision(req, true, 'sesion')
-      return Promise.resolve('session')
+  const had = remembered(req)
+  if (had) {
+    const from = outsideSince(req)
+    if (!from) {
+      if (had.via) logDecision(req, true, had.via)
+      return Promise.resolve(had.answer)
     }
-    if (!isComputerKey(req.key) && req.key !== 'full' && fixedAllows(req.projectId, req.key)) {
-      logDecision(req, true, 'fija')
-      return Promise.resolve('always')
+    req.again = from
+    if (req.away || getConfig().noEstoy === true) {
+      logDecision(req, false, 'fin', { reason: tr('no estabas para confirmarlo otra vez y en este chat se había leído contenido de fuera ({from})', { from }) })
+      return Promise.resolve('deny')
     }
   }
   const offerFixed = offersFixed(req)
@@ -129,6 +164,7 @@ export function askPermission(req: PermissionRequest): Promise<PermissionAnswer>
       req.detail,
       '',
       ...(req.floor ? [tl('Siempre te lo pregunto a ti: {why}.', { why: req.floor })] : []),
+      ...(req.again ? [againReason(req.again)] : []),
       tl('Tarea: «{title}». Espera tu respuesta.', { title: req.taskTitle })
     ],
     projectId: req.projectId,
@@ -158,6 +194,7 @@ export function answerPermission(inboxId: string, answer: PermissionAnswer): str
   if (p.req.floor && answer !== 'deny') answer = 'once'
   const computer = isComputerKey(p.req.key)
   if (answer === 'always' && (computer ? !p.req.always : p.req.key === 'full')) answer = 'session'
+  if (answer === 'session' || answer === 'always') confirmAgain(p.req.projectId, p.req.runId, p.req.agentId, p.req.risk ?? p.req.key)
   if (answer === 'session') allowed.add(sessionKey(p.req.projectId, p.req.agentId, p.req.key))
   if (answer === 'always') {
     if (computer) allowComputerAlways(p.req.key)

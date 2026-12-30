@@ -346,6 +346,8 @@ export function testStdio(s: Pick<ResolvedMcpServer, 'command' | 'args' | 'env'>
       const runtime = mcpRuntimeFor(s.command)
       return { ...failResult(tr('No se encontró «{command}» en este equipo', { command: s.command })), ...(runtime ? { runtime } : {}) }
     }
+    // Si se cierra justo al escribirle (EPIPE), ya lo cuenta su salida (abajo): sin esto el error quedaba suelto.
+    child.stdin?.on('error', () => undefined)
     child.on('error', (e) => finish(/ENOENT/.test(e.message) ? missing() : failResult(tr('No se pudo arrancar: {msg}', { msg: e.message }))))
     child.on('exit', (code) => {
       // En Windows se lanza por la consola: si falta el programa, cmd lo dice con el código 9009 o «no se reconoce».

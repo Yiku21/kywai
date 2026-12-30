@@ -5,6 +5,7 @@
 // HOST_EQUIPO + `/modelos`); el núcleo de ese ordenador lo hace (puenteNucleo.ts → equipoModelos) y la ventana contesta
 // llamando a window.__kywaiModelos. Solo en la app que lo sabe hacer (marca window.__KYWAI_MODELOS__).
 import { enLaApp, pedirPaseModelos } from './api'
+import { pedirOrdenNativa } from './ordenNativa'
 
 const DIR = 'https://kywai-equipo.invalid/modelos'
 /** El núcleo tiene hasta 30 s para enlazarse con el espacio. */
@@ -47,7 +48,7 @@ function pedir(query: string): Promise<ModelosEquipo | null> {
       }
       const timer = window.setTimeout(() => fin(null), ESPERA_MS)
       w.__kywaiModelos = (r) => fin(leerRespuesta(r))
-      window.location.href = DIR + query
+      pedirOrdenNativa(DIR + query)
     })
   const p = turno.then(una)
   turno = p

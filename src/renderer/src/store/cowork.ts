@@ -149,6 +149,8 @@ interface CoworkState {
   modelosOpen: 'uso' | 'coste' | 'peticiones' | 'locales' | 'proveedores' | 'claves' | null
   /** Si se abrió desde el contador de una petición del chat: «Peticiones» enseña solo esa petición (runId). */
   usageRunId: string | null
+  /** La lista de tareas que fallaron: las de hoy (barra de abajo) o todas (Inicio); null = cerrada. */
+  fallidasOpen: 'hoy' | 'todas' | null
   /** Panel ⚙ → Cómo rinde cada agente (calidad por agente y dificultad). */
   qualityOpen: boolean
   /** Ventana «Qué sabe cada agente» (fuentes de cada agente y su nota). */
@@ -559,6 +561,7 @@ export const useCowork = create<CoworkState>((set, get) => ({
   usageRuns: {},
   modelosOpen: null,
   usageRunId: null,
+  fallidasOpen: null,
   qualityOpen: false,
   knowledgeOpen: false,
   galleryOpen: false,

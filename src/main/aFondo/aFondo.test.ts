@@ -183,6 +183,35 @@ describe('AFondo', () => {
     expect((await b.detalle(r.id)).error).toBe('es privado')
     expect(() => b.crear({ valor: 'cualquier cosa' })).toThrow()
   })
+  it('una web se explica con sus páginas; si contesta git, es un repositorio', async () => {
+    const leerWeb = vi.fn(async (_url: string, destino: string) => {
+      mkdirSync(destino, { recursive: true })
+      writeFileSync(join(destino, 'inicio.md'), '# Agently\nhttps://agently.dev/\n\nHace agentes.\n')
+      return { direcciones: { 'inicio.md': 'https://agently.dev/' }, mas: true }
+    })
+    preguntar.mockImplementation(async (encargo) => {
+      const x = await encargo(50_000)
+      expect(x).toContain('la web de «agently.dev')
+      return { ok: true, texto: x.includes('Responde ÚNICAMENTE') ? '{"paginas":[{"titulo":"General","descripcion":"d","archivos":["inicio.md"]}]}' : 'Hace agentes. [[inicio.md:4]]', agente: 'Claude' }
+    })
+    const esGit = vi.fn(async (url: string) => url.includes('git.casa.com'))
+    const a = nuevo({ leerWeb, esGit, clonar: async (_u, destino) => (mkdirSync(destino, { recursive: true }), writeFileSync(join(destino, 'a.ts'), 'x\n')) })
+    const { id } = a.crear({ valor: 'https://agently.dev/' })
+    await hasta(a, id, 'listo')
+    expect(esGit).not.toHaveBeenCalled()
+    const d = await a.detalle(id)
+    expect(d).toMatchObject({ nombre: 'agently.dev', origen: { tipo: 'web' }, webSigue: true, direcciones: { 'inicio.md': 'https://agently.dev/' }, sinCubrir: [] })
+    expect(d.commit).toBeUndefined()
+    expect(d.paginas[0]).toMatchObject({ texto: 'Hace agentes. [[inicio.md:4]]' })
+    expect(a.crear({ valor: 'agently.dev' }).id).toBe(id)
+    expect(a.listar()[0]).not.toHaveProperty('direcciones')
+    preguntar.mockResolvedValue({ ok: true, texto: indice, agente: 'Claude' })
+    const g = a.crear({ valor: 'https://git.casa.com/equipo/app' })
+    await hasta(a, g.id, 'listo')
+    expect((await a.detalle(g.id)).origen).toEqual({ tipo: 'repo', valor: 'https://git.casa.com/equipo/app.git' })
+    expect(a.crear({ valor: 'https://git.casa.com/equipo/app' }).id).toBe(g.id)
+    expect(a.crear({ valor: 'https://github.com/a/b' }).origen.tipo).toBe('repo')
+  })
   it('contesta preguntas, guarda el fallo si lo hay y se pueden borrar', async () => {
     const a = nuevo()
     const { id } = a.crear({ projectId: 'p1' })

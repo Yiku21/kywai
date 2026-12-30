@@ -395,3 +395,34 @@ summary.toolHead:hover {
   cursor: pointer;
   text-decoration: underline dotted;
 }
+
+/* Por qué falló: lo primero que se lee al abrir una tarea fallida. */
+.failed {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--alert) 45%, transparent);
+  border-radius: var(--radius-ctl);
+  background: var(--alert-soft);
+}
+
+.failedTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.failedText {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

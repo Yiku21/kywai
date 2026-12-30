@@ -28,7 +28,8 @@ import { createPizarras, pizarrasPortal } from './pizarras'
 import type { LocalExtraTools } from './agents/localTools'
 import { ANCHO_TARJETA, avisoFormaSobreTexto, fichaDeTarjeta, formaSobreTexto, fusionarConPrevios, huecoParaTarjeta, tableroPisa, type MarcoPizarra, type ObjetoPizarra, planDocumentos, planTablero, type CajaObjeto, type CajaXY, type DocumentoEntrada, type SeccionEntrada, type TarjetaEntrada } from './colabTablero'
 import { CONFIRM_AWAY_TEXT, CONFIRM_KINDS, CONFIRM_ROUTINE_TEXT, CONFIRM_TIMEOUT_TEXT, CONFIRM_TOOL_NAME, CONFIRM_WAIT_MS, confirmAnswerText, confirmKind, confirmRequest } from './confirmarConUsuario'
-import { askPermission, dropPermissionCard, describeToolRequest, fixedAllows, logDecision, sessionAllows, type PermissionRequest } from './permissions'
+import { askPermission, dropPermissionCard, describeToolRequest, alreadyAllowed, logDecision, type PermissionRequest } from './permissions'
+import { noteOutside, outsideOfOwnTool, riskKey } from './contenidoDeFuera'
 import { hardFloor, isReadOnlyCommand, requestOfRun, reviewAction } from './autoPermisos'
 import { checkCommand } from './reglasComandos'
 import { REMOTE_BROWSER_READ_TOOLS, isRemoteBrowserTool, sensitiveLabel, hostOf } from '@shared/remoteBrowser'
@@ -2143,8 +2144,17 @@ async function handoffTool(ctx: McpTaskContext & { handoffs?: number }, args: Re
   return handoffAnswerText(answer, place)
 }
 
-/** Ejecuta una herramienta para la tarea `ctx`. Exportada para las pruebas. */
-export async function callTool(ctx: McpTaskContext & { questions?: number; boardSeen?: number; advice?: number; handoffs?: number; routines?: number }, name: string, args: Record<string, unknown>): Promise<string | ToolImageResult> {
+type ToolCtx = McpTaskContext & { questions?: number; boardSeen?: number; advice?: number; handoffs?: number; routines?: number }
+
+/** Ejecuta una herramienta para la tarea `ctx` y apunta si trajo algo de fuera. Exportada para las pruebas. */
+export async function callTool(ctx: ToolCtx, name: string, args: Record<string, unknown>): Promise<string | ToolImageResult> {
+  const out = await runTool(ctx, name, args)
+  const from = outsideOfOwnTool(name, args, () => browser.browserState().url)
+  if (from) noteOutside(ctx.projectId, ctx.runId, from)
+  return out
+}
+
+async function runTool(ctx: ToolCtx, name: string, args: Record<string, unknown>): Promise<string | ToolImageResult> {
   const str = (v: unknown, max: number): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '')
   if (name.startsWith('navegador_')) return browserTool(ctx, name, args, str)
   if (isRemoteBrowserTool(name)) return remoteBrowserTool(ctx, name, args, str)
@@ -2184,7 +2194,7 @@ export async function callTool(ctx: McpTaskContext & { questions?: number; board
       agentName: ctx.agentName,
       access: getConfig().agentAccess,
       ask: (action: Msg, detail: string, key: string, always?: boolean) =>
-        askPermission({ projectId: ctx.projectId, runId: ctx.runId, taskId: ctx.taskId, taskTitle: ctx.taskTitle, agentId: ctx.agentId, agentName: ctx.agentName, action, detail, key, ...(always && key.startsWith('ordenador:') ? { always: true } : {}) }),
+        askPermission({ projectId: ctx.projectId, runId: ctx.runId, taskId: ctx.taskId, taskTitle: ctx.taskTitle, agentId: ctx.agentId, agentName: ctx.agentName, action, detail, key, ...(ctx.routine ? { risk: null } : ctx.away ? { away: true } : {}), ...(always && key.startsWith('ordenador:') ? { always: true } : {}) }),
       note: (text: string) => traceNote(ctx.taskId, text),
       runId: ctx.runId,
       taskId: ctx.taskId,
@@ -2557,7 +2567,7 @@ export async function callTool(ctx: McpTaskContext & { questions?: number; board
       const what = describeToolRequest(tool, input)
       // Límites fijos: lo que una regla manda preguntar y lo peligroso de autoPermisos.ts. Siempre a ti.
       const floor = hardFloor(tool, input) ?? (check?.accion === 'preguntar' ? check.motivo || 'Una regla de comandos lo pide' : null)
-      const req: PermissionRequest = { projectId: ctx.projectId, runId: ctx.runId, taskId: ctx.taskId, taskTitle: ctx.taskTitle, agentId: ctx.agentId, agentName: ctx.agentName, ...what, ...(floor ? { floor } : {}) }
+      const req: PermissionRequest = { projectId: ctx.projectId, runId: ctx.runId, taskId: ctx.taskId, taskTitle: ctx.taskTitle, agentId: ctx.agentId, agentName: ctx.agentName, ...what, ...(floor ? { floor } : {}), risk: ctx.routine ? null : riskKey(tool, input, what.key), ...(ctx.away ? { away: true } : {}) }
       if (!floor && ctx.askPermission && (await autoAllows(ctx, req, tool, cmd, shell))) return JSON.stringify({ behavior: 'allow', updatedInput: input })
       const answer = await askPermission(req)
       // El formato que espera Claude Code de su --permission-prompt-tool.
@@ -2606,7 +2616,7 @@ async function autoAllows(ctx: McpTaskContext, req: PermissionRequest, tool: str
     logDecision(req, true, 'lectura')
     return true
   }
-  if (!cfg.revisorPermisos || sessionAllows(req.projectId, req.agentId, req.key) || fixedAllows(req.projectId, req.key)) return false
+  if (!cfg.revisorPermisos || alreadyAllowed(req)) return false
   const v = await reviewAction(ctx.runId, { request: requestOfRun(ctx.runId) ?? ctx.taskTitle, taskTitle: ctx.taskTitle, tool, detail: req.detail })
   if (v.allow) {
     logDecision(req, true, 'revisor', { reason: v.reason })
@@ -2753,7 +2763,8 @@ async function browserTool(ctx: McpTaskContext, name: string, args: Record<strin
       ]
         .filter(Boolean)
         .join('\n'),
-      key: `Navegador:${site}`
+      key: `Navegador:${site}`,
+      ...(ctx.routine ? { risk: null } : ctx.away ? { away: true } : {})
     })
     if (answer === 'deny') throw new Error('El usuario lo ha denegado. No lo intentes de otra forma: sigue con lo que puedas sin eso y, si sin eso no se puede hacer la tarea, explícalo en tu respuesta.')
     await waitTurn()
@@ -2904,7 +2915,8 @@ async function remoteBrowserTool(ctx: McpTaskContext, name: string, args: Record
     ]
       .filter(Boolean)
       .join('\n'),
-    key: sensitive ? `MiNavegador:sensible:${randomBytes(6).toString('hex')}` : `MiNavegador:${site}`
+    key: sensitive ? `MiNavegador:sensible:${randomBytes(6).toString('hex')}` : `MiNavegador:${site}`,
+    ...(ctx.routine ? { risk: null } : ctx.away ? { away: true } : {})
   })
   if (answer === 'deny') throw new Error('El usuario lo ha denegado. No lo intentes de otra forma: sigue con lo que puedas sin eso y, si sin eso no se puede hacer la tarea, explícalo en tu respuesta.')
   if (name === 'mi_navegador_clic') return text(await remoteBrowserCall(name, { ...tab, ref }, meta))

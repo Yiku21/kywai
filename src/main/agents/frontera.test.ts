@@ -131,6 +131,41 @@ describe('frontera de secretos: la carpeta de datos de kywai', () => {
     })
   })
 
+  it('conserva las variables necesarias para ejecutar pruebas en Windows, macOS y Linux sin pasar claves', () => {
+    const env = agentEnv({
+      Path: 'C:\\Program Files\\nodejs;C:\\Windows\\System32',
+      PATHEXT: '.COM;.EXE;.BAT;.CMD',
+      ComSpec: 'C:\\Windows\\System32\\cmd.exe',
+      SystemRoot: 'C:\\Windows',
+      USERPROFILE: 'C:\\Users\\dev',
+      APPDATA: 'C:\\Users\\dev\\AppData\\Roaming',
+      LOCALAPPDATA: 'C:\\Users\\dev\\AppData\\Local',
+      TEMP: 'C:\\Users\\dev\\AppData\\Local\\Temp',
+      TMP: 'C:\\Users\\dev\\AppData\\Local\\Temp',
+      HOME: '/Users/dev',
+      TMPDIR: '/var/folders/tmp',
+      XDG_CACHE_HOME: '/home/dev/.cache',
+      HOMEBREW_PREFIX: '/opt/homebrew',
+      STRIPE_SECRET_KEY: 'sk_test_falsa',
+      GITHUB_TOKEN: 'ghp_falsa'
+    })
+    expect(env).toEqual({
+      Path: 'C:\\Program Files\\nodejs;C:\\Windows\\System32',
+      PATHEXT: '.COM;.EXE;.BAT;.CMD',
+      ComSpec: 'C:\\Windows\\System32\\cmd.exe',
+      SystemRoot: 'C:\\Windows',
+      USERPROFILE: 'C:\\Users\\dev',
+      APPDATA: 'C:\\Users\\dev\\AppData\\Roaming',
+      LOCALAPPDATA: 'C:\\Users\\dev\\AppData\\Local',
+      TEMP: 'C:\\Users\\dev\\AppData\\Local\\Temp',
+      TMP: 'C:\\Users\\dev\\AppData\\Local\\Temp',
+      HOME: '/Users/dev',
+      TMPDIR: '/var/folders/tmp',
+      XDG_CACHE_HOME: '/home/dev/.cache',
+      HOMEBREW_PREFIX: '/opt/homebrew'
+    })
+  })
+
   it('cada encargo dice que la carpeta de datos no se toca', () => {
     expect(dataFencePromptNote()).toContain(data)
     expect(dataFencePromptNote('')).toBe('')

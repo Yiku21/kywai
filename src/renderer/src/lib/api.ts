@@ -8,6 +8,7 @@ import { requestServerFolder } from './serverFiles'
 import { t } from '@/lib/i18n'
 import { noteServerTime } from './serverClock'
 import { methodProxy } from './apiProxy'
+import { pedirOrdenNativa } from './ordenNativa'
 
 const w = window as unknown as {
   cowork?: CoworkApi
@@ -113,7 +114,7 @@ export const isCloud = w.__KYWAI_CLOUD__ === true || isNubeEnLaApp
 
 /** Vuelve a usar este equipo: la ventana olvida el espacio (src-tauri/src/lib.rs intercepta esta dirección). */
 export function volverAEsteEquipo(): void {
-  window.location.href = 'https://este-equipo.invalid/'
+  pedirOrdenNativa('https://este-equipo.invalid/')
 }
 
 /** «Usar kywai Cloud en esta app»: solo en la app de escritorio (Tauri); null en el navegador, el móvil y la nube. */
@@ -479,7 +480,7 @@ export async function manosEnLaVentana(on: boolean, enlazar = false): Promise<vo
       // Sin pase (acceso desde otros equipos apagado): el logo sale igual; el agente dirá qué falta.
     }
   }
-  window.location.href = `https://kywai-equipo.invalid/manos?${q}`
+  pedirOrdenNativa(`https://kywai-equipo.invalid/manos?${q}`)
 }
 
 /** El pase de un solo uso para enlazar este ordenador y usar sus modelos (modelosEquipo.ts). */
@@ -523,7 +524,7 @@ function escritorioEvento<T extends string>(nombre: string): (cb: (v: T) => void
  */
 export function escritorioMirarTecla(input: { accel: string } | null): Promise<PttWatchStatus> {
   const tecla = input?.accel ? `?tecla=${encodeURIComponent(input.accel)}` : ''
-  window.location.href = `https://atajo-hablar.invalid/${tecla}`
+  pedirOrdenNativa(`https://atajo-hablar.invalid/${tecla}`)
   return Promise.resolve(input ? { mode: 'hold' } : { mode: 'off' })
 }
 

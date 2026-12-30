@@ -935,6 +935,7 @@ function registerIpc(): void {
     recordView(view, ok, why)
   })
   handle('getTaskTrace', (taskId: unknown) => (typeof taskId === 'string' ? getTaskTrace(taskId) : []))
+  handle('conversationOfRun', (projectId: unknown, runId: unknown) => (typeof runId === 'string' ? (conversations.findConversationOfRun(projectArg(projectId), runId) ?? null) : null))
   handle('getTaskChanges', (projectId: unknown, taskId: unknown) => {
     if (typeof taskId !== 'string') throw new Error(tr('Tarea no válida'))
     return getTaskChanges(projectArg(projectId), taskId)
@@ -1470,7 +1471,7 @@ function registerIpc(): void {
     preguntar: (encargo, opts) => leerYExplicar((abierto) => encargo(abierto ? TOPE_MODELO_ABIERTO : TOPE), opts),
     aLaVez: lecturasALaVez,
     cambio: (id) => emit({ kind: 'aFondo.updated', guia: id }),
-    lista: (d) => addInbox({ kind: 'message', key: `afondo:${d.id}`, title: tl('«{nombre}» ya está explicado', { nombre: d.nombre }), detail: tl('Lo tienes en «Investigación», en la barra lateral, por páginas y con su mapa del código.') })
+    lista: (d) => addInbox({ kind: 'message', key: `afondo:${d.id}`, title: tl('«{nombre}» ya está explicado', { nombre: d.nombre }), detail: d.origen.tipo === 'web' ? tl('Lo tienes en «Investigación», en la barra lateral, por páginas y con enlaces a la web.') : tl('Lo tienes en «Investigación», en la barra lateral, por páginas y con su mapa del código.') })
   })
   handle('aFondoLista', () => aFondo.listar())
   handle('aFondoDetalle', (id: unknown) => aFondo.detalle(id))
