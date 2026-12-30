@@ -24,53 +24,35 @@ html.diapos .escena { width: min(1560px, calc((100vh - 120px) * 1.66), 86vw); ma
 .cuota-chip { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 99px; background: rgba(18,19,22,.95); border: 1px solid var(--line-2); font-size: clamp(9px, 1vw, 13px); font-weight: 600; white-space: nowrap; box-shadow: 0 20px 40px -12px #000; }
 .cuota-chip svg { width: 1.6em; height: 1.6em; }
 
-/* demo en vivo */
-#demo .esc-3d { margin-top: clamp(30px, calc(30.5vh - 175px), 120px) !important; }
-#demo .nota { position: relative; z-index: 3; margin-top: clamp(28px, calc(19vh - 100px), 90px); }
+/* demo: el modo Demo de la app de verdad (kywai.app/demo) dentro de una ventana */
+.kd { position: relative; margin-top: 34px; padding: 9px; border-radius: 24px; background: linear-gradient(160deg, #4a4c52, #202226 22%, #17181b 60%, #3a2a1e); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(227,154,98,.45), 0 0 0 1px rgba(0,0,0,.6), 0 50px 110px -40px rgba(227,154,98,.35), 0 40px 80px -30px #000; }
+.kd-cara { position: relative; height: clamp(400px, calc(100vh - 340px), 780px); overflow: hidden; border-radius: 16px; background: #141517; }
+.kd-cara iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; opacity: 0; transition: opacity .4s; }
+.kd.lista .kd-cara iframe { opacity: 1; }
+.kd-foto { position: absolute; inset: 0; transition: opacity .4s; }
+.kd-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; filter: brightness(.5); }
+.kd-foto .btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 56px; padding: 0 28px; font-size: 17px; white-space: nowrap; }
+.kd-foto .btn svg { width: 16px; height: 16px; }
+.kd.carga .kd-foto .btn { pointer-events: none; opacity: .85; }
+.kd.lista .kd-foto { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+.kd-pie { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 18px; }
+.kd-pie .nota { margin: 0; }
+.kd-pie div { display: flex; gap: 10px; flex: none; }
+.kd-pie .btn { height: 38px; padding: 0 14px; font-size: 14px; }
+.kd-pie #kd-otra { display: none; } .kd.lista ~ .kd-pie #kd-otra { display: inline-flex; }
+html.diapos #demo .head { max-width: none; display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: end; }
+html.diapos #demo .head h2 { font-size: clamp(34px, 5vh, 52px); }
+html.diapos #demo .head .lead { margin-top: 0; }
+@media (max-width: 899.98px) { .kd-cara { height: min(560px, 74vh); } .kd-pie { flex-direction: column; align-items: flex-start; } }
 .esc-3d { position: relative; min-width: 0; }
 .esc-3d > .card { box-shadow: none; }
 /* el panel llena siempre su caja 3D: si la fila de la rejilla crece, no se proyecta estirado */
 .esc-3d > * { box-sizing: border-box; height: 100%; }
 .esc-3d > .arbol { padding: 22px 18px; border-radius: 22px; }
-.demo { margin-top: 52px; padding: clamp(18px, 3vw, 30px); }
-.d-pide { display: flex; gap: 10px; align-items: center; padding: 8px 8px 8px 18px; border-radius: 16px; background: rgba(10,11,13,.75); border: 1px solid var(--line-2); }
-.d-pide label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.d-pide input { flex: 1; min-width: 0; background: none; border: 0; color: var(--fg); font: inherit; font-size: 16px; outline: none; }
-.d-pide .btn { height: 42px; }
-.d-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-.d-chips button { border: 1px solid var(--line); background: rgba(255,255,255,.03); border-radius: 99px; padding: 6px 13px; font-size: 13.5px; color: var(--muted); cursor: pointer; transition: border-color .2s, color .2s; }
-.d-chips button:hover { border-color: var(--line-2); color: var(--fg); }
-.d-mesa { position: relative; margin-top: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-top: 128px; }
-.d-cables { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.d-cables path { fill: none; stroke-width: 1.5; }
-.d-coord { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: min(560px, 100%); display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: rgba(10,11,13,.82); border: 1px solid var(--line-2); z-index: 1; }
-.d-coord img { width: 30px; height: 30px; flex: none; }
-.d-coord .orbe { position: relative; flex: none; }
-.d-coord .orbe::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid transparent; }
-.d-coord.piensa .orbe::after { border-color: rgba(227,154,98,.7); border-top-color: transparent; animation: gira 1s linear infinite; }
 @keyframes gira { to { transform: rotate(360deg); } }
-.d-coord p { margin: 0; font-size: 14.5px; color: var(--muted); min-height: 2.9em; }
-.d-coord b { color: var(--fg); font-weight: 600; }
-.ag { position: relative; z-index: 1; padding: 14px; border-radius: 16px; background: rgba(14,15,18,.93); border: 1px solid var(--line); transition: opacity .5s, border-color .4s, box-shadow .4s, transform .4s; }
-.ag.trabaja { border-color: color-mix(in srgb, var(--c) 45%, transparent); box-shadow: 0 18px 50px -20px color-mix(in srgb, var(--c) 55%, transparent); }
-.ag.agotado { opacity: .5; transform: scale(.98); }
-.ag header { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-.ag header img { width: 30px; height: 30px; border-radius: 8px; background: #fff; padding: 4px; }
-.ag header small { display: block; font-weight: 500; color: var(--dim); font-size: 12.5px; line-height: 1.2; }
-.ag .estado { margin-left: auto; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); white-space: nowrap; }
-.ag.trabaja .estado { color: var(--c); border-color: color-mix(in srgb, var(--c) 40%, transparent); }
-.ag.agotado .estado { color: #ff9b8a; border-color: rgba(255,155,138,.4); }
-.ag.listo .estado { color: var(--ok); border-color: rgba(95,207,151,.4); }
 .q { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--dim); }
 .q .barra { flex: 1; height: 4px; } .q .barra b { background: var(--c); }
-.ag ol { list-style: none; margin: 12px 0 0; padding: 0; height: 132px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font: 12.5px/1.45 ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); -webkit-mask: linear-gradient(transparent, #000 40%); mask: linear-gradient(transparent, #000 40%); }
-.ag ol li { animation: linea .35s ease both; }
-.ag ol li::before { content: "› "; color: var(--c); }
 @keyframes linea { from { opacity: 0; transform: translateY(6px); } }
-.ag .prog { margin-top: 10px; } .ag .prog b { background: var(--c); }
-.relevo-ficha { position: absolute; z-index: 5; padding: 6px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: var(--claro); color: #1a1008; box-shadow: 0 10px 30px -6px rgba(227,154,98,.7); pointer-events: none; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity .3s; white-space: nowrap; }
-.d-fin { margin-top: 18px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; opacity: 0; transform: translateY(10px); transition: opacity .6s, transform .6s; pointer-events: none; }
-.d-fin.on { opacity: 1; transform: none; pointer-events: auto; }
 .diff { border-radius: 14px; border: 1px solid var(--line); background: rgba(10,11,13,.85); font: 13px/1.7 ui-monospace, "SF Mono", Menlo, monospace; overflow: hidden; }
 .diff .h { padding: 9px 14px; border-bottom: 1px solid var(--line); color: var(--dim); margin: 0; font-size: 12.5px; }
 .diff div { padding: 0 14px; white-space: pre; overflow-x: auto; }
@@ -82,8 +64,6 @@ html.diapos .escena { width: min(1560px, calc((100vh - 120px) * 1.66), 86vw); ma
 .decide .botones { display: flex; gap: 8px; flex-wrap: wrap; }
 .decide .botones .btn { height: 40px; font-size: 14px; padding: 0 14px; }
 .decide .res { min-height: 1.5em; font-size: 14px; color: var(--ok); margin: 0; }
-.d-ctrl { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-.d-ctrl .btn { height: 40px; font-size: 14px; }
 
 /* relevo con scroll, más corto */
 .relevo { height: 175vh; position: relative; }
@@ -195,12 +175,6 @@ html.diapos .escena { width: min(1560px, calc((100vh - 120px) * 1.66), 86vw); ma
 .flota-proy .cuenta { position: absolute; left: 50%; bottom: clamp(24px, 6vh, 56px); transform: translateX(-50%); margin: 0; padding: 8px 16px; border-radius: 99px; background: rgba(10,11,13,.85); border: 1px solid var(--line-2); z-index: 2; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 15px; pointer-events: none; white-space: nowrap; transition: opacity .5s; }
 .flota-proy .cuenta b { color: var(--fg); font-size: 18px; }
 
-/* modo diapositivas: la demo cabe en una pantalla */
-html.diapos #demo .head { max-width: none; display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: end; }
-html.diapos #demo .head .lead { margin-top: 0; }
-html.diapos #demo .demo { margin-top: 26px; }
-html.diapos .d-mesa { margin-top: 18px; padding-top: 112px; }
-html.diapos .ag ol { height: 100px; }
 /* asistente y kywai pocket */
 .asis { margin-top: 52px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; align-items: center; }
 .asis ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -298,10 +272,7 @@ html.diapos .ag ol { height: 100px; }
 .public p { color: var(--muted); margin: 0 0 20px; }
 
 @media (max-width: 900px) {
-  .d-mesa { grid-template-columns: 1fr; padding-top: 150px; }
-  .d-cables { display: none; }
-  .ag ol { height: 96px; }
-  .d-fin, .revisa, .rev-head, .asis, .public, .pocket-sec, .salidas { grid-template-columns: 1fr; }
+  .revisa, .rev-head, .asis, .public, .pocket-sec, .salidas { grid-template-columns: 1fr; }
   .medidores { gap: 6px; }
   .med { padding: 14px 4px; }
   .med .num { font-size: 26px; }
@@ -347,25 +318,13 @@ html.diapos .ag ol { height: 100px; }
     <h2>{{t:index.f}}</h2>
     <p class="lead">{{t:index.g}}</p>
   </div>
-  <div class="demo card" id="demo-caja">
-    <form class="d-pide" id="d-form"><label for="d-input">{{t:index.h}}</label><input id="d-input" value="{{t:index.j}}" autocomplete="off"><button class="btn btn-pri" type="submit">{{t:index.i}}</button></form>
-    <div class="d-chips" id="d-chips"><button type="button">{{t:index.j}}</button><button type="button">{{t:index.k}}</button><button type="button">{{t:index.l}}</button></div>
-    <div class="d-mesa" id="d-mesa">
-      <svg class="d-cables" id="d-cables" aria-hidden="true"></svg>
-      <div class="d-coord" id="d-coord"><span class="orbe"><img src="{{assets}}kywai-simbolo.svg" alt=""></span><p id="d-coord-txt">{{t:index.m}}</p></div>
-      <article class="ag" data-ag="claude" style="--c:var(--claude)"><header><img src="{{assets}}agentes/claude.svg" alt=""><span>{{t:index.8}}<small>{{t:index.n}}</small></span><span class="estado" data-estado>{{t:index.o}}</span></header><div class="q">{{t:index.p}}<div class="barra"><b data-q style="width:23%"></b></div><span data-qt>23 %</span></div><ol data-log aria-live="polite"></ol><div class="barra prog"><b data-p></b></div></article>
-      <article class="ag" data-ag="codex" style="--c:var(--codex)"><header><img src="{{assets}}agentes/codex.svg" alt=""><span>{{t:index.a}}<small>{{t:index.q}}</small></span><span class="estado" data-estado>{{t:index.o}}</span></header><div class="q">{{t:index.p}}<div class="barra"><b data-q style="width:64%"></b></div><span data-qt>64 %</span></div><ol data-log aria-live="polite"></ol><div class="barra prog"><b data-p></b></div></article>
-      <article class="ag" data-ag="gemini" style="--c:var(--gemini)"><header><img src="{{assets}}agentes/gemini.png" alt=""><span>{{t:index.c}}<small>{{t:index.r}}</small></span><span class="estado" data-estado>{{t:index.o}}</span></header><div class="q">{{t:index.p}}<div class="barra"><b data-q style="width:81%"></b></div><span data-qt>81 %</span></div><ol data-log aria-live="polite"></ol><div class="barra prog"><b data-p></b></div></article>
+  <div class="kd" id="kd" data-src="{{base}}demo/">
+    <div class="kd-cara" id="kd-cara">
+      <div class="kd-foto"><picture><source media="(max-width: 899.98px)" srcset="{{assets}}img/{{lang}}/demo-movil.webp"><img src="{{assets}}img/{{lang}}/demo.webp" alt="{{t:index.d1}}" width="1336" height="680" loading="lazy" decoding="async"></picture>
+        <button class="btn btn-pri" id="kd-abre" type="button"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11a.8.8 0 0 0 1.2.7l9-5.5a.8.8 0 0 0 0-1.4l-9-5.5A.8.8 0 0 0 4 2.5z"/></svg><span>{{t:index.d2}}</span></button></div>
     </div>
-    <div class="d-fin" id="d-fin">
-      <div class="diff"><p class="h" id="d-archivo">{{t:index.s}}</p><div class="del" id="d-del">{{t:index.t}}</div><div class="add" id="d-add">{{t:index.u}}</div><div>  {{t:index.v}}</div></div>
-      <div class="decide"><p class="rev"><img src="{{assets}}agentes/gemini.png" alt=""><span id="d-rev"><b>{{t:index.w}}</b> {{t:index.x}}</span></p>
-        <div class="botones"><button class="btn btn-pri" data-r="{{t:index.69}}">{{t:index.y}}</button><button class="btn" data-r="{{t:index.6b}}">{{t:index.z}}</button><button class="btn" data-r="{{t:index.6a}}">{{t:index.10}}</button></div>
-        <p class="res" id="d-res" role="status" aria-live="polite"></p></div>
-    </div>
-    <div class="d-ctrl"><button class="btn" id="d-agota" type="button">{{t:index.11}}</button><button class="btn" id="d-otra" type="button">{{t:index.12}}</button></div>
   </div>
-  <p class="nota">{{t:index.13}}</p>
+  <div class="kd-pie"><p class="nota">{{t:index.13}}</p><div><button class="btn" id="kd-otra" type="button">{{t:index.12}}</button><button class="btn" id="kd-entera" type="button">{{t:index.d4}}</button></div></div>
 </div></section>
 
 <section class="block relevo" id="relevo" data-fondo="ondas"><div class="fijo"><div class="wrap">
@@ -542,7 +501,6 @@ const cuandoCerca = (el, fn) => { if (!el) return; let hecho = false; const va =
   const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) va(); }, { rootMargin: '120% 0px' }); o.observe(el);
   colaPesada = colaPesada.then(() => new Promise(r => { const prueba = () => (performance.now() - ultimoGiro < 700 ? setTimeout(prueba, 300) : (window.requestIdleCallback || setTimeout)(() => { va(); r(); }, { timeout: 1500 })); setTimeout(prueba, 500); })); };
 let ultimoGiro = 0; addEventListener('scroll', () => { ultimoGiro = performance.now(); }, { passive: true });
-en3d($('#demo-caja'), 0, .55);
 $$('#medidores .med').forEach((m, i) => en3d(m, i - 1));
 en3d($('#revisa .r-diff'), -.6, .8); en3d($('#revisa .r-fallo'), 1, .8);
 en3d($('#arbol'), -1, .7); en3d($('.mem-lado .libreta'), 1, .8);
@@ -585,96 +543,38 @@ en3d($('#arbol'), -1, .7); en3d($('.mem-lado .libreta'), 1, .8);
   });
 }
 
-/* Demo en vivo. */
+/* Demo: la app de verdad en su modo Demo (la compila «Publicar web» desde el código de la app). No se descarga nada hasta
+   que alguien la pide. En pantallas pequeñas se abre a página completa: dentro de la web no cabría. */
 {
-  const caja = $('#demo-caja'), form = $('#d-form'), input = $('#d-input'), mesa = $('#d-mesa'), svg = $('#d-cables'), coord = $('#d-coord'), ctxt = $('#d-coord-txt'), fin = $('#d-fin');
-  const AG = Object.fromEntries($$('.ag', mesa).map(el => [el.dataset.ag, { el, log: $('[data-log]', el), est: $('[data-estado]', el), q: $('[data-q]', el), qt: $('[data-qt]', el), p: $('[data-p]', el) }]));
-  const CUOTA0 = { claude: 23, codex: 64, gemini: 81 };
-  const GUIONES = {
-    sesion: { plan: __T("index.3r"),
-      claude: [__T("index.3s"), __T("index.3t"), __T("index.3u"), __T("index.3v"), __T("index.3w")],
-      codex: [__T("index.3x"), __T("index.3y"), __T("index.3z"), __T("index.40")],
-      gemini: [__T("index.41"), __T("index.42"), __T("index.43"), __T("index.44")],
-      relevo: [__T("index.45"), __T("index.46"), __T("index.47")],
-      archivo: __T("index.s"), del: __T("index.t"), add: __T("index.u"), rev: __T("index.x") },
-    pagos: { plan: __T("index.48"),
-      claude: [__T("index.49"), __T("index.4a"), __T("index.3u"), __T("index.4b"), __T("index.4c")],
-      codex: [__T("index.4d"), __T("index.4e"), __T("index.4f"), __T("index.40")],
-      gemini: [__T("index.4g"), __T("index.4h"), __T("index.4i"), __T("index.4j")],
-      relevo: [__T("index.45"), __T("index.4k"), __T("index.47")],
-      archivo: __T("index.4l"), del: __T("index.4m"), add: __T("index.4n"), rev: __T("index.4o") },
-    oscuro: { plan: __T("index.4p"),
-      claude: [__T("index.4q"), __T("index.4r"), __T("index.3u"), __T("index.4s"), __T("index.4t")],
-      codex: [__T("index.4u"), __T("index.4v"), __T("index.4w"), __T("index.40")],
-      gemini: [__T("index.4x"), __T("index.4y"), __T("index.4z"), __T("index.50")],
-      relevo: [__T("index.45"), __T("index.51"), __T("index.47")],
-      archivo: __T("index.52"), del: __T("index.53"), add: __T("index.54"), rev: __T("index.55") },
+  const kd = $('#kd'), cara = $('#kd-cara'), abre = $('#kd-abre'), DEMO = kd.dataset.src + '?lang={{lang}}';
+  const chica = () => innerWidth < 900;
+  let marco = null, turno = 0;
+  /* La app se dibuja con al menos 1240 × 660 píxeles y se encoge hasta caber, así se ve entera como en un portátil. */
+  const mide = () => { if (!marco) return; const W = cara.clientWidth, H = cara.clientHeight, k = Math.min(1, W / 1240, H / 660); marco.style.width = W / k + 'px'; marco.style.height = H / k + 'px'; marco.style.transform = `scale(${k})`; };
+  new ResizeObserver(mide).observe(cara);
+  /* La rueda dentro de la demo mueve lo que haya debajo; cuando ya no da más, sigue bajando la web. */
+  const rueda = doc => doc.addEventListener('wheel', e => {
+    if (e.defaultPrevented || e.ctrlKey) return;
+    for (let el = e.target; el && el.nodeType === 1; el = el.parentElement) if (/(auto|scroll)/.test(doc.defaultView.getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 2 && (e.deltaY > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0)) return;
+    e.preventDefault();
+    if (kd.dispatchEvent(new WheelEvent('wheel', { deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, bubbles: true, cancelable: true }))) scrollBy(0, e.deltaY);
+  }, { passive: false });
+  const arranca = async () => {
+    const yo = ++turno; if (marco) marco.remove();
+    kd.classList.remove('lista'); kd.classList.add('carga'); $('span', abre).textContent = __T("index.d3");
+    marco = document.createElement('iframe'); marco.title = __T("index.d1"); marco.src = DEMO; cara.prepend(marco); mide();
+    /* Lista cuando la app ha pintado su cabecera, no cuando baja la página. */
+    for (let i = 0; i < 300 && yo === turno; i++) {
+      await espera(100); const d = marco.contentDocument;
+      if (d && d.querySelector('#root header')) { rueda(d); kd.classList.add('lista'); break; }
+    }
+    if (yo === turno) { kd.classList.remove('carga'); $('span', abre).textContent = __T("index.d2"); }
   };
-  GUIONES.generico = { ...GUIONES.sesion, plan: __T("index.56"),
-    claude: [__T("index.57"), __T("index.58"), __T("index.3u"), __T("index.59"), __T("index.5a")], codex: [__T("index.5b"), __T("index.5c"), __T("index.5d"), __T("index.40")],
-    gemini: [__T("index.5e"), __T("index.5f"), __T("index.5g"), __T("index.5h")], relevo: [__T("index.45"), __T("index.5i"), __T("index.47")], archivo: __T("index.5j"), del: __T("index.5k"), add: __T("index.5l"), rev: __T("index.5m") };
-  const elige = txt => /pago|stripe|cobr/i.test(txt) ? 'pagos' : /oscur|tema|color/i.test(txt) ? 'oscuro' : /sesi|login|entrar/i.test(txt) ? 'sesion' : 'generico';
-  let ronda = 0, agotarYa = false, cuota = { ...CUOTA0 }, activos = {};
-  const pon = (a, est, cls) => { const o = AG[a]; o.est.textContent = est; o.el.classList.remove('trabaja', 'agotado', 'listo'); if (cls) o.el.classList.add(cls); };
-  const linea = (a, txt) => { const li = document.createElement('li'); li.textContent = txt; AG[a].log.append(li); while (AG[a].log.children.length > 7) AG[a].log.firstChild.remove(); };
-  const prog = (a, v) => { AG[a].p.style.width = v + '%'; };
-  const ponCuota = a => { AG[a].q.style.width = Math.max(0, cuota[a]) + '%'; AG[a].qt.textContent = Math.max(0, Math.round(cuota[a])) + ' %'; };
-  function cables() {
-    const m = { left: 0, top: 0 }, c = rel(coord, mesa), sx = c.left + c.width / 2 - m.left, sy = c.bottom - m.top; let html = '';
-    for (const [k, o] of Object.entries(AG)) {
-      const r = rel(o.el, mesa), ex = r.left + r.width / 2 - m.left, ey = r.top - m.top, d = `M${sx} ${sy} C${sx} ${sy + 40} ${ex} ${ey - 40} ${ex} ${ey}`;
-      const col = getComputedStyle(o.el).getPropertyValue('--c').trim(), on = activos[k];
-      html += `<path d="${d}${__T("index.5n")}${d}" stroke="${col}" style="opacity:${on ? .9 : 0}${__T("index.5o")}`;
-      if (on && !QUIETO) html += `<circle r="3.5" fill="${col}${__T("index.5p")}${(1.6 + Math.random()).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`;
-    }
-    svg.innerHTML = html;
-  }
-  new ResizeObserver(cables).observe(mesa);
-  async function escribe(html, r) { coord.classList.add('piensa'); const plano = html.replace(/<[^>]+>/g, ''); for (let i = 0; i <= plano.length; i += 3) { if (r !== ronda) return; ctxt.textContent = plano.slice(0, i); await espera(QUIETO ? 0 : 18); } ctxt.innerHTML = html; coord.classList.remove('piensa'); }
-  async function vuela(de, a, txt) {
-    const m = { left: 0, top: 0 }, r1 = rel(de, mesa), r2 = rel(a, mesa), f = document.createElement('div');
-    f.className = 'relevo-ficha'; f.textContent = txt; mesa.append(f);
-    const w = f.offsetWidth, x1 = r1.left - m.left + r1.width / 2 - w / 2, y1 = r1.top - m.top + 60, x2 = r2.left - m.left + r2.width / 2 - w / 2, y2 = r2.top - m.top + 60;
-    f.style.transform = `${__T("index.5q")}${x1}px,${y1}${__T("index.3p")}`; f.getBoundingClientRect(); f.style.transform = `${__T("index.5q")}${x2}px,${y2}${__T("index.3p")}`;
-    await espera(QUIETO ? 0 : 1200); f.style.opacity = 0; await espera(300); f.remove();
-  }
-  async function corre(txt) {
-    const r = ++ronda; agotarYa = false; cuota = { ...CUOTA0 }; activos = {}; cables(); fin.classList.remove('on'); $('#d-res').textContent = '';
-    for (const a in AG) { AG[a].log.innerHTML = ''; prog(a, 0); pon(a, __T("index.o")); ponCuota(a); }
-    const G = GUIONES[elige(txt)];
-    ctxt.innerHTML = __T("index.5r"); coord.classList.add('piensa'); await espera(QUIETO ? 0 : 700); if (r !== ronda) return;
-    await escribe(G.plan, r); if (r !== ronda) return;
-    for (const a of ['claude', 'codex', 'gemini']) { activos[a] = true; cables(); pon(a, __T("index.17"), 'trabaja'); await espera(QUIETO ? 0 : 260); }
-    const pasos = { claude: 0, codex: 0, gemini: 0 }; let relevo = false, pr = 0, tic = 0;
-    while (r === ronda) {
-      tic++;
-      if (!relevo) {
-        cuota.claude -= 1.15; ponCuota('claude');
-        if (tic % 3 === 0 && pasos.claude < G.claude.length) { linea('claude', G.claude[pasos.claude]); pasos.claude++; prog('claude', pasos.claude / (G.claude.length + 1) * 100); }
-        if (cuota.claude <= 0 || agotarYa) {
-          relevo = true; cuota.claude = 0; ponCuota('claude'); pon('claude', __T("index.5s"), 'agotado'); linea('claude', __T("index.5t")); activos.claude = false; cables();
-          ctxt.innerHTML = __T("index.5u");
-          await vuela(AG.claude.el, AG.codex.el, __T("index.5v") + G.archivo); if (r !== ronda) return;
-        }
-      }
-      if (tic % 4 === 1 && pasos.codex < G.codex.length) { linea('codex', G.codex[pasos.codex]); pasos.codex++; prog('codex', pasos.codex / G.codex.length * 70); cuota.codex -= 2; ponCuota('codex'); }
-      else if (relevo && tic % 4 === 3 && pr < G.relevo.length) { linea('codex', G.relevo[pr]); pr++; prog('codex', 70 + pr / G.relevo.length * 30); cuota.codex -= 3; ponCuota('codex'); }
-      if (tic % 5 === 2 && pasos.gemini < G.gemini.length - 1) { linea('gemini', G.gemini[pasos.gemini]); pasos.gemini++; prog('gemini', pasos.gemini / G.gemini.length * 80); cuota.gemini -= 1.5; ponCuota('gemini'); }
-      if (relevo && pr >= G.relevo.length && pasos.codex >= G.codex.length) break;
-      await espera(QUIETO ? 0 : 320);
-    }
-    if (r !== ronda) return;
-    pon('codex', __T("index.5w"), 'listo'); prog('codex', 100); activos.codex = false; cables();
-    linea('gemini', __T("index.5x")); await espera(QUIETO ? 0 : 1100); if (r !== ronda) return;
-    linea('gemini', G.gemini[G.gemini.length - 1]); prog('gemini', 100); pon('gemini', __T("index.5y"), 'listo'); activos.gemini = false; cables();
-    $('#d-archivo').textContent = G.archivo; $('#d-del').textContent = G.del; $('#d-add').textContent = G.add; $('#d-rev').innerHTML = __T("index.5z") + G.rev;
-    ctxt.innerHTML = __T("index.60"); fin.classList.add('on');
-  }
-  form.addEventListener('submit', e => { e.preventDefault(); corre(input.value.trim() || __T("index.61")); });
-  $$(__T("index.62")).forEach(b => b.addEventListener('click', () => { input.value = b.textContent; corre(b.textContent); }));
-  $('#d-agota').addEventListener('click', () => { agotarYa = true; });
-  $('#d-otra').addEventListener('click', () => corre(input.value));
-  let vista = false; new IntersectionObserver(([e]) => { if (e.isIntersecting && !vista) { vista = true; corre(input.value); } }, { threshold: 0, rootMargin: __T("index.63") }).observe(caja);
+  const pide = () => { if (chica()) location.href = DEMO; else if (!marco) arranca(); };
+  abre.addEventListener('click', () => (chica() ? (location.href = DEMO) : arranca()));
+  $('#kd-otra').addEventListener('click', arranca);
+  $('#kd-entera').addEventListener('click', () => { chica() ? (location.href = DEMO) : open(DEMO, '_blank', 'noopener'); });
+  $$('a[href="#demo"]').forEach(a => a.addEventListener('click', e => { if (chica()) { e.preventDefault(); e.stopPropagation(); } pide(); }));
 }
 
 $$('.decide:not(.r-fallo)').forEach(d => $$('[data-r]', d).forEach(b => b.addEventListener('click', () => { $('.res', d).textContent = b.dataset.r; })));

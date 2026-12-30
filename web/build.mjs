@@ -69,6 +69,10 @@ rmSync(SALIDA,{recursive:true,force:true});mkdirSync(SALIDA,{recursive:true})
 cpSync(join(AQUI,'assets'),join(SALIDA,'assets'),{recursive:true})
 for(const [src,dst] of [['instalar-kywai.sh','install.sh'],['instalar-kywai.ps1','install.ps1']])cpSync(join(AQUI,'../scripts',src),join(SALIDA,dst))
 cpSync(join(AQUI,'raiz'),SALIDA,{recursive:true})
+// La demo de la portada es la app de verdad en su modo Demo. Aquí no hay código de la app: «Publicar web» la compila aparte
+// y dice en KYWAI_DEMO dónde ha quedado. Sin ella la web se genera igual (para verla en local), pero la demo no abre.
+if(process.env.KYWAI_DEMO)cpSync(process.env.KYWAI_DEMO,join(SALIDA,'demo'),{recursive:true})
+else console.warn('Sin KYWAI_DEMO: la demo de la portada no se abrirá en esta copia.')
 const seoLegal=[]
 for(const pagina of ['terminos','privacidad']) {
   let html=readFileSync(join(AQUI,'legal',pagina+'.html'),'utf8').replace('{{legalBrand}}',logoDefs+`<a class="brand" href="../" aria-label="kywai"><svg class="logo" viewBox="${logoViewBox}" aria-hidden="true"><use href="#kywai-logo"/></svg></a>`)

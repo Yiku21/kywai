@@ -38,8 +38,45 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.22.2'
+      # La demo de la portada es la app de verdad en su modo Demo. Se compila aquí desde el código privado (solo lectura) y
+      # a la web solo llega el resultado, nunca el código. Usa la versión que ya tiene la gente (publicado/codigo.txt); si
+      # esa versión aún no sabe compilar la demo, usa lo último de master. Si falla, no se publica nada y sigue la web anterior.
+      - name: Bajar el código privado (solo lectura)
+        id: codigo
+        env:
+          LLAVE: ${{ secrets.KYWAI_CODIGO_LLAVE }}
+          CODIGO_REPO: git@github.com:Yiku21/kywai-codigo.git
+        run: |
+          [ -n "$LLAVE" ] || { echo "::error::Falta el secreto KYWAI_CODIGO_LLAVE"; exit 1; }
+          mkdir -p ~/.ssh && printf '%s\n' "$LLAVE" > ~/.ssh/codigo && chmod 600 ~/.ssh/codigo
+          ssh-keyscan -t ed25519,rsa github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND='ssh -i ~/.ssh/codigo -o IdentitiesOnly=yes'
+          codigo="$RUNNER_TEMP/codigo"
+          git clone --quiet --depth 1 --branch master "$CODIGO_REPO" "$codigo"
+          publicado="$(tr -d '[:space:]' < publicado/codigo.txt)"
+          if git -C "$codigo" fetch --quiet --depth 1 origin "$publicado" && git -C "$codigo" cat-file -e "$publicado:vite.demo-web.config.ts" 2>/dev/null; then
+            git -C "$codigo" checkout --quiet "$publicado"
+          fi
+          rm -f ~/.ssh/codigo
+          echo "commit=$(git -C "$codigo" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - id: demo
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/demo
+          key: demo-web-${{ steps.codigo.outputs.commit }}
+      - name: Compilar la demo
+        if: steps.demo.outputs.cache-hit != 'true'
+        run: |
+          cd "$RUNNER_TEMP/codigo"
+          npm ci --ignore-scripts --no-audit --no-fund --loglevel=error
+          npx vite build --config vite.demo-web.config.ts --logLevel warn
+          test -s dist-demo/index.html
+          if find dist-demo -name '*.map' | grep -q .; then echo "::error::La demo lleva mapas del código"; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/demo" && cp -r dist-demo/. "$RUNNER_TEMP/demo/"
       # --fechas renueva web/fechas-paginas.json: solo las páginas cuyo contenido ha cambiado reciben fecha nueva en el sitemap (web/fechas.mjs).
       - name: Generar la web
+        env:
+          KYWAI_DEMO: ${{ runner.temp }}/demo
         run: node web/build.mjs --fechas
       - uses: actions/upload-pages-artifact@v3
         with:
