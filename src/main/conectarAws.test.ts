@@ -52,6 +52,7 @@ beforeEach(() => {
   responde = 'MIRAR'
   vi.stubEnv('KYWAI_CLOUD', '1')
   vi.stubEnv('HOME', env.root)
+  vi.stubEnv('USERPROFILE', env.root) // Windows: homedir() mira aquí, no en HOME.
 })
 afterEach(() => vi.unstubAllEnvs())
 

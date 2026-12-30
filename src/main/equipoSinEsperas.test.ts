@@ -5,9 +5,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { UsageRun } from '@shared/types'
-import { agentPace } from './agentProfile'
+import { agentPace, fastestOf } from './agentProfile'
 import { seedBuiltinSkills } from './builtinSkills'
 import { deliveryProblems } from './deliveryCheck'
+import { triagePrompt } from './plan'
 import { relevantSkills } from './skills'
 import { isApiCall } from './uiShots'
 
@@ -44,5 +45,21 @@ describe('el equipo no espera por lo que no hace falta', () => {
     const runs = [{ calls: [call('claude', 10_000, 1000), call('claude', 40_000, 4000), call('claude', 30_000, 1000), call('codex', 5_000, 1000)] }] as unknown as UsageRun[]
     expect(agentPace(runs, 'claude')).toBe(10_000)
     expect(agentPace(runs, 'codex')).toBeNull()
+  })
+
+  it('a quien no cuenta sus tokens se le supone lo que escribe el equipo en ese tipo de tarea', () => {
+    const call = (agentId: string, durationMs: number, output: number, noTokens = false) => ({ kind: 'task', ok: true, ts: Date.now(), agentId, durationMs, output, noTokens, category: 'code' })
+    const calls = [call('uno', 10_000, 1000), call('uno', 10_000, 1000), call('uno', 10_000, 1000), ...[1, 2, 3].map(() => call('dos', 30_000, 0, true))]
+    expect(agentPace([{ calls }] as unknown as UsageRun[], 'dos')).toBe(30_000)
+  })
+
+  it('el que va bastante más rápido lleva más trabajo; sin medir a todos, o parecidos, a partes iguales', () => {
+    expect(fastestOf([{ id: 'a', pace: 16 }, { id: 'b', pace: 7 }])).toEqual({ id: 'b', share: 2 })
+    expect(fastestOf([{ id: 'a', pace: 7 }, { id: 'b', pace: 11 }])).toEqual({ id: 'a', share: 1.5 })
+    expect(fastestOf([{ id: 'a', pace: 10 }, { id: 'b', pace: 8 }])).toBeNull()
+    expect(fastestOf([{ id: 'a', pace: 16 }, { id: 'b', pace: null }])).toBeNull()
+    const args = ['X', 'español', 'Crea dos módulos', [], [], '', true, true, 2] as const
+    expect(triagePrompt(...(args as unknown as Parameters<typeof triagePrompt>))).toContain('de peso parecido')
+    expect(triagePrompt(...([...args, 2] as unknown as Parameters<typeof triagePrompt>))).toContain('la de más trabajo primero')
   })
 })

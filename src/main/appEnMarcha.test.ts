@@ -2,7 +2,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { serverFile, withAppRunning } from './appEnMarcha'
 
 const app = (files: Record<string, string>): string => {
@@ -23,8 +23,8 @@ describe('poner en marcha el servidor del proyecto para ver su página', () => {
       return (await fetch(url)).text()
     })
     expect(text).toContain('Gastos')
-    await new Promise((r) => setTimeout(r, 300))
-    await expect(fetch(at)).rejects.toThrow()
+    // En Windows, cerrarlo del todo tarda algo más.
+    await vi.waitFor(() => expect(fetch(at)).rejects.toThrow(), { timeout: 5_000, interval: 50 })
   })
 
   it('no lo usa si su inicio no es una página, si se cae o si no deja elegir el puerto', async () => {

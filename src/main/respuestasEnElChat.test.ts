@@ -52,6 +52,7 @@ function dondeSale(valor: string, dir = env.root): string[] {
 beforeAll(() => {
   env.root = mkdtempSync(join(tmpdir(), 'kywai-respuestas-'))
   vi.stubEnv('HOME', env.root)
+  vi.stubEnv('USERPROFILE', env.root) // Windows: homedir() mira aquí, no en HOME.
   vi.stubEnv('KYWAI_CLOUD', '1')
   const cfg = loadConfig()
   cfg.orquestadorLee = true

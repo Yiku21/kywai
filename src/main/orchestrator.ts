@@ -94,7 +94,7 @@ import { templateSteps } from '@shared/templates'
 import { recipeDecision, recipeQuestion, recipeRequest, recipeShown } from './recipes'
 import { freshQuotaSnapshot, latestQuotas, recordUsage, refreshQuotas, setClaudeRateLimit } from './quota'
 import { finishRunUsage, rateUsage, recordCall, resumeRunUsage, setRunLane, setRunQuota, startRunUsage, usageRuns } from './usageLog'
-import { agentHistory, agentPace, agentQualityFor, profileLines } from './agentProfile'
+import { agentHistory, agentPace, fastestOf, agentQualityFor, profileLines } from './agentProfile'
 import { agentQuality, baseAgentId, compareVerifiers, freePeerChoice, freerPeerChoice, POOR_RECORD_DAYS, poorRecord, unreliableVerifier, verifierStats } from '@shared/agentQuality'
 import { EFFORT_LABEL, effortFor, isShortChat, isSlowCoordinator, isVisualTask, planEffortFor } from '@shared/modelCatalog'
 import { taskCategory, type TaskCategory } from '@shared/taskCategory'
@@ -1329,7 +1329,7 @@ function agentFit(a: AgentConfig, text: string): number {
   return s
 }
 
-export function bestAgentFor(text: string, exclude: Set<AgentId> = new Set()): AgentConfig | null {
+export function bestAgentFor(text: string, exclude: Set<AgentId> = new Set(), slack = 0.5): AgentConfig | null {
   const cfg = getConfig()
   // Lo que necesita el navegador de kywai (una web con la cuenta del usuario) solo a quien lo tiene.
   const browser = needsKywaiBrowser(text)
@@ -1353,7 +1353,7 @@ export function bestAgentFor(text: string, exclude: Set<AgentId> = new Set()): A
   if (pace == null) return best[0]
   const faster = best
     .slice(1)
-    .filter((a) => score(best[0]) - score(a) <= 0.5)
+    .filter((a) => score(best[0]) - score(a) <= slack && (slack <= 0.5 || score(a) >= 0))
     .map((a) => ({ a, p: agentPace(usageRuns(), a.id) }))
     .filter((x): x is { a: AgentConfig; p: number } => x.p != null && x.p * 1.5 <= pace)
     .sort((x, y) => x.p - y.p)[0]
@@ -6667,13 +6667,23 @@ function teamSize(): number {
   return n < 2 ? 0 : Math.min(4, Math.max(2, n - 1))
 }
 
+/** El que va bastante más rápido de los que construyen, según lo medido aquí (nunca por su nombre). Con poca cuota, nadie. */
+function fastBuilder(): { id: AgentId; share: number } | null {
+  const runs = usageRuns()
+  const fast = fastestOf(builders().map((a) => ({ id: a.id, pace: agentPace(runs, a.id) })))
+  const left = fast && latestQuotas().find((q) => q.id === findAgent(fast.id)?.quotaGroupId)?.remainingPct
+  return left != null && left <= getConfig().thresholds.warn ? null : fast
+}
+
 /** Las piezas que escribió quien coordina al leer el mensaje, cada una para un agente, y la que las junta. */
 function teamTasks(run: Run, planner: AgentConfig, pieces: TeamPiece[]): TriageOutcome | null {
   const all = builders()
   const only = new Set(workers().filter((a) => !all.includes(a)).map((a) => a.id))
   const used = new Set<AgentId>()
+  // La primera es la de más trabajo (triageParts): para el que va más rápido, y así acaban a la vez.
+  const fast = fastBuilder()
   const tasks = pieces.map((p, i): PlannedTask => {
-    const agent = bestAgentFor(`${p.name} ${p.what}`, new Set([...only, ...used])) ?? bestAgentFor(`${p.name} ${p.what}`, only) ?? planner
+    const agent = (i === 0 && fast ? findAgent(fast.id) : null) ?? bestAgentFor(`${p.name} ${p.what}`, new Set([...only, ...used])) ?? bestAgentFor(`${p.name} ${p.what}`, only) ?? planner
     used.add(agent.id)
     return {
       key: `t${i + 1}`,
@@ -6715,7 +6725,9 @@ function chatHilosLines(run: Run): string[] {
 function soloTask(run: Run, opts: { title?: string; review?: boolean } = {}): TriageOutcome | null {
   // Hace falta alguien con carpeta y herramientas (crear archivos, generar imágenes): los de solo texto no valen.
   const textOnly = new Set(workers().filter((a) => isTextOnly(a.provider) || a.plannerOnly).map((a) => a.id))
-  const agent = bestAgentFor(run.userText, textOnly)
+  // De una sola pieza y con otro que lo revisa: una palabra suelta de su ficha (1 punto) no vale esperar el doble; lo que de
+  // verdad se le da mejor a otro (2) sí.
+  const agent = bestAgentFor(run.userText, textOnly, opts.review ? 1.5 : undefined)
   const planner = pickPlannerFor(run, new Set()) ?? agent
   if (!agent || !planner) return null
   if (!opts.review) run.solo = true
@@ -6889,7 +6901,7 @@ async function triageWith(run: Run, planner: AgentConfig, images: number, fitTok
     ...(tiny ? [] : ((title) => (title ? connectedAppsTriageNote(title) : []))(connectedAppsTitle())),
     ...(tiny ? [] : guiaDirectas(listMcp()))
   ]
-  const { prompt, fixedChars } = triageParts(planner.name, writeInUserLanguage(), run.userText, recentConversation(run.projectId, run.id, planner.provider === 'kywai'), context, run.spoken ? SPOKEN_STYLE : CHAT_STYLE_SHORT, canLook, coordinatorReads() && soloAllowed(run), teamSize())
+  const { prompt, fixedChars } = triageParts(planner.name, writeInUserLanguage(), run.userText, recentConversation(run.projectId, run.id, planner.provider === 'kywai'), context, run.spoken ? SPOKEN_STYLE : CHAT_STYLE_SHORT, canLook, coordinatorReads() && soloAllowed(run), teamSize(), fastBuilder()?.share)
   if (fitTokens != null && !fitsKywaiContext(prompt.length + KYWAI_SOUL_CHARS, fitTokens)) return null
   run.plannerId = planner.id
   planningAgents.set(planner.id, run.id)
@@ -8910,7 +8922,7 @@ function buildTaskPrompt(run: Run, t: Task, exec: AgentConfig, parent: AgentConf
     ...(textOnly ? [] : mapPromptLines(store.workRoot(run.projectId), tools || browserTools, !!meta.copy)),
     ...(!textOnly && joinerOf(run, t)
       ? [
-          '- Tu parte se junta con otras. Pruébala con pruebas de código y termina: no busques un navegador, no uses el ordenador del usuario ni montes un servidor de mentira para verla. Al juntar, kywai arranca el programa entero, abre la página a tamaño de ordenador y de móvil, y otro agente la revisa.'
+          '- Tu parte se junta con otras. Pruébala con pruebas de código y termina: no busques un navegador, no uses el ordenador del usuario ni montes un servidor de mentira para verla. Al juntar, kywai arranca el programa entero, abre la página a tamaño de ordenador y de móvil, y otro agente la revisa. Si haces la página, déjala bien a la primera en los dos tamaños: sin barra para desplazar de lado, sin textos cortados, cada campo con su etiqueta, y botones y casillas de al menos 24×24 px.'
         ]
       : []),
     ...((tools || browserTools) && !joinerOf(run, t)

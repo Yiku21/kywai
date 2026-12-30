@@ -57,6 +57,7 @@ const pide = (text: string, extra: object = {}) => sendMessage({ projectId, text
 beforeAll(() => {
   env.root = mkdtempSync(join(tmpdir(), 'kywai-secreto-coord-'))
   vi.stubEnv('HOME', env.root)
+  vi.stubEnv('USERPROFILE', env.root) // Windows: homedir() mira aquí, no en HOME.
   vi.stubEnv('KYWAI_CLOUD', '1')
   const cfg = loadConfig()
   cfg.orquestadorLee = true

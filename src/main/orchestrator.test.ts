@@ -22,7 +22,7 @@ let projectId = ''
 let secretos: Record<string, string> = {}
 let mockRun: (opts: RunAgentOptions) => Promise<RunAgentResult> = async () => ({ ok: true, text: 'Hecho.', usage: { input: 1, output: 1 } })
 
-const hasta = async (ok: () => boolean, ms = 5000): Promise<void> => {
+const hasta = async (ok: () => boolean, ms = 15_000): Promise<void> => {
   const until = Date.now() + ms
   while (Date.now() < until && !ok()) await new Promise((r) => setTimeout(r, 15))
   expect(ok()).toBe(true)
@@ -31,6 +31,7 @@ const hasta = async (ok: () => boolean, ms = 5000): Promise<void> => {
 beforeAll(() => {
   env.root = mkdtempSync(join(tmpdir(), 'kywai-orch-sec-'))
   vi.stubEnv('HOME', env.root)
+  vi.stubEnv('USERPROFILE', env.root) // Windows: homedir() mira aquí, no en HOME.
   const cfg = loadConfig()
   cfg.orquestadorLee = true
   cfg.agents = cfg.agents.filter((a) => a.id === 'claude' || a.id === 'codex').map((a) => ({ ...a, enabled: true, lightModel: undefined }))

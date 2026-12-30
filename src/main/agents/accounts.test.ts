@@ -64,6 +64,7 @@ describe('otra cuenta: cómo se lanza', () => {
     expect(accountLaunch({ provider: 'hermes', accountId: 'x' } as never)).toBeNull()
     const home = tmp()
     vi.stubEnv('HOME', home)
+    vi.stubEnv('USERPROFILE', home) // Windows: homedir() mira aquí, no en HOME.
     vi.stubEnv('CLAUDE_CONFIG_DIR', join(home, '.claude'))
     const c = accountLaunch({ provider: 'claude', accountId: 'claude-cuenta' })!
     expect(c.env.CLAUDE_CONFIG_DIR).toBe(join(root, 'claude-cuenta'))

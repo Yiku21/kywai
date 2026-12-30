@@ -1,6 +1,6 @@
 // Ficha de cada agente para el coordinador: qué se le da mejor, qué evitar, sus modelos, cuánta cuota le queda
 // y cómo le ha ido en kywai (tareas, aciertos, tiempo y calidad). Así reparte con datos y no solo por el nombre.
-import type { AgentConfig, Difficulty, QuotaInfo, UsageRun } from '@shared/types'
+import type { AgentConfig, Difficulty, QuotaInfo, UsageCall, UsageRun } from '@shared/types'
 import type { TaskCategory } from '@shared/taskCategory'
 import { EFFORT_LABEL, effortFor, modelFacts } from '@shared/modelCatalog'
 import { agentQuality, qualityLine, type AgentQuality } from '@shared/agentQuality'
@@ -36,18 +36,38 @@ export function agentHistory(runs: UsageRun[], agentId: string, now = Date.now()
 
 /**
  * Lo que tarda un agente por cada mil tokens que escribe (ms, la mediana de sus últimas tareas bien hechas): así un
- * encargo largo no lo hace parecer lento. null con menos de tres tareas medidas.
+ * encargo largo no lo hace parecer lento. A quien no cuenta sus tokens (Antigravity) se le supone lo que suele escribir el
+ * equipo en ese tipo de tarea. null con menos de tres tareas medidas.
  */
 export function agentPace(runs: UsageRun[], agentId: string, now = Date.now(), days = 30): number | null {
   const from = now - days * 86_400_000
-  const p = runs
-    .flatMap((r) => r.calls)
-    .filter((c) => c.kind === 'task' && c.ok && !c.noTokens && c.ts >= from && c.agentId === agentId && c.output >= 300)
+  const done = runs.flatMap((r) => r.calls).filter((c) => c.kind === 'task' && c.ok && c.ts >= from)
+  const counted = done.filter((c) => !c.noTokens && c.output >= 300)
+  const usual = (c: UsageCall): number | null => median(counted.filter((x) => x.category === c.category).map((x) => x.output))
+  const p = done
+    .filter((c) => c.agentId === agentId && (c.noTokens || c.output >= 300))
     .sort((a, b) => b.ts - a.ts)
     .slice(0, 20)
-    .map((c) => (c.durationMs / c.output) * 1000)
-    .sort((a, b) => a - b)
-  return p.length < 3 ? null : p[Math.floor(p.length / 2)]
+    .flatMap((c) => {
+      const wrote = c.noTokens ? usual(c) : c.output
+      return wrote ? [(c.durationMs / wrote) * 1000] : []
+    })
+  return p.length < 3 ? null : median(p)
+}
+
+function median(x: number[]): number | null {
+  return x.length ? [...x].sort((a, b) => a - b)[Math.floor(x.length / 2)] : null
+}
+
+/**
+ * Quién va más rápido y cuántas veces más trabajo aguanta para acabar a la vez que los demás. null si no se ha medido a
+ * todos o van parecidos: entonces se reparte a partes iguales. Con tope de 2, que ninguno se quede sin apenas trabajo.
+ */
+export function fastestOf(paces: { id: string; pace: number | null }[]): { id: string; share: number } | null {
+  if (paces.length < 2 || paces.some((x) => x.pace == null)) return null
+  const [first, second] = [...paces].sort((a, b) => a.pace! - b.pace!)
+  const times = second.pace! / first.pace!
+  return times < 1.5 ? null : { id: first.id, share: Math.min(2, Math.round(times * 2) / 2) }
 }
 
 /** Calidad de un agente en los últimos días (👍, verificación, correcciones, fallos), o null si no hizo tareas. */

@@ -444,7 +444,7 @@ export function triagePrompt(...args: Parameters<typeof triageParts>): string {
 }
 
 /** El mismo encargo, con cuántas letras del principio son iguales en todos los mensajes. */
-export function triageParts(name: string, language: string, userText: string, history: string[], context: string[] = [], style = '', canLook = false, canSolo = false, pieces = 0): { prompt: string; fixedChars: number } {
+export function triageParts(name: string, language: string, userText: string, history: string[], context: string[] = [], style = '', canLook = false, canSolo = false, pieces = 0, share = 1): { prompt: string; fixedChars: number } {
   let ctx = context.join('\n').trim()
   if (ctx.length > TRIAGE_CONTEXT_MAX) ctx = `${ctx.slice(0, TRIAGE_CONTEXT_MAX).trimEnd()}\n(…)`
   const answer = `Escribe directamente la respuesta en ${language}, sin JSON y sin comentar estas instrucciones${style ? `: ${style}` : '.'}`
@@ -464,7 +464,7 @@ export function triageParts(name: string, language: string, userText: string, hi
           `6. ${NEEDS_SOLO}: como 5, pero mínimo y sin riesgo, sin revisar: un script sencillo, cambiar un texto o un color. Responde solo «${NEEDS_SOLO}».`,
           ...(pieces > 1
             ? [
-                `7. ${NEEDS_TEAM}: como 5, pero tiene 2 o más piezas que se hacen a la vez en archivos distintos, sin esperarse (servidor y página; varios módulos): así acaba antes y no lo hace todo uno. Si encaja en 7, es 7: ni 3, ni 4, ni 5, aunque sea un servicio entero. Responde solo «${NEEDS_TEAM}: título» y debajo, de 2 a ${pieces} líneas de peso parecido (junta lo pequeño), cada una «- pieza | sus archivos con ruta | qué hace y cómo encaja con las otras». Que ningún archivo se repita; la primera pieza lleva también lo común (package.json, README) y cada una, sus pruebas en su propio archivo.`
+                `7. ${NEEDS_TEAM}: como 5, pero tiene 2 o más piezas que se hacen a la vez en archivos distintos, sin esperarse (servidor y página; varios módulos): así acaba antes y no lo hace todo uno. Si encaja en 7, es 7: ni 3, ni 4, ni 5, aunque sea un servicio entero. Responde solo «${NEEDS_TEAM}: título» y debajo, de 2 a ${pieces} líneas${share > 1 ? ', la de más trabajo primero' : ' de peso parecido'} (junta lo pequeño), cada una «- pieza | sus archivos con ruta | qué hace y cómo encaja con las otras». Que ningún archivo se repita; la primera pieza lleva también lo común (package.json, README) y cada una, sus pruebas en su propio archivo.${share > 1 ? ` La primera la hará un agente que va unas ${String(share).replace('.', ',')} veces más rápido y el encargo no acaba hasta que acaba el último: cuenta las cosas que hay que hacer y dale a la primera la mayor parte (de cuatro parecidas, tres a la primera y una a la otra; nunca dos y dos). Cada cosa va siempre con sus pruebas.` : ''}`
               ]
             : []),
           `Ni 5${pieces > 1 ? ', 6 ni 7' : ' ni 6'}, sino ${NEEDS_PLAN}: encargos distintos, 7 o más elementos iguales, imágenes, claves, cuentas o dinero reales del usuario (programar algo con importes no lo es), enviar, publicar, instalar, conectar, repetir, seguir o corregir algo de antes, si pide equipo, un agente concreto o ver el plan, si falta un dato clave, o si dudas.`
