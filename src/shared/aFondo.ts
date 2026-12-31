@@ -2,13 +2,13 @@
 // las líneas de donde sale cada cosa, diagramas, un mapa del código y preguntas. El motor está en main/aFondo/ y la
 // pantalla en renderer/src/ui/aFondo/. Aquí, lo que comparten los dos.
 
-export type AFondoTipo = 'proyecto' | 'repo' | 'carpeta' | 'archivo' | 'web'
+export type AFondoTipo = 'tema' | 'proyecto' | 'repo' | 'carpeta' | 'archivo' | 'web' | 'documento'
 export type AFondoEstado = 'leyendo' | 'indice' | 'escribiendo' | 'listo' | 'parado' | 'error'
 export type AFondoPaginaEstado = 'pendiente' | 'escribiendo' | 'lista' | 'error'
 
 export interface AFondoOrigen {
   tipo: AFondoTipo
-  /** La dirección del repositorio o de la web, la ruta de la carpeta o del archivo; en un proyecto de kywai, su id. */
+  /** Lo que se quiere averiguar («tema»), la dirección del repositorio o de la web, la ruta de la carpeta, del archivo o del documento (o la dirección de la que se bajó); en un proyecto de kywai, su id. */
   valor: string
 }
 
@@ -28,6 +28,14 @@ export interface AFondoPagina {
   en?: number
   /** Alguno de sus archivos ha cambiado desde entonces (solo en lo que pide la pantalla). */
   vieja?: boolean
+  /** De un tema: la respuesta corta, que se escribe la última con lo que encontraron las demás. */
+  resumen?: boolean
+  /** De un tema: lo que se busca en internet para esta página. */
+  busquedas?: string[]
+  /** De un tema: quién la comprobó contra sus fuentes, cuántas cosas corrigió y lo que no pudo arreglar solo. */
+  revisada?: string
+  corregidas?: number
+  dudas?: string[]
 }
 
 export interface AFondoPregunta {
@@ -37,6 +45,13 @@ export interface AFondoPregunta {
   agente?: string
   error?: string
   en: number
+}
+
+/** Por dónde va la lectura de un documento: instalar el lector (solo la primera vez), bajarlo, sus páginas y las escaneadas. */
+export interface AFondoAvance {
+  fase: 'preparar' | 'bajar' | 'leer' | 'escaneo'
+  hecho?: number
+  total?: number
 }
 
 /** Lo justo para la lista. */
@@ -55,6 +70,10 @@ export interface AFondoResumen {
   error?: string
   paginas: number
   listas: number
+  /** Mientras se lee un documento. */
+  avance?: AFondoAvance
+  /** De un documento: sus páginas, las que se pudieron leer y con qué (MinerU o el lector sencillo, sin tablas ni escaneos). */
+  documento?: { total: number; leidas: number; lector: 'mineru' | 'sencillo' }
 }
 
 export interface AFondoDetalle extends Omit<AFondoResumen, 'paginas'> {
@@ -62,7 +81,7 @@ export interface AFondoDetalle extends Omit<AFondoResumen, 'paginas'> {
   preguntas: AFondoPregunta[]
   /** Carpetas con código de las que no habla ninguna página. */
   sinCubrir: string[]
-  /** De una web: la dirección de la que salió cada archivo. */
+  /** De una web o un tema: la dirección de la que salió cada archivo. */
   direcciones?: Record<string, string>
   /** De una web: tiene más páginas de las que se leyeron. */
   webSigue?: boolean
@@ -104,6 +123,13 @@ export interface AFondoCita {
   ruta: string
   desde?: number
   hasta?: number
+}
+
+/** ¿Es algo que averiguar en internet, y no una dirección o una ruta mal escrita? */
+export function esTema(valor: string): boolean {
+  const x = valor.trim()
+  if (!/\p{L}{2}/u.test(x) || /^(~|\.{1,2})?[\\/]|^[a-z]:[\\/]/i.test(x)) return false
+  return /\s/.test(x) || !/[./\\:@~]/.test(x)
 }
 
 /** [[ruta]], [[ruta:12]] o [[ruta:12-30]]. */

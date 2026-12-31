@@ -7,6 +7,7 @@ import { api } from '@/lib/api'
 import { locale, t } from '@/lib/i18n'
 import { descargarBlob } from '../space/pizarra/pizarraUtil'
 import { ancho, comoImagen, dibujarSuelto } from './Diagrama'
+import { nombreDe } from './nombreDe'
 
 /** Dibuja un diagrama; null si no se puede. */
 type Dibujar = (codigo: string) => Promise<string | null>
@@ -65,7 +66,8 @@ export async function guiaEnHtml(g: AFondoDetalle, mapa: AFondoMapa | null, dibu
     a: ({ href, children }) => {
       const cita = leerEnlaceCita(href)
       if (cita) {
-        const nombre = `${cita.ruta}${cita.desde ? `:${cita.desde}${cita.hasta && cita.hasta > cita.desde ? `-${cita.hasta}` : ''}` : ''}`
+        const suyo = nombreDe(cita.ruta)
+        const nombre = suyo !== cita.ruta ? suyo : `${cita.ruta}${cita.desde ? `:${cita.desde}${cita.hasta && cita.hasta > cita.desde ? `-${cita.hasta}` : ''}` : ''}`
         const url = g.direcciones?.[cita.ruta] ?? enGitHub(g.origen, g.commit, cita)
         return url ? <a className="cita" href={url} rel="noreferrer noopener">{nombre}</a> : <span className="cita">{nombre}</span>
       }
@@ -129,12 +131,23 @@ export async function guiaEnHtml(g: AFondoDetalle, mapa: AFondoMapa | null, dibu
         </nav>
         <main>
           <h1>{g.nombre}</h1>
-          <p className="suave">{[g.agente, fecha, g.commit, 'kywai'].filter(Boolean).join(' · ')}</p>
+          <p className="suave">{[g.agente, fecha, g.commit, g.documento?.lector === 'mineru' ? t('Leído con {name}', { name: 'MinerU' }) : undefined, 'kywai'].filter(Boolean).join(' · ')}</p>
           {paginas.map((p) => (
             <section key={p.id} id={p.id}>
               <h2>{p.titulo}</h2>
               <p className="suave">{p.descripcion}</p>
               {texto(p.texto!)}
+              {p.dudas && p.dudas.length > 0 && (
+                <>
+                  <h3>{t('Dudas de quien la comprobó')}</h3>
+                  <ul>
+                    {p.dudas.map((x, i) => (
+                      <li key={i}>{x}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {g.origen.tipo === 'tema' && <p className="suave">{p.revisada ? t('Comprobada con sus fuentes por {name}.', { name: p.revisada }) : t('Ningún otro agente pudo comprobarla: mira sus fuentes antes de fiarte.')}</p>}
             </section>
           ))}
           {mapa && (
@@ -185,7 +198,7 @@ export const nombreDeArchivo = (nombre: string): string => `${nombre.replace(/[\
 export async function descargarGuia(id: string): Promise<void> {
   const g = await api!.aFondoDetalle!(id)
   // Sin mapa (la carpeta ya no está, por ejemplo) lo escrito vale igual.
-  const mapa = g.origen.tipo === 'web' ? null : await api!.aFondoMapa!(id).catch(() => null)
+  const mapa = g.origen.tipo === 'web' || g.origen.tipo === 'documento' || g.origen.tipo === 'tema' ? null : await api!.aFondoMapa!(id).catch(() => null)
   const html = await guiaEnHtml(g, mapa?.bloques.length ? mapa : null, dibujarSuelto)
   descargarBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), nombreDeArchivo(g.nombre))
 }

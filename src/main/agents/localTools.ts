@@ -337,11 +337,20 @@ export async function fetchText(url: URL, signal: AbortSignal): Promise<{ text: 
   return { text: Buffer.concat(chunks).toString('utf8'), type, url: final }
 }
 
-export async function webSearch(ctx: Pick<ToolContext, 'signal'>, a: Json): Promise<string> {
-  const q = String(a.query ?? '').trim()
-  if (!q) throw new Error('Falta qué buscar')
-  const { text } = await fetchText(new URL(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}&kl=es-es`), ctx.signal)
-  const results: string[] = []
+export interface WebResult {
+  title: string
+  url: string
+  snippet: string
+}
+
+/** Busca en internet, sin clave ni cuota de ningún agente. */
+export async function searchWeb(q: string, signal: AbortSignal): Promise<WebResult[]> {
+  const { text } = await fetchText(new URL(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}&kl=es-es`), signal)
+  return readResults(text)
+}
+
+export function readResults(text: string): WebResult[] {
+  const results: WebResult[] = []
   const linkRe = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g
   const snippetRe = /<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g
   const snippets = [...text.matchAll(snippetRe)].map((m) => htmlToText(m[1]))
@@ -352,10 +361,16 @@ export async function webSearch(ctx: Pick<ToolContext, 'signal'>, a: Json): Prom
     if (uddg) href = decodeURIComponent(uddg[1])
     if (href.startsWith('//')) href = `https:${href}`
     if (!/^https?:/.test(href) || /duckduckgo\.com\/y\.js/.test(href)) continue
-    results.push(`${results.length + 1}. ${htmlToText(m[2])}\n   ${href}\n   ${clip(snippets[i] ?? '', 220)}`)
+    results.push({ title: htmlToText(m[2]), url: href, snippet: snippets[i] ?? '' })
     i++
-    if (results.length >= 6) break
   }
+  return results
+}
+
+export async function webSearch(ctx: Pick<ToolContext, 'signal'>, a: Json): Promise<string> {
+  const q = String(a.query ?? '').trim()
+  if (!q) throw new Error('Falta qué buscar')
+  const results = (await searchWeb(q, ctx.signal)).slice(0, 6).map((r, i) => `${i + 1}. ${r.title}\n   ${r.url}\n   ${clip(r.snippet, 220)}`)
   return results.length ? `Resultados para «${q}»:\n${results.join('\n')}` : `Sin resultados para «${q}» (prueba con otras palabras)`
 }
 

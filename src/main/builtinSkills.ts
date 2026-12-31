@@ -8,6 +8,7 @@ import { FAST_ANYTHING_SKILL } from './fastAnythingSkill'
 import { GPU_PRESTADA_SKILL } from './gpuPrestadaSkill'
 import { SPECIALIST_SKILLS } from './specialistSkills'
 import { BLOOD_SKILL } from './bloodSkill'
+import { REACH_SKILL } from './agentReach/skill'
 import { OBSCURA_SKILL } from './obscuraSkill'
 import { RENDIMIENTO_SKILL } from './rendimientoSkill'
 import { TRADUCE_MI_IDEA_SKILL } from './traduceMiIdeaSkill'
@@ -235,6 +236,8 @@ export const BUILTIN_SKILLS: Record<string, string> = {
   // El navegador por defecto para webs públicas (27 dic 2026): bloodSkill.ts.
   'navegador-blood': BLOOD_SKILL,
   'navegador-agent-browser': AGENT_BROWSER,
+  // Reddit, YouTube, GitHub, X, LinkedIn… con «kywai-reach» (31 dic 2026): agentReach/skill.ts.
+  'fuentes-de-internet': REACH_SKILL,
   'acelerar-con-rust': FAST_ANYTHING_SKILL,
   // Que una app o web hecha con IA vaya rápida: 31 comprobaciones (3 dic 2026): rendimientoSkill.ts.
   'rendimiento-apps': RENDIMIENTO_SKILL,

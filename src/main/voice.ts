@@ -6,7 +6,9 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, extname, join, resolve, sep } from 'node:path'
 import { dropWhisperPhantoms } from '@shared/whisperPhantoms'
 import { pickDraftModel, pickWhisperModel } from '@shared/whisperModel'
+import { plataforma } from './plataforma'
 import { refreshPath, sh } from './setup'
+import { crearTinyAsr } from './tinyasr'
 import { usableCpus, usableMemory } from './usableMemory'
 import { draftIsReady, transcribeDraft, transcribeWarm, transcribeWarmWords, warmFinal, warmWhisper } from './whisperCaliente'
 
@@ -60,8 +62,13 @@ export function dropHintEcho(text: string, hint = DICTATION_HINT): string {
   return said.length >= 3 && ` ${words(hint).join(' ')} `.includes(` ${said.join(' ')} `) ? '' : text
 }
 
+const tiny = crearTinyAsr(() => join(plataforma().rutaDe('userData'), 'modelos-dictado'))
+
 /** Pasa a texto lo que se va diciendo. '' si no se entiende lo bastante. */
 async function draftText(path: string, lang: string): Promise<string> {
+  // En español, TinyASR: más rápido y con menos fallos. Si no puede, Whisper.
+  const said = await tiny.borrador(path, lang)
+  if (said !== null) return said
   const better = DRAFT_MODEL !== HANDS_MODEL && slowDrafts < 2 && draftIsReady(DRAFT_MODEL)
   const started = Date.now()
   const { text, conf } = await transcribeDraft(path, lang, better ? DRAFT_MODEL : HANDS_MODEL, DICTATION_HINT)

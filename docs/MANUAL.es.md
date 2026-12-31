@@ -102,7 +102,7 @@ Un agente que ejecuta órdenes recibe esos secretos como variables de entorno, a
 
 **Revisar código** usa el programa `gh` de GitHub y tu sesión. Enseña tus pull requests y los que te esperan, con lo que le falta a cada uno. El piloto automático viene apagado. Al encenderlo, pone las ramas al día y manda los arreglos al equipo. Nunca aprueba ni fusiona.
 
-**Investigación** lee un repositorio o una carpeta y lo explica por páginas, con diagramas y enlaces a las líneas.
+**Investigación** lee un documento (PDF, escaneo, Word, Excel, PowerPoint…), una web, un repositorio o una carpeta y lo explica por páginas, con diagramas y de dónde sale cada cosa. Los documentos se pasan a texto en tu equipo con [MinerU](https://github.com/opendatalab/MinerU), que se instala solo la primera vez.
 
 ## Extensiones
 
@@ -114,6 +114,8 @@ En ⚙ → Ajustes → Extensiones puedes añadir:
 - **Mods**, que cambian kywai: órdenes, paneles, temas, sonidos, estilos y hooks. Un hook no se ejecuta hasta que lo permites. Hay ejemplos en [docs/mods](mods/).
 
 En **Conectores**, 90 apps se conectan iniciando sesión en el navegador. Empiezan en solo leer. Tú decides cuáles pueden actuar, y borrar está siempre bloqueado.
+
+**Fuentes de internet**, en la misma pestaña, deja que tus agentes busquen y lean en 14 sitios con la orden `kywai-reach`, que usa [Agent Reach](https://github.com/Panniantong/Agent-Reach). La web, GitHub, YouTube, V2EX y Bilibili van sin cuenta. En Reddit, LinkedIn, X y otras entras tú, en una ventana de Chrome aparte. Solo lee.
 
 ## Usarla desde otros dispositivos
 

@@ -89,7 +89,7 @@ import { placeLoadedBackup, registerBackup } from './copiaLocalApp'
 import { emit, tapEvents } from './events'
 import { tryProviderKey } from './providerKey'
 import { searchLocalModels } from './modelSearch'
-import { cancelLocalPull, listLocalEngines, localHardware, measureLocalModel, prepareLocalDevice, pullOllamaModel, startLocalServer } from './local'
+import { PASTE_ROOT, cancelLocalPull, listLocalEngines, localHardware, measureLocalModel, prepareLocalDevice, pullOllamaModel, startLocalServer } from './local'
 import { activeRunsFor, approvePlan, doFueraHere, decideRoutineProposal, decideTemplateProposal, decideSkillProposal, rateMessage, getTaskChanges, pushMessage, undoTask, taskPullRequest, openAgentTerminal, rejectPlan, unblockProvider, noteAgentCheck, allAgents, cancelAll, cancelRun, discardRun, initOrchestrator, checkPresence, refreshPresence, resetAgent, resumeRun, runtimeSnapshot, runState, schedule, sendMessage, answerPending, switchMessageVersion, sendVoiceNote, saveLiveTranscript, retitleOldChats, untitledChatCount, teamHealth, runStartedAt, workingNow, liveRunCount, quickAsk, leerYExplicar, lecturasALaVez, agentName, onRateLimit, runner, usable, workers } from './orchestrator'
 import { hacerArreglo, prsVigilados, startVigiaPr, stopVigiaPr, VIGIA_PR_INTENTOS } from './vigiaPr'
 import { lineasDeDiagnostico } from './diagnosticoPr'
@@ -116,7 +116,7 @@ import { borrarNota, cambiarNota, crearNota, guardarZona, initCalendario, notasC
 import { anadirIcal, colorGoogleCalendario, proveedorDe, quitarIcal, refrescarEnlaces, crearEventoGoogle, estadoGoogleCalendario, initGoogleCalendario, sincronizarGoogleCalendario, stopGoogleCalendario, verCalendarioGoogle } from './googleCalendario'
 import { zonaValida } from '@shared/calendario'
 import { SLUG_PROVEEDOR, type NuevoEventoGoogle } from '@shared/googleCalendario'
-import { createRoutine, deleteRoutine, initRoutines, publicRoutines, routineWebhook, runRoutineNow, stopObserving, stopRoutines, updateRoutine } from './routines'
+import { createRoutine, deleteRoutine, initRoutines, publicRoutines, routineFields, routineWebhook, runRoutineNow, stopObserving, stopRoutines, updateRoutine } from './routines'
 import { initWebWatch, stopWebWatch } from './webWatch'
 import { obsidianStatus, setObsidianVault, syncObsidian } from './obsidian'
 import { addMemory, deleteMemory, isMemoryKind, setAdhdMode, setInstructions, setLeanCode, setRestateMode, updateMemory } from './memory'
@@ -204,9 +204,11 @@ import { VigilanteMensajes, nombreApp } from './vigilanteMensajes'
 import { kywaiIaInfo } from './kywaiIa'
 import { connectedAppsFreshener } from './appsAlDia'
 import { AppsDirectas } from './appsDirectas'
+import { autoInstallReach, reachAccion, reachClave, reachEstado } from './agentReach'
 import type { DatosDirecta } from '@shared/appsDirectas'
 import { Connectors } from './connectors'
 import { pageFingerprint } from './cheapCheck'
+import { mirarRadar } from './radar'
 import { CLOUD_PORTAL } from './clientConfig'
 import type { KywaiAppsStatus } from '@shared/kywaiApps'
 import { limpiarBorrados, proyectosPorLimpiar } from './borrarChat'
@@ -1384,29 +1386,11 @@ function registerIpc(): void {
   })
   handle('createRoutine', (projectId: unknown, input: unknown) => {
     if (!input || typeof input !== 'object') throw new Error(tr('Rutina no válida'))
-    const i = input as { name?: unknown; request?: unknown; trigger?: unknown; enabled?: unknown; askApproval?: unknown; allowMain?: unknown; onlyIfChanged?: unknown }
-    return createRoutine(projectArg(projectId), {
-      name: typeof i.name === 'string' ? i.name : '',
-      request: typeof i.request === 'string' ? i.request : '',
-      trigger: i.trigger as never,
-      enabled: i.enabled !== false,
-      askApproval: i.askApproval === true,
-      ...(i.allowMain === true ? { allowMain: true } : {}),
-      ...(typeof i.onlyIfChanged === 'string' ? { onlyIfChanged: i.onlyIfChanged } : {})
-    })
+    return createRoutine(projectArg(projectId), { name: '', request: '', trigger: undefined as never, ...routineFields(input) })
   })
   handle('updateRoutine', (projectId: unknown, id: unknown, patch: unknown) => {
     if (typeof id !== 'string' || !patch || typeof patch !== 'object') throw new Error(tr('Cambio no válido'))
-    const p = patch as { name?: unknown; request?: unknown; trigger?: unknown; enabled?: unknown; askApproval?: unknown; allowMain?: unknown; onlyIfChanged?: unknown }
-    return updateRoutine(projectArg(projectId), id, {
-      ...(typeof p.name === 'string' ? { name: p.name } : {}),
-      ...(typeof p.request === 'string' ? { request: p.request } : {}),
-      ...(p.trigger !== undefined ? { trigger: p.trigger as never } : {}),
-      ...(typeof p.enabled === 'boolean' ? { enabled: p.enabled } : {}),
-      ...(typeof p.onlyIfChanged === 'string' ? { onlyIfChanged: p.onlyIfChanged } : {}),
-      ...(typeof p.askApproval === 'boolean' ? { askApproval: p.askApproval } : {}),
-      ...(typeof p.allowMain === 'boolean' ? { allowMain: p.allowMain } : {})
-    })
+    return updateRoutine(projectArg(projectId), id, routineFields(patch))
   })
   // Notas y recordatorios del calendario (calendario.ts). Los cambios llegan por el evento calendario.updated.
   handle('crearNotaCalendario', (projectId: unknown, input: unknown, zona?: unknown) => crearNota(projectArg(projectId), input, { zona }))
@@ -1466,13 +1450,15 @@ function registerIpc(): void {
     ruta: (valor) => {
       const abs = normalizePath(valor)
       if (!abs) throw new Error(tr('Ruta no válida'))
-      if (getConfig().webAccess.restrictClients && !withinAny(abs, projectFolders())) throw new Error(tr('Este servidor limita a los clientes a las carpetas de los proyectos'))
+      // Lo que acaba de subir el propio cliente sí vale.
+      if (getConfig().webAccess.restrictClients && !withinAny(abs, [...projectFolders(), PASTE_ROOT])) throw new Error(tr('Este servidor limita a los clientes a las carpetas de los proyectos'))
       return existsSync(abs) && statSync(abs).isDirectory() ? store.validateWorkDir(abs) : abs
     },
     preguntar: (encargo, opts) => leerYExplicar((abierto) => encargo(abierto ? TOPE_MODELO_ABIERTO : TOPE), opts),
     aLaVez: lecturasALaVez,
+    dePaso: (ruta) => withinAny(ruta, [PASTE_ROOT]),
     cambio: (id) => emit({ kind: 'aFondo.updated', guia: id }),
-    lista: (d) => addInbox({ kind: 'message', key: `afondo:${d.id}`, title: tl('«{nombre}» ya está explicado', { nombre: d.nombre }), detail: d.origen.tipo === 'web' ? tl('Lo tienes en «Investigación», en la barra lateral, por páginas y con enlaces a la web.') : tl('Lo tienes en «Investigación», en la barra lateral, por páginas y con su mapa del código.') })
+    lista: (d) => addInbox({ kind: 'message', key: `afondo:${d.id}`, title: d.origen.tipo === 'tema' ? tl('Investigación terminada: «{nombre}»', { nombre: d.nombre }) : tl('«{nombre}» ya está explicado', { nombre: d.nombre }), detail: d.origen.tipo === 'tema' ? tl('Lo tienes en «Investigación», en la barra lateral, con la respuesta corta delante y sus fuentes.') : d.origen.tipo === 'documento' ? tl('Lo tienes en «Investigación», en la barra lateral, por páginas y con la página del documento de donde sale cada cosa.') : d.origen.tipo === 'web' ? tl('Lo tienes en «Investigación», en la barra lateral, por páginas y con enlaces a la web.') : tl('Lo tienes en «Investigación», en la barra lateral, por páginas y con su mapa del código.') })
   })
   handle('aFondoLista', () => aFondo.listar())
   handle('aFondoDetalle', (id: unknown) => aFondo.detalle(id))
@@ -1883,6 +1869,9 @@ function registerIpc(): void {
     void appsChanged('directa')
     return st
   })
+  handle('reachEstado', () => reachEstado())
+  handle('reachAccion', (canal: unknown, accion: unknown) => reachAccion(canal, accion))
+  handle('reachClave', (clave: unknown) => reachClave(clave))
   handle('connectorsPermission', (slug: unknown, act: unknown) => connectors.permission(slug, act))
   // Catálogo: servidores del registro oficial de MCP y habilidades de skills.sh o de un enlace de GitHub.
   handle('mcpCatalog', (query: unknown, cursor?: unknown) => mcpCatalog(query, cursor))
@@ -2597,8 +2586,8 @@ async function boot(): Promise<void> {
   // WordCraft (Word y PDF para los agentes, wordcraft.ts) también viene de serie: se baja solo si falta.
   setTimeout(() => cuandoDespierte(() => void autoInstallWordcraft().catch(() => undefined)), 60_000)
   // Los navegadores de los agentes también vienen de serie: Blood Browser por defecto (blood.ts), Obscura de respaldo
-  // para leer (obscura.ts) y agent-browser, con Chrome, para recorrer (agentBrowser.ts). Se instalan solos si faltan, uno detrás de otro (no puede haber dos instalaciones a la vez).
-  setTimeout(() => cuandoDespierte(() => void autoInstallBlood().catch(() => false).then(() => autoInstallObscura()).catch(() => false).then(() => autoInstallAgentBrowser()).catch(() => undefined)), 75_000)
+  // para leer (obscura.ts) y agent-browser, con Chrome, para recorrer (agentBrowser.ts). Al final, Agent Reach (agentReach/). Se instalan solos si faltan, uno detrás de otro (no puede haber dos instalaciones a la vez).
+  setTimeout(() => cuandoDespierte(() => void autoInstallBlood().catch(() => false).then(() => autoInstallObscura()).catch(() => false).then(() => autoInstallAgentBrowser()).catch(() => false).then(() => autoInstallReach()).catch(() => undefined)), 75_000)
   // Las habilidades del paquete «kywai default skills» se descargan solas la primera vez (y las nuevas que se añadan).
   setTimeout(() => cuandoDespierte(() => void seedSkillPack(skillsDir()).catch(() => undefined)), 30_000)
   initExtensions(new McpRegistry(join(app.getPath('userData'), 'mcp-servers.json'), systemCipher))
@@ -2771,6 +2760,7 @@ async function boot(): Promise<void> {
     send: (input, routine) => sendMessage(input, { routine }),
     appEvents: () => appTriggers.events(),
     fingerprint: (url) => pageFingerprint(url),
+    radar: mirarRadar,
     dropAppTrigger: (id) => appTriggers.drop(id),
     // El vigilante de mensajes recibe los avisos de la misma vuelta de un minuto (y mira cada 10 min las apps nuevas).
     otherAppEvents: {

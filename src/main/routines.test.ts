@@ -20,6 +20,7 @@ import {
   handleRoutineWebhook,
   initRoutines,
   publicRoutines,
+  routineFields,
   routineWebhook,
   runRoutineNow,
   scheduleDecision,
@@ -31,6 +32,16 @@ import {
 
 /** Fechas en hora local (como las calcula el servidor), para que las pruebas no dependan de la zona horaria. */
 const at = (y: number, mo: number, d: number, h = 0, mi = 0): number => new Date(y, mo - 1, d, h, mi).getTime()
+
+describe('lo que llega del formulario', () => {
+  it('no pierde ningún campo («Primero observa» y «Objetivo del equipo» se perdían)', () => {
+    const input = { name: 'A', request: 'Haz algo', trigger: { type: 'daily', time: '08:00' }, enabled: false, askApproval: true, allowMain: true, onlyIfChanged: '', radar: 'IA', observe: true, goal: true }
+    expect(routineFields(input)).toEqual(input)
+  })
+  it('descarta lo que no es suyo o trae otro tipo', () => {
+    expect(routineFields({ observe: 'true', goal: 1, name: 3, webhookSecret: 'x', id: 'y' })).toEqual({})
+  })
+})
 
 describe('próxima ejecución', () => {
   it('cada día: hoy si aún no ha pasado la hora; si no, mañana', () => {
@@ -741,5 +752,57 @@ describe('vigía barato', () => {
     expect(sent).toHaveLength(3)
     expect(reads).toBe(4)
     expect(() => createRoutine(projectId, { name: 'X', request: 'Haz algo', trigger: { type: 'interval', hours: 1 }, onlyIfChanged: 'ftp://x' })).toThrow()
+  })
+
+  it('radar: entrega lo nuevo, no lo repite, y sin novedades no despierta a nadie', async () => {
+    stopRoutines()
+    const vistas: string[][] = []
+    const temas: string[][] = []
+    let hay: 'nuevo' | 'nada' | 'caido' | 'sinPrensa' = 'nuevo'
+    initRoutines(
+      {
+        send: async (input, routine) => {
+          sent.push({ input, routine })
+          return { runId: `run-${++n}` }
+        },
+        runState: () => null,
+        projectBusy: () => false,
+        webBases: () => [],
+        radar: async (t, o) => {
+          temas.push(t)
+          vistas.push(o.vistas)
+          const novedades = hay === 'nuevo' ? [{ titulo: `Titular ${vistas.length}`, url: 'https://a.com/1', fuente: 'A', at: o.now, puntos: 1, tambien: [] }] : []
+          return { novedades, contestaron: hay === 'caido' ? 0 : 3, claves: novedades.map((x) => x.titulo), ...(hay === 'sinPrensa' ? { porBuscar: ['Dallas'] } : {}) }
+        }
+      },
+      { firstCheckMs: 1e9 }
+    )
+    const r = createRoutine(projectId, { name: 'Radar', request: 'Prepara el radar', trigger: { type: 'daily', time: '08:00' }, radar: ' IA,  ia, Dallas ' }, at(2026, 10, 12, 9))
+    expect(r.radar).toBe('IA, Dallas')
+    await checkRoutines(at(2026, 10, 13, 8, 0))
+    expect(temas[0]).toEqual(['IA', 'Dallas'])
+    expect(sent[0].input.text).toContain('Titular 1')
+    // Falló: lo entregado no cuenta como visto.
+    emit({ kind: 'run.finished', projectId, runId: `run-${n}`, ok: false } as never)
+    await checkRoutines(at(2026, 10, 14, 8, 0))
+    expect(vistas[1]).toEqual([])
+    emit({ kind: 'run.finished', projectId, runId: `run-${n}`, ok: true } as never)
+    hay = 'nada'
+    await checkRoutines(at(2026, 10, 15, 8, 0))
+    expect(vistas[2]).toEqual(['Titular 2'])
+    expect(sent).toHaveLength(2)
+    const saved = store.getProject(projectId).routines!.find((x) => x.id === r.id)!
+    expect(saved.runs.at(-1)).toMatchObject({ status: 'ok', note: expect.stringContaining('Sin novedades') })
+    expect(publicRoutines([saved])[0]).not.toHaveProperty('radarSeen')
+    // Ninguna fuente contestó: no es «nada nuevo»; los agentes lo buscan.
+    hay = 'caido'
+    await checkRoutines(at(2026, 10, 16, 8, 0))
+    expect(sent).toHaveLength(3)
+    expect(sent[2].input.text).toContain('Busca tú en internet')
+    // Un tema sin prensa: aunque la lista venga vacía, no se sabe si hay noticias, y se buscan.
+    hay = 'sinPrensa'
+    await checkRoutines(at(2026, 10, 17, 8, 0))
+    expect(sent).toHaveLength(4)
+    expect(sent[3].input.text).toContain('sobre: Dallas')
   })
 })

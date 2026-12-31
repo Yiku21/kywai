@@ -65,6 +65,23 @@ describe('Manos libres: cortar lo que oye en frases', () => {
 })
 
 describe('Manos libres: solo quien habla cerca (18 dic 2026)', () => {
+  it('con el detector, un ruido fuerte no empieza una frase ni la alarga; una voz lejana tampoco la empieza', () => {
+    const seg = createSegmenter()
+    let t = 0
+    const hear = (level: number, prob: number, ms: number): string[] => {
+      const out: string[] = []
+      for (const end = t + ms; t < end; t += 32) {
+        const ev = seg.feed(level, t, prob)
+        if (ev) out.push(ev)
+      }
+      return out
+    }
+    expect(hear(0.08, 0.95, 1000)).toEqual([])
+    expect(hear(0.2, 0.1, 1000)).toEqual([])
+    expect(hear(0.9, 0.95, 1000)).toEqual(['speech'])
+    expect(hear(0.9, 0.1, END_MS + 100)).toEqual(['end'])
+  })
+
   it('en silencio vale el listón de siempre; con ruido de fondo, hay que sobresalir de él', () => {
     expect(startLevel(0)).toBe(SPEECH_LEVEL)
     expect(startLevel(0.1)).toBeGreaterThan(0.25)

@@ -9,6 +9,7 @@ vi.mock('@/lib/api', () => ({ api: h.api, isWeb: false, clientBridge: null, hasB
 vi.mock('./Diagrama', () => ({ Diagrama: ({ codigo }: { codigo: string }) => <pre data-diagrama="">{codigo}</pre>, comoImagen: (x: string) => `data:image/svg+xml,${encodeURIComponent(x)}`, ancho: () => 100, dibujarSuelto: async () => '<svg/>' }))
 import { AFondo } from './AFondo'
 import { enGitHub, guiaEnHtml, nombreDeArchivo } from './descargar'
+import { nombreDe } from './nombreDe'
 
 const guia: AFondoDetalle = {
   id: 'guia-1', nombre: 'tienda', origen: { tipo: 'repo', valor: 'x' }, estado: 'listo', agente: 'Claude', creado: 1, actualizado: 1, listas: 2, preguntas: [], sinCubrir: ['robots'],
@@ -87,6 +88,39 @@ describe('A fondo', () => {
     expect(caja.querySelector('nav')!.textContent).toContain('Páginas de la web leídas: 1. Tiene más')
     await pulsar('Ver src/a.ts, líneas 2-3')
     expect(caja.querySelector('aside header a')!.getAttribute('href')).toBe('https://a.dev/a')
+  })
+  it('un tema: el botón cambia, y cada página dice quién la comprobó y sus dudas', async () => {
+    await escribir(caja.querySelector('input')!, 'qué apps compiten con esta')
+    expect(caja.querySelector('form button[type=submit]')!.textContent).toBe('Investigar')
+    await escribir(caja.querySelector('input')!, 'dueno/repo')
+    expect(caja.querySelector('form button[type=submit]')!.textContent).toBe('Explicar')
+    const [p1, p2] = guia.paginas
+    h.api.aFondoDetalle.mockResolvedValue({ ...guia, origen: { tipo: 'tema', valor: 'x' }, sinCubrir: [], direcciones: { 'src/a.ts': 'https://a.dev/a' }, paginas: [{ ...p1, resumen: true, revisada: 'Codex', corregidas: 2, dudas: ['El precio no tiene fecha.'] }, { ...p2, vieja: undefined }] })
+    await pulsar('tienda')
+    expect(boton('Mapa del código')).toBeUndefined()
+    expect(caja.querySelector('nav')!.textContent).toContain('Fuentes leídas: 1')
+    expect(caja.querySelector('article')!.textContent).toContain('Comprobada con sus fuentes por Codex. Correcciones: 2.')
+    expect(caja.querySelector('section[aria-label="Dudas de quien la comprobó"]')!.textContent).toContain('El precio no tiene fecha.')
+    await pulsar('Pagos')
+    expect(caja.querySelector('article')!.textContent).toContain('Ningún otro agente pudo comprobarla')
+  })
+  it('un documento: se elige o se suelta, y la guía dice con qué se leyó', async () => {
+    const file = new File(['x'], 'Contrato.pdf', { type: 'application/pdf' })
+    h.api.savePastedFile = vi.fn(async () => '/tmp/paso/1.pdf')
+    const elegir = caja.querySelector<HTMLInputElement>('input[type=file]')!
+    Object.defineProperty(elegir, 'files', { value: [file] })
+    h.api.aFondoDetalle.mockResolvedValue({ ...guia, origen: { tipo: 'documento', valor: '/x.pdf' }, sinCubrir: [], documento: { total: 9, leidas: 7, lector: 'mineru' } })
+    await act(async () => {
+      elegir.dispatchEvent(new Event('change', { bubbles: true }))
+      await vi.waitFor(() => expect(h.api.aFondoCrear).toHaveBeenCalled())
+    })
+    expect(h.api.aFondoCrear.mock.calls[0][0]).toMatchObject({ nombre: 'Contrato.pdf' })
+    expect(boton('Mapa del código')).toBeUndefined()
+    expect(caja.textContent).toContain('Páginas leídas: 7 de 9.')
+    expect(caja.querySelector('a[href="https://github.com/opendatalab/MinerU"]')!.textContent).toBe('Leído con MinerU')
+  })
+  it('las páginas de un documento se citan por su número', () => {
+    expect(['pagina-007.md', 'pagina-007-2.md', 'paginas-001-005.md', 'parte-012.md', 'docs/pagina-1.md', 'README.md'].map(nombreDe)).toEqual(['Página 7', 'Página 7', 'Páginas 1 a 5', 'Parte 12', 'docs/pagina-1.md', 'README.md'])
   })
   it('avisa de la página vieja, y explica una carpeta que faltaba', async () => {
     await pulsar('tienda')

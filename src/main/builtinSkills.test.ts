@@ -11,7 +11,7 @@ import { SPECIALIST_SKILLS } from './specialistSkills'
 describe('habilidades de serie', () => {
   it('se copian una vez y, si las borras, no vuelven', () => {
     const dir = mkdtempSync(join(tmpdir(), 'aicw-hab-'))
-    expect(seedBuiltinSkills(dir)).toEqual(['principios-ux-animacion', 'apis-y-servicios-gratis', 'navegador-obscura', 'navegador-blood', 'navegador-agent-browser', 'acelerar-con-rust', 'rendimiento-apps', 'traduce-mi-idea', 'gpu-prestada', 'animaciones-que-se-sienten-bien', ...Object.keys(SPECIALIST_SKILLS)])
+    expect(seedBuiltinSkills(dir)).toEqual(['principios-ux-animacion', 'apis-y-servicios-gratis', 'navegador-obscura', 'navegador-blood', 'navegador-agent-browser', 'fuentes-de-internet', 'acelerar-con-rust', 'rendimiento-apps', 'traduce-mi-idea', 'gpu-prestada', 'animaciones-que-se-sienten-bien', ...Object.keys(SPECIALIST_SKILLS)])
     const file = join(dir, 'principios-ux-animacion', 'SKILL.md')
     expect(readFileSync(file, 'utf8')).toContain('44×44 px')
     writeFileSync(file, 'cambiada por el usuario')

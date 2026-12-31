@@ -7,6 +7,7 @@ import { useEscape } from '../common/hooks'
 import { errorText } from '../common/util'
 import u from '../common/ui.module.css'
 import s from './AFondo.module.css'
+import { nombreDe } from './nombreDe'
 
 /** El archivo citado, con sus líneas marcadas y a la vista. */
 export function Archivo({ id, cita, direccion, cerrar }: { id: string; cita: AFondoCita; direccion?: string; cerrar: () => void }) {
@@ -28,9 +29,9 @@ export function Archivo({ id, cita, direccion, cerrar }: { id: string; cita: AFo
   }, [trozo, cita])
   const dentro = (n: number): boolean => !!cita.desde && n >= cita.desde && n <= (cita.hasta ?? cita.desde)
   return (
-    <aside className={s.archivo} aria-label={cita.ruta}>
+    <aside className={s.archivo} aria-label={nombreDe(cita.ruta)}>
       <header>
-        <span title={direccion ?? cita.ruta}>{cita.ruta}</span>
+        <span title={direccion ?? nombreDe(cita.ruta)}>{nombreDe(cita.ruta)}</span>
         {direccion && (
           <a className={u.iconBtn} href={direccion} target="_blank" rel="noreferrer noopener" aria-label={t('Abrir la página original')} title={t('Abrir la página original')}>
             <ExternalLink size={15} aria-hidden="true" />
@@ -42,7 +43,7 @@ export function Archivo({ id, cita, direccion, cerrar }: { id: string; cita: AFo
       </header>
       {fallo && <p className={s.aviso} role="alert">{fallo}</p>}
       {trozo && (
-        <div className={s.codigo} tabIndex={0}>
+        <div className={s.codigo} data-prosa={nombreDe(cita.ruta) !== cita.ruta || undefined} tabIndex={0}>
           <div>
             {trozo.lineas.map((l, i) => (
               <div key={i} ref={i + 1 === cita.desde ? marca : undefined} data-marca={dentro(i + 1) || undefined}>

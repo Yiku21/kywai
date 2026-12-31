@@ -74,6 +74,23 @@ describe('dictado en directo', () => {
     expect(Math.max(...calls.map((c) => c.bytes))).toBeLessThan(1024 * 1024)
   })
 
+  it('con el detector, un ruido fuerte no abre un trozo ni lo alarga, y la voz sí lo abre', async () => {
+    const { s, calls, hear } = setup()
+    const finals = (): number => calls.filter((c) => c.pass === 'frase').length
+    const noise = (seconds: number): void => {
+      for (let i = 0; i < frames(seconds); i++) s.feed(voice(), 0.1)
+    }
+    noise(3)
+    hear(hush, 2)
+    await tick()
+    expect(calls).toHaveLength(0)
+    for (let i = 0; i < frames(1); i++) s.feed(voice(), 0.9)
+    // Se acaba de hablar, pero el teclado sigue sonando.
+    noise(1.8)
+    await tick()
+    expect(finals()).toBe(1)
+  })
+
   it('una orden corta se cierra con una pausa más corta y avisa', async () => {
     const onPhrase = vi.fn()
     const s = dictationStream({ transcribe: async () => 'Acórtalo.', onText: () => {}, onError: () => {}, pauseMs: 1300, onPhrase })

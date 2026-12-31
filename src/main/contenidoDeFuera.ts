@@ -81,6 +81,8 @@ export function outsideOfStep(u: TraceUpdate, ownServer: string): string | null 
     const urls = text.match(URLS) ?? []
     return hostsIn(text)[0] ?? (urls.length ? null : 'internet')
   }
+  // «kywai-reach reddit search …»: suele ir sin dirección y todo lo que trae es de fuera.
+  if (u.tool === 'command' && /\bkywai-reach\b/i.test(u.body ?? '')) return hostsIn(u.body ?? '')[0] ?? 'internet'
   if (u.tool === 'command') return DOWNLOADS.test(u.body ?? '') ? (hostsIn(u.body ?? '')[0] ?? null) : null
   // «mcp__servidor__herramienta» (Claude) o «servidor · herramienta» (Codex).
   const mcp = /\bmcp__(.+?)__/.exec(u.title) ?? /(\S+) · \S+$/.exec(u.title)

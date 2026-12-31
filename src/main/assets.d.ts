@@ -3,3 +3,9 @@ declare module '*?asset' {
   const path: string
   export default path
 }
+
+/** El texto de un archivo, metido en el programa al compilar (de serie en Vite). */
+declare module '*?raw' {
+  const texto: string
+  export default texto
+}

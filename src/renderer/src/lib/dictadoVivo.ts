@@ -4,6 +4,7 @@
 // el modelo bueno que corrige lo que ya se veía. Todo en el propio equipo, como el dictado de siempre (src/main/voice.ts).
 
 import { checkVoice, wav16k } from '@/lib/recorder'
+import { VOICE_OFF, VOICE_ON, voiceDetector } from '@/lib/detectorVoz'
 import workletUrl from './microfono.worklet.js?url&no-inline'
 
 const RATE = 16000
@@ -13,6 +14,8 @@ const FRAME = 512
 const PRE = 16
 /** Trozos con voz que hacen falta para dar por bueno que alguien habló (≈0,1 s: un clic no cuenta). */
 const MIN_VOICED = 3
+/** Más flojo que esto no es alguien hablando al micrófono. */
+const MIN_RMS = 0.004
 /** Audio nuevo que hace falta para pedir otro borrador. */
 const DRAFT_EVERY = 0.7 * RATE
 /** Una pausa así cierra el trozo a cualquier altura: la frase ha terminado y toca el repaso con el modelo bueno. */
@@ -128,7 +131,8 @@ export function dictationStream(o: DictationOptions) {
       .then(() => void (p.done = true))
   }
 
-  function feed(frame: Float32Array): void {
+  /** `prob`: lo seguro que está el detector de que es una voz. Sin él, se decide por el volumen. */
+  function feed(frame: Float32Array, prob?: number): void {
     if (off) return
     let sum = 0
     let peak = 0
@@ -140,7 +144,7 @@ export function dictationStream(o: DictationOptions) {
     const rms = Math.sqrt(sum / Math.max(1, frame.length))
     // El ruido de la habitación: baja deprisa y sube muy despacio, para que tu propia voz no lo suba.
     noise += (rms - noise) * (rms < noise ? 0.2 : 0.002)
-    const voice = rms > Math.max(0.004, noise * 3)
+    const voice = prob === undefined ? rms > Math.max(MIN_RMS, noise * 3) : rms > MIN_RMS && prob >= (current ? VOICE_OFF : VOICE_ON)
     chunks.push(frame)
     samples += frame.length
     if (voice) {
@@ -286,7 +290,11 @@ export async function startLiveDictation(o: DictationOptions & { onEnded?(): voi
       source = ctx.createMediaStreamSource(mic)
     }
     const rate = ctx.sampleRate
-    await captureFrames(ctx, source, (pcm) => stream.feed(toRate16k(pcm, rate)))
+    const detect = voiceDetector()
+    await captureFrames(ctx, source, (pcm) => {
+      const frame = toRate16k(pcm, rate)
+      stream.feed(frame, detect(frame))
+    })
     await ctx.resume()
     mic.getTracks().forEach((track) => (track.onended = () => o.onEnded?.()))
   } catch (e) {

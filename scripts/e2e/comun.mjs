@@ -96,6 +96,25 @@ async function arrancarNucleo({ casa, copia }, puerto) {
 }
 
 /**
+ * Arranca el núcleo en el puerto de `sitio`. La primera vez se busca uno libre, pero otro programa de la máquina de pruebas
+ * puede quedárselo antes de que el núcleo lo abra: entonces se prueba con otro. Cuando el sitio ya abrió una vez, su puerto
+ * no cambia (la dirección guarda lo que recuerda la interfaz) y encontrarlo ocupado sí es un fallo.
+ */
+async function arrancarEnPuertoLibre(sitio) {
+  if (sitio.puerto) return arrancarNucleo(sitio, sitio.puerto)
+  for (let intento = 1; ; intento++) {
+    const puerto = await puertoLibre()
+    try {
+      const abierto = await arrancarNucleo(sitio, puerto)
+      sitio.puerto = puerto
+      return abierto
+    } catch (error) {
+      if (intento === 3 || !error.message.includes('EADDRINUSE')) throw error
+    }
+  }
+}
+
+/**
  * Abre la app con la carpeta de datos de `sitio` (lo que devuelve casaNueva). `opciones` son argumentos de más para
  * Chromium (por ejemplo, para probar un equipo que no puede abrir el 3D). Devuelve la app, la ventana y los errores
  * que salgan en ella: `errores` (consola y excepciones, sin el ruido de la tarjeta gráfica) y `excepciones` (solo lo
@@ -103,8 +122,7 @@ async function arrancarNucleo({ casa, copia }, puerto) {
  * como en la ventana de escritorio: lo que la interfaz guarda en este equipo sigue ahí.
  */
 export async function abrir(sitio, opciones = []) {
-  sitio.puerto ??= await puertoLibre()
-  const { nucleo, entrada } = await arrancarNucleo(sitio, sitio.puerto)
+  const { nucleo, entrada } = await arrancarEnPuertoLibre(sitio)
   const app = { nucleo, navegador: null }
   try {
     app.navegador = await chromium.launchPersistentContext(join(sitio.casa, 'perfil'), {

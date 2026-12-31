@@ -2,6 +2,7 @@
 // que dejas de hablar, lo dicho pasa por Whisper en este equipo y se le manda al Agente kywai, que lo hace en tu
 // ordenador moviendo el ratón a la vista (src/main/manosLibres.ts). «Para» corta lo que esté haciendo.
 
+import { VOICE_OFF, VOICE_ON, voiceDetector } from '@/lib/detectorVoz'
 import { checkVoice, wav16k } from '@/lib/recorder'
 
 /** Nivel (0..1 del medidor de recorder.ts) a partir del cual se entiende que hablas. */
@@ -28,6 +29,8 @@ export type SegmentEvent = 'speech' | 'end' | null
  * Escuchar solo a quien le habla (18 dic 2026: «que no se ponga a escuchar el ruido de fondo… ni a alguien que le
  * dice algo a otra persona»). Se mide el ruido de la habitación mientras nadie habla y, para empezar una frase, la voz
  * tiene que sobresalir de él con claridad: quien habla cerca del micrófono sí, las voces lejanas y la tele no.
+ * Desde el 31 dic 2026, además, tiene que sonar a voz (`prob`, del detector): un golpe o la aspiradora ya no empiezan una
+ * frase ni la alargan. Sin detector vale solo el volumen.
  */
 export const NOISE_FACTOR = 2.5
 export const NOISE_MARGIN = 0.04
@@ -40,7 +43,7 @@ export function startLevel(noise: number): number {
 }
 
 export function createSegmenter(initialNoise = 0): {
-  feed(level: number, now: number): SegmentEvent
+  feed(level: number, now: number, prob?: number): SegmentEvent
   speaking(): boolean
   noise(): number
   silence(now: number): number
@@ -54,12 +57,13 @@ export function createSegmenter(initialNoise = 0): {
     speaking: () => talking,
     silence: (now) => (quietSince === null ? 0 : now - quietSince),
     noise: () => noise,
-    feed(level, now) {
+    feed(level, now, prob = 1) {
       if (!talking) {
         const threshold = startLevel(noise)
         // El ruido se mide solo con lo que no llega a voz (si no, quien habla subiría su propio listón).
-        if (level < threshold) noise += (level - noise) * NOISE_ALPHA
-        if (level >= threshold) {
+        const near = level >= threshold && prob >= VOICE_ON
+        if (!near) noise += (level - noise) * NOISE_ALPHA
+        if (near) {
           loudSince ??= now
           if (now - loudSince >= START_MS) {
             talking = true
@@ -75,7 +79,7 @@ export function createSegmenter(initialNoise = 0): {
         loudSince = null
         return 'end'
       }
-      if (level < Math.max(SILENCE_LEVEL, noise * 1.5 + NOISE_MARGIN / 2)) {
+      if (prob < VOICE_OFF || level < Math.max(SILENCE_LEVEL, noise * 1.5 + NOISE_MARGIN / 2)) {
         quietSince ??= now
         if (now - quietSince >= END_MS) {
           talking = false
@@ -137,14 +141,14 @@ export function handsFreeStream(o: HandsFreeOptions) {
     sent = false
     if (!off) o.onState('listening')
   }
-  function feed(samples: Float32Array, now: number) {
+  function feed(samples: Float32Array, now: number, prob?: number) {
     if (off) return
     let peak = 0
     for (const x of samples) peak = Math.max(peak, Math.abs(x))
     const level = Math.min(1, peak * 2)
     o.onLevel?.(level)
     chunks.push(samples)
-    const ev = seg.feed(level, now)
+    const ev = seg.feed(level, now, prob)
     if (ev === 'speech') {
       ++version
       o.onState('hearing')
@@ -214,7 +218,11 @@ export async function startHandsFree(o: HandsFreeOptions): Promise<(() => void) 
     ctx = new AudioContext({ sampleRate: 16000 })
     const node = ctx.createScriptProcessor(512, 1, 1)
     ctx.createMediaStreamSource(source).connect(node)
-    node.onaudioprocess = (e) => stream.feed(e.inputBuffer.getChannelData(0).slice(), e.playbackTime * 1000)
+    const detect = voiceDetector()
+    node.onaudioprocess = (e) => {
+      const pcm = e.inputBuffer.getChannelData(0).slice()
+      stream.feed(pcm, e.playbackTime * 1000, detect(pcm))
+    }
     node.connect(ctx.destination)
     await ctx.resume()
     o.onState('listening')

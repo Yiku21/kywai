@@ -102,7 +102,7 @@ An agent that runs commands receives those secrets as environment variables, so 
 
 **Code review** uses GitHub’s `gh` program and your session. It lists your pull requests and those waiting for you, with what each one needs. Autopilot is off by default. When you turn it on, it updates branches and sends fixes to the team. It never approves or merges.
 
-**Deep dive** reads a repository or a folder and explains it in pages, with diagrams and links to the lines.
+**Deep dive** reads a document (PDF, scan, Word, Excel, PowerPoint…), a website, a repository or a folder and explains it page by page, with diagrams and links to where everything comes from. Documents are turned into text on your computer with [MinerU](https://github.com/opendatalab/MinerU), which installs itself the first time.
 
 ## Extensions
 
@@ -114,6 +114,8 @@ In ⚙ → Settings → Extensions you can add:
 - **Mods**, which change kywai itself: commands, panels, themes, sounds, styles and hooks. A hook doesn’t run until you allow it. There are examples in [docs/mods](mods/).
 
 In **Connectors**, 90 apps connect by signing in from your browser. They start read-only. You decide which ones can act, and deleting is always blocked.
+
+**Internet sources**, in the same tab, lets your agents search and read on 14 sites with the `kywai-reach` command, powered by [Agent Reach](https://github.com/Panniantong/Agent-Reach). The web, GitHub, YouTube, V2EX and Bilibili need no account. For Reddit, LinkedIn, X and others, you sign in yourself in a separate Chrome window. It only reads.
 
 ## Use it from other devices
 

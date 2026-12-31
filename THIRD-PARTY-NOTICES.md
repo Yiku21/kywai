@@ -98,6 +98,37 @@ SOFTWARE.
 La FFT es pffft (Copyright (c) 2013 Julien Pommier, 2019 Hayati Ayguen, 2020 Dario Mambro; licencia estilo FFTPACK/UCAR,
 cuyo texto completo va en el propio paquete `@sapphi-red/gtcrn-wasm`). El envoltorio de WebAssembly es MIT (sapphi-red).
 
+## Silero VAD
+
+Los pesos de `src/renderer/src/lib/silero-vad-16k.bin` (de `silero_vad_16k.safetensors`) y la cuenta de
+`src/renderer/src/lib/detectorVoz.ts`. Dice si suena una voz en el dictado y en «Manos libres».
+
+- Proyecto: https://github.com/snakers4/silero-vad
+
+```
+MIT License
+
+Copyright (c) 2020-present Silero Team
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## In your own words (pstack) e I Have ADHD (reglas de respuesta)
 
 El paquete de habilidades de serie trae las dos (se descargan de sus repositorios al arrancar y se usan a mano con
@@ -230,6 +261,14 @@ vez que hacen falta.
 - CAM++ (3D-Speaker, Alibaba): https://github.com/modelscope/3D-Speaker, licencia Apache 2.0
 - pyannote segmentation 3.0: https://huggingface.co/pyannote/segmentation-3.0, licencia MIT, Copyright (c) 2022 CNRS
 
+## TinyASR y Silero VAD
+
+Escriben lo que dices mientras dictas en español. No van dentro de kywai: se descargan de su proyecto la primera vez.
+
+- TinyASR (programa y modelos): https://github.com/dkaraush/tinyasr, licencia Apache 2.0. Entrenado sobre todo con YODAS v3
+  (ESPnet, CC BY 3.0)
+- Silero VAD: https://github.com/snakers4/silero-vad, licencia MIT
+
 ## Can I Vibecode It
 
 Los datos de «Hazlo con kywai» (`src/shared/hazloConKywai.json`).
@@ -303,3 +342,17 @@ MIT. El texto de cada licencia está en su carpeta.
 
 - `src/renderer/src/lib/blobatar`: Copyright (c) 2026 Alain
 - `src/renderer/src/assets/objetos`: Copyright (c) 2026 Dominik Scholz
+
+## MinerU
+
+Lee los documentos de «Investigación». No va dentro de la app: se instala en su carpeta la primera vez que hace falta (`src/main/aFondo/mineru.ts`) y en kywai Cloud viene en la imagen. No se ha cambiado su código.
+
+- https://github.com/opendatalab/MinerU, Copyright (c) OpenDataLab
+- MinerU Open Source License: Apache License 2.0 con condiciones añadidas (`LICENSE.md` de su repositorio). Quien lo ofrece en línea tiene que decir a la vista que lo usa (la guía dice «Leído con MinerU»), y hace falta una licencia aparte a partir de 100 millones de usuarios al mes o 20 millones de dólares al mes.
+
+## Agent Reach
+
+La orden «kywai-reach» y las «Fuentes de internet». No va dentro de la app: se instala en su carpeta (`src/main/agentReach`). No se han cambiado sus archivos: `kywai_reach.py` ajusta su comportamiento al arrancar.
+
+- https://github.com/Panniantong/Agent-Reach, licencia MIT
+- Según lo que active la persona, instala también en esa carpeta OpenCLI (Apache-2.0), bilibili-cli y boss-agent-cli, cada uno con su licencia. CloakBrowser, que lleva un programa propietario, no se instala nunca.

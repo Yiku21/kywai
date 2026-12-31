@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, ArrowUp, BookOpenText, ChevronRight, CircleAlert, Download, FileText, Folder, FolderOpen, GitBranch, Globe, LoaderCircle, MessageCircleQuestion, Play, RefreshCw, Search, Square, Trash2, Waypoints } from 'lucide-react'
-import { apartados, type AFondoCita, type AFondoDetalle, type AFondoPagina, type AFondoResumen } from '@shared/aFondo'
+import { ArrowLeft, ArrowUp, BookOpenText, ChevronRight, CircleAlert, Download, FileText, Folder, FolderOpen, GitBranch, Globe, LoaderCircle, ShieldCheck, Telescope, MessageCircleQuestion, Play, RefreshCw, Search, Square, Trash2, Waypoints } from 'lucide-react'
+import { apartados, esTema, type AFondoCita, type AFondoDetalle, type AFondoPagina, type AFondoResumen } from '@shared/aFondo'
 import type { ProjectSummary } from '@shared/types'
 import { api, isWeb } from '@/lib/api'
 import { locale, t } from '@/lib/i18n'
+import { droppedPaths } from '../left/dropFiles'
 import { requestServerFolder } from '@/lib/serverFiles'
 import { useCowork } from '@/store/cowork'
 import u from '../common/ui.module.css'
@@ -18,10 +19,20 @@ import { SeDibuja } from '../common/SeDibuja'
 const trabajando = (g: Pick<AFondoResumen, 'estado'>): boolean => g.estado === 'leyendo' || g.estado === 'indice' || g.estado === 'escribiendo'
 const cuando = (ts: number): string => new Date(ts).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
-function estadoDe(g: Pick<AFondoResumen, 'estado' | 'listas' | 'origen'>, total: number): string {
-  if (g.estado === 'leyendo') return g.origen.tipo === 'web' ? t('Leyendo la web…') : t('Leyendo el código…')
-  if (g.estado === 'indice') return t('Preparando el índice…')
-  if (g.estado === 'escribiendo') return t('Escribiendo: {n} de {total} páginas', { n: g.listas, total })
+/** Lo que abre el selector de archivos; el motor comprueba lo demás (main/aFondo/leerDocumento.ts). */
+const DOCUMENTOS = '.pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.odt,.ods,.odp,.rtf,.epub,.pages,.numbers,.png,.jpg,.jpeg,.webp,.tif,.tiff'
+
+function leyendo({ avance: a }: Pick<AFondoResumen, 'avance'>): string {
+  if (a?.fase === 'preparar') return t('Instalando el lector de documentos (solo la primera vez)…')
+  if (a?.fase === 'bajar') return t('Bajando el documento…')
+  if (a?.fase === 'escaneo') return a.hecho ? t('Leyendo lo escaneado: {n} de {total}', { n: a.hecho, total: a.total ?? 0 }) : t('Leyendo lo escaneado…')
+  return a?.hecho ? t('Leyendo el documento: {n} de {total}', { n: a.hecho, total: a.total ?? 0 }) : t('Leyendo el documento…')
+}
+
+function estadoDe(g: Pick<AFondoResumen, 'estado' | 'listas' | 'origen' | 'avance'>, total: number): string {
+  if (g.estado === 'leyendo') return g.origen.tipo === 'documento' ? leyendo(g) : g.origen.tipo === 'web' ? t('Leyendo la web…') : t('Leyendo el código…')
+  if (g.estado === 'indice') return g.origen.tipo === 'tema' ? t('Pensando qué buscar…') : t('Preparando el índice…')
+  if (g.estado === 'escribiendo') return g.origen.tipo === 'tema' ? t('Investigando: {n} de {total} páginas', { n: g.listas, total }) : t('Escribiendo: {n} de {total} páginas', { n: g.listas, total })
   if (g.estado === 'parado') return total ? t('Parado en {n} de {total} páginas', { n: g.listas, total }) : t('Parado antes de empezar')
   if (g.estado === 'error') return t('No se pudo terminar')
   return total === 1 ? t('1 página') : t('{n} páginas', { n: total })
@@ -104,7 +115,7 @@ function Portada({ abrir }: { abrir: (id: string) => void }) {
   }, [cargar])
   useAviso(cargar)
 
-  async function crear(input: { projectId?: string; valor?: string }): Promise<void> {
+  async function crear(input: { projectId?: string; valor?: string; nombre?: string }): Promise<void> {
     if (ocupado) return
     setOcupado(true)
     setFallo('')
@@ -121,7 +132,25 @@ function Portada({ abrir }: { abrir: (id: string) => void }) {
     if (dir) void crear({ valor: dir })
   }
 
+  const elegir = useRef<HTMLInputElement>(null)
+  const [encima, setEncima] = useState(false)
+  async function documento(file: File | undefined): Promise<void> {
+    if (!file || ocupado) return
+    setOcupado(true)
+    setFallo('')
+    try {
+      const { paths, error } = await droppedPaths(api!, [file])
+      if (!paths[0]) throw new Error(error ?? t('No se pudo abrir ese archivo.'))
+      const g = await api!.aFondoCrear!({ valor: paths[0], nombre: file.name, ...(agente ? { agenteId: agente } : {}) })
+      abrir(g.id)
+    } catch (e) {
+      setFallo(errorText(e))
+      setOcupado(false)
+    }
+  }
+
   const q = valor.trim().toLowerCase()
+  const tema = esTema(valor) && !proyectos.some((x) => x.name.toLowerCase() === q)
   const cercanos = proyectos.filter((p) => !q || p.name.toLowerCase().includes(q)).slice(0, 6)
   return (
     <div className={s.portada}>
@@ -129,11 +158,25 @@ function Portada({ abrir }: { abrir: (id: string) => void }) {
         <BookOpenText size={40} strokeWidth={1.6} aria-hidden="true" className={r.calIcono} />
         <span>
           <h2 className={r.calTituloGrande}>{t('Investigación')}</h2>
-          <p className={r.iniSub}>{t('Dale una web o un código y te lo explica por páginas, dice de dónde sale cada cosa y contesta lo que le preguntes.')}</p>
+          <p className={r.iniSub}>{t('Pregunta algo y varios agentes lo buscan en internet a la vez, o dale un documento, una web o un código y te lo explica. Siempre dice de dónde sale cada cosa.')}</p>
         </span>
       </header>
       <form
         className={s.pedir}
+        data-soltar={encima || undefined}
+        onDragOver={(e) => {
+          if (!e.dataTransfer.types.includes('Files')) return
+          e.preventDefault()
+          setEncima(true)
+        }}
+        onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setEncima(false)}
+        onDrop={(e) => {
+          if (!e.dataTransfer.files.length) return
+          e.preventDefault()
+          e.stopPropagation()
+          setEncima(false)
+          void documento(e.dataTransfer.files[0])
+        }}
         onSubmit={(e: FormEvent) => {
           e.preventDefault()
           // Escribir el nombre exacto de un proyecto vale como elegirlo.
@@ -143,7 +186,21 @@ function Portada({ abrir }: { abrir: (id: string) => void }) {
       >
         <div className={s.campo}>
           <Search size={16} aria-hidden="true" />
-          <input value={valor} onChange={(e) => setValor(e.target.value)} placeholder={t('Una web, un repositorio, una carpeta o un proyecto')} aria-label={t('Qué quieres que te explique')} spellCheck={false} autoCapitalize="off" />
+          <input value={valor} onChange={(e) => setValor(e.target.value)} placeholder={t('Una pregunta, una web, un repositorio, una carpeta o un proyecto')} aria-label={t('Qué quieres investigar')} spellCheck={false} autoCapitalize="off" />
+          <input
+            ref={elegir}
+            type="file"
+            hidden
+            accept={DOCUMENTOS}
+            onChange={(e) => {
+              void documento(e.target.files?.[0])
+              e.target.value = ''
+            }}
+          />
+          <button type="button" className={cx(u.btn, u.btnSm, u.btnGhost)} disabled={ocupado} title={t('PDF, escaneos, Word, Excel, PowerPoint y más. También puedes soltarlo aquí.')} onClick={() => elegir.current?.click()}>
+            <FileText size={14} aria-hidden="true" />
+            {t('Elegir documento')}
+          </button>
           {isWeb && (
             <button type="button" className={cx(u.btn, u.btnSm, u.btnGhost)} disabled={ocupado} onClick={() => void elegirCarpeta()}>
               <FolderOpen size={14} aria-hidden="true" />
@@ -152,7 +209,7 @@ function Portada({ abrir }: { abrir: (id: string) => void }) {
           )}
           <button type="submit" className={cx(u.btn, u.btnPrimary, s.explicar)} disabled={!q || ocupado}>
             {ocupado && <LoaderCircle size={14} className={s.gira} aria-hidden="true" />}
-            {t('Explicar')}
+            {tema ? t('Investigar') : t('Explicar')}
           </button>
         </div>
         {fallo && (
@@ -182,7 +239,7 @@ function Portada({ abrir }: { abrir: (id: string) => void }) {
             {guias.map((g) => (
               <li key={g.id}>
                 <button type="button" className={s.tarjeta} onClick={() => abrir(g.id)}>
-                  {g.origen.tipo === 'web' ? <Globe size={18} aria-hidden="true" /> : g.origen.tipo === 'repo' ? <GitBranch size={18} aria-hidden="true" /> : g.origen.tipo === 'archivo' ? <FileText size={18} aria-hidden="true" /> : <Folder size={18} aria-hidden="true" />}
+                  {g.origen.tipo === 'tema' ? <Telescope size={18} aria-hidden="true" /> : g.origen.tipo === 'web' ? <Globe size={18} aria-hidden="true" /> : g.origen.tipo === 'repo' ? <GitBranch size={18} aria-hidden="true" /> : g.origen.tipo === 'archivo' || g.origen.tipo === 'documento' ? <FileText size={18} aria-hidden="true" /> : <Folder size={18} aria-hidden="true" />}
                   <strong>{g.nombre}</strong>
                   <span data-mal={g.estado === 'error' || undefined}>
                     {trabajando(g) && <LoaderCircle size={12} className={s.gira} aria-hidden="true" />}
@@ -252,6 +309,8 @@ function Guia({ id, volver }: { id: string; volver: () => void }) {
     )
   const enMarcha = trabajando(g)
   const web = g.origen.tipo === 'web'
+  const doc = g.origen.tipo === 'documento'
+  const tema = g.origen.tipo === 'tema'
   const leidas = Object.keys(g.direcciones ?? {}).length
   const faltan = g.paginas.some((p) => p.estado !== 'lista') || !g.paginas.length
 
@@ -276,7 +335,7 @@ function Guia({ id, volver }: { id: string; volver: () => void }) {
               </button>
             )}
             {g.paginas.length > 0 && (
-              <button type="button" className={cx(u.btn, u.btnSm)} title={web ? t('Lee la web otra vez y escribe todas las páginas de nuevo') : t('Lee el código otra vez y escribe todas las páginas de nuevo')} onClick={() => void hacer(() => api!.aFondoReescribir!(id))}>
+              <button type="button" className={cx(u.btn, u.btnSm)} title={tema ? t('Busca otra vez en internet y escribe todas las páginas de nuevo') : doc ? t('Lee el documento otra vez y escribe todas las páginas de nuevo') : web ? t('Lee la web otra vez y escribe todas las páginas de nuevo') : t('Lee el código otra vez y escribe todas las páginas de nuevo')} onClick={() => void hacer(() => api!.aFondoReescribir!(id))}>
                 <RefreshCw size={13} aria-hidden="true" />
                 {t('Escribir de nuevo')}
               </button>
@@ -296,13 +355,27 @@ function Guia({ id, volver }: { id: string; volver: () => void }) {
       </Cabeza>
 
       <nav className={s.indice} aria-label={t('Páginas')}>
-        {!web && (
+        {!web && !doc && !tema && (
           <button type="button" aria-current={clave === 'mapa' ? 'page' : undefined} disabled={!g.paginas.length} onClick={() => setVista({ tipo: 'mapa' })}>
             <Waypoints size={15} aria-hidden="true" />
             <span>{t('Mapa del código')}</span>
           </button>
         )}
         {web && leidas > 0 && <p className={s.leidas}>{g.webSigue ? t('Páginas de la web leídas: {n}. Tiene más; para otra parte, pon su dirección.', { n: leidas }) : t('Páginas de la web leídas: {n}', { n: leidas })}</p>}
+        {tema && leidas > 0 && <p className={s.leidas}>{t('Fuentes leídas: {n}', { n: leidas })}</p>}
+        {doc && g.documento && (
+          <p className={s.leidas}>
+            {g.documento.leidas < g.documento.total && <>{t('Páginas leídas: {n} de {total}.', { n: g.documento.leidas, total: g.documento.total })} </>}
+            {g.documento.lector === 'mineru' ? (
+              // Lo pide la licencia de MinerU cuando se usa en línea: no quitar.
+              <a href="https://github.com/opendatalab/MinerU" target="_blank" rel="noreferrer noopener">
+                {t('Leído con {name}', { name: 'MinerU' })}
+              </a>
+            ) : (
+              t('Leído con el lector sencillo: sin tablas ni páginas escaneadas.')
+            )}
+          </p>
+        )}
         {g.preguntas.length > 0 && (
           <button type="button" aria-current={clave === 'preguntas' ? 'page' : undefined} onClick={() => setVista({ tipo: 'preguntas' })}>
             <MessageCircleQuestion size={15} aria-hidden="true" />
@@ -343,11 +416,11 @@ function Guia({ id, volver }: { id: string; volver: () => void }) {
             <Preguntas g={g} onCita={setCita} borrar={(x) => void hacer(() => api!.aFondoOlvidarPregunta!(id, x))} />
           ) : pagina ? (
             <>
-              <Pagina p={pagina} enMarcha={enMarcha} onCita={setCita} reescribir={() => void hacer(() => api!.aFondoReescribir!(id, pagina.id))} />
+              <Pagina p={pagina} tema={tema} enMarcha={enMarcha} onCita={setCita} reescribir={() => void hacer(() => api!.aFondoReescribir!(id, pagina.id))} />
               <Vecinas paginas={g.paginas} actual={pagina.id} abrir={(x) => setVista({ tipo: 'pagina', id: x })} />
             </>
           ) : (
-            enMarcha && <p className={s.pista}>{web ? t('Primero lee la web y prepara el índice. Las páginas irán saliendo aquí según se escriben; puedes salir y volver.') : t('Primero lee el código y prepara el índice. Las páginas irán saliendo aquí según se escriben; puedes salir y volver.')}</p>
+            enMarcha && <p className={s.pista}>{tema ? t('Primero decide qué buscar. Después, cada parte busca sus fuentes, se escribe y otro agente la comprueba; puedes salir y volver.') : doc ? t('Primero lee el documento y prepara el índice. Las páginas irán saliendo aquí según se escriben; puedes salir y volver.') : web ? t('Primero lee la web y prepara el índice. Las páginas irán saliendo aquí según se escriben; puedes salir y volver.') : t('Primero lee el código y prepara el índice. Las páginas irán saliendo aquí según se escriben; puedes salir y volver.')}</p>
           )}
         </main>
         {g.paginas.length > 0 && (
@@ -396,7 +469,7 @@ function Cabeza({ volver, nombre, children }: { volver: () => void; nombre: stri
   )
 }
 
-function Pagina({ p, enMarcha, onCita, reescribir }: { p: AFondoPagina; enMarcha: boolean; onCita: (c: AFondoCita) => void; reescribir: () => void }) {
+function Pagina({ p, tema, enMarcha, onCita, reescribir }: { p: AFondoPagina; tema: boolean; enMarcha: boolean; onCita: (c: AFondoCita) => void; reescribir: () => void }) {
   const archivos = p.archivos.filter((a) => /\.[^/]+$/.test(a))
   return (
     <article className={s.pagina}>
@@ -424,7 +497,23 @@ function Pagina({ p, enMarcha, onCita, reescribir }: { p: AFondoPagina; enMarcha
           {t('Esta página no se pudo escribir.')} {p.error}
         </p>
       )}
-      {p.texto ? <Texto texto={p.texto} prefijo={p.id} onCita={onCita} /> : p.estado === 'escribiendo' ? <Hueco /> : p.estado === 'pendiente' && <p className={s.pista}>{enMarcha ? t('En la cola: se escribe en cuanto acabe alguna de las de antes.') : t('Esta página aún no está escrita. Pulsa «Seguir».')}</p>}
+      {p.texto ? <Texto texto={p.texto} prefijo={p.id} onCita={onCita} /> : p.estado === 'escribiendo' ? <Hueco /> : p.estado === 'pendiente' && <p className={s.pista}>{enMarcha ? (p.resumen ? t('La respuesta corta se escribe al final, con lo que encuentren las demás páginas.') : t('En la cola: se escribe en cuanto acabe alguna de las de antes.')) : t('Esta página aún no está escrita. Pulsa «Seguir».')}</p>}
+      {p.dudas && p.dudas.length > 0 && p.estado === 'lista' && (
+        <section className={s.dudas} aria-label={t('Dudas de quien la comprobó')}>
+          <h2>{t('Dudas de quien la comprobó')}</h2>
+          <ul>
+            {p.dudas.map((x, i) => (
+              <li key={i}>{x}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {tema && p.estado === 'lista' && (
+        <p className={s.revisada} data-falta={!p.revisada || undefined}>
+          {p.revisada ? <ShieldCheck size={14} aria-hidden="true" /> : <CircleAlert size={14} aria-hidden="true" />}
+          {!p.revisada ? t('Ningún otro agente pudo comprobarla: mira sus fuentes antes de fiarte.') : p.corregidas ? t('Comprobada con sus fuentes por {name}. Correcciones: {n}.', { name: p.revisada, n: p.corregidas }) : t('Comprobada con sus fuentes por {name}.', { name: p.revisada })}
+        </p>
+      )}
       {!enMarcha && p.estado !== 'pendiente' && (
         <footer>
           {p.agente && <span>{t('Escrita por {name}', { name: p.agente })}</span>}

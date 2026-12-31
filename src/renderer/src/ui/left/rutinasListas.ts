@@ -1,6 +1,6 @@
 // Rutinas ya pensadas para empezar con un toque: salen en Inicio (las tres primeras, y todas en la ventana de «Ver todas») y en la
 // pestaña Rutinas. Todas solo miran y cuentan: ninguna cambia nada, por eso no pasan por «Primero observa».
-import { BarChart3, BookOpen, CalendarCheck, FileText, FolderSearch, GitPullRequest, GitPullRequestArrow, Globe, HeartPulse, Lightbulb, ListChecks, Mail, MessageSquareQuote, Newspaper, ReceiptText, RefreshCw, ScanSearch, Telescope, UsersRound, Wallet, type LucideIcon } from 'lucide-react'
+import { BarChart3, BookOpen, CalendarCheck, FileText, FolderSearch, GitPullRequest, GitPullRequestArrow, Globe, HeartPulse, Lightbulb, ListChecks, Mail, MessageSquareQuote, Newspaper, Radar, ReceiptText, RefreshCw, ScanSearch, Telescope, UsersRound, Wallet, type LucideIcon } from 'lucide-react'
 import type { RoutineTrigger } from '@shared/types'
 import { fillHere } from '@shared/readyTeams'
 import { t } from '@/lib/i18n'
@@ -22,6 +22,8 @@ export interface PlantillaRutina {
   resumen: string
   /** Lo que se envía al chat cada vez. */
   peticion: string
+  /** Radar de novedades: los temas de partida (se cambian en el formulario). */
+  radar?: string
   cuando: RoutineTrigger
   icono: LucideIcon
 }
@@ -80,6 +82,16 @@ export function plantillasRutinas(): PlantillaRutina[] {
       peticion: t('Mira mi correo y dime qué mensajes esperan una respuesta mía, los más urgentes primero, con una propuesta corta para cada uno. No envíes nada.'),
       cuando: { type: 'weekly', days: LABORABLES, time: '08:30' },
       icono: Mail
+    },
+    {
+      id: 'radar',
+      categoria: 'productividad',
+      nombre: t('Radar de novedades'),
+      resumen: t('Lo importante de tus temas cada mañana, sin repetidos y en tu idioma.'),
+      peticion: t('Prepara mi radar de novedades con la lista que trae kywai. Puntúa cada una de 0 a 10 por lo que me aporta, quita las que no lleguen a 7 y junta las que cuenten lo mismo. Abre las mejores para comprobar que es verdad lo que dicen. Cuéntame como mucho siete, de más a menos importante: el título traducido a mi idioma, qué ha pasado en dos frases, por qué me importa y su enlace. Si ninguna llega, dímelo en una frase. No cambies nada.'),
+      radar: t('inteligencia artificial'),
+      cuando: { type: 'daily', time: '08:00' },
+      icono: Radar
     },
     {
       id: 'noticias',

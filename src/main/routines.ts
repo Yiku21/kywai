@@ -16,6 +16,8 @@ import * as store from './projects'
 import { conversationOfMessage, runChat } from './conversations'
 import { tr } from '@shared/i18n'
 import { planRoutineCap } from './cloudPlan'
+import { MAX_RADAR_TEXTO, MAX_VISTAS, radarComoDatos, temasDe, type ResultadoRadar } from './radar'
+import { noteOutside } from './contenidoDeFuera'
 
 /** Cada cuánto se mira si toca lanzar alguna rutina. */
 export const TICK_MS = 30_000
@@ -66,6 +68,8 @@ export interface RoutineDeps {
   appEvents?(): Promise<AppEvent[]>
   /** Vigía barato: la huella de una página leída sin IA, o null si no se pudo leer (cheapCheck.ts). */
   fingerprint?(url: string): Promise<string | null>
+  /** Radar de novedades: lo nuevo de esos temas, mirado sin IA (radar.ts). */
+  radar?(temas: string[], o: { desde: number; vistas: string[]; now: number }): Promise<ResultadoRadar>
   /**
    * Alguien más espera los avisos de las apps (el vigilante de mensajes, vigilanteMensajes.ts): con él se pregunta al
    * portal aunque no haya rutinas de app, y recibe TODOS los avisos de la vuelta (cada uno coge los suyos).
@@ -129,7 +133,7 @@ function newId(existing: Routine[]): string {
 /** Sin el secreto del webhook: lo que llega a la interfaz (escritorio, web, móvil) y a los eventos. */
 export function publicRoutines(list: Routine[] | undefined): Routine[] {
   return (list ?? []).map((r) => {
-    const { webhookSecret, precheckHash: _hash, ...rest } = r
+    const { webhookSecret, precheckHash: _hash, radarSeen: _seen, radarPending: _pending, ...rest } = r
     return JSON.parse(JSON.stringify({ ...rest, hasSecret: !!webhookSecret, nextAt: nextRoutineRun(r) })) as Routine
   })
 }
@@ -192,6 +196,26 @@ function checkPlanRoutines(): void {
   }
 }
 
+/** Con `Record`, un campo nuevo de RoutineInput que falte aquí no compila: antes se perdía sin avisar al guardar el formulario. */
+const ROUTINE_FIELDS: Record<keyof RoutineInput, 'string' | 'boolean' | 'object'> = {
+  name: 'string',
+  request: 'string',
+  trigger: 'object',
+  enabled: 'boolean',
+  askApproval: 'boolean',
+  allowMain: 'boolean',
+  onlyIfChanged: 'string',
+  radar: 'string',
+  observe: 'boolean',
+  goal: 'boolean'
+}
+
+/** Lo que llega de la interfaz: solo los campos de una rutina y con su tipo (los valores los limpian crear y cambiar). */
+export function routineFields(raw: object): Partial<RoutineInput> {
+  const given = raw as Record<string, unknown>
+  return Object.fromEntries(Object.entries(ROUTINE_FIELDS).flatMap(([k, type]) => (typeof given[k] === type ? [[k, given[k]]] : [])))
+}
+
 export function createRoutine(projectId: string, input: RoutineInput, now = Date.now()): Routine {
   const list = routinesOf(projectId)
   if (list.length >= MAX_ROUTINES) throw new Error(tr('Como mucho {MAX_ROUTINES} rutinas por proyecto', { MAX_ROUTINES }))
@@ -200,6 +224,7 @@ export function createRoutine(projectId: string, input: RoutineInput, now = Date
   if (!name) throw new Error(tr('Ponle un nombre a la rutina'))
   if (request.length < 3) throw new Error(tr('Escribe lo que tiene que hacer la rutina (lo que se enviará al chat)'))
   const trigger = cleanTrigger(input?.trigger)
+  const radar = cleanRadar(input.radar)
   if (input.enabled !== false) {
     checkFuture(trigger, now)
     checkPlanRoutines()
@@ -219,6 +244,7 @@ export function createRoutine(projectId: string, input: RoutineInput, now = Date
     ...(input.observe === true ? { observe: true } : {}),
     ...(input.goal === true ? { goal: true } : {}),
     ...(cleanWatchUrl(input.onlyIfChanged) ? { onlyIfChanged: cleanWatchUrl(input.onlyIfChanged) } : {}),
+    ...(radar ? { radar } : {}),
     ...(trigger.type === 'webhook' ? { webhookSecret: newSecret() } : {})
   }
   list.push(r)
@@ -263,6 +289,15 @@ export function updateRoutine(projectId: string, id: string, patch: Partial<Rout
     }
     if (url) r.onlyIfChanged = url
     else delete r.onlyIfChanged
+  }
+  if (typeof patch.radar === 'string') {
+    const radar = cleanRadar(patch.radar)
+    if (radar) r.radar = radar
+    else {
+      delete r.radar
+      delete r.radarSeen
+      delete r.radarPending
+    }
   }
   if (typeof patch.askApproval === 'boolean') {
     if (patch.askApproval) r.askApproval = true
@@ -367,9 +402,25 @@ export async function fireRoutine(
   try {
     // Un objetivo se manda como turno: con cómo trabajar y los turnos anteriores (sin el que se acaba de apuntar).
     const request = r.goal ? goalText(r.request, (r.runs ?? []).filter((x) => x !== entry)) : r.request
-    const text = `${r.observe ? observeText(request) : request}${extra.data ?? ''}`
+    let data = extra.data ?? ''
+    if (r.radar && deps.radar) {
+      const found = await lookRadar(r, now)
+      // Nada nuevo: no se despierta a ningún agente (ni un token), pero se dice, para que se sepa que miró.
+      if (found === null) {
+        entry.status = 'ok'
+        entry.finishedAt = Date.now()
+        entry.note = [extra.note, tr('Sin novedades: no se gastó cuota.')].filter(Boolean).join(' ')
+        notice(projectId, r, tr('no hay nada nuevo de tus temas. No se ha gastado cuota.'))
+        changed(projectId)
+        return entry
+      }
+      data += found
+    }
+    const text = `${r.observe ? observeText(request) : request}${data}`
     const { runId } = await deps.send({ projectId, text, filePaths: [] }, { id: r.id, name: r.name, ...(r.askApproval ? { askApproval: true } : {}), ...(r.allowMain ? { allowMain: true } : {}) })
     entry.runId = runId
+    // Esos titulares los escribió otra gente: en ese chat, lo permitido «siempre» se vuelve a preguntar una vez.
+    if (r.radar) noteOutside(projectId, runId, 'Radar')
     const early = finishedEarly.get(runId)
     if (early !== undefined) {
       finishedEarly.delete(runId)
@@ -397,6 +448,11 @@ export function afterRun(projectId: string, r: Routine): void {
   const runs = r.runs ?? []
   // Objetivo cumplido (lo dijo Hermes con la marca): se para sola y te avisa, aunque esté observando.
   const lastRun = runs[runs.length - 1]
+  // Lo que entregó el radar solo cuenta como contado si la ejecución terminó bien; si falló, saldrá la próxima vez.
+  if (r.radarPending) {
+    if (lastRun?.status === 'ok') r.radarSeen = [...(r.radarSeen ?? []), ...r.radarPending].slice(-MAX_VISTAS)
+    delete r.radarPending
+  }
   if (r.goal && r.enabled && lastRun?.status === 'ok' && lastRun.goalDone) {
     r.enabled = false
     r.goalDoneAt = Date.now()
@@ -505,6 +561,28 @@ export function cleanWatchUrl(raw: unknown): string {
   } catch {
     throw new Error(tr('La página que vigilar tiene que ser una dirección completa (https://…)'))
   }
+}
+
+/** Los temas del radar, limpios y sin repetir; "" si no hay. */
+export function cleanRadar(raw: unknown): string {
+  return temasDe(clean(raw, MAX_RADAR_TEXTO)).join(', ')
+}
+
+const DAY_MS = 86_400_000
+
+/** Lo nuevo de los temas de la rutina, listo para su petición; null si no hay nada que contar ni que buscar. */
+async function lookRadar(r: Routine, now: number): Promise<string | null> {
+  const temas = temasDe(r.radar!)
+  // Desde la última buena, con un día de margen (algo de ayer puede despuntar hoy; lo ya contado no vuelve a salir).
+  const last = (r.runs ?? []).filter((x) => x.status === 'ok' && x.at < now).at(-1)?.at
+  const first = r.trigger.type === 'weekly' && r.trigger.days.length === 1 ? 7 : 2
+  const ultima = last ?? now - (first - 1) * DAY_MS
+  const desde = Math.max(now - 8 * DAY_MS, ultima - DAY_MS)
+  const found = await deps!.radar!(temas, { desde, vistas: r.radarSeen ?? [], now })
+  // Con temas sin prensa no se sabe si hay novedades: las buscan los agentes.
+  if (found.contestaron && !found.novedades.length && !found.porBuscar?.length) return null
+  r.radarPending = found.claves
+  return radarComoDatos(temas, found, ultima)
 }
 
 /** ¿Cambió la página del vigía? Sin poder leerla, cuenta como cambiada (la rutina se lanza como siempre). */

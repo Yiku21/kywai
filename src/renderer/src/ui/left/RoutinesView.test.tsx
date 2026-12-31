@@ -221,4 +221,18 @@ describe('pestaña Rutinas', () => {
     expect((ventana.querySelector('input') as HTMLInputElement).value).toBe('Actualizaciones')
     expect(ventana.querySelector('textarea')?.value).toContain('No actualices nada')
   })
+
+  it('Radar de novedades: trae un tema puesto, se cambia y no deja guardar sin ninguno', async () => {
+    await act(async () => button('Plantillas').click())
+    await act(async () => button('Radar de novedades').click())
+    const temas = [...host.querySelectorAll('input')].find((i) => i.id.endsWith('-radar'))!
+    expect(temas.value).toBe('inteligencia artificial')
+    await type(temas, ' ')
+    await act(async () => button('Crear rutina').click())
+    expect(host.textContent).toContain('Escribe al menos un tema.')
+    expect(fake.calls.some((c) => c[0] === 'createRoutine')).toBe(false)
+    await type(temas, 'IA, Dallas')
+    await act(async () => button('Crear rutina').click())
+    expect(fake.calls.find((c) => c[0] === 'createRoutine')?.[2]).toMatchObject({ name: 'Radar de novedades', radar: 'IA, Dallas', observe: false, trigger: { type: 'daily', time: '08:00' } })
+  })
 })

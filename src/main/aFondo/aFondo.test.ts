@@ -181,7 +181,7 @@ describe('AFondo', () => {
     const r = b.crear({ valor: 'dueno/repo' })
     await hasta(b, r.id, 'error')
     expect((await b.detalle(r.id)).error).toBe('es privado')
-    expect(() => b.crear({ valor: 'cualquier cosa' })).toThrow()
+    expect(() => b.crear({ valor: './cualquier cosa' })).toThrow()
   })
   it('una web se explica con sus páginas; si contesta git, es un repositorio', async () => {
     const leerWeb = vi.fn(async (_url: string, destino: string) => {

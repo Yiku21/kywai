@@ -7023,9 +7023,15 @@ export function lecturasALaVez(agentId?: string): number {
 }
 
 /** Quién puede leer y explicar, por orden: el elegido, quienes coordinan y el resto del equipo. */
-function lectores(agentId?: string): AgentConfig[] {
-  const todos = [findAgent(agentId), ...plannerCandidates(), ...workers()].filter((a): a is AgentConfig => !!a && !a.isSubagent && usable(a))
-  return [...new Set(todos)]
+function lectores(agentId?: string, reparto: { turno?: number; evitar?: string } = {}): AgentConfig[] {
+  const todos = [...new Set([findAgent(agentId), ...plannerCandidates(), ...workers()].filter((a): a is AgentConfig => !!a && !a.isSubagent && usable(a)))]
+  const { turno, evitar } = reparto
+  if (evitar) return [...todos.filter((a) => a.id !== evitar), ...todos.filter((a) => a.id === evitar)]
+  // Por turnos entre los de fuera; un modelo abierto o de este equipo, solo si no queda otro.
+  const fuera = todos.filter((a) => !isOpenModel(a.provider))
+  if (turno === undefined || agentId || fuera.length < 2) return todos
+  const n = turno % fuera.length
+  return [...new Set([...fuera.slice(n), ...fuera.slice(0, n), ...todos])]
 }
 
 /**
@@ -7033,18 +7039,19 @@ function lectores(agentId?: string): AgentConfig[] {
  * (cuota, sesión, un error), sigue el siguiente del equipo en vez de dejarlo a medias. `encargo` recibe cuántas letras
  * le caben a cada uno. Sin `cwd` trabaja en una carpeta vacía: el código de fuera no puede darle ajustes ni órdenes.
  * `ligero`: con su modelo rápido y barato (explicar código que ya se le da delante no pide más); si ese falla, el habitual.
+ * `turno` reparte entre los agentes cuando nadie eligió uno; `evitar` deja a ese el último (para que compruebe otro).
  */
 export async function leerYExplicar(
   encargo: (abierto: boolean) => Promise<string>,
-  opts: { cwd?: string; agenteId?: string; ligero?: boolean; signal: AbortSignal }
-): Promise<{ ok: true; texto: string; agente: string } | { ok: false; error: string }> {
+  opts: { cwd?: string; agenteId?: string; ligero?: boolean; turno?: number; evitar?: string; signal: AbortSignal }
+): Promise<{ ok: true; texto: string; agente: string; agenteId: string } | { ok: false; error: string }> {
   const vacia = join(tmpdir(), 'kywai-lectura')
   mkdirSync(vacia, { recursive: true })
   let error = tr('No hay ningún agente disponible ahora mismo. Conecta uno o espera a que recupere su cuota.')
   const probados = new Set<string>()
   // Tres agentes distintos como mucho: si fallan los tres, el problema no es de ellos.
   for (let i = 0; i < 3 && !opts.signal.aborted; i++) {
-    const agent = lectores(opts.agenteId).find((a) => !probados.has(a.id))
+    const agent = lectores(opts.agenteId, opts).find((a) => !probados.has(a.id))
     if (!agent) break
     probados.add(agent.id)
     await warmUp(agent).catch(() => null)
@@ -7063,7 +7070,7 @@ export async function leerYExplicar(
       }).catch((e: unknown): Pick<RunAgentResult, 'ok' | 'text' | 'errorMessage'> => ({ ok: false, text: '', errorMessage: e instanceof Error ? e.message : String(e) }))
       if ('usage' in res) recordUsage(agent.quotaGroupId, res.usage.input + res.usage.output, 1)
       const texto = res.text.trim()
-      if (res.ok && texto) return { ok: true, texto, agente: agent.name }
+      if (res.ok && texto) return { ok: true, texto, agente: agent.name, agenteId: agent.id }
       error = `${agent.name}: ${res.errorMessage?.trim() || tr('No respondió a tiempo.')}`
     }
   }

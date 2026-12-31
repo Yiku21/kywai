@@ -253,6 +253,7 @@ function RoutineCard({ r, projectId, editable, call }: { r: Routine; projectId: 
             {r.observe ? t(' · solo observa (cuenta lo que haría)') : ''}
             {!r.enabled && r.autoPausedAt ? t(' · se pausó sola: falló 3 veces seguidas') : ''}
             {!r.enabled && r.goalDoneAt ? t(' · cumplido el {when}', { when: when(r.goalDoneAt) }) : ''}
+            {r.radar ? t(' · radar: {temas}', { temas: r.radar }) : ''}
             {r.onlyIfChanged ? t(' · solo si cambia la página') : ''}
             {r.onlyIfChanged && r.lastQuietCheckAt ? t(' (sin cambios al mirarla sin IA el {when})', { when: when(r.lastQuietCheckAt) }) : ''}
             {r.enabled ? (next ? t(' · próxima {when}', { when: describeWhen(next) }) : '') : r.trigger.type === 'once' && last ? t(' · ya se lanzó') : t(' · desactivada')}
@@ -540,7 +541,7 @@ function AppTriggerPicker({ trigger, onChange }: { trigger: Extract<RoutineTrigg
 }
 
 /** Un ejemplo que rellena el formulario de una rutina nueva. */
-type RoutineSeed = { name: string; label: string; request: string; trigger: RoutineTrigger; goal?: boolean; observe?: boolean }
+type RoutineSeed = { name: string; label: string; request: string; trigger: RoutineTrigger; goal?: boolean; observe?: boolean; radar?: string }
 
 /** «Objetivo del equipo» (v1.27.0): cada pocas horas, actuando (lo grande lo pregunta igual). */
 const GOAL_SEED = (): RoutineSeed => ({ name: t('Objetivo del equipo'), label: t('Objetivo del equipo'), request: '', trigger: { type: 'interval', hours: GOAL_EVERY_HOURS }, goal: true })
@@ -548,7 +549,7 @@ const GOAL_SEED = (): RoutineSeed => ({ name: t('Objetivo del equipo'), label: t
 /** La plantilla elegida, lista para el formulario (null: en blanco). Solo miran y cuentan: no necesitan «Primero observa». */
 function seedOf(plantilla: string): RoutineSeed | undefined {
   const p = plantillasRutinas().find((x) => x.id === plantilla)
-  return p && { name: p.nombre, label: p.nombre, request: p.peticion, trigger: p.cuando, observe: false }
+  return p && { name: p.nombre, label: p.nombre, request: p.peticion, trigger: p.cuando, observe: false, radar: p.radar }
 }
 
 function RoutineForm({ initial, seed, onSave, onCancel }: { initial?: Routine; seed?: RoutineSeed; onSave: (input: RoutineInput) => Promise<boolean>; onCancel: () => void }) {
@@ -561,14 +562,19 @@ function RoutineForm({ initial, seed, onSave, onCancel }: { initial?: Routine; s
   const [goal, setGoal] = useState(initial ? initial.goal === true : seed?.goal === true)
   const [observe, setObserve] = useState(initial ? initial.observe === true : (seed?.observe ?? seed?.goal !== true))
   const [watchUrl, setWatchUrl] = useState(initial?.onlyIfChanged ?? '')
+  const [radar, setRadar] = useState(initial?.radar ?? seed?.radar ?? '')
+  // Solo en las que nacieron como radar: vaciar los temas la dejaría sin nada que mirar.
+  const hasRadar = !!(initial ? initial.radar : seed?.radar)
   const [busy, setBusy] = useState(false)
   const [tried, setTried] = useState(false)
   const [appErr, setAppErr] = useState<string | null>(null)
   const nameRef = useRef<HTMLInputElement>(null)
+  const radarRef = useRef<HTMLInputElement>(null)
   const requestRef = useRef<HTMLTextAreaElement>(null)
   const id = useId()
   const badName = tried && !name.trim()
   const badRequest = tried && request.trim().length < 3
+  const badRadar = tried && hasRadar && !radar.trim()
   // Un equipo listo trae «[escríbelo aquí]»: hay que cambiarlo por lo de cada uno antes de guardar.
   const unfilled = tried && request.includes(fillHere())
 
@@ -578,6 +584,11 @@ function RoutineForm({ initial, seed, onSave, onCancel }: { initial?: Routine; s
     if (!name.trim() || request.trim().length < 3 || request.includes(fillHere())) {
       setTried(true)
       shake(!name.trim() ? nameRef.current : requestRef.current)
+      return
+    }
+    if (hasRadar && !radar.trim()) {
+      setTried(true)
+      shake(radarRef.current)
       return
     }
     if (trigger.type === 'app' && !trigger.slug) {
@@ -591,7 +602,7 @@ function RoutineForm({ initial, seed, onSave, onCancel }: { initial?: Routine; s
         .then((r) => {
           const ready: RoutineTrigger = { ...trigger, triggerId: r.id }
           setTrigger(ready)
-          return onSave({ name: name.trim(), request: request.trim(), trigger: ready, askApproval, allowMain, observe, ...(goal || initial?.goal ? { goal } : {}), enabled: true, ...(initial?.onlyIfChanged ? { onlyIfChanged: '' } : {}) })
+          return onSave({ name: name.trim(), request: request.trim(), trigger: ready, askApproval, allowMain, observe, ...(goal || initial?.goal ? { goal } : {}), enabled: true, ...(initial?.onlyIfChanged ? { onlyIfChanged: '' } : {}), ...(hasRadar ? { radar: radar.trim() } : {}) })
         })
         .catch((e: unknown) => setAppErr(errorText(e)))
         .finally(() => setBusy(false))
@@ -600,7 +611,7 @@ function RoutineForm({ initial, seed, onSave, onCancel }: { initial?: Routine; s
     // Al reprogramar una de una sola vez (se desactiva sola al lanzarse), vuelve a quedar activa.
     const replanned = !!initial && trigger.type === 'once' && JSON.stringify(trigger) !== JSON.stringify(initial.trigger)
     const scheduled = trigger.type === 'daily' || trigger.type === 'weekly' || trigger.type === 'interval'
-    void onSave({ name: name.trim(), request: request.trim(), trigger, askApproval, allowMain, observe, ...(goal || initial?.goal ? { goal } : {}), ...(initial?.onlyIfChanged || (scheduled && watchUrl.trim()) ? { onlyIfChanged: scheduled ? watchUrl.trim() : '' } : {}), ...(!initial || replanned ? { enabled: true } : {}) }).then(() => setBusy(false))
+    void onSave({ name: name.trim(), request: request.trim(), trigger, askApproval, allowMain, observe, ...(goal || initial?.goal ? { goal } : {}), ...(initial?.onlyIfChanged || (scheduled && watchUrl.trim()) ? { onlyIfChanged: scheduled ? watchUrl.trim() : '' } : {}), ...(hasRadar ? { radar: radar.trim() } : {}), ...(!initial || replanned ? { enabled: true } : {}) }).then(() => setBusy(false))
   }
 
   return (
@@ -625,6 +636,30 @@ function RoutineForm({ initial, seed, onSave, onCancel }: { initial?: Routine; s
           </p>
         )}
       </label>
+      {hasRadar && (
+        <label className={s.field} htmlFor={`${id}-radar`}>
+          <span className={s.label}>{t('Temas (separados por comas)')}</span>
+          <input
+            id={`${id}-radar`}
+            ref={radarRef}
+            className={s.input}
+            value={radar}
+            maxLength={300}
+            aria-invalid={badRadar || undefined}
+            aria-describedby={badRadar ? `${id}-radar-err` : `${id}-radar-hint`}
+            onChange={(e) => setRadar(e.target.value)}
+          />
+          {badRadar ? (
+            <p className={s.fieldError} role="alert" id={`${id}-radar-err`}>
+              {t('Escribe al menos un tema.')}
+            </p>
+          ) : (
+            <span className={s.hint} id={`${id}-radar-hint`}>
+              {t('Hasta cinco. De inteligencia artificial, kywai mira sin IA Hacker News, GitHub y los blogs de quienes la hacen, y si no hay nada nuevo no gasta cuota. De los demás temas, los agentes buscan las noticias en internet.')}
+            </span>
+          )}
+        </label>
+      )}
       <label className={s.field} htmlFor={`${id}-req`}>
         <span className={s.label}>{goal ? t('Objetivo (lo que el equipo tiene que conseguir)') : t('Petición (lo que se enviará al chat)')}</span>
         <textarea

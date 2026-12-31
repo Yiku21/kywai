@@ -26,7 +26,8 @@
   color: var(--text-3);
 }
 
-.campo:focus-within {
+.campo:focus-within,
+.pedir[data-soltar] .campo {
   border-color: var(--border-focus);
 }
 
@@ -403,6 +404,24 @@
   scroll-margin-top: 20px;
 }
 
+/* En una tabla las palabras no se parten letra a letra y las citas no se comen el ancho; si no cabe, se desliza. */
+.texto th,
+.texto td {
+  min-width: 90px;
+  overflow-wrap: break-word;
+}
+
+.texto :is(th, td) .cita {
+  max-width: 230px;
+}
+
+.texto :is(th, td) .cita > span:not(.citaLineas) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .cita {
   display: inline-flex;
   align-items: center;
@@ -766,6 +785,17 @@
   tab-size: 2;
 }
 
+/* El texto de un documento se lee entero, sin desplazarse de lado. */
+.codigo[data-prosa] > div {
+  width: auto;
+}
+
+.codigo[data-prosa] code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 /* ---------- El mapa ---------- */
 
 .mapa {
@@ -967,11 +997,49 @@
   margin: 0;
 }
 
+/* De un tema: quién comprobó la página contra sus fuentes, y lo que no pudo arreglar. */
+.revisada {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.revisada svg {
+  flex: none;
+}
+
+.dudas {
+  margin-top: 24px;
+  padding: 12px 16px;
+  border-radius: var(--radius-ctl);
+  background: var(--warn-soft);
+  font-size: 13px;
+}
+
+.dudas h2 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dudas ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
 .leidas {
   margin: 0;
   padding: 4px 10px;
   color: var(--text-2);
   font-size: 12px;
+}
+
+.leidas a {
+  color: inherit;
+  text-underline-offset: 2px;
 }
 
 .pista {

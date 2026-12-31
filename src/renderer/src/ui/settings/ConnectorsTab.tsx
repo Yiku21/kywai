@@ -46,6 +46,7 @@ import { t } from "@/lib/i18n";
 import { useYoutubeAccount } from "@/lib/youtubeAccount";
 import { cx, errorText } from "../common/util";
 import { AppsDirectasPart } from "./AppsDirectasPart";
+import { FuentesPart } from "./FuentesPart";
 import { Logo, Pill } from "./ConnectorsPieces";
 import { WebApiPart } from "./WebApiPart";
 import u from "../common/ui.module.css";
@@ -120,6 +121,7 @@ export function ConnectorsTab({ openAt }: { openAt: OpenSettingsAt }) {
         </p>
       </header>
       <AppsDirectasPart />
+      <FuentesPart />
       <ComposioPart />
       <MessageWatchPart />
       <WebApiPart />

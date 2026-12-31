@@ -7,6 +7,7 @@ import { t } from '@/lib/i18n'
 import { cx } from '../common/util'
 import md from '../common/MarkdownView.module.css'
 import s from './AFondo.module.css'
+import { nombreDe } from './nombreDe'
 
 // Mermaid pesa: solo se carga con el primer diagrama.
 const Diagrama = lazy(() => import('./Diagrama').then((m) => ({ default: m.Diagrama })))
@@ -21,12 +22,14 @@ export function Cita({ cita }: { cita: AFondoCita }) {
   const Icono = /\.(md|mdx|txt|rst)$/i.test(cita.ruta) ? FileText : FileCode2
   // El nombre es lo que se busca con la vista; la carpeta se recorta si no cabe.
   const corte = cita.ruta.lastIndexOf('/') + 1
+  const nombre = nombreDe(cita.ruta)
   return (
-    <button type="button" className={s.cita} title={cita.ruta} aria-label={lineas ? t('Ver {ruta}, líneas {lineas}', { ruta: cita.ruta, lineas }) : t('Ver {name}', { name: cita.ruta })} onClick={() => abrir(cita)}>
+    <button type="button" className={s.cita} title={nombre} aria-label={lineas ? t('Ver {ruta}, líneas {lineas}', { ruta: nombre, lineas }) : t('Ver {name}', { name: nombre })} onClick={() => abrir(cita)}>
       <Icono size={12} aria-hidden="true" />
       {corte > 0 && <span className={s.citaCarpeta}>{cita.ruta.slice(0, corte)}</span>}
-      <span>{cita.ruta.slice(corte)}</span>
-      {lineas && <span className={s.citaLineas}>{lineas}</span>}
+      <span>{nombre.slice(corte)}</span>
+      {/* En un documento, las líneas de su texto no dicen nada: basta la página. */}
+      {lineas && nombre === cita.ruta && <span className={s.citaLineas}>{lineas}</span>}
     </button>
   )
 }

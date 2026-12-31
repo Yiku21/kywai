@@ -39,6 +39,7 @@ import type {
 import type { PizarraAcceso, PizarraAccion, PizarraDetalle, PizarraPermiso, PizarraResult, PizarrasState } from './pizarras'
 import type { SupportInbox, SupportResult, SupportStatus, SupportThread } from './support'
 import type { KywaiAppsStatus } from './kywaiApps'
+import type { AccionReach, EstadoReach } from './agentReach'
 import type { ConectarDirecta, DatosDirecta, EstadoDirectas } from './appsDirectas'
 import type { ConnectorLink, ConnectorsState } from './connectors'
 import type { HardwareInfo } from './modelAdvisor'
@@ -803,6 +804,15 @@ export interface Routine {
   onlyIfChanged?: string
   /** Huella de la página la última vez (solo el motor). */
   precheckHash?: string
+  /**
+   * Radar de novedades: los temas, separados por comas. Antes de lanzarla, kywai mira sin IA qué hay nuevo de ellos
+   * (src/main/radar.ts) y se lo entrega a los agentes; si no hay nada nuevo, no despierta a ninguno.
+   */
+  radar?: string
+  /** Lo que el radar ya contó, para no repetirlo (solo el motor). */
+  radarSeen?: string[]
+  /** Lo que va en la ejecución en marcha: cuenta como visto si termina bien (solo el motor). */
+  radarPending?: string[]
   /** La última comprobación sin IA que no lanzó nada (para enseñarla). */
   lastQuietCheckAt?: number
   /** Próxima hora programada, calculada en el servidor (su zona horaria); null si no va por horario o está desactivada. */
@@ -869,6 +879,8 @@ export interface RoutineInput {
   allowMain?: boolean
   /** Ver Routine.onlyIfChanged ("" lo quita). */
   onlyIfChanged?: string
+  /** Ver Routine.radar ("" lo quita). */
+  radar?: string
   /** Ver Routine.observe. */
   observe?: boolean
   /** Ver Routine.goal. */
@@ -3364,8 +3376,8 @@ export interface CoworkApi {
   aFondoDetalle?(id: string): Promise<AFondoDetalle>
   aFondoMapa?(id: string): Promise<AFondoMapa>
   aFondoTrozo?(id: string, ruta: string): Promise<AFondoTrozo>
-  /** `valor`: la dirección de un repositorio, «dueño/repo» o la ruta completa de una carpeta o un archivo. */
-  aFondoCrear?(input: { projectId?: string; valor?: string; agenteId?: string }): Promise<AFondoResumen>
+  /** `valor`: la dirección de una web, un repositorio o un documento, «dueño/repo» o la ruta completa de una carpeta o un archivo. `nombre`: el del documento subido. */
+  aFondoCrear?(input: { projectId?: string; valor?: string; nombre?: string; agenteId?: string }): Promise<AFondoResumen>
   /** Sin página, la guía entera. */
   aFondoReescribir?(id: string, pagina?: string | null, agenteId?: string): Promise<AFondoResumen>
   aFondoSeguir?(id: string): Promise<AFondoResumen>
@@ -3570,6 +3582,10 @@ export interface CoworkApi {
   appsDirectasDesconectar?(slug: string): Promise<EstadoDirectas>
   /** Que los agentes también puedan crear y enviar con esa app (borrar sigue bloqueado). */
   appsDirectasPermitir?(slug: string, act: boolean): Promise<EstadoDirectas>
+  /** Ajustes → Conectores → Fuentes de internet: los 14 canales de Agent Reach. Las acciones vuelven enseguida y siguen por detrás. */
+  reachEstado?(): Promise<EstadoReach>
+  reachAccion?(canal: string, accion: AccionReach): Promise<EstadoReach>
+  reachClave?(clave: string): Promise<EstadoReach>
   /** Ajustes → Conectores: las apps de Composio con su estado; `query` busca entre todas; `check` vuelve a preguntar. */
   connectorsList?(query: string, check?: boolean): Promise<ConnectorsState>
   /** El enlace seguro de Composio para conectar esa app (se abre en el navegador). */
