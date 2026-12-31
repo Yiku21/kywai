@@ -17,6 +17,7 @@ import { withoutEndpoint } from './agentEndpoint'
 import { forgetProviders, keepProviders } from './agentProviders'
 import { clearProviderPauses } from './agents/providerReserve'
 import { agentKey, keys } from './keys'
+import { TOKEN_LIFE_MS, endOfLogin } from './sesionPorCaducar'
 import { lmsPath } from './agents/lmstudio'
 import { readColibriSetup } from './agents/colibri'
 import { airllmInstallCommand, airllmInstalled, writeAirllmServer } from './airllm'
@@ -796,6 +797,22 @@ export async function checkAuth(id: SetupToolId): Promise<SetupAuth> {
     return builtinAuth(a.provider as 'claude' | 'codex' | 'gemini', res, launch, dir)
   }
   return builtinAuth(id, res)
+}
+
+/**
+ * Cuándo caduca la sesión de Claude de este agente, si se sabe (sesionPorCaducar.ts). Con una clave de API no caduca; con el
+ * token de kywai Cloud, un año desde que se guardó.
+ */
+export async function claudeLoginEnd(agent: AgentConfig): Promise<number | null> {
+  const cloudId = 'cloud:' + agent.id
+  if (agentKey(cloudId)?.startsWith('sk-ant-oat')) {
+    const at = keys().savedAt(cloudId)
+    return at === null ? null : at + TOKEN_LIFE_MS
+  }
+  if (agentKey(cloudId) || (!agent.accountId && agentKey(agent.id))) return null
+  const launch = agent.accountId ? accountLaunch(agent) : undefined
+  if (launch === null) return null
+  return endOfLogin((await sh('claude auth status --json', 20000, undefined, undefined, launch)).out)
 }
 
 /** La sesión de un programa de fábrica; con `account`, la de una «otra cuenta» (su carpeta y, en Gemini, su home). */

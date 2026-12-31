@@ -63,7 +63,7 @@ import { handsFreeEnded, isHandsFree, markHandsFree } from './manosLibres'
 import { handsFreeSay, isHandsFreeTurn, stopHandsFreeTurn } from './manosLibresSesion'
 import { localHasAlterZero } from './agents/localAlterZero'
 import { checkAgentPresence, hasKywaiBrowser, isLocalProvider, isOpenModel, isTextOnly, reportsNoTokens, runAgent } from './agents'
-import { warmHermes } from './agents/hermes'
+import { hermesTaskServers, warmHermes } from './agents/hermes'
 import { safeModel, STALL_NOTICE } from './agents/spawn'
 import { cleanNext, nextPrompt } from './nextRequest'
 import { coordinatorIdentity, coordinatorIdentityShort, learnPrompt as soulLearnPrompt, readSoul, shouldLearn, soulSection, writeSoul } from './coordinatorSoul'
@@ -153,6 +153,7 @@ import { addInbox, onInboxAction, openInbox, resolveInboxWhere } from './inbox'
 import { enPausa } from '@shared/inbox'
 import { setRequestLookup, setReviewerAsker } from './autoPermisos'
 import { mustAskAgain, outsideWatcher, setChatOfRun } from './contenidoDeFuera'
+import { activitySteps } from './pasosDeActividad'
 import { againReason, askPermission, dropPermissions, offersFixed, onPermissionChange, sessionAllows, waitingPermission, type PermissionRequest } from './permissions'
 import { claimTaskFiles, releaseTaskFiles, rulesWantAsk } from './reglasComandos'
 import { withAppRunning } from './appEnMarcha'
@@ -171,7 +172,7 @@ import { browserMcpForTask, colabLocalTools, computerLocalTools, mergeLocalTools
 import { endHandoffsOf, onHandoffChange, type HandoffAnswer, type HandoffAsk } from './teNecesito'
 import { agentMemorySections, readAgentMemory } from './agentMemory'
 import { APPS_DIRECTAS_ID, guiaDirectas, notaDirectas } from './appsDirectas'
-import { CONNECTED_APPS_ID, connectedAppsAgentNote, connectedAppsTriageNote, extensionsForRun, mentionsConnectedApp } from './appsConectadas'
+import { CONNECTED_APPS_ID, connectedAppsAgentNote, connectedAppsElsewhereNote, connectedAppsTriageNote, extensionsForRun, mentionsConnectedApp } from './appsConectadas'
 import { connectedAppsFreshener, talksAboutConnecting } from './appsAlDia'
 import { ADVICE_MS, START_ADVICE_MS, adviceAnswer, advicePrompt, saverApplies, startAdviceNote, startAdvicePrompt, wantsStartAdvice } from './advisor'
 import { addBoardNote, boardLines, boardNotes, clearBoard, runObjections } from './teamBoard'
@@ -9266,6 +9267,7 @@ async function startTaskNow(run: Run, t: Task, agent: AgentConfig, model: string
   let working = false
   // Si el agente no cuenta sus pasos (registro de la tarea), al menos queda lo que dice que hace.
   let traced = false
+  const steps = activitySteps((u) => traceUpdate(t.id, u))
   // Callado mucho rato con otro agente libre: se le pasa el encargo (slowRelayGuard).
   const slowGuard = !t.direct ? slowRelayGuard(run, t, meta, exec, parent, ctrl) : null
   // El plan que lleva el propio agente (la parte hecha), para no darla por acabada a medias.
@@ -9439,7 +9441,11 @@ async function startTaskNow(run: Run, t: Task, agent: AgentConfig, model: string
     if (list.length) extraMcp = { names: list.map((x) => x.id), args: [], env: {} }
   }
   // Hermes no lee --mcp-config: todo le llega como servidores de su configuración.
-  if (withBrowser.length && exec.provider === 'hermes') {
+  // Con gateway solo valen los de ~/.hermes: los demás no se le piden, y el encargo no le dice que los tiene.
+  const hermesOk = withBrowser.length && exec.provider === 'hermes' ? await hermesTaskServers(withBrowser.map((x) => x.id)) : null
+  if (hermesOk && !hermesOk.task) {
+    if (hermesOk.ids.length) extraMcp = { names: hermesOk.ids, args: [], env: {} }
+  } else if (hermesOk) {
     const h = hermesMcp(withBrowser, join(getConfig().workspaceRoot, 'mcp'), taskTag())
     if ('skipped' in h) traceNote(t.id, h.skipped, true)
     else {
@@ -9447,8 +9453,10 @@ async function startTaskNow(run: Run, t: Task, agent: AgentConfig, model: string
       extraMcp = { names: h.names, args: [], env: h.env }
     }
   }
-  const directas = userMcp.find((x) => x.id === APPS_DIRECTAS_ID)
-  const appsNote = (hasApps ? connectedAppsAgentNote(userMcp.find((x) => x.id === CONNECTED_APPS_ID)!.title).join('\n') : '') + (directas ? notaDirectas(directas.title) : '')
+  const reaches = (id: string): boolean => !hermesOk || !!extraMcp?.names.includes(id)
+  const directas = reaches(APPS_DIRECTAS_ID) ? userMcp.find((x) => x.id === APPS_DIRECTAS_ID) : undefined
+  const appsElsewhere = userMcp.filter((x) => (x.id === CONNECTED_APPS_ID || x.id === APPS_DIRECTAS_ID) && !reaches(x.id))
+  const appsNote = (hasApps && reaches(CONNECTED_APPS_ID) ? connectedAppsAgentNote(userMcp.find((x) => x.id === CONNECTED_APPS_ID)!.title).join('\n') : '') + (directas ? notaDirectas(directas.title) : '') + (appsElsewhere.length ? connectedAppsElsewhereNote(appsElsewhere.map((x) => x.title)) : '')
   const extraNames = mcp ? mcp.extraNames : appsOnly ? [appsOnly.name, ...appsOnly.extraNames] : (extraMcp?.names ?? [])
   if (extraNames.length) traceNote(t.id, tr('Herramientas de Extensiones: {list}', { list: extraNames.join(', ') }))
   // Secretos del proyecto: el programa recibe como variables solo los de esta tarea (secretosDeTarea.ts) y el encargo
@@ -9502,13 +9510,14 @@ async function startTaskNow(run: Run, t: Task, agent: AgentConfig, model: string
       onActivity: (text, kind) => {
         activity(text)
         if (!traced && kind === 'tool' && !ctrl.signal.aborted) {
-          traceUpdate(t.id, { type: 'tool', tool: 'other', title: text })
+          steps.step(text)
           workDirty(run, t)
         }
       },
       onTrace: (u) => {
         traced = true
         if (!ctrl.signal.aborted) {
+          steps.close()
           traceUpdate(t.id, u)
           loops?.(u)
           progress.seen(u)
@@ -9556,6 +9565,7 @@ async function startTaskNow(run: Run, t: Task, agent: AgentConfig, model: string
   } catch (e) {
     res = { ok: false, text: '', usage: { input: 0, output: 0 }, errorKind: 'failed', errorMessage: (e as Error).message }
   }
+  steps.close(res.ok)
   meta.resume = undefined
   meta.addNow = undefined
   dropTools()

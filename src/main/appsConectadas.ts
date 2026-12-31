@@ -48,6 +48,19 @@ export function connectedAppsAgentNote(title: string): string[] {
   ]
 }
 
+/**
+ * Un agente que no puede cargar ese servidor (Hermes con gateway): si no se le dice, pediría conectar una cuenta que ya
+ * lo está. Lo pasa a quien sí puede.
+ */
+export function connectedAppsElsewhereNote(titles: string[]): string {
+  return [
+    '',
+    '## Cuentas del usuario conectadas (las usan otros agentes)',
+    `- El usuario ya tiene conectadas: ${titles.map(appsListOf).join(', ')}, pero tú no llevas sus herramientas. No pidas conectarlas ni busques un token.`,
+    '- Si la tarea no se puede hacer sin ellas, empieza tu respuesta con «BLOQUEADA:» y di qué cuenta hace falta: la sigue otro agente del equipo que sí las lleva.'
+  ].join('\n')
+}
+
 /** Para quien coordina al contestar al momento: que no mande al usuario a instalar `gh` ni a dar un token. */
 export function connectedAppsTriageNote(title: string): string[] {
   return [

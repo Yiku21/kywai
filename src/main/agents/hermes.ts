@@ -13,7 +13,7 @@ import { ensureOmniRouteForHermes, hermesNeedsSpaceOmniRoute, withOmniRoute } fr
 import type { HermesMovedToSpace, HermesSpaceMove } from '../hermesSpaceFallback'
 import { HERMES_ENDPOINT_NAMES, HERMES_KEY_ENV, hermesReserveKeyId } from '../hermesEndpoint'
 import { savedAgentKey } from './generic'
-import { noteHermesUse, warmHermesGateway } from './hermesGateway'
+import { hermesGatewaySeen, noteHermesUse, warmHermesGateway } from './hermesGateway'
 import { currentSecretEnv, secretScope } from './secretScope'
 import { takeSqueezeTotals } from '../outputSqueeze'
 
@@ -47,6 +47,36 @@ export const HERMES_PLAN_TIMEOUT_MS = 6 * 60_000
 
 /** El gateway de Hermes rechaza la sesión por un toolset que no está en su configuración. */
 export const INVALID_TOOLSET_RE = /invalid toolset name|unknown toolset/i
+
+/** Este Hermes ya rechazó un servidor de la carpeta de la tarea: no se le vuelven a pedir mientras kywai esté abierto. */
+let rejectsTaskServers = false
+/** Solo para las pruebas. */
+export function resetHermesTaskServers(): void {
+  rejectsTaskServers = false
+}
+
+/** Lo más que se espera al gateway antes de una tarea (encenderlo lleva de 13 a 35 s; «hermes chat» lo haría igual). */
+const GATEWAY_WAIT_MS = 40_000
+
+/**
+ * Los servidores MCP que Hermes puede usar de verdad en una tarea. Con gateway, la sesión la abre él y solo conoce los
+ * de ~/.hermes (hermesHomeMcp.ts): los de HERMES_MANAGED_DIR los rechaza SIEMPRE, con la sesión entera. Hasta el 30 dic
+ * 2026 se le pedían en cada tarea, fallaba, se repetía sin ellos («Hermes no admite esas herramientas») y el encargo
+ * seguía diciéndole que los tenía. `task` = se le pueden pasar los de la tarea (un Hermes antiguo, sin gateway).
+ */
+export async function hermesTaskServers(ids: string[], home: string[] = hermesHomeToolsets()): Promise<{ task: boolean; ids: string[] }> {
+  if (!ids.length) return { task: false, ids: [] }
+  if (!rejectsTaskServers && !hermesGatewaySeen()) {
+    let timer: NodeJS.Timeout | undefined
+    const wait = new Promise<false>((ok) => {
+      timer = setTimeout(() => ok(false), GATEWAY_WAIT_MS)
+    })
+    await Promise.race([warmHermesGateway().catch(() => false), wait])
+    clearTimeout(timer)
+  }
+  if (rejectsTaskServers || hermesGatewaySeen()) return { task: false, ids: ids.filter((id) => home.includes(id)) }
+  return { task: true, ids }
+}
 
 /** Nombre de un proveedor de Hermes (propio, como «anthropic», o de `providers:` en su config, como «omnirouter»). */
 const PROVIDER_RE = /^[\w.\-:]+$/
@@ -226,10 +256,10 @@ async function runHermesOnce(opts: RunAgentOptions): Promise<RunAgentResult> {
     const home = hermesHomeToolsets()
     let quick = !!opts.quick
     let low = opts.effort === 'low'
-    const call = (mcp: boolean) =>
+    const call = (mcp: boolean, homeToo = mcp) =>
       runCli({
         command: 'hermes',
-        args: hermesArgs(file, opts.model, opts.mode, opts.agent.modelProvider, mcp ? opts.extraMcp?.names : [], !!opts.images?.length, mcp ? home : [], quick, low),
+        args: hermesArgs(file, opts.model, opts.mode, opts.agent.modelProvider, mcp ? opts.extraMcp?.names : [], !!opts.images?.length, homeToo ? home : [], quick, low),
         ...(mcp && opts.mode === 'work' && opts.extraMcp && Object.keys(opts.extraMcp.env).length ? { env: opts.extraMcp.env } : {}),
         cwd: opts.cwd,
         stdin: '',
@@ -244,11 +274,14 @@ async function runHermesOnce(opts: RunAgentOptions): Promise<RunAgentResult> {
       low = false
       res = await call(true)
     }
-    // Su gateway valida las herramientas con ~/.hermes: si rechaza un servidor de Extensiones, se repite sin ellos.
-    if (!res.ok && (opts.extraMcp?.names.length || home.length) && INVALID_TOOLSET_RE.test(`${res.text}\n${res.errorMessage ?? ''}`)) {
-      opts.onActivity?.(tr('Hermes no admite esas herramientas: sigue sin ellas'), 'tool')
-      res = await call(false)
+    // Su gateway valida las herramientas con ~/.hermes: si rechaza uno de la tarea, se repite solo con los de ~/.hermes
+    // (y se recuerda); si aun así rechaza, sin ninguno. Sin avisar en el chat: la tarea sigue y no hay nada que hacer.
+    const rejected = (): boolean => !res.ok && !opts.signal.aborted && INVALID_TOOLSET_RE.test(`${res.text}\n${res.errorMessage ?? ''}`)
+    if (opts.mode === 'work' && opts.extraMcp?.names.some((n) => !home.includes(n)) && rejected()) {
+      rejectsTaskServers = true
+      res = await call(false, true)
     }
+    if (home.length && rejected()) res = await call(false)
     if (slow.signal.aborted && !opts.signal.aborted) {
       const minutes = HERMES_PLAN_TIMEOUT_MS / 60_000
       return {

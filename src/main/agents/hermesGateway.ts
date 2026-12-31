@@ -17,6 +17,10 @@ const ATTACH_TIMEOUT_S = 90
 
 let lastTouch = 0
 let pending: Promise<boolean> | null = null
+let seen = false
+
+/** El Hermes de este equipo trabaja con gateway: ya contestó a «gateway attach» desde que se abrió kywai. */
+export const hermesGatewaySeen = (): boolean => seen
 
 /** Hermes acaba de usarse (una consulta también mantiene el gateway encendido). */
 export function noteHermesUse(now = Date.now()): void {
@@ -55,6 +59,7 @@ export function setGatewayAttach(fn: () => Promise<boolean>): void {
   attachImpl = fn
   lastTouch = 0
   pending = null
+  seen = false
 }
 
 /**
@@ -69,6 +74,7 @@ export function warmHermesGateway(now = Date.now()): Promise<boolean> {
     .then((ok) => {
       // Si no se pudo, tampoco se reintenta en cada mensaje (cada intento es un programa que arranca): en 5 min.
       noteHermesUse()
+      if (ok) seen = true
       return ok
     })
     .finally(() => {

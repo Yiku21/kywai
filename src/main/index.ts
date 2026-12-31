@@ -1,5 +1,6 @@
 // Antes que nada, la marca de sesión en cada línea de log (sessionLog.ts).
 import { cuandoDespierte, enReposo, startReposo } from './reposo'
+import { startLoginEndWatch } from './sesionPorCaducar'
 import './sessionLogInstall'
 // Primero los diccionarios: hay textos que se traducen al cargar cada módulo.
 import { inLang } from './i18nMain'
@@ -77,7 +78,7 @@ import { setBoundSecretProvider, setSecretAlwaysProvider, setSecretEnvProvider, 
 import { parseSecretCommand } from '@shared/chatCommands'
 import { elevenAccount, setElevenKeyResolver } from './elevenlabs'
 import { setLocalTurboSource } from './agents/lmstudio'
-import { agentPackages, builtinKeyEnv, checkAuth, codexOutdated, detectObscura, detectTools, installTool, npmOutdated, openLogin, refreshPath, saveAgentKey, saveGeminiKey, skillScanStatus, updateAgentProgram } from './setup'
+import { agentPackages, builtinKeyEnv, checkAuth, claudeLoginEnd, codexOutdated, detectObscura, detectTools, installTool, npmOutdated, openLogin, refreshPath, saveAgentKey, saveGeminiKey, skillScanStatus, updateAgentProgram } from './setup'
 import { connectFreeLlmApi, freeLlmApiStatus } from './freeLlmApi'
 import { claudeModelOptions } from './claudeModels'
 import { hermesSubscriptionProvider, modelOptions } from './models'
@@ -2729,6 +2730,13 @@ async function boot(): Promise<void> {
   // «Te necesita» sin repetidos ni restos de hace días (inbox.ts).
   limpiarInbox(conversations.findConversationOfRun)
   startInboxCleanup()
+  // Unos días antes de que caduque la sesión de un agente, lo dice «Te necesita».
+  startLoginEndWatch({
+    agents: () => getConfig().agents,
+    endOf: claudeLoginEnd,
+    login: (a) => openLogin(parseSetupToolId(a.accountId ? `account:${a.id}` : a.provider)),
+    paused: enReposo
+  })
   for (const id of proyectosPorLimpiar()) limpiarChatsBorrados(id)
   // Rutinas: lanzan peticiones solas (a su hora, por webhook o al cambiar archivos) como si las escribieras tú.
   // Avisos de las rutinas en «Te necesita»: pasar a actuar o reactivar (la clave lleva el proyecto y la rutina).

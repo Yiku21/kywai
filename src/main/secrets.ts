@@ -14,6 +14,8 @@ export interface KeyCipher {
 interface Stored {
   value: string
   encrypted: boolean
+  /** Cuándo se guardó (ms). Sin ella, de antes de la 1.517.0. */
+  at?: number
 }
 
 /** El error cuando el equipo no puede cifrar: kywai nunca guarda una clave sin cifrar. */
@@ -49,7 +51,7 @@ export class AgentKeys {
     if (!/^[\w.\-:/+=!~*]{8,400}$/.test(clean)) throw new Error('Esa clave no parece válida')
     if (!this.cipher.available()) throw cannotEncryptError()
     const data = this.read()
-    data[agentId] = { value: this.cipher.encrypt(clean), encrypted: true }
+    data[agentId] = { value: this.cipher.encrypt(clean), encrypted: true, at: Date.now() }
     this.write(data)
   }
 
@@ -68,6 +70,12 @@ export class AgentKeys {
       }
     }
     return plain
+  }
+
+  /** Cuándo se guardó la clave de un agente (ms), o null si no se sabe. */
+  savedAt(agentId: string): number | null {
+    const at = this.read()[agentId]?.at
+    return typeof at === 'number' ? at : null
   }
 
   has(agentId: string): boolean {
