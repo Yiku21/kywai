@@ -7,10 +7,10 @@
  * Lógica pura (sin React) para que la prueba la fije.
  */
 
-export type SeccionTrabajo = 'files' | 'memory' | 'tasks' | 'board' | 'results' | 'routines' | 'secrets' | 'mods'
+export type SeccionTrabajo = 'files' | 'memory' | 'team' | 'tasks' | 'board' | 'results' | 'routines' | 'secrets' | 'mods'
 
 /** «Entorno»: lo del proyecto en sí. Archivos siempre está: todo proyecto tiene su carpeta. */
-export const SECCIONES_ENTORNO: readonly SeccionTrabajo[] = ['files', 'memory']
+export const SECCIONES_ENTORNO: readonly SeccionTrabajo[] = ['files', 'memory', 'team']
 /** «Lo que van haciendo»: lo que crean los agentes al trabajar. */
 export const SECCIONES_TRABAJO: readonly SeccionTrabajo[] = ['tasks', 'results', 'board', 'routines', 'secrets', 'mods']
 
@@ -24,7 +24,7 @@ export interface PanelTrabajo {
   sinUsar: SeccionTrabajo[]
 }
 
-/** Secciones que salen solas en cuanto tienen algo. Tablero y Secretos solo salen si la persona los fija. */
+/** Secciones que salen solas en cuanto tienen algo. Equipo, Tablero y Secretos solo salen si la persona los fija. */
 const SALEN_SOLAS: ReadonlySet<SeccionTrabajo> = new Set<SeccionTrabajo>(['memory', 'tasks', 'results', 'routines', 'mods'])
 
 export function panelTrabajo(cuentas: CuentasTrabajo, fijadas: readonly string[], abierta?: string | null): PanelTrabajo {

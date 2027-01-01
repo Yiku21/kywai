@@ -197,6 +197,7 @@ function readState(dir: string): ProjectState | null {
       leanCode: raw.leanCode === true || undefined,
       adhdMode: raw.adhdMode === false ? false : undefined,
       restateMode: raw.restateMode === false ? false : undefined,
+      privateNotes: raw.privateNotes === true || undefined,
       ...(typeof raw.obsidianVault === 'string' && raw.obsidianVault ? { obsidianVault: raw.obsidianVault } : {}),
       ...(typeof raw.obsidianSyncedAt === 'number' ? { obsidianSyncedAt: raw.obsidianSyncedAt } : {}),
       routines: Array.isArray(raw.routines) ? raw.routines.filter((r) => r && typeof r.id === 'string' && r.trigger && typeof r.request === 'string') : [],

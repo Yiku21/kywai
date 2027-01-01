@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactElement, type RefObject } from 'react'
-import { Brain, CalendarClock, ChevronDown, ChevronRight, ClipboardList, KeyRound, Package, Paperclip, Plus, Puzzle, SquareKanban, X, type LucideIcon } from 'lucide-react'
+import { Brain, CalendarClock, ChevronDown, ChevronRight, ClipboardList, KeyRound, Package, Paperclip, Plus, Puzzle, SquareKanban, Users, X, type LucideIcon } from 'lucide-react'
 import { useCowork, useData, type DataSlice, type LeftTab } from '@/store/cowork'
 import { alternarFijada, panelTrabajo, type SeccionTrabajo } from '@shared/espacioTrabajo'
 import type { TaskStatus } from '@shared/types'
@@ -125,6 +125,7 @@ function readPins(): string[] {
 const META: Record<SeccionTrabajo, { label: string; Icon: LucideIcon }> = {
   files: { label: t('Archivos'), Icon: Paperclip },
   memory: { label: t('Memoria'), Icon: Brain },
+  team: { label: t('Equipo'), Icon: Users },
   tasks: { label: t('Tareas'), Icon: ClipboardList },
   board: { label: t('Tablero'), Icon: SquareKanban },
   results: { label: t('Resultados'), Icon: Package },
@@ -175,6 +176,7 @@ function countsOf(d: DataSlice, mods: number): Record<SeccionTrabajo, number> {
   return {
     files: d.attachments.length,
     memory: d.memory.length,
+    team: 0,
     tasks: Object.keys(d.tasks).length,
     board: 0,
     results: Object.keys(d.artifacts).length,

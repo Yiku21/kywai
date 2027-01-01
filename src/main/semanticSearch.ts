@@ -453,7 +453,7 @@ export interface AgentFinding {
  * La búsqueda para los agentes (herramienta buscar_chats): siempre por relevancia, con lo que lleva todas las palabras
  * tal cual por delante. Lo que va entre comillas se busca solo tal cual.
  */
-export async function searchForAgent(query: string, options: SearchOptions & { limit: number }): Promise<{ found: AgentFinding[]; note?: string }> {
+export async function searchForAgent(query: string, options: SearchOptions & { limit: number; agent?: string }): Promise<{ found: AgentFinding[]; note?: string }> {
   const q = query.trim().slice(0, 300)
   const docs = historyDocuments(options)
   const terms = parseQuery(q)

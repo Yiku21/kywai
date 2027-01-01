@@ -4,6 +4,7 @@ export default {
   id: '2026-12-31-investigar-documentos',
   fecha: '2026-12-31',
   tipo: 'destacado',
+  dibujo: 'documentos',
   titulo: {
     es: 'Investigación también lee tus documentos',
     en: 'Deep dive now reads your documents',

@@ -5,6 +5,8 @@ import s from './DotMatrix.module.css'
 
 const DURATION: Record<DotPattern, number> = {
   spiral: 1.4,
+  scan: 1.8,
+  aviso: 2.8,
   sweep: 1.2,
   rain: 1.1,
   ring: 1.3,
@@ -18,8 +20,8 @@ const DURATION: Record<DotPattern, number> = {
 /**
  * Carga de puntos: una rejilla pequeña que se enciende con un dibujo (espiral, barrido, lluvia, ondas…). Toma el color
  * de `color` o, si no, de `--agent` y luego del verde del tema, así cada agente brilla con el suyo. Solo usa CSS (la
- * opacidad de cada punto), así que no pesa aunque haya muchas. Con `still` (efectos reducidos) queda quieta, con un
- * degradado que sigue el dibujo.
+ * opacidad de cada punto), así que no pesa aunque haya muchas. Con `still`, con «reducir movimiento» del sistema
+ * o en un equipo lento, queda quieta con la figura de su estado: una raya, un «!», unas barras…
  */
 export function DotMatrix({
   pattern = 'spiral',
@@ -64,7 +66,7 @@ export function DotMatrix({
       aria-hidden={label ? undefined : true}
     >
       {grid.dots.map((d, i) => (
-        <i key={i} className={d.on ? undefined : s.off} style={{ '--k': d.k } as CSSProperties} />
+        <i key={i} className={d.on ? undefined : s.off} style={{ '--k': d.k, '--q': d.quiet } as CSSProperties} />
       ))}
     </span>
   )

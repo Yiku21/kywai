@@ -75,6 +75,7 @@ export interface DataSlice {
   adhdMode: boolean
   /** «Repetir lo que entendí» (encendido de fábrica). */
   restateMode: boolean
+  privateNotes: boolean
   /** Rutinas del proyecto (sin el secreto de los webhooks). En la demo, siempre vacío. */
   routines: Routine[]
   /** Notas y recordatorios del calendario (de la persona y de los agentes). */
@@ -99,7 +100,7 @@ export type CameraCommand =
 /** 'menu' = Ajustes recién abierta: solo la barra con las secciones (1 dic 2026); el resto abre su panel al lado. */
 export type SettingsTab = 'menu' | 'general' | 'look' | 'sound' | 'pc' | 'agents' | 'connectors' | 'extensions' | 'connection' | 'advanced' | 'about'
 
-export type LeftTab = 'chat' | 'files' | 'tasks' | 'board' | 'results' | 'memory' | 'routines' | 'secrets' | 'mods'
+export type LeftTab = 'chat' | 'files' | 'tasks' | 'board' | 'results' | 'memory' | 'team' | 'routines' | 'secrets' | 'mods'
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
 export type CameraInput = DistributiveOmit<CameraCommand, 'nonce'>
@@ -326,6 +327,7 @@ export function emptySlice(config: AppConfig, offlineReason?: string): DataSlice
     leanCode: false,
     adhdMode: true,
     restateMode: true,
+    privateNotes: false,
     routines: [],
     calendario: [],
     project: null,
@@ -419,7 +421,7 @@ function reduce(d: DataSlice, e: CoworkEvent): DataSlice {
       return { ...d, activeRunIds, activeRunId: activeRunIds[activeRunIds.length - 1] ?? null }
     }
     case 'memory.updated':
-      return { ...d, memory: e.memory, instructions: e.instructions, leanCode: e.leanCode === true, adhdMode: e.adhdMode !== false, restateMode: e.restateMode !== false }
+      return { ...d, memory: e.memory, instructions: e.instructions, leanCode: e.leanCode === true, adhdMode: e.adhdMode !== false, restateMode: e.restateMode !== false, privateNotes: e.privateNotes === true }
     case 'routines.updated':
       return { ...d, routines: e.routines }
     case 'calendario.updated':
@@ -836,6 +838,7 @@ export const useCowork = create<CoworkState>((set, get) => ({
         leanCode: state.leanCode === true,
         adhdMode: state.adhdMode !== false,
         restateMode: state.restateMode !== false,
+        privateNotes: state.privateNotes === true,
         routines: state.routines ?? [],
         calendario: state.calendario ?? [],
         conversation: state.conversation ?? null

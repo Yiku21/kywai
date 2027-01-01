@@ -37,6 +37,7 @@ import { paneTarget } from '../pane/paneTarget'
 import { boundChat } from '@/lib/chatPane'
 import { canReadAloud, stopReading, useReadAloud } from '@/lib/readAloud'
 import { canTalkLive } from '@/lib/liveVoice'
+import { MetalLiquido } from './MetalLiquido'
 import { LiveVoiceButton } from './LiveVoice'
 import { HandsFreeButton } from './ManosLibres'
 import { useCorregirVoz } from './useCorregirVoz'
@@ -1211,6 +1212,7 @@ export function Composer() {
               aria-label={simulate ? t('Enviar (simulación)') : isDemo ? t('Enviar al equipo real') : t('Enviar')}
               title={blockedReason ?? (simulate ? t('Enviar (simulación)') : isDemo ? t('Enviar al equipo real') : t('Enviar'))}
             >
+              <MetalLiquido activo={canSend && !sending} />
               {sending ? (
                 <LoaderCircle size={17} aria-hidden="true" className={u.spin} />
               ) : (

@@ -1,11 +1,13 @@
-import { useRef, type CSSProperties } from 'react'
+import { useMemo, useRef, type CSSProperties } from 'react'
 import { AlertTriangle, AppWindow, ChevronDown, FileText, Globe, Monitor, Users } from 'lucide-react'
 import { buildStage, inkFor, presenceVerb, stableRows, type AgentPresence, type StageRow } from '@shared/livePresence'
 import { useCowork } from '@/store/cowork'
 import { setLivePresenceFolded, useLivePresenceFolded, useLivePresenceOn } from '@/lib/livePresencePref'
 import { useLivePresence } from '@/lib/useLivePresence'
 import { t } from '@/lib/i18n'
+import { estadoDePresencia, PUNTOS, tareasQueEsperan } from '@/lib/estadoAgente'
 import { cx } from '../common/util'
+import { DotMatrix } from '../common/DotMatrix'
 import s from './LivePresence.module.css'
 
 /** Alto de una fila del escenario y cuánto se solapan los cursores que comparten fila (px). */
@@ -69,6 +71,12 @@ function RowIcon({ kind }: { kind: StageRow['kind'] }) {
   }
 }
 
+/** El estado de un agente en una rejilla de 3×3 (con 5×5 costaba de más). Quien solo espera su turno no gasta nada: quieto. */
+function Puntos({ p, decide, quieto }: { p: AgentPresence; decide: boolean; quieto: boolean }) {
+  const estado = estadoDePresencia(p, decide)
+  return <DotMatrix pattern={PUNTOS[estado]} size={3} dot={decide ? 1.8 : 2.6} gap={decide ? 0.9 : 1.4} still={quieto || estado === 'turno'} color={decide ? 'var(--warn)' : 'var(--c)'} />
+}
+
 /**
  * «Equipo en vivo»: una tarjeta sobre el espacio (3D, 2D y cristal) donde se ve a los agentes trabajando a la vez.
  * Arriba, una tira con cada agente (su color, su nombre y lo que hace); debajo, un escenario con los archivos que
@@ -85,6 +93,8 @@ export function LivePresence() {
   const reduced = useCowork((st) => st.reducedEffects)
   const select = useCowork((st) => st.select)
   const { presence, tasks, now } = useLivePresence()
+  const inbox = useCowork((st) => st.inbox)
+  const decide = useMemo(() => tareasQueEsperan(inbox), [inbox])
   const order = useRef<string[]>([])
 
   if (!on || presence.length === 0) return null
@@ -150,7 +160,7 @@ export function LivePresence() {
               onClick={() => select({ type: 'agent', id: p.agentId })}
               title={[p.action ?? verbText(p), p.since != null ? t('hace {time}', { time: ago(Math.max(0, now - p.since)) }) : ''].filter(Boolean).join(' · ')}
             >
-              <span className={cx(s.dot, p.state === 'working' && !reduced && s.dotLive)} aria-hidden="true" />
+              <Puntos p={p} decide={!!p.taskId && decide.has(p.taskId)} quieto={reduced} />
               <span className={s.chipName}>{p.name}</span>
               <span className={s.chipAct}>{p.state === 'waiting' && p.waitingFor ? t('Esperando a {name}', { name: p.waitingFor }) : verbText(p)}</span>
             </button>

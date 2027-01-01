@@ -4,6 +4,7 @@ export default {
   id: '2026-12-31-investigar-un-tema',
   fecha: '2026-12-31',
   tipo: 'destacado',
+  dibujo: 'ramas',
   titulo: {
     es: 'Pregunta algo e Investigación lo busca en internet',
     en: 'Ask something and Deep dive researches it online',

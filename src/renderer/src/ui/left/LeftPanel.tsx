@@ -12,6 +12,7 @@ import { TasksView } from './TasksView'
 import { BoardView } from './BoardView'
 import { ResultsView } from './ResultsView'
 import { MemoryView } from './MemoryView'
+import { TeamView } from './TeamView'
 import { RoutinesView } from './RoutinesView'
 import { SecretsView } from './SecretsView'
 import { ModsView, modPanels, useMods } from './ModsView'
@@ -27,7 +28,7 @@ import { calm, reducedMotion } from '@/lib/motion'
 import { playUi } from '@/lib/audio'
 
 /** Orden de las secciones para el movimiento al cambiar (la nueva llega desde su lado). */
-const SECTION_ORDER: LeftTab[] = ['chat', 'files', 'memory', 'tasks', 'results', 'board', 'routines', 'secrets', 'mods']
+const SECTION_ORDER: LeftTab[] = ['chat', 'files', 'memory', 'team', 'tasks', 'results', 'board', 'routines', 'secrets', 'mods']
 
 function hasFiles(e: DragEvent): boolean {
   return Array.from(e.dataTransfer?.types ?? []).includes('Files')
@@ -163,6 +164,8 @@ export function LeftPanel({ onClose }: { onClose?: () => void } = {}) {
           <ScopedView tab="board" />
         ) : tab === 'memory' ? (
           <MemoryView />
+        ) : tab === 'team' ? (
+          <TeamView />
         ) : tab === 'routines' ? (
           <RoutinesView />
         ) : tab === 'secrets' ? (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MemoryEntry } from '@shared/types'
-import { memoryLines, migrateMemory, parseMemoryNotes, parseMemoryRemovals, planMemoryNotes, taskSummaryNote, withEntry, withoutAgentEntry, withoutMemoryNotes } from './memory'
+import { memoryLines, migrateMemory, parseMemoryNotes, parseMemoryRemovals, planMemoryNotes, taskSummaryNote, visibleTo, withEntry, withoutAgentEntry, withoutMemoryNotes } from './memory'
 
 const agent = { status: 'provisional' as const, by: 'codex', byName: 'Codex', taskTitle: 'API' }
 const user = { status: 'confirmed' as const, by: 'user' as const, byName: 'Tú' }
@@ -201,5 +201,39 @@ describe('la memoria se mantiene sola (sin confirmar)', () => {
   it('las propuestas antiguas «(propone sustituir mN)» pasan a pendientes', () => {
     const old = [base('m1', 'Logo en cobre', { status: 'confirmed', by: 'user', byName: 'Tú' }), base('m2', 'Logo azul (propone sustituir m1)')]
     expect(migrateMemory(old)[1]).toMatchObject({ kind: 'pending', text: 'Propone cambiar m1 («Logo en cobre») por: Logo azul' })
+  })
+})
+
+describe('notas privadas hasta que el usuario las comparte', () => {
+  const codex = { ...agent, privateTo: 'codex' }
+  const claude = { ...agent, by: 'claude', byName: 'Claude', privateTo: 'claude' }
+
+  it('cada agente ve lo compartido y lo suyo, y nunca lo privado de otro', () => {
+    let list = withEntry([], { kind: 'fact', text: 'Compartida de siempre' }, user, 1).entries
+    list = withEntry(list, { kind: 'fact', text: 'Nota de Codex' }, codex, 2).entries
+    expect(visibleTo(list, 'codex').map((e) => e.id)).toEqual(['m1', 'm2'])
+    expect(visibleTo(list, 'claude').map((e) => e.id)).toEqual(['m1'])
+    expect(visibleTo(list).map((e) => e.id)).toEqual(['m1'])
+    expect(memoryLines(visibleTo(list, 'codex')).join('\n')).toContain('solo la ves tú')
+  })
+
+  it('otro agente puede anotar lo mismo sin enterarse, y no puede sustituirla ni quitarla', () => {
+    const list = withEntry([], { kind: 'fact', text: 'El puerto es 3100' }, codex, 1).entries
+    expect(withEntry(list, { kind: 'fact', text: 'El puerto es 3100' }, claude, 2).entry?.id).toBe('m2')
+    const r = withEntry(list, { kind: 'fact', text: 'El puerto es 3200' }, { ...claude, replaces: 'm1' }, 2)
+    expect(r.entries.find((e) => e.id === 'm1')?.status).toBe('provisional')
+    expect(r.entry?.text).toBe('El puerto es 3200')
+    expect(withoutAgentEntry(list, 'm1', 2, 'claude').result).toBe('missing')
+    expect(withoutAgentEntry(list, 'm1', 2, 'codex').result).toBe('removed')
+  })
+
+  it('una nota privada no quita de en medio una compartida: queda como propuesta', () => {
+    const list = withEntry([], { kind: 'fact', text: 'Se despliega a mano' }, agent, 1).entries
+    const r = withEntry(list, { kind: 'fact', text: 'Se despliega solo' }, { ...codex, replaces: 'm1' }, 2)
+    expect(r.entries.find((e) => e.id === 'm1')?.status).toBe('provisional')
+    expect(r.entry).toMatchObject({ kind: 'pending', privateTo: 'codex' })
+    // La suya sí la puede corregir.
+    const own = withEntry(withEntry([], { kind: 'fact', text: 'Uno' }, codex, 1).entries, { kind: 'fact', text: 'Otro' }, { ...codex, replaces: 'm1' }, 2)
+    expect(own.entries.find((e) => e.id === 'm1')?.status).toBe('superseded')
   })
 })

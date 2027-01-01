@@ -15,10 +15,9 @@ export interface TodayUsage {
 
 /**
  * Lo gastado hoy (idea de Orca: el consumo a la vista en la barra de abajo). Cuenta las llamadas de hoy aunque la
- * petición empezara ayer.
+ * petición empezara ayer. Con `from`, desde ese momento (el «Resumen de mañana»).
  */
-export function todayUsage(runs: Iterable<UsageRun>, now: number, costs?: CostSettings): TodayUsage {
-  const from = dayStart(now)
+export function todayUsage(runs: Iterable<UsageRun>, now: number, costs?: CostSettings, from = dayStart(now)): TodayUsage {
   const out: TodayUsage = { tokens: 0, cached: 0, usd: 0, approx: false, calls: 0 }
   for (const run of runs) {
     if ((run.finishedAt ?? now) < from) continue

@@ -9,7 +9,10 @@ import { useEscapeClose } from '../common/hooks'
 import { inkFor, presenceVerb } from '@shared/livePresence'
 import { isFresh, screenText, screensLayout, type LiveScreen, type PastStep, type ScreenLine } from '@shared/liveScreen'
 import { useCowork } from '@/store/cowork'
+import { estadoDePresencia, PUNTOS, tareasQueEsperan, type EstadoAgente } from '@/lib/estadoAgente'
 import { cx } from '../common/util'
+import { DotMatrix } from '../common/DotMatrix'
+import { HazDeTrabajo } from '../common/HazDeTrabajo'
 import u from '../common/ui.module.css'
 import s from './LiveScreens.module.css'
 import { useLiveScreens, type AgentScreen } from '@/lib/useLiveScreens'
@@ -204,8 +207,6 @@ function Card({
   name,
   color,
   className,
-  live,
-  reduced,
   chip,
   icon: Icon,
   status,
@@ -213,6 +214,7 @@ function Card({
   at,
   title,
   busy,
+  estado,
   focused,
   onExpand,
   children
@@ -221,8 +223,6 @@ function Card({
   name: string
   color: string
   className?: string | false
-  live: boolean
-  reduced: boolean
   chip: string
   icon: typeof Monitor
   status: string
@@ -231,6 +231,8 @@ function Card({
   title?: string
   /** Si trabaja ahora (para distinguir su tarjeta de las de los que no hacen nada). */
   busy?: boolean
+  /** Lo que hace, para sus puntos y para la luz del borde. */
+  estado: EstadoAgente
   /** Se ve en grande, delante de todo (botón de ampliar), con un cuadro para escribirle. */
   focused?: boolean
   onExpand?: () => void
@@ -246,9 +248,10 @@ function Card({
       style={{ '--c': color, '--ink': inkFor(color), viewTransitionName: focused ? AMPLIADA : undefined } as CSSProperties}
       aria-label={t('Pantalla de {name}', { name })}
     >
+      <HazDeTrabajo dentro estado={estado === 'decide' ? 'espera' : estado === 'turno' ? null : 'trabaja'} />
       <header className={s.sHead}>
         <button type="button" className={s.who} onClick={open} title={title}>
-          <span className={cx(s.dot, live && !reduced && s.dotLive)} aria-hidden="true" />
+          <DotMatrix pattern={PUNTOS[estado]} dot={2} gap={1} still={estado === 'turno'} color={estado === 'decide' ? 'var(--warn)' : 'var(--c)'} />
           <span className={s.name}>{name}</span>
         </button>
         <span className={s.chip}>
@@ -279,18 +282,18 @@ function iconFor(screen: LiveScreen | null): typeof Monitor {
 function Screen({ item, now, reduced, focused, onExpand }: { item: AgentScreen; now: number; reduced: boolean; focused?: boolean; onExpand?: () => void }) {
   const { presence: p, screen, past } = item
   const waiting = p.state === 'waiting'
+  const decide = useCowork((st) => !!p.taskId && tareasQueEsperan(st.inbox).has(p.taskId))
   return (
     <Card
       agentId={p.agentId}
       name={p.name}
       color={p.color}
-      className={cx(s.busy, waiting && s.waiting, p.state === 'quiet' && s.quiet)}
-      live={p.state === 'working'}
-      reduced={reduced}
+      className={cx(s.busy, (waiting || decide) && s.waiting, p.state === 'quiet' && !decide && s.quiet)}
+      estado={estadoDePresencia(p, decide)}
       chip={waiting && p.waitingFor ? t('Esperando a {name}', { name: p.waitingFor }) : verb(p)}
       icon={iconFor(screen)}
-      status={waiting ? t('Esperando') : t('Trabajando')}
-      statusClass={waiting ? s.pillWait : s.pillWork}
+      status={decide ? t('Espera tu decisión') : waiting ? t('Esperando') : t('Trabajando')}
+      statusClass={waiting || decide ? s.pillWait : s.pillWork}
       at={p.since}
       title={p.action ?? undefined}
       busy

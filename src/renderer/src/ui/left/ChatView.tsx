@@ -8,7 +8,7 @@ import { MessageItem } from './Messages'
 import { useNow } from '../common/hooks'
 import { agentVars, cx, formatDuration } from '../common/util'
 import { DotMatrix } from '../common/DotMatrix'
-import { patternFor } from '@/lib/dotMatrix'
+import { PUNTOS } from '@/lib/estadoAgente'
 import { useComposer } from './composerStore'
 import { loadChatZoom, saveChatZoom, zoomAfterWheel } from './chatZoom'
 import { markInElement } from '@/lib/searchText'
@@ -51,7 +51,7 @@ function PlanningRow() {
         <span className={s.planningTitle}>
           {replying ? t('kywai te está contestando') : who.planning ? t('kywai prepara el plan') : t('{name} empieza la tarea', { name: look.name })}
           {engine && <span className={s.planningEngine}>{t('con {agent}', { agent: engine })}</span>}
-          <DotMatrix pattern={who.planning ? 'spiral' : patternFor(who.agentId)} dot={2.4} gap={1.2} className={s.planningDots} />
+          <DotMatrix pattern={who.planning ? PUNTOS.trabaja : PUNTOS.busca} dot={2.4} gap={1.2} className={s.planningDots} />
           <span className={s.planningClock}>{formatDuration(now - last.createdAt)}</span>
         </span>
         {draft ? (

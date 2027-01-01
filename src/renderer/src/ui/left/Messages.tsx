@@ -69,7 +69,8 @@ import { useMessageMenu } from './MessageMenu'
 import { FileTypeIcon, KindTile, TaskStatusIcon } from '../common/icons'
 import { MarkdownView } from '../common/MarkdownView'
 import { DotMatrix } from '../common/DotMatrix'
-import { patternFor } from '@/lib/dotMatrix'
+import { HazDeTrabajo, type EstadoHaz } from '../common/HazDeTrabajo'
+import { estadoDeTarea, PUNTOS, tareasQueEsperan, type EstadoAgente } from '@/lib/estadoAgente'
 import { agentVars, cx, errorText, isoTime, plural } from '../common/util'
 import u from '../common/ui.module.css'
 import { actionLabel, quietFor, quietText } from '@/lib/progress'
@@ -683,7 +684,7 @@ function AgentMessage({ m, agentId }: { m: ChatMessage; agentId: string }) {
                 {m.text ? (
                   <RevealedText m={m} />
                 ) : (
-                  <TypingDots agentId={coordinator ? undefined : agentId} />
+                  <PuntosDeMensaje taskId={m.work?.taskId} />
                 )}
               </div>
             )}
@@ -1144,6 +1145,7 @@ function WorkBlock({ messageId, projectId, work, name }: { messageId: string; pr
   // Trabajando o terminada bien no lleva etiqueta: lo dicen el pie y la lista tachada.
   const state = work.status === 'running' ? (live ? null : t('Detenida')) : queued ? t('En cola') : work.status === 'done' ? null : WORK_STATE[work.status]
   const totals = work.totals
+  const decide = useDecides(work.taskId)
   // Su lista de pasos; si el agente no escribió ninguna, la tarea es el único paso.
   // Terminada bien: el paso que quedó «en curso» (el agente no volvió a escribir su lista) ya está hecho.
   const own = work.status === 'done' ? work.todo?.map((x): WorkTodo => (x.state === 'active' ? { ...x, state: 'done' } : x)) : work.todo
@@ -1190,7 +1192,7 @@ function WorkBlock({ messageId, projectId, work, name }: { messageId: string; pr
           {shown.map(step)}
         </ol>
       )}
-      <TodoList items={todo} live={live} />
+      <TodoList items={todo} live={live} haz={work.status === 'failed' ? 'falla' : decide ? 'espera' : live ? 'trabaja' : null} />
       {!live && (rest.length > 0 || !!work.hidden) && (
         <button type="button" className={s.moreHead} aria-expanded={open} aria-controls={listId} onClick={() => setOpen((o) => !o)}>
           <span>{totals?.summary ?? plural(rest.length + (work.hidden ?? 0), t('paso'), t('pasos'))}</span>
@@ -1223,7 +1225,7 @@ function WorkBlock({ messageId, projectId, work, name }: { messageId: string; pr
  * La lista de pasos del agente, como la de Claude: lo hecho tachado, lo que hace ahora con un círculo que gira y lo que
  * falta en un círculo vacío. Se ven cinco alrededor del paso de ahora; el resto, con «Mostrar N más».
  */
-function TodoList({ items, live }: { items: WorkTodo[]; live: boolean }) {
+function TodoList({ items, live, haz }: { items: WorkTodo[]; live: boolean; haz: EstadoHaz | null }) {
   const [all, setAll] = useState(false)
   const id = useId()
   const now = items.findIndex((x) => x.state === 'active')
@@ -1233,6 +1235,7 @@ function TodoList({ items, live }: { items: WorkTodo[]; live: boolean }) {
   const more = items.length - shown.length
   return (
     <div className={s.todo}>
+      <HazDeTrabajo estado={haz} />
       <ul id={id} className={s.todoList} aria-label={t('Lista de pasos')}>
         {shown.map((x, i) => (
           <li key={`${i}-${x.text}`} className={cx(s.todoItem, x.state === 'done' && s.todoDone, x.state === 'active' && s.todoNow)}>
@@ -1466,24 +1469,37 @@ function LiveFoot({ task, name }: { task: Task; name: string }) {
   const runtime = useData((d) => d.runtimes[task.agentId])
   const now = useNow(1000)
   const quiet = quietText(quietFor(runtime, now), actionLabel(task))
+  const decide = useDecides(task.id)
   // Ya entregó y otro agente lo revisa: lo dice el pie.
-  const text = task.phase === 'verify' ? t('Revisando el trabajo de {name}', { name }) : t('{name} está trabajando', { name })
+  const text = decide ? t('{name} espera tu decisión', { name }) : task.phase === 'verify' ? t('Revisando el trabajo de {name}', { name }) : t('{name} está trabajando', { name })
   return (
     <p className={s.liveLine}>
-      <TypingDots agentId={task.agentId} />
+      <TypingDots estado={estadoDeTarea(task, decide)} />
       <span>
         {text}
-        {quiet && ` · ${quiet}`}
+        {quiet && !decide && ` · ${quiet}`}
       </span>
     </p>
   )
 }
 
-/** «Está escribiendo / trabajando»: una carga de puntos con el dibujo y el color de cada agente (Hermes, en espiral). */
-function TypingDots({ agentId }: { agentId?: string }) {
+/** Si esa tarea está parada hasta que decidas tú (un permiso, una pregunta, una clave…). */
+function useDecides(taskId: string): boolean {
+  return useCowork((st) => tareasQueEsperan(st.inbox).has(taskId))
+}
+
+/** Los puntos mientras no hay texto: si el mensaje es de una tarea, dicen lo mismo que su pie. */
+function PuntosDeMensaje({ taskId }: { taskId?: string }) {
+  const task = useData((d) => (taskId ? d.tasks[taskId] : undefined))
+  const decide = useDecides(taskId ?? '')
+  return <TypingDots estado={estadoDeTarea(task, decide)} />
+}
+
+/** Una carga de puntos con el movimiento de lo que hace el agente (trabaja, busca o espera tu decisión) y su color. */
+function TypingDots({ estado = 'trabaja' }: { estado?: EstadoAgente }) {
   return (
     <span className={s.typing} role="status">
-      <DotMatrix pattern={patternFor(agentId)} />
+      <DotMatrix pattern={PUNTOS[estado]} color={estado === 'decide' ? 'var(--warn)' : undefined} />
       <span className="sr-only">{t('Escribiendo…')}</span>
     </span>
   )
@@ -1548,6 +1564,7 @@ function ProposalBlock({ m, proposal }: { m: ChatMessage; proposal: PlanProposal
 
   return (
     <div className={cx(s.proposal, !pending && s.proposalClosed)}>
+      <HazDeTrabajo estado={pending ? 'espera' : null} />
       <div className={s.planHead}>
         <span className={s.planIcon} aria-hidden="true">
           {pending ? <ListChecks size={18} /> : proposal.status === 'revised' ? <PenLine size={18} /> : <X size={18} />}

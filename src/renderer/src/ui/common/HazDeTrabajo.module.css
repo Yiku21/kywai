@@ -1,0 +1,78 @@
+/* El borde de la caja de un agente (HazDeTrabajo.tsx). Una capa encima de la caja recortada a un aro de 1,5 px: dentro va la
+   luz que se mueve, las esquinas o el aro entero. No recibe clics ni cambia el tamaño de nada. */
+.haz {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  overflow: hidden;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.dentro {
+  inset: 0;
+}
+
+.trabaja {
+  --haz: var(--c, var(--agent, var(--cyan)));
+}
+
+/* La luz: un círculo difuso que da la vuelta; por el aro solo se ve el tramo que toca. */
+.luz {
+  position: absolute;
+  top: -90px;
+  left: -90px;
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(closest-side, var(--haz) 40%, transparent 100%);
+  opacity: 0.9;
+  will-change: transform;
+}
+
+/* Sin movimiento: el mismo tramo, quieto en la esquina de arriba a la izquierda. */
+.tramo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(180px 90px at 0 0, var(--haz) 30%, transparent 100%);
+}
+
+/* Espera tu decisión: la luz se para y quedan las cuatro esquinas en ámbar, que respiran despacio. */
+.espera {
+  --esquina: var(--warn) 40%, transparent 42%;
+  background:
+    radial-gradient(56px 56px at 0 0, var(--esquina)),
+    radial-gradient(56px 56px at 100% 0, var(--esquina)),
+    radial-gradient(56px 56px at 0 100%, var(--esquina)),
+    radial-gradient(56px 56px at 100% 100%, var(--esquina));
+  padding: 2px;
+  /* Cuatro veces y se queda encendida: puede esperar horas y quieta no gasta nada. */
+  animation: hazEspera 3.6s ease-in-out 4;
+}
+
+@keyframes hazEspera {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.falla {
+  background: var(--alert);
+  opacity: 0.8;
+}
+
+.haz[data-quieto],
+:global(:root[data-away]) .haz {
+  animation-play-state: paused;
+}
+
+.haz[data-quieto] {
+  animation: none;
+}

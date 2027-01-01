@@ -4,6 +4,7 @@ export default {
   id: '2026-12-31-fuentes-de-internet',
   fecha: '2026-12-31',
   tipo: 'destacado',
+  dibujo: 'fuentes',
   abrir: 'ajustes:connectors',
   titulo: {
     es: 'Tus agentes buscan en Reddit, YouTube, GitHub, X y diez sitios más',

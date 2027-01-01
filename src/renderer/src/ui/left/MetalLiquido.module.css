@@ -1,0 +1,10 @@
+/* El lienzo del metal, debajo de la flecha y con el canto de luz del botón encima. */
+.metal {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}

@@ -1,7 +1,9 @@
-import { useEffect, useId, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
-import { Archive, BookOpen, Check, ChevronDown, EyeOff, Pencil, Pin, Reply, RotateCcw, Send, Trash2, X } from 'lucide-react'
+import { Fragment, useEffect, useId, useMemo, useState, type CSSProperties, type FormEvent } from 'react'
+import { Archive, BookOpen, Check, ChevronDown, EyeOff, Lock, Pencil, Pin, Reply, RotateCcw, Send, Trash2, Users, X } from 'lucide-react'
+import type { TaskTemplate } from '@shared/templates'
 import type { LearnedSkill, MemoryEntry, MemoryKind } from '@shared/types'
 import { useCowork, useData } from '@/store/cowork'
+import { useAgentLookup } from '../common/agents'
 import { api } from '@/lib/api'
 import { MarkdownView } from '../common/MarkdownView'
 import { ProjectMapSection } from './ProjectMapSection'
@@ -45,6 +47,8 @@ export function MemoryView() {
   const leanCode = useData((d) => d.leanCode)
   const adhdMode = useData((d) => d.adhdMode)
   const restateMode = useData((d) => d.restateMode)
+  const privateNotes = useData((d) => d.privateNotes)
+  const templates = useCowork((st) => st.templates)
   const [styleBusy, setStyleBusy] = useState(false)
   const [leanBusy, setLeanBusy] = useState(false)
   const project = useCowork((st) => st.live.project)
@@ -63,6 +67,10 @@ export function MemoryView() {
         .sort((a, b) => b.updatedAt - a.updatedAt),
     [memory]
   )
+  const waiting = useMemo(() => active.filter((e) => e.privateTo), [active])
+  const shared = useMemo(() => active.filter((e) => !e.privateTo), [active])
+  // «Quién la ve» solo aparece si se usa: con el interruptor encendido o si queda alguna nota privada.
+  const audience = privateNotes || waiting.length > 0
   const old = useMemo(() => memory.filter((e) => e.status === 'superseded').sort((a, b) => b.updatedAt - a.updatedAt), [memory])
   const [skills, setSkills] = useState<LearnedSkill[]>([])
   // Solo las habilidades nuevas piden un vistazo (al confirmarlas pasan a todos tus proyectos); las notas de la
@@ -107,7 +115,13 @@ export function MemoryView() {
   return (
     <div className={v.scroll}>
       <p className={s.intro}>
-        {t('Lo que el equipo debe recordar en este proyecto. El coordinador y los agentes lo leen en cada encargo, también después de limpiar el chat o reiniciar. Se guarda y se mantiene solo: no tienes que confirmar nada. Los agentes anotan, corrigen y quitan lo suyo; lo que escribes o corriges tú queda')} <b>{t('fijado')}</b> {t('y ningún agente lo cambia. Puedes corregir o borrar cualquier nota cuando quieras.')}
+        {privateNotes ? (
+          t('Lo que el equipo debe recordar en este proyecto. Lo que anota un agente solo lo ve él hasta que pulsas «Compartir»; entonces lo leen todos y ningún agente lo cambia.')
+        ) : (
+          <>
+            {t('Lo que el equipo debe recordar en este proyecto. El coordinador y los agentes lo leen en cada encargo, también después de limpiar el chat o reiniciar. Se guarda y se mantiene solo: no tienes que confirmar nada. Los agentes anotan, corrigen y quitan lo suyo; lo que escribes o corriges tú queda')} <b>{t('fijado')}</b> {t('y ningún agente lo cambia. Puedes corregir o borrar cualquier nota cuando quieras.')}
+          </>
+        )}
       </p>
 
       <section className={v.section} aria-labelledby={idI}>
@@ -140,8 +154,11 @@ export function MemoryView() {
         {(
           [
             { on: adhdMode, label: t('Respuestas para TDAH'), hint: t('Las respuestas empiezan por lo que puedes hacer ya, con pasos numerados y sin rodeos. Escribe «stop adhd mode» en un chat para quitarlas solo ahí.'), set: (v: boolean) => api!.setAdhdMode(pid, v) },
-            { on: restateMode, label: t('Repetir lo que entendí'), hint: t('Si tu petición es larga o ambigua, la respuesta empieza con «Entendí: …» con sus palabras, para que corrijas a tiempo. Para quitarlo en todos los proyectos: Ajustes → Agentes.'), set: (v: boolean) => api!.setRestateMode(pid, v) }
-          ] as const
+            { on: restateMode, label: t('Repetir lo que entendí'), hint: t('Si tu petición es larga o ambigua, la respuesta empieza con «Entendí: …» con sus palabras, para que corrijas a tiempo. Para quitarlo en todos los proyectos: Ajustes → Agentes.'), set: (v: boolean) => api!.setRestateMode(pid, v) },
+            ...(api?.setPrivateNotes
+              ? [{ on: privateNotes, label: t('Notas privadas hasta que las compartas'), hint: t('Lo que anote un agente solo lo ve él hasta que tú lo compartes. Si otro agente lo releva, no verá esas notas. Al apagarlo, las que ya eran privadas siguen siéndolo.'), set: (v: boolean) => api!.setPrivateNotes!(pid, v) }]
+              : [])
+          ]
         ).map((o) => (
           <button
             key={o.label}
@@ -174,7 +191,7 @@ export function MemoryView() {
           {toReview > 0 && <span className={s.review}>{toReview} {t('por revisar')}</span>}
         </h3>
 
-        {editable && <AddForm onAdd={(kind, text) => call(() => api!.addMemory(pid, { kind, text }))} />}
+        {editable && <AddForm audience={audience} onAdd={(kind, text, privateTo) => call(() => api!.addMemory(pid, { kind, text, ...(privateTo ? { privateTo } : {}) }))} />}
         {error && (
           <p className={s.error} role="alert">
             {error}
@@ -197,12 +214,23 @@ export function MemoryView() {
             </span>
           </div>
         ) : (
+          [
+            { id: 'por-compartir', title: t('Solo las ve un agente'), list: waiting },
+            { id: 'compartidas', title: t('Las leen todos los agentes'), list: shared }
+          ].map((g) => g.list.length > 0 && (
+          <Fragment key={g.id}>
+          {audience && (
+            <h4 className={s.groupTitle}>
+              {g.title} <span className={u.count}>{g.list.length}</span>
+            </h4>
+          )}
           <ul className={s.list} data-reflow="">
-            {active.map((e) => (
+            {g.list.map((e) => (
               <Entry
                 key={e.id}
                 e={e}
                 editable={editable}
+                audience={audience}
                 onUpdate={(patch) => call(() => api!.updateMemory(pid, e.id, patch))}
                 onDelete={(forever) => call(() => api!.deleteMemory(pid, e.id, forever))}
                 onAnswer={
@@ -217,6 +245,8 @@ export function MemoryView() {
               />
             ))}
           </ul>
+          </Fragment>
+          ))
         )}
 
         {old.length > 0 && (
@@ -238,6 +268,8 @@ export function MemoryView() {
           </ul>
         )}
       </section>
+
+      {mode === 'live' && <TemplatesSection list={templates} projectId={pid} />}
 
       {skills.length > 0 && (
         <section className={v.section} aria-labelledby={idS}>
@@ -261,6 +293,37 @@ export function MemoryView() {
         </section>
       )}
     </div>
+  )
+}
+
+/** Las plantillas que valen en este proyecto: los agentes también las pueden leer (memoria_proyecto). Se cambian encima del chat. */
+function TemplatesSection({ list, projectId }: { list: TaskTemplate[]; projectId: string }) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const mine = useMemo(() => list.filter((x) => !x.projectId || x.projectId === projectId).sort((a, b) => Number(!!b.projectId) - Number(!!a.projectId)), [list, projectId])
+  if (!mine.length) return null
+  return (
+    <section className={v.section} aria-labelledby={id}>
+      <h3 className={u.sectionLabel} id={id}>
+        {t('Plantillas')} <span className={u.count}>{mine.length}</span>
+      </h3>
+      <p className={s.intro}>{t('Peticiones que repites. Las lanzas con «/» en el chat y cualquier agente puede consultarlas.')}</p>
+      <button type="button" className={s.skillToggle} aria-expanded={open} onClick={() => setOpen((x) => !x)}>
+        <ChevronDown size={13} aria-hidden="true" className={cx(s.chev, open && s.chevOpen)} />
+        {open ? t('Ocultar las plantillas') : t('Ver las plantillas')}
+      </button>
+      {open && (
+        <ul className={s.templates}>
+          {mine.map((x) => (
+            <li key={x.id} title={x.prompt}>
+              <span>{x.name}</span>
+              <code>/{x.command}</code>
+              <span className={s.templateScope}>{x.projectId ? t('De este proyecto') : t('De todos')}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   )
 }
 
@@ -383,7 +446,27 @@ function KindSelect({ value, onChange, label }: { value: MemoryKind; onChange: (
   )
 }
 
-function AddForm({ onAdd }: { onAdd: (kind: MemoryKind, text: string) => Promise<boolean> }) {
+/** «Quién la ve»: todos los agentes o uno solo. */
+function AudienceSelect({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  const agents = useData((d) => d.agents)
+  const order = useData((d) => d.agentOrder)
+  const lookup = useAgentLookup()
+  const list = order.filter((id) => agents[id] && !agents[id]!.isSubagent)
+  return (
+    <select className={cx(s.select, s.audience)} value={value} aria-label={t('Quién la ve')} title={t('Quién la ve')} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{t('Todos los agentes')}</option>
+      {value && !list.includes(value) && <option value={value}>{lookup(value).name}</option>}
+      {list.map((id) => (
+        <option key={id} value={id}>
+          {t('Solo {name}', { name: agents[id]!.name })}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+function AddForm({ audience, onAdd }: { audience: boolean; onAdd: (kind: MemoryKind, text: string, privateTo?: string) => Promise<boolean> }) {
+  const [who, setWho] = useState('')
   const [kind, setKind] = useState<MemoryKind>('decision')
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -391,7 +474,7 @@ function AddForm({ onAdd }: { onAdd: (kind: MemoryKind, text: string) => Promise
     e.preventDefault()
     if (text.trim().length < 3) return
     setBusy(true)
-    void onAdd(kind, text.trim()).then((ok) => {
+    void onAdd(kind, text.trim(), audience ? who : '').then((ok) => {
       setBusy(false)
       if (ok) setText('')
     })
@@ -399,6 +482,7 @@ function AddForm({ onAdd }: { onAdd: (kind: MemoryKind, text: string) => Promise
   return (
     <form className={s.add} onSubmit={submit}>
       <KindSelect value={kind} onChange={setKind} label={t('Tipo de la nueva entrada')} />
+      {audience && <AudienceSelect value={who} onChange={setWho} />}
       <input
         className={s.input}
         value={text}
@@ -417,13 +501,16 @@ function AddForm({ onAdd }: { onAdd: (kind: MemoryKind, text: string) => Promise
 function Entry({
   e,
   editable,
+  audience = false,
   onUpdate,
   onDelete,
   onAnswer
 }: {
   e: MemoryEntry
   editable: boolean
-  onUpdate: (patch: { text?: string; kind?: MemoryKind; status?: MemoryEntry['status'] }) => Promise<boolean>
+  /** Enseñar y poder cambiar quién la ve. */
+  audience?: boolean
+  onUpdate: (patch: { text?: string; kind?: MemoryKind; status?: MemoryEntry['status']; privateTo?: string | null }) => Promise<boolean>
   /** Con `forever`: «No volver a recordarlo» (los agentes no podrán volver a anotarla). */
   onDelete: (forever?: boolean) => Promise<boolean>
   /** «Responder» en un pendiente (sin él, el servidor aún no lo sabe hacer). */
@@ -434,6 +521,7 @@ function Entry({
   const [confirmForget, setConfirmForget] = useState(false)
   const [reply, setReply] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
+  const lookup = useAgentLookup()
   const old = e.status === 'superseded'
   const canAnswer = editable && !old && e.kind === 'pending' && !!onAnswer
 
@@ -498,6 +586,17 @@ function Entry({
           <span>{day(e.createdAt)}</span>
           <span className={s.id}>{e.id}</span>
         </span>
+        {audience && !old && (
+          <span className={s.share}>
+            {e.privateTo ? <Lock size={13} aria-hidden="true" /> : <Users size={13} aria-hidden="true" />}
+            {editable ? <AudienceSelect value={e.privateTo ?? ''} onChange={(id) => void onUpdate({ privateTo: id || null })} /> : e.privateTo ? t('Solo {name}', { name: lookup(e.privateTo).name }) : t('Todos los agentes')}
+            {editable && e.privateTo && (
+              <button type="button" className={cx(u.btn, u.btnSm)} onClick={() => void onUpdate({ privateTo: null })}>
+                {t('Compartir')}
+              </button>
+            )}
+          </span>
+        )}
         {old && e.answer && <span className={s.answer}>{t('Tu respuesta: {text}', { text: e.answer })}</span>}
       </div>
       {editable && (

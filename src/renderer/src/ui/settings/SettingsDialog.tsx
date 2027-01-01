@@ -73,12 +73,15 @@ import {
   Mic,
   SquareTerminal,
   Search,
+  HeartPulse,
+  Sunrise,
   Radio
 } from 'lucide-react'
 import { useQuality, type QualityChoice } from '../../scene/quality'
 import { useMeter } from '../../scene/perfStats'
 import { useInboxAlert } from '@/lib/inboxAlert'
 import { canReadAloud } from '@/lib/readAloud'
+import { useEfectosLentos } from '@/lib/efectos'
 import { ReadVoiceGrid, useReadVoiceName } from './ReadVoice'
 import type { AgentAccess, AgentConfig, ClientUpdateState, PermissionLogEntry, CommandRule, CommandRuleAction, CommandRuleCheck, SlackStatus, TeamsStatus, TelegramStatus, UpdateChannel, WhatsAppStatus } from '@shared/types'
 import { CHANNELS_LIVE } from '@shared/updateChannels'
@@ -134,6 +137,8 @@ import { setAgentsOn, useAgentsOn } from '@/lib/agentsPref'
 import { ACENTOS, setAcento, useAcento, type AcentoId } from '@/lib/acento'
 import { openDonate, openSettings, openSettingsAt, takeWantedSection } from './openSettings'
 import { AccessSelect } from './AccessSelect'
+import { SaludPart } from './SaludPart'
+import { RESUMEN_DE_FABRICA } from '@shared/resumenManana'
 import { MaxButton, titleDoubleClick, useResizableWin } from '../common/ResizableWin'
 import { enLaAppDeEscritorio, PermisoMicrofono } from '../setup/PermisoMicrofono'
 // Abrir Ajustes y los permisos de los agentes viven aparte (openSettings.ts, AccessSelect.tsx): la cabecera, la barra y
@@ -682,6 +687,7 @@ function LookTab() {
   const theme = useTheme()
   const own = useOwnTheme()
   const agentsShown = useAgentsOn()
+  const lentos = useEfectosLentos((st) => st.lento)
   const reduced = useCowork((st) => st.reducedEffects)
   const quality = useQuality((st) => st.choice)
   /** Los temas van plegados: se despliegan con la flecha (casi nunca se cambian). */
@@ -739,7 +745,7 @@ function LookTab() {
             <option value="high">{t('Máxima')}</option>
           </select>
         </Row>
-        <Row icon={<Sparkles size={18} />} label={t('Reducir efectos ambientales')} hint={t('Menos animaciones y brillos en el espacio')}>
+        <Row icon={<Sparkles size={18} />} label={t('Reducir efectos ambientales')} hint={lentos ? t('Este equipo va lento ahora: kywai ha parado solo las luces del borde, de la voz y del botón de enviar. Vuelven al abrir kywai otra vez.') : t('Menos animaciones y brillos en el espacio')}>
           <Switch on={reduced} label={t('Reducir efectos ambientales')} onChange={() => useCowork.getState().setReducedEffects(!reduced)} />
         </Row>
       </Section>
@@ -1869,6 +1875,7 @@ function AgentsTab() {
         >
           <Switch on={avisarIssues} label={t('Avisar de los issues nuevos')} onChange={() => void call(() => api!.setAvisarIssues(!avisarIssues))} />
         </Row>
+        <ResumenMananaRow call={call} />
         <Row
           icon={<RefreshCw size={18} />}
           label={t('Mantener los agentes al día')}
@@ -2009,6 +2016,42 @@ function ParallelRows({ live, call }: { live: boolean; call: (fn: () => Promise<
   )
 }
 
+/** «Resumen de mañana»: apagado de fábrica; al encenderlo, la hora y un botón para verlo ya. */
+function ResumenMananaRow({ call }: { call: (fn: () => Promise<unknown>) => Promise<unknown> }) {
+  const ajustes = useCowork((st) => st.config.resumenManana)
+  const [hora, setHora] = useState(ajustes?.hora ?? RESUMEN_DE_FABRICA.hora)
+  if (!api?.setResumenManana) return null
+  const guardar = (h: string | null): void => void call(() => api!.setResumenManana!(h ? { hora: h, zona: Intl.DateTimeFormat().resolvedOptions().timeZone } : null))
+  return (
+    <Row
+      icon={<Sunrise size={18} />}
+      label={t('Resumen de mañana')}
+      hint={
+        ajustes
+          ? t('Cada día a esa hora, un aviso en «Te necesita»: qué se hizo, qué quedó bloqueado, qué espera tu decisión y cuánto se gastó. No gasta cuota')
+          : t('Apagado: no llega ningún resumen por la mañana')
+      }
+    >
+      {ajustes && (
+        <>
+          <input
+            type="time"
+            className={s.select}
+            value={hora}
+            aria-label={t('Hora del resumen')}
+            onChange={(e) => setHora(e.currentTarget.value)}
+            onBlur={() => (hora ? hora !== ajustes.hora && guardar(hora) : setHora(ajustes.hora))}
+          />
+          <ActionButton onClick={() => void call(() => api!.resumenMananaAhora!())} title={t('Deja uno ahora en «Te necesita»')}>
+            {t('Probar')}
+          </ActionButton>
+        </>
+      )}
+      <Switch on={!!ajustes} label={t('Resumen de mañana')} onChange={() => guardar(ajustes ? null : hora || RESUMEN_DE_FABRICA.hora)} />
+    </Row>
+  )
+}
+
 function ConnectionTab({ openSub, client }: { openSub: (s: Sub) => void; client: boolean }) {
   const hasBackend = useCowork((st) => st.hasBackend)
   const where = useWhere()
@@ -2044,6 +2087,11 @@ function ConnectionTab({ openSub, client }: { openSub: (s: Sub) => void; client:
               <ActionButton onClick={() => openSub('sync')}>{t('Abrir')}</ActionButton>
             </Row>
           )}
+        </Section>
+      )}
+      {hasBackend && (
+        <Section id="health" icon={<HeartPulse size={18} />} title={t('Salud')} acc={acc}>
+          <SaludPart />
         </Section>
       )}
       <Section id="devices" icon={<Radio size={18} />} title={t('kywai pocket y Órbita')} acc={acc}>

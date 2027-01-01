@@ -311,6 +311,8 @@
 
 /* La cara animada (prueba, LiveAvatar.tsx): el lienzo es transparente y algo más grande que el logo. */
 .stageAvatar {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   width: 150px;
@@ -388,25 +390,10 @@
   animation: breathe 2.6s ease-in-out infinite;
 }
 
-/* Te oye: el aro se pone verde y crece con tu voz; el logo se inclina hacia ti. */
+/* Te oye: el logo se inclina hacia ti con tu voz (el brillo cian lo pone HaloVoz.tsx). */
 .hearing .size {
   transform: scale(calc(0.9 + var(--mic, 0) * 0.12));
   transition: transform 90ms linear;
-}
-
-.hearing .ring {
-  opacity: 1;
-  border-color: rgb(8 186 125 / 85%);
-  box-shadow: 0 0 calc(6px + var(--mic, 0) * 18px) rgb(8 186 125 / 55%);
-  transform: scale(calc(1 + var(--mic, 0) * 0.14));
-  transition:
-    transform 90ms linear,
-    box-shadow 90ms linear;
-}
-
-.hearing .pulse {
-  opacity: calc(0.25 + var(--mic, 0) * 0.6);
-  background: radial-gradient(circle, rgb(8 186 125 / 34%), transparent 70%);
 }
 
 /* Pensando: el logo gira deprisa, el aro ámbar va y viene y tres gotas dan vueltas alrededor. */
@@ -477,7 +464,12 @@
 }
 
 .state[data-tone='hearing'] {
-  color: #08ba7d;
+  color: var(--text-1);
+}
+
+/* Los colores de HaloVoz: cian, te escucho; cálido, hablo. */
+.state[data-tone='hearing'] .dot {
+  color: #12a5d6;
 }
 
 .state[data-tone='thinking'] {
@@ -485,7 +477,7 @@
 }
 
 .state[data-tone='speaking'] .dot {
-  color: #08ba7d;
+  color: #f0963c;
 }
 
 .state[data-tone='muted'] {
@@ -503,14 +495,6 @@
 .speaking .size {
   transition: none;
   animation: talk 0.9s ease-in-out infinite;
-}
-
-.speaking .pulse {
-  opacity: calc(0.35 + var(--level, 0) * 0.65);
-  transform: scale(calc(1 + var(--level, 0) * 0.25));
-  transition:
-    opacity 90ms linear,
-    transform 90ms linear;
 }
 
 .failed .spin {

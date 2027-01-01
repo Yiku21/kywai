@@ -4,15 +4,17 @@
  * ui/common/DotMatrix.tsx. Idea inspirada en las «dot matrix loaders»; el código es propio.
  */
 
-/** Los dibujos. Cada agente tiene el suyo (ver `patternFor`) para distinguir de un vistazo quién trabaja. */
+/** Los dibujos. Cada estado de un agente tiene el suyo (ver `PUNTOS` en estadoAgente.ts); el color dice de quién es. */
 export type DotPattern =
-  | 'spiral' // espiral hacia el centro: pensando
+  | 'spiral' // espiral hacia el centro: trabajando o pensando
+  | 'scan' // una fila que baja, como un escáner: buscando
+  | 'aviso' // un «!» con doble latido: espera tu decisión
   | 'sweep' // barrido en diagonal
   | 'rain' // lluvia por columnas
   | 'ring' // ondas desde el centro: hablando
   | 'snake' // serpiente fila a fila
   | 'wave' // ecualizador: te escucha
-  | 'breathe' // respira despacio: lista
+  | 'breathe' // respira despacio: lista o esperando su turno
   | 'logo' // la palabra kywai
   | 'check' // un ✓ con brillo: terminado
 
@@ -21,6 +23,8 @@ export interface Dot {
   k: number
   /** Para dibujos con forma (el logo): si el punto forma parte del dibujo. */
   on: boolean
+  /** Lo encendido que está sin movimiento (0…1): así cada dibujo tiene su figura también quieto. */
+  quiet: number
 }
 
 export interface DotGrid {
@@ -40,6 +44,10 @@ const LETTERS: Record<string, string[]> = {
 
 /** Un ✓ en 5×5. */
 const CHECK = ['00000', '00001', '00010', '10100', '01000']
+/** Un «!» en 5×5. */
+const AVISO = ['00100', '00100', '00100', '00000', '00100']
+/** Alto de cada barra del ecualizador quieto. */
+const BARRAS = [2, 4, 3, 5, 2]
 
 /** La palabra kywai en puntos, con dos columnas de aire entre letras. */
 export function logoRows(): string[] {
@@ -72,20 +80,39 @@ function spiralOrder(n: number): number[] {
   return order
 }
 
+/** La figura quieta: escáner = una raya, ecualizador = barras, hablar = un anillo, esperar = «…»; el resto, el degradado del dibujo. */
+function quietOf(pattern: DotPattern, x: number, y: number, n: number, k: number): number {
+  const c = (n - 1) / 2
+  switch (pattern) {
+    case 'scan':
+      return y === Math.floor(c) ? 1 : 0.16
+    case 'wave':
+      return n - y <= Math.round((BARRAS[x % BARRAS.length] * n) / 5) ? 0.9 : 0.12
+    case 'ring':
+      return Math.abs(Math.hypot(x - c, y - c) - c) < 0.5 ? 0.9 : 0.12
+    case 'breathe':
+      return y === Math.floor(c) && (n < 5 || x % 2 === 0) ? 0.8 : 0.12
+    default:
+      return Math.round((1 - k * 0.8) * 1000) / 1000
+  }
+}
+
 const RAIN_OFFSET = [0.1, 0.55, 0.3, 0.8, 0.45, 0.7, 0.2]
 
 /** La rejilla de un dibujo: tamaño y retraso de cada punto. `size` es el lado (los cuadrados) y se ignora en el logo. */
 export function dotGrid(pattern: DotPattern, size = 5): DotGrid {
-  if (pattern === 'check') {
+  if (pattern === 'check' || pattern === 'aviso') {
     const dots: Dot[] = []
-    CHECK.forEach((row, y) => [...row].forEach((c, x) => dots.push({ k: (x + y) / 10, on: c === '1' })))
+    // El ✓ brilla de lado a lado; el «!» late entero a la vez.
+    const k = (x: number, y: number): number => (pattern === 'check' ? (x + y) / 10 : 0)
+    ;(pattern === 'check' ? CHECK : AVISO).forEach((row, y) => [...row].forEach((c, x) => dots.push({ k: k(x, y), on: c === '1', quiet: 1 })))
     return { cols: 5, rows: 5, dots }
   }
   if (pattern === 'logo') {
     const rows = logoRows()
     const cols = rows[0].length
     const dots: Dot[] = []
-    rows.forEach((row) => [...row].forEach((c, x) => dots.push({ k: x / cols, on: c === '1' })))
+    rows.forEach((row) => [...row].forEach((c, x) => dots.push({ k: x / cols, on: c === '1', quiet: 1 })))
     return { cols, rows: rows.length, dots }
   }
   const n = Math.max(3, Math.round(size))
@@ -103,6 +130,9 @@ export function dotGrid(pattern: DotPattern, size = 5): DotGrid {
         case 'sweep':
           k = (x + y) / (2 * (n - 1))
           break
+        case 'scan':
+          k = 1 - y / n
+          break
         case 'rain':
           k = (y / n) * 0.6 + RAIN_OFFSET[x % RAIN_OFFSET.length]
           break
@@ -119,18 +149,9 @@ export function dotGrid(pattern: DotPattern, size = 5): DotGrid {
         default:
           k = 0
       }
-      dots.push({ k: Math.round((k % 1) * 1000) / 1000, on: true })
+      const at = Math.round((k % 1) * 1000) / 1000
+      dots.push({ k: at, on: true, quiet: quietOf(pattern, x, y, n, at) })
     }
   }
   return { cols: n, rows: n, dots }
-}
-
-const AGENT_PATTERNS: DotPattern[] = ['spiral', 'sweep', 'rain', 'snake', 'ring']
-
-/** El dibujo de cada agente: siempre el mismo para el mismo agente; Hermes (y quien coordina) piensa en espiral. */
-export function patternFor(agentId: string | undefined): DotPattern {
-  if (!agentId || agentId === 'hermes') return 'spiral'
-  let h = 0
-  for (const ch of agentId) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return AGENT_PATTERNS[h % AGENT_PATTERNS.length]
 }

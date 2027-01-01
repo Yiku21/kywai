@@ -248,6 +248,7 @@
 }
 
 .send {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
@@ -275,6 +276,11 @@
   transform: scale(0.88);
   transition-duration: 70ms;
   transition-timing-function: ease-out;
+}
+
+/* La flecha, siempre por encima del metal (MetalLiquido.tsx). */
+.send > svg {
+  position: relative;
 }
 
 /* Al enviar, la flecha sale disparada por la derecha y vuelve a entrar por la izquierda (Composer le pone data-sent). */

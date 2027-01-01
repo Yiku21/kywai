@@ -1,0 +1,100 @@
+/* Dibujos de «Novedades»: grafito (o gris claro) y el metal del acento. Todo sale de las variables del tema. */
+.marco {
+  --dib-tinta: var(--text-1);
+  overflow: hidden;
+  background: radial-gradient(ellipse 75% 85% at 50% 42%, color-mix(in srgb, var(--text-1) 9%, var(--bg-app)), var(--bg-app));
+}
+.marco svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.m1 {
+  stop-color: color-mix(in srgb, var(--cyan) 55%, #fff);
+}
+.m2 {
+  stop-color: color-mix(in srgb, var(--cyan) 86%, #000);
+}
+.m3 {
+  stop-color: color-mix(in srgb, var(--cyan) 58%, #000);
+}
+.m4 {
+  stop-color: var(--cyan);
+}
+
+.p1 {
+  stop-color: color-mix(in srgb, var(--text-1) 18%, var(--bg-app));
+}
+.p2 {
+  stop-color: color-mix(in srgb, var(--text-1) 8%, var(--bg-app));
+}
+
+.haz {
+  stop-color: var(--cyan);
+}
+.halo {
+  fill: var(--cyan);
+  fill-opacity: 0.2;
+}
+.grabado {
+  fill: none;
+  stroke: var(--dib-tinta);
+  stroke-opacity: 0.13;
+}
+.punto,
+.linea {
+  fill: color-mix(in srgb, var(--text-1) 42%, var(--bg-app));
+}
+.lineaClara {
+  fill: color-mix(in srgb, var(--text-1) 78%, var(--bg-app));
+}
+.celda {
+  fill: var(--dib-tinta);
+  fill-opacity: 0.1;
+}
+.canto {
+  stroke: color-mix(in srgb, var(--text-1) 30%, var(--bg-app));
+}
+.cantoClaro {
+  stroke: color-mix(in srgb, var(--text-1) 45%, var(--bg-app));
+}
+.espera {
+  stroke: color-mix(in srgb, var(--text-1) 36%, var(--bg-app));
+  stroke-width: 1.5;
+  stroke-dasharray: 3 7;
+}
+.hueco {
+  fill: var(--bg-panel);
+}
+.trazo {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.icono {
+  color: var(--cyan);
+}
+.sobreMetal {
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tintaMetal {
+  fill: var(--on-accent);
+}
+.letra {
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 600;
+  fill: var(--text-1);
+}
+.letraSuave {
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 500;
+  fill: var(--text-2);
+}

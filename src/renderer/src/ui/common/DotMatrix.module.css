@@ -63,6 +63,28 @@
   }
 }
 
+/* Espera tu decisión: el «!» entero da dos latidos suaves y descansa. */
+.aviso > i {
+  opacity: 0.55;
+  animation-name: dmAviso;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes dmAviso {
+  0%,
+  44%,
+  100% {
+    opacity: 0.55;
+  }
+  11%,
+  33% {
+    opacity: 1;
+  }
+  22% {
+    opacity: 0.65;
+  }
+}
+
 /* El logo: las letras encendidas, con un brillo que las recorre; el fondo apenas se ve. */
 .logo > i,
 .check > i {
@@ -85,30 +107,22 @@
   animation: none;
 }
 
-/* Quieta: un degradado que sigue el dibujo (lo primero, más encendido). */
-.still > i {
+/* Quieta: cada dibujo con su figura (--q, en dotMatrix.ts). */
+.matrix.still > i,
+:global(:root[data-efectos-lentos]) .matrix > i {
   animation: none;
-  opacity: calc(1 - var(--k) * 0.8);
+  opacity: var(--q);
 }
 
-.still.logo > i,
-.still.check > i {
-  opacity: 0.85;
-}
-
-.still > i.off {
+.matrix.still > i.off,
+:global(:root[data-efectos-lentos]) .matrix > i.off {
   opacity: 0.07;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .matrix > i {
     animation: none;
-    opacity: calc(1 - var(--k) * 0.8);
-  }
-
-  .logo > i,
-  .check > i {
-    opacity: 0.85;
+    opacity: var(--q);
   }
 
   .matrix > i.off {

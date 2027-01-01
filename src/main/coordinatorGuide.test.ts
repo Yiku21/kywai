@@ -387,6 +387,15 @@ describe('webs como API', () => {
     expect(g).toContain('«Mis webs»')
   })
 
+  it('sabe dónde están las notas privadas, el equipo, el resumen de mañana y la salud, y solo lo cuenta si viene a cuento', () => {
+    const g = (topic: string) => text(coordinatorGuide({ projectDir: proj, fullAccess: false, topic }, env()))
+    expect(g('quiero que esa nota sea privada')).toContain('«Notas privadas hasta que las compartas»')
+    expect(g('quién releva a Codex si se queda sin cuota')).toContain('«Añadir al panel» → Equipo')
+    expect(g('mándame un resumen cada mañana')).toContain('«Resumen de mañana» (⚙')
+    expect(g('la carpeta no se sincroniza')).toContain('Conexión → Salud')
+    expect(g('hazme una receta de pan')).not.toMatch(/«Resumen de mañana»|→ Salud/)
+  })
+
   it('sabe que la memoria se puede guardar en la carpeta de Obsidian del usuario', () => {
     const g = text(coordinatorGuide({ projectDir: proj, fullAccess: false, topic: 'quiero que uses mis notas de Obsidian como segundo cerebro' }, env()))
     expect(g).toContain('«Elegir carpeta de Obsidian»')

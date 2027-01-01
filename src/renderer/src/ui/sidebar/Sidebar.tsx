@@ -1069,12 +1069,12 @@ type ChatState = 'busy' | 'done' | 'needs'
 const STATUS = {
   busy: { pattern: 'spiral', color: 'var(--cyan)', title: t('El equipo está trabajando aquí') },
   done: { pattern: 'check', color: 'var(--live)', title: t('Tiene resultados sin ver') },
-  needs: { pattern: 'ring', color: 'var(--warn)', title: t('Te necesita: espera tu decisión') }
+  needs: { pattern: 'aviso', color: 'var(--warn)', title: t('Te necesita: espera tu decisión') }
 } as const
 
 /**
  * Cómo va cada chat o proyecto, con una carga de puntos: espiral azul mientras el equipo trabaja, ✓ verde cuando
- * terminó y no lo has visto, y ondas ámbar si te necesita (un plan, un permiso, una pregunta…). En la barra plegada
+ * terminó y no lo has visto, y un «!» ámbar que late si te necesita (un plan, un permiso, una pregunta…). En la barra plegada
  * va en la esquina del icono.
  */
 function ChatStatus({ state, rail }: { state: ChatState | null; rail?: boolean }) {

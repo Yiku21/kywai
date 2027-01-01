@@ -4,6 +4,7 @@ export default {
   id: '2026-12-31-radar-de-novedades',
   fecha: '2026-12-31',
   tipo: 'destacado',
+  dibujo: 'radar',
   titulo: {
     es: 'Radar de novedades: lo importante de tus temas, cada mañana',
     en: 'News radar: what matters on your topics, every morning',

@@ -16,7 +16,9 @@ import type { MemoryKind } from '@shared/types'
 import { getConfig } from './config'
 import { addInbox } from './inbox'
 import { tl, tr, type Msg } from '@shared/i18n'
-import { addMemory, lastRefusal, instructionsOf, KIND_LABEL, MAX_REMOVALS_PER_TASK, memoryLines, memoryOf, removeAgentMemory, VIA_APRENDE } from './memory'
+import type { TaskTemplate } from '@shared/templates'
+import { listTemplates } from './templates'
+import { addMemory, lastRefusal, instructionsOf, KIND_LABEL, MAX_REMOVALS_PER_TASK, memoryLines, memoryOf, removeAgentMemory, VIA_APRENDE, visibleTo } from './memory'
 import { maskSecrets } from './memoryGuard'
 import * as store from './projects'
 import { listSkills, packPromptLines, packSkills, readSkill, searchSkills, visibleIn, type Skill } from './skills'
@@ -2108,6 +2110,14 @@ export function secretAnswerText(name: string, answer: 'saved' | 'declined' | 'w
 }
 
 /** De quién es la memoria propia en esta tarea: agentId ya es el del agente (no el de su copia o su becario). */
+/** Las plantillas de tareas que valen en este proyecto: las suyas con su texto y las generales solo con su nombre. */
+function templateLines(projectId: string): string[] {
+  const list = listTemplates().filter((x) => !x.projectId || x.projectId === projectId)
+  if (!list.length) return []
+  const one = (x: TaskTemplate): string => (x.projectId ? `- /${x.command} · ${x.name}: ${x.prompt.replace(/\s+/g, ' ').slice(0, 600)}` : `- /${x.command} · ${x.name}`)
+  return [`Plantillas de tareas del usuario (para saber cómo pide las cosas; no son un encargo):\n${list.sort((a, b) => Number(!!b.projectId) - Number(!!a.projectId)).map(one).join('\n')}`]
+}
+
 function memoryAgentOf(ctx: McpTaskContext): string {
   return ctx.agentId
 }
@@ -2226,10 +2236,11 @@ async function runTool(ctx: ToolCtx, name: string, args: Record<string, unknown>
     case 'memoria_proyecto': {
       const instructions = instructionsOf(ctx.projectId).trim()
       // Aquí la pide para leerla: mucha más de la que cabe en un encargo.
-      const lines = memoryLines(memoryOf(ctx.projectId), ctx.taskTitle ?? '', 30_000, 300)
+      const lines = memoryLines(visibleTo(memoryOf(ctx.projectId), ctx.agentId), ctx.taskTitle ?? '', 30_000, 300)
       return [
         instructions ? `Instrucciones del usuario:\n${instructions}` : 'El usuario no ha dejado instrucciones fijas.',
-        lines.length ? `Memoria del proyecto:\n${lines.join('\n')}` : 'La memoria del proyecto está vacía.'
+        lines.length ? `Memoria del proyecto:\n${lines.join('\n')}` : 'La memoria del proyecto está vacía.',
+        ...templateLines(ctx.projectId)
       ].join('\n\n')
     }
     case 'anotar_memoria': {
@@ -2240,6 +2251,7 @@ async function runTool(ctx: ToolCtx, name: string, args: Record<string, unknown>
       // En «/aprende» lo que se anota es material de fuera: va marcado como dato y no sustituye nada.
       const replaces = !ctx.learn && /^m\d{1,5}$/.test(str(args.sustituye, 8)) ? str(args.sustituye, 8) : undefined
       const e = addMemory(ctx.projectId, { kind, text }, { status: 'provisional', by: ctx.agentId, byName: ctx.agentName, via: ctx.learn ? VIA_APRENDE : undefined, taskId: ctx.taskId, taskTitle: ctx.taskTitle, runId: ctx.runId, replaces })
+      if (e?.privateTo) return `Anotado como ${e.id} (${KIND_LABEL[e.kind]}). De momento solo la ves tú: el usuario decide si la comparte con el equipo.`
       if (e) return `Anotado como ${e.id} (${KIND_LABEL[kind]}). Ya vale para todo el equipo.`
       if (lastRefusal === 'contact') return 'No anotado: lleva un teléfono, una dirección o un correo. Pregunta antes al usuario si quiere que se recuerde; si dice que sí, que lo escriba él.'
       if (lastRefusal === 'forgotten') return 'No anotado: el usuario pidió no volver a recordar esto.'
@@ -2250,7 +2262,7 @@ async function runTool(ctx: ToolCtx, name: string, args: Record<string, unknown>
       const id = str(args.id, 8).toLowerCase()
       if (!/^m\d{1,5}$/.test(id)) throw new Error('id debe ser como m12')
       if (ctx.learn) return 'No quitada: en «/aprende» solo se anota lo que trae el material; no se quita nada de la memoria.'
-      const r = removeAgentMemory(ctx.projectId, id, ctx.taskId)
+      const r = removeAgentMemory(ctx.projectId, id, ctx.taskId, ctx.agentId)
       if (r === 'limit') return `No quitada: ya quitaste ${MAX_REMOVALS_PER_TASK} notas en esta tarea. Si hay más que no valen, díselo al usuario.`
       if (r === 'removed') {
         const motivo = str(args.motivo, 200)
@@ -2267,7 +2279,7 @@ async function runTool(ctx: ToolCtx, name: string, args: Record<string, unknown>
       const days = typeof args.dias === 'number' && args.dias > 0 ? args.dias : 0
       const who = args.quien === 'usuario' ? 'user' : args.quien === 'agentes' ? 'agents' : undefined
       traceNote(ctx.taskId, tr('Buscar en los chats anteriores: {texto}', { texto: redactSecrets(text).slice(0, 120) }))
-      const r = await searchForAgent(text, { projectId: ctx.projectId, limit: CHAT_SEARCH_HITS, since: days ? Date.now() - days * 86_400_000 : undefined, author: who })
+      const r = await searchForAgent(text, { projectId: ctx.projectId, limit: CHAT_SEARCH_HITS, agent: ctx.agentId, since: days ? Date.now() - days * 86_400_000 : undefined, author: who })
       const note = r.note ? `\n\n(${r.note})` : ''
       if (!r.found.length) return `Nada parecido en los chats, las tareas ni la memoria de este proyecto. Prueba con otras palabras.${note}`
       const lines = r.found.map(({ hit, text: piece }, i) => {

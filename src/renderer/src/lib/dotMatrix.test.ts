@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { dotGrid, logoRows, patternFor, type DotPattern } from './dotMatrix'
+import { dotGrid, logoRows, type DotPattern } from './dotMatrix'
 
 describe('cargas de puntos', () => {
   it('cada dibujo cuadrado tiene lado×lado puntos con retrasos entre 0 y 1', () => {
-    const patterns: DotPattern[] = ['spiral', 'sweep', 'rain', 'ring', 'snake', 'wave', 'breathe']
+    const patterns: DotPattern[] = ['spiral', 'scan', 'sweep', 'rain', 'ring', 'snake', 'wave', 'breathe']
     for (const p of patterns) {
       const g = dotGrid(p, 5)
       expect(g.cols).toBe(5)
@@ -39,11 +39,24 @@ describe('cargas de puntos', () => {
     expect(g.dots.filter((d) => d.on)).toHaveLength(5)
   })
 
-  it('cada agente tiene siempre el mismo dibujo y Hermes piensa en espiral', () => {
-    expect(patternFor('hermes')).toBe('spiral')
-    expect(patternFor(undefined)).toBe('spiral')
-    expect(patternFor('codex')).toBe(patternFor('codex'))
-    const all = new Set(['claude', 'codex', 'gemini', 'muse', 'ollama', 'qwen', 'kimi'].map(patternFor))
-    expect(all.size).toBeGreaterThan(2)
+  it('buscar es una fila que baja: toda la fila a la vez y cada una después de la de arriba', () => {
+    const { dots } = dotGrid('scan', 5)
+    // Se enciende cuando la fase da la vuelta, en 1 − k.
+    const momento = [0, 1, 2, 3, 4].map((y) => new Set(dots.slice(y * 5, y * 5 + 5).map((d) => (1 - d.k) % 1)))
+    expect(momento.every((s) => s.size === 1)).toBe(true)
+    const orden = momento.map((s) => [...s][0])
+    expect(orden).toEqual([...orden].sort((a, b) => a - b))
+  })
+
+  it('«espera tu decisión» es un «!» que late entero', () => {
+    const on = dotGrid('aviso').dots.flatMap((d, i) => (d.on ? [i] : []))
+    expect(on).toEqual([2, 7, 12, 22])
+    expect(new Set(dotGrid('aviso').dots.map((d) => d.k)).size).toBe(1)
+  })
+
+  it('quietos, los estados de un agente se siguen distinguiendo por su figura', () => {
+    const figura = (p: DotPattern): string => dotGrid(p, 5).dots.map((d) => (d.on && d.quiet > 0.5 ? '#' : '.')).join('')
+    const figuras = (['wave', 'spiral', 'scan', 'aviso', 'breathe', 'ring'] as const).map(figura)
+    expect(new Set(figuras).size).toBe(6)
   })
 })

@@ -11,6 +11,7 @@ import type { DotPattern } from '@/lib/dotMatrix'
 import { useCowork } from '@/store/cowork'
 import { DROPS } from '../header/LogoMark'
 import { useVozAvatar } from '@/lib/vozAvatar'
+import { HaloVoz } from './HaloVoz'
 import { canWebGL } from '../glass/webgl'
 import u from '../common/ui.module.css'
 import cs from './Composer.module.css'
@@ -303,6 +304,7 @@ function LiveVoicePanel({ onSettings, floating, docked }: { onSettings?: () => v
     >
       {avatar ? (
         <div className={s.stageAvatar} aria-hidden="true">
+          <HaloVoz detras />
           <Suspense fallback={null}>
             <LiveAvatar size={reading ? 72 : docked || floating ? 116 : 150} />
           </Suspense>
@@ -328,6 +330,7 @@ function LiveVoicePanel({ onSettings, floating, docked }: { onSettings?: () => v
             </Suspense>
           </span>
         )}
+        <HaloVoz />
         <span className={s.pulse} />
         <span className={s.ring} />
         {phase === 'thinking' && (

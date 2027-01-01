@@ -6,6 +6,7 @@ import { useBoard, useCowork, useData } from '@/store/cowork'
 import { api } from '@/lib/api'
 import { cx, errorText } from '../common/util'
 import { EmptyArt } from '../common/EmptyArt'
+import { HazDeTrabajo } from '../common/HazDeTrabajo'
 import u from '../common/ui.module.css'
 import { ExampleChips } from '../common/ExampleChips'
 import v from './Views.module.css'
@@ -347,6 +348,7 @@ function CardItem({ c, index, count, editable, noche, run }: { c: BoardCard; ind
       }
       title={draggable ? t('Arrástrala a «Por hacer» para hacerla otra vez') : undefined}
     >
+      <HazDeTrabajo estado={c.ask || c.status === 'review' ? 'espera' : c.status === 'doing' ? 'trabaja' : c.status === 'failed' ? 'falla' : null} />
       <p className={s.text}>{c.text}</p>
       <p className={s.meta}>
         {c.status === 'doing' && <LoaderCircle size={12} className={u.spin} aria-hidden="true" />}

@@ -736,6 +736,7 @@ button.faceAvatar:focus-visible {
 /* ---------- Plan propuesto (espera tu visto bueno) ---------- */
 
 .proposal {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1583,6 +1584,7 @@ button.itemHead:hover {
 
 /* La lista de pasos del agente (o las tareas del plan), que se va tachando. */
 .todo {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;

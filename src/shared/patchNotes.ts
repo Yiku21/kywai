@@ -14,6 +14,8 @@
 // - texto: una o dos frases cortas. Solo en los destacados.
 // - abrir (opcional): qué abre el botón del destacado. «ajustes:<sección>» (general, pc, agents, extensions, media, connection,
 //   advanced, about, connectors) o una dirección https.
+// - dibujo (opcional): el dibujo del destacado (ver DibujoDeNota). Sin él sale el icono de su tema, que se saca del id y del
+//   título (temaNota.ts). Pon uno solo si cuenta lo mismo que la novedad.
 // - solo (opcional): «nube» si solo existe en kywai cloud, «equipo» si solo existe en la app instalada (self host).
 // Lo interno (pruebas, documentos, despliegues) no lleva nota.
 //
@@ -27,6 +29,9 @@ export type PatchNoteKind = 'destacado' | 'mejora' | 'arreglo'
 
 export type PatchNoteText = { es: string } & Partial<Record<Exclude<Lang, 'es'>, string>>
 
+/** Los dibujos que hay para un destacado (src/renderer/src/ui/header/DibujoNota.tsx). */
+export type DibujoDeNota = 'radar' | 'ramas' | 'documentos' | 'equipo' | 'fuentes'
+
 export interface PatchNote {
   id: string
   /** AAAA-MM-DD */
@@ -35,6 +40,7 @@ export interface PatchNote {
   titulo: PatchNoteText
   texto?: PatchNoteText
   abrir?: string
+  dibujo?: DibujoDeNota
   solo?: 'nube' | 'equipo'
 }
 

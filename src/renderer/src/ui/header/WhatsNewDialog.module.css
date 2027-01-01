@@ -1,16 +1,7 @@
-/* «Novedades» como notas de parche: destacados grandes arriba, mejoras y arreglos en pequeño al final. */
+/* «Novedades» como notas de parche. Arriba, lo que comparte con el historial (HistorialNovedades.tsx); después, la ventana
+   que sale al actualizar: índice a la izquierda y vista a la derecha. */
 .dialog {
   width: min(620px, 100%);
-}
-
-.version {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  margin-bottom: 2px;
-  font-variant-numeric: tabular-nums;
 }
 
 .scroll {
@@ -21,124 +12,6 @@
   overflow-y: auto;
   margin: 0;
   padding: 2px 2px 2px 0;
-}
-
-.highlight {
-  display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-  padding: 12px;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border);
-  background: var(--bg-surface);
-}
-
-.art {
-  width: 68px;
-  height: 68px;
-  border-radius: var(--radius-ctl);
-  display: grid;
-  place-items: center;
-  color: #fff;
-}
-
-.art1 {
-  background: linear-gradient(140deg, color-mix(in srgb, var(--cyan) 75%, #0b1626), color-mix(in srgb, var(--cyan) 25%, #0b1626));
-}
-.art2 {
-  background: linear-gradient(140deg, color-mix(in srgb, var(--k-blue) 80%, #0b1626), color-mix(in srgb, var(--k-blue) 30%, #0b1626));
-}
-.art3 {
-  background: linear-gradient(140deg, color-mix(in srgb, var(--live) 75%, #08160f), color-mix(in srgb, var(--live) 25%, #08160f));
-}
-.art4 {
-  background: linear-gradient(140deg, color-mix(in srgb, var(--c-claude) 80%, #1d0f06), color-mix(in srgb, var(--c-claude) 30%, #1d0f06));
-}
-
-.hlText {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-width: 0;
-}
-
-.hlTitle {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 650;
-  line-height: 1.3;
-  color: var(--text-1);
-  text-wrap: balance;
-}
-
-.hlBody {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--text-2);
-}
-
-.try {
-  margin-top: 4px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: var(--radius-chip);
-  border: 1px solid color-mix(in srgb, var(--cyan) 40%, transparent);
-  background: transparent;
-  color: var(--cyan);
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--dur-fast) var(--ease);
-}
-.try:hover {
-  background: var(--cyan-soft);
-}
-.try:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
-
-.minor {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-}
-.minorOnly {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.minorLabel {
-  margin: 0;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-
-.minorList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.minorList li {
-  display: flex;
-  gap: 8px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-2);
 }
 
 .badge {
@@ -161,44 +34,303 @@
   color: var(--live);
 }
 
-.oldList {
-  list-style: none;
-  gap: 8px;
-}
-.oldList li {
-  display: flex;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--text-2);
-  line-height: 1.45;
-}
-.oldIcon {
-  flex: none;
-  margin-top: 2px;
-  color: var(--live);
-}
-.oldMore {
-  font-size: 12.5px;
-  color: var(--text-3);
-  padding-left: 23px;
-}
-
 .foot {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
 }
 
-@media (max-width: 460px) {
-  .highlight {
-    grid-template-columns: minmax(0, 1fr);
+/* ---------- Índice y vista ---------- */
+
+/* Dos clases: gana a la ventana común (RemoteAccess.module.css), de la que solo toma los colores y el borde. */
+.window.window {
+  position: relative;
+  display: flex;
+  width: min(1000px, 100%);
+  height: min(660px, 100%);
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.window.single {
+  width: min(640px, 100%);
+}
+
+.index {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 36%;
+  max-width: 400px;
+  padding: 24px 0 0 16px;
+  border-right: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-app) 55%, transparent);
+}
+
+.heading {
+  padding: 0 10px;
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--text-1);
+}
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.indexList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 16px 16px 2px;
+}
+
+.item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+.item:hover {
+  background: var(--bg-hover);
+}
+.item[aria-current] {
+  background: var(--bg-active);
+  box-shadow: inset 0 0 0 1.5px var(--cyan);
+}
+.item:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+.itemText {
+  text-wrap: balance;
+}
+.itemRest {
+  min-height: 44px;
+  color: var(--text-2);
+}
+.thumb {
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-chip);
+}
+
+.view {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.viewScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.picture {
+  height: min(352px, 46dvh);
+}
+.viewText {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 32px 16px;
+}
+.viewTextOnly {
+  padding-top: 64px;
+  gap: 24px;
+}
+.single .heading {
+  padding: 0;
+}
+/* Con una sola novedad no hay índice: manda su título, y el de la ventana queda pequeño encima. */
+.single .picture + .viewText .title {
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.viewTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.12;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+.viewBody {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.try {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid color-mix(in srgb, var(--cyan) 40%, transparent);
+  background: transparent;
+  color: var(--cyan);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease);
+}
+.try:hover {
+  background: var(--cyan-soft);
+}
+.try:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.changes li {
+  display: flex;
+  gap: 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.changes svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--cyan);
+}
+.changeTitle {
+  display: block;
+  color: var(--text-1);
+}
+.changeBody {
+  display: block;
+  font-size: 12.5px;
+}
+.changes .changesMore {
+  padding-left: 30px;
+  color: var(--text-3);
+}
+
+.viewFoot {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 20px 20px;
+}
+/* La acción principal en cobre metalizado (DESIGN.md, `--af-accent`), no en el azul de `btnPrimary`. El nombre repetido gana
+   a los botones de cristal de ui.module.css. */
+.ok.ok.ok.ok,
+.ok.ok.ok.ok:hover:not(:disabled) {
+  min-height: 36px;
+  border: 0;
+  background: var(--af-accent, var(--cyan));
+  color: var(--af-on-accent, #fff);
+  font-weight: 600;
+  text-shadow: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.ok.ok.ok.ok:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.corner {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 6px;
+}
+.corner .cornerBtn {
+  margin: 0;
+  background: var(--dlg-fill);
+}
+
+/* En el móvil el índice es una fila de dibujos que se desliza, encima de la vista. */
+@media (max-width: 759.98px) {
+  .window.window {
+    flex-direction: column;
   }
-  .art {
-    width: 40px;
-    height: 40px;
+  .index {
+    width: auto;
+    max-width: none;
+    gap: 10px;
+    padding: 16px 0 0 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
   }
-  .art svg {
-    width: 20px;
-    height: 20px;
+  .title {
+    font-size: 26px;
+  }
+  .indexList {
+    flex-direction: row;
+    overflow: auto hidden;
+    padding: 2px 12px 12px 2px;
+  }
+  .item {
+    padding: 4px;
+  }
+  .itemText {
+    display: none;
+  }
+  .itemRest {
+    padding: 0 14px;
+    background: var(--bg-hover);
+  }
+  .view {
+    min-height: 0;
+  }
+  .picture {
+    height: min(230px, 32dvh);
+  }
+  .viewText {
+    padding: 20px 20px 12px;
+  }
+  .viewTitle {
+    font-size: 27px;
+  }
+  /* La ventana sale como hoja desde abajo y le sobra un trozo por debajo de la pantalla (RemoteAccess.module.css). */
+  .viewFoot {
+    padding-bottom: 20px;
+  }
+}
+@media (max-width: 640px) and (pointer: coarse) {
+  .window.window {
+    height: 100%;
+    max-height: calc(100dvh - 24px + 40px);
+    padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
   }
 }

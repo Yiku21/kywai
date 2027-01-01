@@ -133,6 +133,9 @@ Usa los de `ui/common/ui.module.css` (importado como `u`) antes de crear uno nue
 - **Cargas** (24 dic 2026): al abrir la app, «Seda» (las ondas con un reflejo de cobre); al actualizarla, la ventana
   que se dibuja (las dos en `src-tauri/cargando/index.html`). Un panel o una ventana entera que tarda enseña `SeDibuja`
   (`ui/common/SeDibuja.tsx`) con la forma de lo que va a salir, nunca un hueco vacío. En un botón o una línea, `LoaderCircle`.
+- **Novedades** (31 dic 2026, el equipo eligió «Índice y vista»): índice de destacados a la izquierda y, a la derecha, el dibujo y la
+  explicación. Cada destacado lleva su `dibujo` (`DibujoNota`) o el icono de su tema (`temaNota.ts`), en grafito y acento;
+  nunca el mismo icono para todos.
 - **Ventanas emergentes**: usa el molde `--dlg-*` de `tokens.css` (velo `--dlg-scrim`, ventana `--dlg-fill`,
   borde `--dlg-line`, sombra `--dlg-shadow`) para que se vean igual en todas partes. Llévalas a `<body>` con
   `toBody`, ciérralas con Escape (`useEscapeClose`) y, si son grandes, hazlas redimensionables (`useResizableWin`).
@@ -223,6 +226,11 @@ Usa los de `ui/common/ui.module.css` (importado como `u`) antes de crear uno nue
   desde su sitio (`morph`/`morphBack`, transición de vista); las listas largas se estiran al llegar al borde
   (`attachRubberBand`, salvo en Mac e iPhone, que ya lo hacen); las imágenes del chat se descubren con máscara
   (`data-reveal` + `revealImage`).
+- Estado de los agentes: siempre `HazDeTrabajo` (borde) y `DotMatrix` con el patrón de `PUNTOS[estado]`
+  (`lib/estadoAgente.ts`); no inventar otro movimiento para lo mismo. Colores de la voz en escritorio, Órbita y Pocket:
+  cian `#16c7ff` = te oye, cálido `#ffb060` = habla.
+- El metal líquido va solo en Enviar. Todo efecto continuo nuevo usa `useMovimiento()` y `useVigilaEfecto()`
+  (`lib/efectos.ts`): se para con movimiento reducido, en segundo plano y en equipos lentos.
 - Para decidir si algo nuevo se anima y revisarlo: habilidad `animaciones-que-se-sienten-bien` (`src/main/animacionesSkill.ts`).
   Un panel que empuja al chat cambia el sitio de una vez y solo se anima su entrada; nada retrasa el primer clic.
 - Lo que se usa a diario apenas se anima (menús en 90 ms, Buscar al instante). En los menús, lo que se usa poco va

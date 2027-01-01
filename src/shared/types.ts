@@ -1,6 +1,8 @@
 import type { AgentProvider, AgentProviderChange } from './agentProviders'
 import type { NotaCalendario, NotaCalendarioInput, TareaDelDia } from './calendario'
 import type { TurnoNoche } from './turnoNoche'
+import type { AjustesDeResumen } from './resumenManana'
+import type { EquipoDeProyecto } from './equipoProyecto'
 import type { AFondoDetalle, AFondoMapa, AFondoPregunta, AFondoResumen, AFondoTrozo } from './aFondo'
 import type { Grabacion, GrabacionDetalle } from './grabaciones'
 import type { VozConocida } from './vocesConocidas'
@@ -684,6 +686,8 @@ export interface MemoryEntry {
   taskId?: string
   taskTitle?: string
   runId?: string
+  /** Solo la ve este agente (y el usuario). Sin él, es compartida: la leen todos los agentes del proyecto. */
+  privateTo?: AgentId
   createdAt: number
   updatedAt: number
   /** Entrada que la sustituye. */
@@ -709,6 +713,8 @@ export interface LearnedSkill {
 export interface MemoryInput {
   kind: MemoryKind
   text: string
+  /** Agente que la ve; `null` o sin él, todos. Solo lo elige el usuario. */
+  privateTo?: AgentId | null
 }
 
 // ---------- Rutinas del proyecto ----------
@@ -1956,6 +1962,8 @@ export interface ProjectState {
   adhdMode?: boolean
   /** «Repetir lo que entendí»: si la petición es larga o ambigua, la respuesta empieza con una línea «Entendí: …». Encendida de fábrica: solo `false` = la apagó el usuario. */
   restateMode?: boolean
+  /** «Notas privadas hasta que las compartas»: lo que anota un agente solo lo ve él hasta que el usuario lo comparte. Apagada de fábrica: solo `true` = la encendió el usuario. */
+  privateNotes?: boolean
   /** Carpeta de Obsidian (bóveda) del proyecto: kywai escribe allí la memoria como notas .md y los agentes leen las notas del usuario (obsidian.ts). */
   obsidianVault?: string
   /** Cuándo se escribieron por última vez las notas en Obsidian, y el error si la última vez falló. */
@@ -2073,6 +2081,8 @@ export interface AppConfig {
   noEstoy?: boolean
   /** Turno de noche del Tablero (turnoNoche.ts): horas y tope de cuota. Si falta, apagado. */
   turnoNoche?: TurnoNoche
+  /** «Resumen de mañana» (resumenManana.ts): a qué hora. Si falta, apagado. */
+  resumenManana?: AjustesDeResumen
   /**
    * «El orquestador lee cada mensaje» es una regla del programa (24 dic 2026): siempre encendida, no se puede
    * cambiar y kywai no la lee del archivo. Solo las pruebas de los filtros antiguos ponen `false`.
@@ -2733,7 +2743,7 @@ export type CoworkEvent = EventBase &
     | { kind: 'conversations.updated'; projectId: string }
     | { kind: 'usage.run'; run: UsageRun }
     | { kind: 'task.trace'; taskId: string; projectId: string; entry: TraceEntry }
-    | { kind: 'memory.updated'; projectId: string; memory: MemoryEntry[]; instructions: string; leanCode?: boolean; adhdMode?: boolean; restateMode?: boolean }
+    | { kind: 'memory.updated'; projectId: string; memory: MemoryEntry[]; instructions: string; leanCode?: boolean; adhdMode?: boolean; restateMode?: boolean; privateNotes?: boolean }
     | { kind: 'routines.updated'; projectId: string; routines: Routine[] }
     | { kind: 'calendario.updated'; projectId: string; notas: NotaCalendario[] }
     /** Las cuentas de Google Calendar y sus eventos (de toda la app, no de un proyecto). */
@@ -3291,6 +3301,8 @@ export interface CoworkApi {
   setAdhdMode(projectId: string, on: boolean): Promise<void>
   /** Enciende o apaga «Repetir lo que entendí» en el proyecto (encendido de fábrica). */
   setRestateMode(projectId: string, on: boolean): Promise<void>
+  /** «Notas privadas hasta que las compartas» en este proyecto (falta en servidores antiguos). */
+  setPrivateNotes?(projectId: string, on: boolean): Promise<void>
   /** Rutinas del proyecto (los cambios llegan por eventos routines.updated, sin el secreto del webhook). */
   /**
    * Navegador de kywai (pestaña «Navegador»). browserShow lo coloca en ese sitio de la ventana (null: deja de verse);
@@ -3486,6 +3498,12 @@ export interface CoworkApi {
   setNoEstoy(on: boolean): Promise<void>
   /** Turno de noche del Tablero: null lo apaga. */
   setTurnoNoche(turno: TurnoNoche | null): Promise<void>
+  /** «Resumen de mañana»: null lo apaga (falta en servidores antiguos). */
+  setResumenManana?(ajustes: AjustesDeResumen | null): Promise<void>
+  /** Deja ahora un resumen de prueba en «Te necesita». */
+  resumenMananaAhora?(): Promise<void>
+  /** Vista «Equipo» de un proyecto (falta en servidores antiguos). */
+  equipoDelProyecto?(projectId: string): Promise<EquipoDeProyecto>
   setRestate(on: boolean): Promise<void>
   /** Permisos: solo lectura sin preguntar, revisor automático y aislar los comandos. */
   setPermissionOptions(opts: { lectura?: boolean; revisor?: boolean; aislar?: boolean }): Promise<void>

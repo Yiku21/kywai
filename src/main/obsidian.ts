@@ -118,7 +118,7 @@ export function syncObsidian(projectId: string, now = Date.now()): ObsidianStatu
     const dir = projectNotesDir(vault, st.project.name)
     mkdirSync(dir, { recursive: true })
     const instructions = (st.instructions ?? '').trim()
-    writeFileSync(join(dir, 'Memoria.md'), memoryNote(st.project.name, st.memory ?? [], !!instructions, now), 'utf8')
+    writeFileSync(join(dir, 'Memoria.md'), memoryNote(st.project.name, (st.memory ?? []).filter((e) => !e.privateTo), !!instructions, now), 'utf8')
     if (instructions) writeFileSync(join(dir, 'Instrucciones.md'), instructionsNote(st.project.name, instructions, now), 'utf8')
     st.obsidianSyncedAt = now
     st.obsidianError = undefined

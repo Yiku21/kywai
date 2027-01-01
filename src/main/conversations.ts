@@ -578,6 +578,28 @@ export function conversationView(projectId: string, cid: string): { conversation
   }
 }
 
+/**
+ * Las tareas del proyecto que siguen abiertas o se movieron desde `since`, de todas sus conversaciones (con los hilos, casi
+ * ninguna está en la abierta). Solo lee; mira como mucho las `max` conversaciones más recientes.
+ */
+export function projectTasksSince(projectId: string, since: number, max = 40): Task[] {
+  const st = load(projectId)
+  const out = new Map<string, Task>()
+  const add = (list: Task[]): void => {
+    for (const t of list) if (t.status === 'running' || t.status === 'pending' || t.status === 'blocked' || (t.finishedAt ?? t.startedAt ?? t.createdAt) >= since) out.set(t.id, t)
+  }
+  const others = (st.conversations ?? []).filter((c) => c.id !== st.conversation?.id).sort((a, b) => b.updatedAt - a.updatedAt)
+  for (const c of others.filter((c) => c.updatedAt >= since || background.has(bgKey(projectId, c.id))).slice(0, max)) {
+    try {
+      add(background.get(bgKey(projectId, c.id))?.conv.tasks ?? readCached(st, c.id).tasks)
+    } catch {
+      /* conversación ilegible: se sigue con las demás */
+    }
+  }
+  add(st.tasks)
+  return [...out.values()]
+}
+
 /** Un mensaje del proyecto por su id: en la conversación abierta o en una que trabaja en segundo plano. */
 export function findMessage(projectId: string, messageId: string): ChatMessage | undefined {
   const st = getProject(projectId)
@@ -1363,7 +1385,7 @@ export function foldedText(d: HistoryDocument): string {
  * Lo que se puede encontrar por parecido, con los mismos filtros que searchHistory: los mensajes del usuario y de
  * los agentes con algo de texto, las tareas (título y resultado) y la memoria. Lo más reciente primero.
  */
-export function historyDocuments(options: SearchOptions = {}): HistoryDocument[] {
+export function historyDocuments(options: SearchOptions & { agent?: string } = {}): HistoryDocument[] {
   const onlyProject = typeof options.projectId === 'string' && options.projectId ? options.projectId : undefined
   const since = typeof options.since === 'number' && Number.isFinite(options.since) ? options.since : 0
   const author = typeof options.author === 'string' && options.author ? options.author : undefined
@@ -1410,6 +1432,8 @@ export function historyDocuments(options: SearchOptions = {}): HistoryDocument[]
     if (author) continue
     for (const m of st.memory ?? []) {
       if (m.status === 'superseded' || !recent(m.updatedAt ?? m.createdAt)) continue
+      // Si busca un agente, lo privado de otro no sale.
+      if (options.agent && m.privateTo && m.privateTo !== options.agent) continue
       out.push({ hit: { ...base, kind: 'memory', title: m.text.slice(0, 90), snippet: m.byName, at: m.updatedAt ?? m.createdAt, ref: m.id }, text: m.text, owner: m })
     }
   }

@@ -32,6 +32,7 @@
 
 /* Cada agente es una tarjeta de terminal: cabecera, la pantalla oscura con lo que escribe y un pie con su estado. */
 .screen {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -43,14 +44,14 @@
   transition: border-color 0.2s ease;
 }
 
-/* Quien trabaja resalta con su color; quien espera, en ámbar (como «te está esperando»). */
+/* Quien trabaja resalta con su color y quien espera, en ámbar: un borde tenue, porque la luz la pone HazDeTrabajo. */
 .busy {
-  border-color: color-mix(in srgb, var(--c) 60%, transparent);
+  border-color: color-mix(in srgb, var(--c) 32%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 14%, transparent);
 }
 
 .waiting {
-  border-color: #f5b301;
+  border-color: color-mix(in srgb, #f5b301 38%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, #f5b301 25%, transparent);
 }
 
@@ -102,28 +103,6 @@
 .open:focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
-}
-
-.dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c);
-}
-
-.dotLive {
-  animation: screenDot 1.5s ease-in-out infinite;
-}
-
-@keyframes screenDot {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 60%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 0%, transparent);
-  }
 }
 
 .name {

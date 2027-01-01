@@ -1273,7 +1273,7 @@ export function settleRuntime(id: AgentId, t: Task, patch: Parameters<typeof set
   setRuntime(id, patch)
 }
 
-function offlineReason(a: AgentConfig): string | null {
+export function offlineReason(a: AgentConfig): string | null {
   const id = a.isSubagent && a.parentId ? a.parentId : a.id
   return (isBlocked(id) ? blocked.get(id)?.reason : null) ?? presence.get(id) ?? null
 }
@@ -1490,7 +1490,24 @@ export const IMAGE_TASK = /\b(im[aá]gen(es)?|logos?|logotipos?|fotos?|fotograf[
 
 function relayAgent(t: Task, meta: TaskMeta, owner: AgentConfig, exec: AgentConfig): AgentConfig | null {
   meta.tried = new Set([...(meta.tried ?? []), owner.id, exec.id])
-  const exclude = new Set(meta.tried)
+  return pickRelay(t, owner, meta.tried)
+}
+
+/**
+ * Solo para enseñarlo en la vista «Equipo»: a quién pasaría ahora la tarea `t` de `a` (o, sin tarea, un trabajo de los
+ * suyos) si se queda sin cuota o falla su proveedor. No mueve nada. Quien comparte su cuota tampoco podría.
+ */
+export function relayPreview(a: AgentConfig, t?: Task): AgentConfig | null {
+  const run = t && runs.get(t.runId)
+  if (t && (t.direct || (run && namedByUser(a, run.userText)))) return null
+  const work = t ?? { title: a.role, description: a.strengths.join('. '), difficulty: 'medium' as const }
+  const tried = (t && run?.meta.get(t.id)?.tried) ?? []
+  const sameQuota = a.quotaGroupId ? workers().filter((x) => x.quotaGroupId === a.quotaGroupId).map((x) => x.id) : []
+  return pickRelay(work, a, new Set([...tried, ...sameQuota, a.id]))
+}
+
+function pickRelay(t: Pick<Task, 'title' | 'description' | 'difficulty'>, owner: AgentConfig, tried: ReadonlySet<AgentId>): AgentConfig | null {
+  const exclude = new Set(tried)
   if (t.difficulty !== 'easy' && !isOpenModel(owner.provider)) {
     for (const a of workers()) if (isOpenModel(a.provider)) exclude.add(a.id)
   }
@@ -5315,9 +5332,10 @@ function createTasks(run: Run, planned: PlannedTask[]): Task[] {
 function noteMemory(run: Run, via: string, notes: MemoryNote[]): string {
   const noted = notes
     .map((n) =>
-      addMemory(run.projectId, { kind: n.kind, text: n.text }, { status: 'confirmed', by: 'user', byName: 'Tú', via, runId: run.id, replaces: n.replaces })
+      addMemory(run.projectId, { kind: n.kind, text: n.text }, { status: 'confirmed', by: 'user', byName: 'Tú', via, viaId: run.plannerId, runId: run.id, replaces: n.replaces })
     )
     .filter((e) => !!e)
+  if (noted.some((e) => e.privateTo)) return tr('\n\n*Propuesto para la memoria del proyecto* (compártelo en Memoria si vale para todos): {v1}.', { v1: noted.map((e) => `${tr(KIND_LABEL[e.kind])} «${e.text}»`).join('; ') })
   return noted.length ? tr('\n\n*Anotado en la memoria del proyecto:* {v1}.', { v1: noted.map((e) => `${tr(KIND_LABEL[e.kind])} «${e.text}»`).join('; ') }) : ''
 }
 
@@ -6876,7 +6894,7 @@ async function triageWith(run: Run, planner: AgentConfig, images: number, fitTok
     nowLine(run.projectId),
     ...coordinatorIdentityShort(),
     ...soulSection(readSoul(getConfig().workspaceRoot)),
-    ...(tiny ? [] : memoryPromptSections(run.projectId, run.userText, chatRastro(run))),
+    ...(tiny ? [] : memoryPromptSections(run.projectId, run.userText, chatRastro(run), planner.id)),
     ...(!tiny && mentionsApp([run.userText, ...recentUser].join('\n')) ? manualHelp(run.userText) : []),
     // Con trabajo en marcha, un mensaje puede completarlo («y también…»): eso lo decide el plan (addTo), no el triaje.
     ...(running.length
@@ -7837,7 +7855,7 @@ function buildPlanPrompt(run: Run, planner: AgentConfig): { prompt: string; fixe
     ...briefFor(run, mine),
     ...whereToLook(run, run.userText),
     ...specPlannerLines(store.workRoot(run.projectId)),
-    ...memoryPromptSections(run.projectId, run.userText, mine),
+    ...memoryPromptSections(run.projectId, run.userText, mine, run.plannerId),
     ...guide.now,
     ...hiloLines.block,
     ...awayLines(run),
@@ -8533,7 +8551,7 @@ function quickPrompt(run: Run, t: Task, exec: AgentConfig, parent: AgentConfig |
     ...(extra ? ['', '## Qué mirar (indicación del coordinador)', t.description] : []),
     ...(atts.length ? ['', '## Archivos adjuntos (rutas relativas a la carpeta donde trabajas)', ...atts] : []),
     ...(conversation.length ? ['', '## Conversación reciente (lo que se habló antes de esta pregunta)', ...conversation] : []),
-    ...memoryPromptSections(run.projectId, run.userText, chatRastro(run)),
+    ...memoryPromptSections(run.projectId, run.userText, chatRastro(run), (parent ?? exec).id),
     ...fullSkillSections(`${t.title}\n${t.description}\n${run.userText}`, run.projectId).lines,
     ...adhdPromptLines(adhdModeOf(run.projectId)),
     '',
@@ -8897,7 +8915,7 @@ function buildTaskPrompt(run: Run, t: Task, exec: AgentConfig, parent: AgentConf
   // Pizarra del equipo (teamBoard.ts): lo que han apuntado hasta ahora los compañeros que trabajan a la vez.
   const board = boardNotes(run.projectId, { exceptTaskId: t.id })
   if (board.length) lines.push('', '## Pizarra del equipo (lo que han apuntado los compañeros que trabajan a la vez)', ...boardLines(board, run.id))
-  lines.push(...memoryPromptSections(run.projectId, `${t.title}\n${t.description}\n${run.userText}`, mine))
+  lines.push(...memoryPromptSections(run.projectId, `${t.title}\n${t.description}\n${run.userText}`, mine, (parent ?? exec).id))
   // Memoria propia del agente (agentMemory.ts): le sigue en todos los proyectos.
   lines.push(...agentMemorySections(readAgentMemory(getConfig().workspaceRoot, (parent ?? exec).id), (parent ?? exec).name, `${t.title}\n${t.description}\n${run.userText}`))
   lines.push(...repoInstructionLines(store.workRoot(run.projectId), exec.provider))
@@ -11307,7 +11325,7 @@ export async function completeTask(run: Run, t: Task, exec: AgentConfig, parent:
   // Después de las notas: un «quitar» de lo que una nota acaba de sustituir no hace nada (ya está sustituido).
   for (const r of parseMemoryRemovals(res.text)) {
     if (t.learn) break
-    if (removeAgentMemory(run.projectId, r.id, t.id) === 'removed') traceNote(t.id, tr('Quitó de la memoria {id}{reason}', { id: r.id, reason: r.reason ? `: ${maskSecrets(r.reason).text}` : '' }))
+    if (removeAgentMemory(run.projectId, r.id, t.id, owner.id) === 'removed') traceNote(t.id, tr('Quitó de la memoria {id}{reason}', { id: r.id, reason: r.reason ? `: ${maskSecrets(r.reason).text}` : '' }))
   }
   // Aún queda una vuelta: se retoma sola al acabar las demás (retakeFailed) y no se te pide nada todavía.
   if (v?.status === 'failed' && !v.willRetake) askAboutFailed(run, t, owner, v, meta)

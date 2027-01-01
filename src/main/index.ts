@@ -35,7 +35,7 @@ import { MCP_AGENT_KINDS, type McpServerInput } from '@shared/extensions'
 import type { HermesSetupChoice } from '@shared/imports'
 import { parseSetupToolId } from '@shared/setupTool'
 import { modelLabelOf } from '@shared/modelAdvisor'
-import { finishSetup, getConfig, loadConfig, saveConfig, setAgentAccess, setCommandRules, setAgentModels, setAgentThinking, setAgentLook, setAgentFigure, setHermesModel, setPlanApproval, setPlanReview, setSinDormir, setVigilarPr, setAvisarIssues, setAgentesAlDia, setNoEstoy, setTurnoNoche, setRestate, setPermissionOptions, removeFixedPermission, setFastRouter, setHilos, setTaskAdvice, setLocalTurbo, setParallel, setCostSettings, setLanguage, setUiTheme, setServerName, setFace, setColibriUrl, UI_THEME_RE, addAgent, removeAgent, setCoordinator, setAgentsEnabled, setLocalAgent, setQuotaBudget, setQuotaUnlimited, setRestrictClients, setWebAccessConfig, defaultWorkspaceRoot, validBudget } from './config'
+import { finishSetup, getConfig, loadConfig, saveConfig, setAgentAccess, setCommandRules, setAgentModels, setAgentThinking, setAgentLook, setAgentFigure, setHermesModel, setPlanApproval, setPlanReview, setSinDormir, setVigilarPr, setAvisarIssues, setAgentesAlDia, setNoEstoy, setTurnoNoche, setResumenManana, setRestate, setPermissionOptions, removeFixedPermission, setFastRouter, setHilos, setTaskAdvice, setLocalTurbo, setParallel, setCostSettings, setLanguage, setUiTheme, setServerName, setFace, setColibriUrl, UI_THEME_RE, addAgent, removeAgent, setCoordinator, setAgentsEnabled, setLocalAgent, setQuotaBudget, setQuotaUnlimited, setRestrictClients, setWebAccessConfig, defaultWorkspaceRoot, validBudget } from './config'
 import { applyUpdate, checkForUpdates, sourceDir, startUpdateWatch, updatePending } from './selfUpdate'
 import { getWhatsNew, latestWhatsNew, markWhatsNewSeen } from './whatsNew'
 import { manualHelp, setGuideEnv } from './coordinatorGuide'
@@ -103,6 +103,9 @@ import { boardCommand, forgetProjectBoard, getBoard, initBoard, nightCards, note
 import { TurnoNoche } from './turnoNoche'
 import { resumenDeNoche } from './turnoNocheAviso'
 import { turnoValido } from '@shared/turnoNoche'
+import { CLAVE_RESUMEN, ResumenManana } from './resumenManana'
+import { datosDeResumen, equipoDelProyecto } from './equipoProyecto'
+import { resumenValido } from '@shared/resumenManana'
 import { htmlFileToPdf } from './htmlShot'
 import { aPngEstrecho } from './imagenes'
 import { AFondo } from './aFondo'
@@ -119,7 +122,7 @@ import { SLUG_PROVEEDOR, type NuevoEventoGoogle } from '@shared/googleCalendario
 import { createRoutine, deleteRoutine, initRoutines, publicRoutines, routineFields, routineWebhook, runRoutineNow, stopObserving, stopRoutines, updateRoutine } from './routines'
 import { initWebWatch, stopWebWatch } from './webWatch'
 import { obsidianStatus, setObsidianVault, syncObsidian } from './obsidian'
-import { addMemory, deleteMemory, isMemoryKind, setAdhdMode, setInstructions, setLeanCode, setRestateMode, updateMemory } from './memory'
+import { addMemory, deleteMemory, isMemoryKind, setAdhdMode, setInstructions, setPrivateNotes, setLeanCode, setRestateMode, updateMemory } from './memory'
 import { buildMap, mapSavings, mapStatus } from './projectMap'
 import { ensurePonytail, initPonytail } from './ponytail'
 import { verifiedSeal } from './verifiedSeal'
@@ -541,6 +544,7 @@ function teams(): TeamsBridge {
 let pilotoPr: PilotoPr | null = null
 let issuesNuevos: IssuesNuevos | null = null
 let turnoNoche: TurnoNoche | null = null
+let resumenManana: ResumenManana | null = null
 
 let whatsappInstance: WhatsAppBridge | null = null
 
@@ -1292,18 +1296,25 @@ function registerIpc(): void {
     if (!store.isValidProjectId(projectId)) throw new Error(tr('Proyecto no válido'))
     return projectId
   }
+  /** Para quién es una nota: un agente que existe (o nadie: es de todos). */
+  const memoryAgentArg = (id: unknown): string | undefined => {
+    if (id === undefined || id === null) return undefined
+    if (typeof id !== 'string' || !getConfig().agents.some((a) => a.id === id && !a.isSubagent)) throw new Error(tr('Ese agente ya no existe'))
+    return id
+  }
   handle('addMemory', (projectId: unknown, input: unknown) => {
-    const i = (input ?? {}) as { kind?: unknown; text?: unknown }
+    const i = (input ?? {}) as { kind?: unknown; text?: unknown; privateTo?: unknown }
     if (typeof i.text !== 'string' || !isMemoryKind(i.kind)) throw new Error(tr('Entrada no válida'))
-    return addMemory(projectArg(projectId), { kind: i.kind, text: i.text }, { status: 'confirmed', by: 'user', byName: 'Tú' })
+    return addMemory(projectArg(projectId), { kind: i.kind, text: i.text }, { status: 'confirmed', by: 'user', byName: 'Tú', privateTo: memoryAgentArg(i.privateTo) })
   })
   handle('updateMemory', (projectId: unknown, id: unknown, patch: unknown) => {
     if (typeof id !== 'string' || !patch || typeof patch !== 'object') throw new Error(tr('Cambio no válido'))
-    const p = patch as { kind?: unknown; text?: unknown; status?: unknown }
+    const p = patch as { kind?: unknown; text?: unknown; status?: unknown; privateTo?: unknown }
     updateMemory(projectArg(projectId), id, {
       text: typeof p.text === 'string' ? p.text : undefined,
       kind: isMemoryKind(p.kind) ? p.kind : undefined,
-      status: p.status === 'confirmed' || p.status === 'provisional' || p.status === 'superseded' ? p.status : undefined
+      status: p.status === 'confirmed' || p.status === 'provisional' || p.status === 'superseded' ? p.status : undefined,
+      privateTo: p.privateTo === null ? null : memoryAgentArg(p.privateTo)
     })
   })
   handle('answerMemory', (projectId: unknown, id: unknown, answer: unknown) => {
@@ -1326,6 +1337,7 @@ function registerIpc(): void {
   })
   handle('setAdhdMode', (projectId: unknown, on: unknown) => setAdhdMode(projectArg(projectId), on === true))
   handle('setRestateMode', (projectId: unknown, on: unknown) => setRestateMode(projectArg(projectId), on === true))
+  handle('setPrivateNotes', (projectId: unknown, on: unknown) => setPrivateNotes(projectArg(projectId), on === true))
   // Carpeta de Obsidian del proyecto (obsidian.ts). La carpeta la elige el usuario en el explorador del equipo de kywai.
   handle('obsidianStatus', (projectId: unknown) => obsidianStatus(projectArg(projectId)))
   handle('setObsidianVault', (projectId: unknown, dir: unknown) => {
@@ -1992,6 +2004,15 @@ function registerIpc(): void {
     emit({ kind: 'config.updated', config: getConfig() })
     void turnoNoche?.mirar()
   })
+  handle('setResumenManana', (ajustes: unknown) => {
+    const a = ajustes === null ? null : resumenValido(ajustes)
+    if (ajustes !== null && !a) throw new Error(tr('Valor no válido'))
+    setResumenManana(a)
+    resumenManana?.cambio()
+    emit({ kind: 'config.updated', config: getConfig() })
+  })
+  handle('resumenMananaAhora', () => resumenManana?.ahora())
+  handle('equipoDelProyecto', (projectId: unknown) => equipoDelProyecto(projectArg(projectId)))
   handle('setPlanReview', (on: unknown) => {
     if (typeof on !== 'boolean') throw new Error(tr('Valor no válido'))
     setPlanReview(on)
@@ -2870,6 +2891,16 @@ async function boot(): Promise<void> {
     resumen: (r) => void addInbox(resumenDeNoche(r))
   })
   turnoNoche.start()
+  resumenManana = new ResumenManana(join(app.getPath('userData'), 'resumen-manana.json'), {
+    ajustes: () => getConfig().resumenManana ?? null,
+    datos: datosDeResumen,
+    avisar: (input) => {
+      // Solo queda el último: el de ayer ya no dice nada nuevo.
+      resolveInboxWhere((i) => !!i.key?.startsWith(CLAVE_RESUMEN), tr('Hay un resumen más nuevo'))
+      addInbox(input)
+    }
+  })
+  resumenManana.start()
   // Los pull requests que abre el equipo: si falla una comprobación, dice qué fue y ofrece arreglarlo (vigiaPr.ts).
   onInboxAction('pr-rojo-hacer', (i) => {
     const n = Number(/:(\d+)$/.exec(i.key ?? '')?.[1])
@@ -2960,6 +2991,7 @@ app.on('before-quit', () => {
   stopWebWatch()
   stopBoard()
   turnoNoche?.stop()
+  resumenManana?.stop()
   stopVigiaPr()
   pilotoPr?.stop()
   issuesNuevos?.stop()

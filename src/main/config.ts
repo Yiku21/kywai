@@ -12,6 +12,7 @@ import { ENDPOINT_ENV } from '@shared/agentEndpoint'
 import { cleanProviders } from '@shared/agentProviders'
 import { cleanCostSettings } from '@shared/costs'
 import { turnoValido, type TurnoNoche } from '@shared/turnoNoche'
+import { resumenValido, type AjustesDeResumen } from '@shared/resumenManana'
 import { isLang, setCurrentLang, type Lang } from '@shared/i18n'
 import { cleanLocalUrl, isLocalEngine } from '@shared/localEngines'
 import { MAX_TEAM_PARALLEL, cleanInstances } from '@shared/instances'
@@ -368,6 +369,7 @@ export function mergeConfig(user: unknown, workspaceRoot: string, opts: { emptyT
     ...(u.agentesAlDia === false ? { agentesAlDia: false } : {}),
     ...(u.noEstoy === true ? { noEstoy: true } : {}),
     ...(u.turnoNoche && turnoValido(u.turnoNoche) ? { turnoNoche: turnoValido(u.turnoNoche)! } : {}),
+    ...(u.resumenManana && resumenValido(u.resumenManana) ? { resumenManana: resumenValido(u.resumenManana)! } : {}),
     ...(u.soloEncargo === false ? { soloEncargo: false } : {}),
     hilos: u.hilos !== false,
     ...(u.adviceAtStart === false ? { adviceAtStart: false } : {}),
@@ -870,6 +872,12 @@ export function setAgentesAlDia(on: boolean): void {
 /** Turno de noche del Tablero: null lo apaga. */
 export function setTurnoNoche(turno: TurnoNoche | null): void {
   getConfig().turnoNoche = turno ?? undefined
+  saveConfig()
+}
+
+/** «Resumen de mañana»: null lo apaga. */
+export function setResumenManana(ajustes: AjustesDeResumen | null): void {
+  getConfig().resumenManana = ajustes ?? undefined
   saveConfig()
 }
 

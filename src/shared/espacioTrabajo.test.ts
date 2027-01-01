@@ -6,14 +6,14 @@ describe('panel Espacio de trabajo', () => {
     const p = panelTrabajo({}, [])
     expect(p.entorno).toEqual(['files'])
     expect(p.trabajo).toEqual([])
-    expect(p.sinUsar).toEqual(['memory', 'tasks', 'results', 'board', 'routines', 'secrets'])
+    expect(p.sinUsar).toEqual(['memory', 'team', 'tasks', 'results', 'board', 'routines', 'secrets'])
   })
 
   it('se arma con lo que crean los agentes', () => {
     const p = panelTrabajo({ tasks: 3, results: 1, memory: 2 }, [])
     expect(p.entorno).toEqual(['files', 'memory'])
     expect(p.trabajo).toEqual(['tasks', 'results'])
-    expect(p.sinUsar).toEqual(['board', 'routines', 'secrets'])
+    expect(p.sinUsar).toEqual(['team', 'board', 'routines', 'secrets'])
   })
 
   it('lo fijado y lo abierto salen aunque estén vacíos', () => {

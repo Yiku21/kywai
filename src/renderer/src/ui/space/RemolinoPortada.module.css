@@ -979,6 +979,7 @@
 
 /* Enviar: un círculo del color de acento, la única cosa llamativa de la pantalla. */
 .iniEnviar {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
@@ -993,6 +994,11 @@
   transition:
     transform var(--dur-fast) var(--ease),
     box-shadow var(--dur) var(--ease);
+}
+
+/* La flecha, siempre por encima del metal (MetalLiquido.tsx). */
+.iniEnviar > svg {
+  position: relative;
 }
 
 .iniEnviar:hover:not(:disabled) {

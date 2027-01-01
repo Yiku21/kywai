@@ -11,6 +11,7 @@ import { locale, t } from '@/lib/i18n'
 import type { AgentConfig, Artifact, ConversationSummary, Routine, Task } from '@shared/types'
 import { api } from '@/lib/api'
 import { useComposer } from '@/ui/left/composerStore'
+import { MetalLiquido } from '@/ui/left/MetalLiquido'
 import { needsYou } from '@shared/inbox'
 import { tareasFallidas } from '@shared/tareasFallidas'
 import { WEEK_ORDER, dayKey, dayShort, monthGrid, nextRoutineRun } from '@shared/routines'
@@ -240,6 +241,7 @@ export function RemolinoPortada() {
                 <Plus size={18} aria-hidden="true" />
               </button>
               <button type="submit" className={s.iniEnviar} disabled={!texto.trim()} aria-label={t('Enviar')} title={t('Enviar')}>
+                <MetalLiquido activo={!!texto.trim()} />
                 <ArrowRight size={20} aria-hidden="true" />
               </button>
             </form>

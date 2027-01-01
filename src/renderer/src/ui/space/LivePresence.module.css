@@ -156,28 +156,6 @@
   background: transparent;
 }
 
-.dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--c);
-}
-
-.dotLive {
-  animation: presenceDot 1.5s ease-in-out infinite;
-}
-
-@keyframes presenceDot {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 60%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 0%, transparent);
-  }
-}
-
 .chipName {
   font-weight: 650;
   white-space: nowrap;
