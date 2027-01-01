@@ -68,6 +68,29 @@ export function outsideHost(url: string): string | null {
 const URLS = /https?:\/\/[^\s'"`<>|;)]+/gi
 const hostsIn = (text: string): string[] => (text.match(URLS) ?? []).map(outsideHost).filter((h): h is string => !!h)
 const DOWNLOADS = /\b(curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod|obscura|lynx|w3m)\b/i
+/** Lo de GitHub (issues, PR, comentarios, buscar) lo escribe cualquiera: es la puerta más usada para colar órdenes. */
+const GH_READS = /\bgh(?:\.exe)?(?:\s+(?:-R|--repo)[\s=]\S+)?\s+(?:api|search|(?:issue|pr|release|gist|discussion|repo|run)\s+(?:view|list|status|diff|checks|checkout|clone|download))\b/i
+const CLONES = /\bgit\s+(?:-\S+\s+)*clone\b[^\n|;&]*?[\s'"](?:ssh:\/\/)?[\w.-]+@([\w.-]+)[:/]/i
+/** «curl ejemplo.com/x», sin «https://». Lo que va detrás de estas opciones es un archivo o un texto, no la dirección. */
+const BARE_DOWNLOAD = /(?:^|[|;&(\n'"])\s*(?:curl|wget|iwr|irm|obscura|lynx|w3m)(\s[^\n|;&]*)/gi
+const FLAG_VALUE = /\s(?:-[oOHdTuAbcKeF]|--?(?:output|output-document|outfile|header|headers|data[\w-]*|body|upload-file|user|user-agent|cookie|cookie-jar|config|cert|key|referer|form))[\s=]+(?:"[^"]*"|'[^']*'|\S+)/gi
+const BARE_HOST = /(?:^|[\s'"])((?:[a-z\d-]+\.)+[a-z]{2,})(?::\d+)?(?=[/?\s'"]|$)/i
+
+/** De dónde lee un comando, o null si no trae nada de fuera. */
+function outsideOfCommand(cmd: string): string | null {
+  if (GH_READS.test(cmd)) return 'github.com'
+  const ssh = CLONES.exec(cmd)?.[1]
+  if (ssh) return ssh
+  if (DOWNLOADS.test(cmd) || /\bgit\s+(?:-\S+\s+)*clone\b/i.test(cmd)) {
+    const host = hostsIn(cmd)[0]
+    if (host) return host
+  }
+  for (const m of cmd.matchAll(BARE_DOWNLOAD)) {
+    const host = BARE_HOST.exec(m[1].replace(FLAG_VALUE, ' '))?.[1]
+    if (host && !LOCAL_HOST.test(host)) return host.toLowerCase()
+  }
+  return null
+}
 
 /**
  * De dónde lee este paso, o null si no es de fuera. Las herramientas del propio kywai no se miran aquí: las apunta
@@ -83,7 +106,7 @@ export function outsideOfStep(u: TraceUpdate, ownServer: string): string | null 
   }
   // «kywai-reach reddit search …»: suele ir sin dirección y todo lo que trae es de fuera.
   if (u.tool === 'command' && /\bkywai-reach\b/i.test(u.body ?? '')) return hostsIn(u.body ?? '')[0] ?? 'internet'
-  if (u.tool === 'command') return DOWNLOADS.test(u.body ?? '') ? (hostsIn(u.body ?? '')[0] ?? null) : null
+  if (u.tool === 'command') return outsideOfCommand(u.body ?? '')
   // «mcp__servidor__herramienta» (Claude) o «servidor · herramienta» (Codex).
   const mcp = /\bmcp__(.+?)__/.exec(u.title) ?? /(\S+) · \S+$/.exec(u.title)
   return mcp && mcp[1] !== ownServer ? mcp[1] : null

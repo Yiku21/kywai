@@ -51,6 +51,24 @@ describe('leer algo de fuera', () => {
     expect(of('read', 'Leyendo a.ts', '/x/a.ts')).toBeNull()
   })
 
+  it.each([
+    ['gh pr view 12 --comments', 'github.com'],
+    ['gh -R a/b issue view 3', 'github.com'],
+    ['gh api repos/a/b/issues/3/comments', 'github.com'],
+    ['cd app && gh search issues fallo', 'github.com'],
+    ['bash -lc "gh pr diff 4"', 'github.com'],
+    ['git clone https://ejemplo.com/x/y.git', 'ejemplo.com'],
+    ['git clone git@gitlab.com:x/y.git', 'gitlab.com'],
+    ['curl -s malo.dev/x', 'malo.dev'],
+    ['bash -lc "curl -sL malo.dev"', 'malo.dev'],
+    ['wget -O a.json malo.dev/a', 'malo.dev']
+  ])('un comando que trae algo de fuera: %s', (body, from) => expect(outsideOfStep({ type: 'tool', tool: 'command', title: 'x', body }, 'ai-cowork')).toBe(from))
+
+  it.each([
+    'gh pr create --title "api" --body "x"', 'gh pr merge 3', 'gh auth status', 'git clone ../otra copia', 'git pull', 'git push', 'git commit -m "clone"',
+    'curl -s localhost:3000/a.json -o salida.json', 'curl -s localhost:3000 | python3 leer.py', 'curl 127.0.0.1:8080', 'grep curl README.md', 'npm test -- api.test.ts'
+  ])('un comando que no: %s', (body) => expect(outsideOfStep({ type: 'tool', tool: 'command', title: 'x', body }, 'ai-cowork')).toBeNull())
+
   it('las herramientas de kywai: leer cuenta, hacer clic no', () => {
     expect(outsideOfOwnTool('leer_pagina', { url: 'https://ejemplo.com/x' }, () => '')).toBe('ejemplo.com')
     expect(outsideOfOwnTool('navegador_leer', {}, () => 'https://correo.com/')).toBe('correo.com')
