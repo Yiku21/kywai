@@ -263,6 +263,16 @@ const fold = (t: string): string => t.normalize('NFD').replace(/[\u0300-\u036f]/
 const READ_STOP = new Set(
   'el la los las un una unos unas de del al que lo me te se y o a en con por para su sus mi mis tu tus le les este esta ese esa eso esto ultimo ultima lee leer leeme leelo dame dime cuentame resume resumen detalle archivo mensaje respuesta hizo hecho preparo escribio the a an of to me my last read file message please por favor'.split(' ')
 )
+/** El código de un hallazgo («B2», «M1», «D4»), también dicho con hueco («B 2»). */
+const CODIGO = /(?<![a-z0-9])([b-df-np-tv-xz])[ -]?(\d{1,2})(?![a-z0-9])/g
+const codigos = (t: string): Set<string> => new Set([...t.matchAll(CODIGO)].map((m) => `${m[1]}${m[2]}`))
+
+/**
+ * Lo que hace la voz con los hallazgos de una revisión: leerlos del informe, nunca de memoria (30 dic 2026: por teléfono
+ * dijo otra gravedad y otro fallo que los del informe).
+ */
+export const HALLAZGOS_RULE = `Los hallazgos de una revisión (B2, M1, «el segundo fallo»…) no los digas nunca de memoria: ábrelos antes con ${READ_TOOL}, poniendo el código en «buscar», y di su código, su gravedad y lo que falla tal como están escritos. Si no lo encuentras, dilo; no lo deduzcas. Si oyes «ASPR», «SPR» o «plugin» hablando de revisar o fusionar, casi siempre es «PR».`
+
 const READ_FILE_WORDS = /(documento|archivo|fichero|borrador|informe|pdf|docx|\.md|file|document|draft|report)/i
 
 /**
@@ -276,6 +286,7 @@ export function pickReadable(items: LiveReadable[], que: string): { item: LiveRe
   const words = fold(que)
     .split(/[^a-z0-9.\-_]+/)
     .filter((w) => w.length >= 3 && !READ_STOP.has(w))
+  const pedidos = codigos(fold(que))
   const wantsFile = READ_FILE_WORDS.test(que)
   const scored = byNew.map((it, i) => {
     const head = fold(it.title)
@@ -284,6 +295,11 @@ export function pickReadable(items: LiveReadable[], que: string): { item: LiveRe
     for (const w of words) {
       if (head.includes(w)) score += 3
       else if (body.includes(w)) score += 1
+    }
+    // «¿Qué dice el B2?»: el informe que lo lleva, aunque salga al final.
+    if (pedidos.size) {
+      const suyos = codigos(fold(`${it.title}\n${it.text ?? ''}`))
+      for (const c of pedidos) if (suyos.has(c)) score += 3
     }
     if (wantsFile && it.kind === 'archivo') score += 1.5
     // Lo reciente pesa un poco: entre dos que encajan igual, el último.
@@ -544,6 +560,8 @@ export function liveInstructions(opts: { lang: string; project?: string | null; 
     `Para hacer un manual paso a paso con capturas (la persona te va diciendo qué hacer en una web y kywai lo hace y lo captura), usa ${ASSIGN_TOOL} con «/manual» y el primer paso (por ejemplo «/manual abre midominio.com»). Mientras se graba, pasa al momento con ${ASSIGN_TOOL} cada cosa que la persona diga que hay que hacer («entra en Ajustes», «pulsa Guardar»), tal cual, un paso cada vez y sin añadir nada; cuando diga que ha terminado, encarga «/manual fin» y el título si lo dice. Si quiere dejarlo sin documento, «/manual cancelar».`,
     `Cuando la persona te pida aprobar o descartar un plan, dar o negar un permiso, reanudar algo o cualquier cosa que espere su visto bueno, usa ${PENDING_TOOL} y después ${ACT_TOOL} con la acción exacta: es lo único que lo hace de verdad (un encargo nuevo o un mensaje no aprueba nada).`,
     `Cuando la persona conteste preguntas del equipo o diga qué decidir, cambiar, anotar o actualizar (respuestas a las preguntas de un documento, decisiones, «apunta que…»), mándalo en ese mismo turno: con ${ANSWER_TOOL} si hay una tarjeta de preguntas esperando, y si no con ${ASSIGN_TOOL}. Copia lo que dijo entero, cada respuesta con el número o nombre de su pregunta (D4, D6…), sin resumir ni dejar nada fuera. Los nombres propios, como salen en el chat o en el documento (GoHighLevel, Cartesia…), no como te suenan. Solo di «anotado», «apuntado» o «se lo paso» después de usar la herramienta.`,
+    HALLAZGOS_RULE,
+    'Lo último del chat que ves aquí es de cuando empezó la llamada. Antes de decir cómo va algo o si está terminado, abre lo último con ' + READ_TOOL + '.',
     `Antes de volver a preguntar algo del equipo, ábrelo con ${READ_TOOL}: lo que ya está contestado no se pregunta otra vez; pregunta solo lo que falta.`,
     'Nunca prometas sin hacerlo: si dices «te lo leo», «lo miro», «lo reviso» o «lo hago», usa la herramienta en ese mismo turno. Si no tienes forma de hacerlo, dilo claro y ofrece pasárselo al equipo. Nunca digas que algo está hecho, aprobado o enviado si la herramienta no ha contestado que sí; si contesta con un error, di qué ha fallado.',
     `Los mensajes que empiezan por «[Aviso de kywai]» son novedades del chat (una tarea terminada, una pregunta del equipo, algo que necesita a la persona). Cuéntalos en una o dos frases, sin leerlos enteros (si la persona quiere más, ábrelos con ${READ_TOOL}). Si el equipo pregunta algo y la persona te dice qué contestar, usa ${ANSWER_TOOL}.`,

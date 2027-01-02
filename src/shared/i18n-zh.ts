@@ -1,6 +1,38 @@
 // Traducción al chino simplificado hecha a partir del inglés (src/shared/i18n-en.ts). Misma clave: el texto en español.
 // Lo comprueba src/renderer/src/lib/i18n.test.ts. Si falta una entrada, se muestra la inglesa.
 export const zh: Record<string, string> = {
+  // Espera por un botón abierto
+  "Espera a que contestes el botón de «{title}»: toca los mismos archivos": "等你回应“{title}”的按钮：它涉及相同的文件",
+  // Permiso para subir una versión nueva
+  "En los mismos archivos lleva también lo que hizo «{titles}», que estaba sin subir.": "同样的文件里还包含“{titles}”所做的、尚未推送的更改。",
+  // Cambio pedido con el botón de subir abierto
+  "Pediste un cambio antes de subirlo": "你要求在推送前先修改",
+  // Un cambio de un hilo que toca un parche pendiente (hiloEntrega.ts)
+  "No he subido «{title}»: cambia un archivo de «{otra}», que espera tu permiso. Se sube con él cuando digas «súbelo».": "我没有推送「{title}」：它修改了「{otra}」中的文件，而后者正在等待你的许可。你说「推送」时会一起上传。",
+  // Subir un parche permitido más tarde (parchePendiente.ts)
+  "Sube a GitHub los cambios de «{title}». Ya están hechos en la carpeta del proyecto.": "把「{title}」的更改上传到 GitHub。它们已经在项目文件夹中完成了。",
+  // Subir solo con permiso: segunda vuelta (parchePendiente.ts)
+  "subir a GitHub los cambios de «{title}»": "把「{title}」的更改上传到 GitHub",
+  "kywai lo quitó también de {files}.": "kywai 也已从 {files} 中删除了这句话。",
+  "{files} aún lo dice: no se ha tocado porque es un archivo del repositorio.": "{files} 仍然这样写：它是仓库中的文件，所以没有改动。",
+  "Permitido en el chat": "已在聊天中允许",
+  // Subir solo con permiso (parchePendiente.ts)
+  "Está hecho y sin subir. Dime con el botón si lo subo a GitHub.": "已完成但尚未推送。请用按钮告诉我是否推送到 GitHub。",
+  "subir sus cambios a GitHub": "将其更改推送到 GitHub",
+  "No se ha subido nada: no diste permiso. Los cambios siguen en la carpeta. Si cambias de idea, di «súbelo».": "没有推送任何内容：你没有批准。更改仍在文件夹中。如果改变主意，请说“push it”。",
+  // Lo visto en otro PR (revisionDePr.ts)
+  "Vio algo en otro PR: se propone como tarea aparte": "在另一个 PR 中发现了问题：作为单独任务提出",
+  "Al trabajar en esto se vio algo en otro PR. No se ha tocado:\n\n{list}": "处理此事时在另一个 PR 中发现了问题，未作改动：\n\n{list}",
+  "Corregir lo visto en el PR #{n}": "修复在 PR #{n} 中发现的问题",
+  "Mirar lo visto en otro PR": "查看在另一个 PR 中发现的问题",
+  "Al trabajar en esto se vio algo en otro PR. No se ha tocado: va aparte, si quieres.\n\n{list}": "处理此事时在另一个 PR 中发现了问题，未作改动：如果你愿意，可以单独处理。\n\n{list}",
+  // Revisar un PR (revisionDePr.ts)
+  "La revisión pasa a {name}: {author} ya revisó este PR": "审查转给 {name}：{author} 已经审查过这个 PR",
+  "{name} dio el PR por listo para fusionar sin haber ejecutado las pruebas; se le pide que las ejecute": "{name} 没有运行测试就说 PR 可以合并；已要求它运行测试",
+  "Ejecutando las pruebas del PR: {title}": "正在运行 PR 的测试：{title}",
+  "El PR no sale como listo para fusionar: no consta que se ejecutaran las pruebas": "PR 不会标为可以合并：没有运行测试的记录",
+  "⚠ No consta que las pruebas de este PR se hayan ejecutado, así que kywai no lo da por listo para fusionar.": "⚠ 没有记录表明这个 PR 的测试已经运行，所以 kywai 不认为它可以合并。",
+  "no consta que se ejecutaran las pruebas del PR": "没有运行 PR 测试的记录",
   // ContextoProyecto.tsx (repositorios, apps y permisos de un proyecto)
   "Ajustes del proyecto…": "项目设置…",
   "Ajustes del proyecto": "项目设置",

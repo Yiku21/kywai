@@ -19,6 +19,7 @@ import * as store from './projects'
 import { enEntregas, esDelRastro, piezaDe, sinRastro, sumarRastro, type Rastro } from './rastroDeChat'
 import { revokeSharesWhere } from './shareLinks'
 import { deleteTraces } from './taskTrace'
+import { marcarParche, marcasDe, parchesDe } from './agents/guardaMain'
 import { clearBoard } from './teamBoard'
 
 export interface LimpiezaDeps {
@@ -155,7 +156,9 @@ async function limpiar(projectId: string, d: LimpiezaDeps): Promise<boolean> {
 
   forgetMemoryFrom(projectId, dead)
   deleteChatSummaries(files.map((n) => n.slice(0, -POR_LIMPIAR.length)))
-  deleteTraces([...dead.tasks])
+  // Sus cambios siguen en la carpeta y nadie los ha autorizado: siguen sin poder subirse.
+  deleteTraces([...dead.tasks], false)
+  for (const p of parchesDe(projectId)) if (dead.tasks.has(p.taskId)) marcarParche({ ...p, estado: 'negado' }, marcasDe(p.taskId))
   for (const r of dead.runs) clearBoard(r)
   olvidarMirado(projectId, dead.runs)
   forgetInboxWhere((i) => i.projectId === projectId && ((!!i.runId && dead.runs.has(i.runId)) || (!!i.taskId && dead.tasks.has(i.taskId))))

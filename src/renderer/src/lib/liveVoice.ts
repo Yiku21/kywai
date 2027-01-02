@@ -1066,7 +1066,7 @@ class LiveCall {
         ...read,
         nota: read.cortado
           ? 'Solo tienes una parte. Si lo que pide está más adelante, vuelve a llamar con «desde» = siguiente (o con «buscar» y lo que busca). No digas que no lo ves sin haberlo buscado.'
-          : 'Contesta con lo que dice este texto, con el detalle que haya pedido la persona.'
+          : 'Contesta con lo que dice este texto, con el detalle que haya pedido la persona. Los códigos (B2, M1…), la gravedad y los números, tal como están escritos.'
       }
     }
     if (SELF_TOOLS.includes(name)) {

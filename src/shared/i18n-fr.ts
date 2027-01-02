@@ -1,6 +1,38 @@
 // Traducción al francés hecha a partir del inglés (src/shared/i18n-en.ts). Misma clave: el texto en español.
 // Lo comprueba src/renderer/src/lib/i18n.test.ts. Si falta una entrada, se muestra la inglesa.
 export const fr: Record<string, string> = {
+  // Espera por un botón abierto
+  "Espera a que contestes el botón de «{title}»: toca los mismos archivos": "Attend que vous répondiez au bouton de « {title} » : elle touche les mêmes fichiers",
+  // Permiso para subir una versión nueva
+  "En los mismos archivos lleva también lo que hizo «{titles}», que estaba sin subir.": "Dans les mêmes fichiers, cela contient aussi ce qu’a fait « {titles} », qui n’avait pas été envoyé.",
+  // Cambio pedido con el botón de subir abierto
+  "Pediste un cambio antes de subirlo": "Vous avez demandé une modification avant l’envoi",
+  // Un cambio de un hilo que toca un parche pendiente (hiloEntrega.ts)
+  "No he subido «{title}»: cambia un archivo de «{otra}», que espera tu permiso. Se sube con él cuando digas «súbelo».": "Je n’ai pas envoyé « {title} » : elle modifie un fichier de « {otra} », qui attend votre autorisation. Elle partira avec quand vous direz « envoie-le ».",
+  // Subir un parche permitido más tarde (parchePendiente.ts)
+  "Sube a GitHub los cambios de «{title}». Ya están hechos en la carpeta del proyecto.": "Envoie sur GitHub les changements de « {title} ». Ils sont déjà faits dans le dossier du projet.",
+  // Subir solo con permiso: segunda vuelta (parchePendiente.ts)
+  "subir a GitHub los cambios de «{title}»": "envoyer sur GitHub les changements de « {title} »",
+  "kywai lo quitó también de {files}.": "kywai l’a aussi retiré de {files}.",
+  "{files} aún lo dice: no se ha tocado porque es un archivo del repositorio.": "{files} le dit encore : le fichier n’a pas été modifié car il fait partie du dépôt.",
+  "Permitido en el chat": "Autorisé dans le chat",
+  // Subir solo con permiso (parchePendiente.ts)
+  "Está hecho y sin subir. Dime con el botón si lo subo a GitHub.": "C’est fait mais pas envoyé. Dites-moi avec le bouton si je l’envoie sur GitHub.",
+  "subir sus cambios a GitHub": "envoyer ses changements sur GitHub",
+  "No se ha subido nada: no diste permiso. Los cambios siguen en la carpeta. Si cambias de idea, di «súbelo».": "Rien n’a été envoyé : vous n’avez pas donné votre accord. Les changements restent dans le dossier. Si vous changez d’avis, dites « push it ».",
+  // Lo visto en otro PR (revisionDePr.ts)
+  "Vio algo en otro PR: se propone como tarea aparte": "Il a vu quelque chose dans une autre PR : proposé comme tâche à part",
+  "Al trabajar en esto se vio algo en otro PR. No se ha tocado:\n\n{list}": "En travaillant là-dessus, quelque chose a été vu dans une autre PR. Rien n’y a été modifié :\n\n{list}",
+  "Corregir lo visto en el PR #{n}": "Corriger ce qui a été vu dans la PR #{n}",
+  "Mirar lo visto en otro PR": "Examiner ce qui a été vu dans une autre PR",
+  "Al trabajar en esto se vio algo en otro PR. No se ha tocado: va aparte, si quieres.\n\n{list}": "En travaillant là-dessus, quelque chose a été vu dans une autre PR. Rien n’y a été modifié : à traiter à part, si vous voulez.\n\n{list}",
+  // Revisar un PR (revisionDePr.ts)
+  "La revisión pasa a {name}: {author} ya revisó este PR": "La revue passe à {name} : {author} a déjà relu cette PR",
+  "{name} dio el PR por listo para fusionar sin haber ejecutado las pruebas; se le pide que las ejecute": "{name} a déclaré la PR prête à fusionner sans exécuter les tests ; on lui demande de les exécuter",
+  "Ejecutando las pruebas del PR: {title}": "Exécution des tests de la PR : {title}",
+  "El PR no sale como listo para fusionar: no consta que se ejecutaran las pruebas": "La PR n’est pas annoncée comme prête à fusionner : rien n’indique que les tests ont été exécutés",
+  "⚠ No consta que las pruebas de este PR se hayan ejecutado, así que kywai no lo da por listo para fusionar.": "⚠ Rien n’indique que les tests de cette PR aient été exécutés, donc kywai ne la considère pas prête à fusionner.",
+  "no consta que se ejecutaran las pruebas del PR": "rien n’indique que les tests de la PR ont été exécutés",
   // ContextoProyecto.tsx (repositorios, apps y permisos de un proyecto)
   "Ajustes del proyecto…": "Réglages du projet…",
   "Ajustes del proyecto": "Réglages du projet",

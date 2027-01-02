@@ -1,5 +1,6 @@
 // Registro de lo que hace cada agente en una tarea: lo que piensa, cada herramienta con su resultado y lo que
 // responde. Se ve en directo (eventos task.trace) y después: se guarda un archivo por tarea en workspace/traces.
+import { soltarParche } from './agents/guardaMain'
 import { promises as fsp, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { TraceEntry, WorkFile } from '@shared/types'
@@ -257,8 +258,9 @@ export function flushTaskTraces(): void {
   }
 }
 
-/** Borra los registros de estas tareas (al eliminar su proyecto). */
-export function deleteTraces(taskIds: string[]): void {
+/** Borra los registros de estas tareas. `parches`: también lo que esperaba permiso (se elimina el proyecto entero). */
+export function deleteTraces(taskIds: string[], parches = true): void {
+  if (parches) for (const id of taskIds) soltarParche(id)
   for (const id of taskIds) {
     const t = traces.get(id)
     if (t?.timer) clearTimeout(t.timer)

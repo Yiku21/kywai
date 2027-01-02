@@ -632,6 +632,25 @@ export function findTask(projectId: string, taskId: string): Task | undefined {
   return getProject(projectId).tasks.find(is) ?? keptWhere(projectId, (c) => c.tasks.some(is))?.conv.tasks.find(is)
 }
 
+/** Las tareas de todas las conversaciones del proyecto que cumplen algo (lee también las guardadas, sin abrirlas). */
+export function tareasDeTodas(projectId: string, si: (t: Task) => boolean): Task[] {
+  const st = getProject(projectId)
+  const out = new Map(st.tasks.filter(si).map((t) => [t.id, t]))
+  const suma = (c: StoredConversation): void => {
+    for (const t of c.tasks) if (!out.has(t.id) && si(t)) out.set(t.id, t)
+  }
+  for (const [key, b] of background) if (key.startsWith(`${projectId}/`)) suma(b.conv)
+  for (const c of st.conversations ?? []) {
+    if (c.id === st.conversation?.id || background.has(bgKey(projectId, c.id))) continue
+    try {
+      suma(readConversation(st, c.id))
+    } catch {
+      /* conversación ilegible: se sigue buscando */
+    }
+  }
+  return [...out.values()]
+}
+
 /** ¿Es de este proyecto esa petición, en cualquiera de sus conversaciones? */
 export function ownsRun(projectId: string, runId: string): boolean {
   const of = (x: { runId?: string }): boolean => x.runId === runId

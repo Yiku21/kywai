@@ -77,6 +77,17 @@ describe('la voz que conversa', () => {
     expect(teamStatus([], String, 1, 1)).toContain('esperando el visto bueno')
     expect(teamStatus([], String, 0)).toBe('Nadie está trabajando ahora mismo.')
   })
+  it('cuenta lo último que acabó, con su resultado y hace cuánto', () => {
+    const now = 100 * 3_600_000
+    const t = (title: string, status: 'done' | 'failed', min: number, extra = {}) => ({ title, status, agentId: 'codex' as const, createdAt: 0, finishedAt: now - min * 60_000, ...extra })
+    const s = teamStatus([t('Revisar PR', 'done', 5, { verification: { status: 'failed' } }), t('Portada', 'failed', 120, { error: 'sin cuota' }), t('De ayer', 'done', 3000)], () => 'Codex', 0, 0, now)
+    expect(s).toBe('Nadie está trabajando ahora mismo. Lo último: Codex: Revisar PR, terminada, pero la revisión le ve fallos, hace 5 min; Codex: Portada, falló (sin cuota), hace 2 h.')
+  })
+  it('los hallazgos se leen del informe y el estado se mira cada vez', () => {
+    const text = orchestratorSetup({ model: 'm', lang: 'es' }) as { systemInstruction: { parts: { text: string }[] } }
+    expect(text.systemInstruction.parts[0].text).toContain('no los digas nunca de memoria')
+    expect(text.systemInstruction.parts[0].text).toContain('puede haber cambiado')
+  })
   it('nota cuando promete mandarlo', () => {
     for (const s of ['Vale, me pongo con ello.', 'Anotado.', 'Se lo paso a Claude.', "Okay, I'll get on it."]) expect(promisesToSend(s), s).toBe(true)
     for (const s of ['Hace sol en Chicago.', '¿Qué color prefieres?', 'Codex sigue con la portada.']) expect(promisesToSend(s), s).toBe(false)

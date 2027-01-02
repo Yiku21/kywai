@@ -1,6 +1,38 @@
 // Traducción al hindi (हिन्दी) hecha a partir del inglés (src/shared/i18n-en.ts). Misma clave: el texto en español.
 // Lo comprueba src/renderer/src/lib/i18n.test.ts. Si falta una entrada, se muestra la inglesa.
 export const hi: Record<string, string> = {
+  // Espera por un botón abierto
+  "Espera a que contestes el botón de «{title}»: toca los mismos archivos": "“{title}” के बटन पर आपके जवाब का इंतज़ार: यह उन्हीं फ़ाइलों को छूता है",
+  // Permiso para subir una versión nueva
+  "En los mismos archivos lleva también lo que hizo «{titles}», que estaba sin subir.": "उन्हीं फ़ाइलों में “{titles}” का किया काम भी है, जो पुश नहीं हुआ था।",
+  // Cambio pedido con el botón de subir abierto
+  "Pediste un cambio antes de subirlo": "आपने पुश करने से पहले एक बदलाव माँगा",
+  // Un cambio de un hilo que toca un parche pendiente (hiloEntrega.ts)
+  "No he subido «{title}»: cambia un archivo de «{otra}», que espera tu permiso. Se sube con él cuando digas «súbelo».": "मैंने «{title}» नहीं भेजा: यह «{otra}» की एक फ़ाइल बदलता है, जो आपकी अनुमति की प्रतीक्षा में है। जब आप «इसे पुश करो» कहेंगे तो यह उसी के साथ जाएगा।",
+  // Subir un parche permitido más tarde (parchePendiente.ts)
+  "Sube a GitHub los cambios de «{title}». Ya están hechos en la carpeta del proyecto.": "«{title}» के बदलाव GitHub पर अपलोड करो। वे प्रोजेक्ट फ़ोल्डर में पहले से तैयार हैं।",
+  // Subir solo con permiso: segunda vuelta (parchePendiente.ts)
+  "subir a GitHub los cambios de «{title}»": "«{title}» के बदलाव GitHub पर अपलोड करना",
+  "kywai lo quitó también de {files}.": "kywai ने इसे {files} से भी हटा दिया।",
+  "{files} aún lo dice: no se ha tocado porque es un archivo del repositorio.": "{files} में अब भी यही लिखा है: इसे नहीं बदला गया क्योंकि यह रिपॉज़िटरी की फ़ाइल है।",
+  "Permitido en el chat": "चैट में अनुमति दी गई",
+  // Subir solo con permiso (parchePendiente.ts)
+  "Está hecho y sin subir. Dime con el botón si lo subo a GitHub.": "काम हो गया है, पर भेजा नहीं गया। बटन से बताइए कि इसे GitHub पर भेजूँ या नहीं।",
+  "subir sus cambios a GitHub": "अपने बदलाव GitHub पर भेजने",
+  "No se ha subido nada: no diste permiso. Los cambios siguen en la carpeta. Si cambias de idea, di «súbelo».": "कुछ भी नहीं भेजा गया: आपने अनुमति नहीं दी। बदलाव फ़ोल्डर में ही हैं। अगर मन बदले, तो “push it” कहें।",
+  // Lo visto en otro PR (revisionDePr.ts)
+  "Vio algo en otro PR: se propone como tarea aparte": "दूसरे PR में कुछ दिखा: इसे अलग कार्य के रूप में सुझाया गया है",
+  "Al trabajar en esto se vio algo en otro PR. No se ha tocado:\n\n{list}": "इस पर काम करते समय दूसरे PR में कुछ दिखा। उसे छुआ नहीं गया है:\n\n{list}",
+  "Corregir lo visto en el PR #{n}": "PR #{n} में दिखी समस्या ठीक करना",
+  "Mirar lo visto en otro PR": "दूसरे PR में दिखी समस्या देखना",
+  "Al trabajar en esto se vio algo en otro PR. No se ha tocado: va aparte, si quieres.\n\n{list}": "इस पर काम करते समय दूसरे PR में कुछ दिखा। उसे छुआ नहीं गया है: चाहें तो इसे अलग से किया जा सकता है।\n\n{list}",
+  // Revisar un PR (revisionDePr.ts)
+  "La revisión pasa a {name}: {author} ya revisó este PR": "समीक्षा {name} को जाती है: {author} इस PR की समीक्षा पहले ही कर चुका है",
+  "{name} dio el PR por listo para fusionar sin haber ejecutado las pruebas; se le pide que las ejecute": "{name} ने परीक्षण चलाए बिना PR को मर्ज के लिए तैयार बताया; उससे परीक्षण चलाने को कहा गया है",
+  "Ejecutando las pruebas del PR: {title}": "PR के परीक्षण चल रहे हैं: {title}",
+  "El PR no sale como listo para fusionar: no consta que se ejecutaran las pruebas": "PR को मर्ज के लिए तैयार नहीं बताया गया: परीक्षण चलाए जाने का कोई रिकॉर्ड नहीं है",
+  "⚠ No consta que las pruebas de este PR se hayan ejecutado, así que kywai no lo da por listo para fusionar.": "⚠ इस PR के परीक्षण चलाए जाने का कोई रिकॉर्ड नहीं है, इसलिए kywai इसे मर्ज के लिए तैयार नहीं मानता।",
+  "no consta que se ejecutaran las pruebas del PR": "PR के परीक्षण चलाए जाने का कोई रिकॉर्ड नहीं है",
   // ContextoProyecto.tsx (repositorios, apps y permisos de un proyecto)
   "Ajustes del proyecto…": "प्रोजेक्ट सेटिंग…",
   "Ajustes del proyecto": "प्रोजेक्ट सेटिंग",

@@ -1,6 +1,38 @@
 // Traducción al portugués hecha a partir del inglés (src/shared/i18n-en.ts). Misma clave: el texto en español.
 // Lo comprueba src/renderer/src/lib/i18n.test.ts. Si falta una entrada, se muestra la inglesa.
 export const pt: Record<string, string> = {
+  // Espera por un botón abierto
+  "Espera a que contestes el botón de «{title}»: toca los mismos archivos": "À espera de que você responda ao botão de “{title}”: mexe nos mesmos arquivos",
+  // Permiso para subir una versión nueva
+  "En los mismos archivos lleva también lo que hizo «{titles}», que estaba sin subir.": "Nos mesmos arquivos também leva o que “{titles}” fez, que não tinha sido enviado.",
+  // Cambio pedido con el botón de subir abierto
+  "Pediste un cambio antes de subirlo": "Você pediu uma mudança antes de enviar",
+  // Un cambio de un hilo que toca un parche pendiente (hiloEntrega.ts)
+  "No he subido «{title}»: cambia un archivo de «{otra}», que espera tu permiso. Se sube con él cuando digas «súbelo».": "Não enviei «{title}»: altera um ficheiro de «{otra}», que espera a sua permissão. Vai junto quando disser «sobe».",
+  // Subir un parche permitido más tarde (parchePendiente.ts)
+  "Sube a GitHub los cambios de «{title}». Ya están hechos en la carpeta del proyecto.": "Envie ao GitHub as mudanças de «{title}». Elas já estão feitas na pasta do projeto.",
+  // Subir solo con permiso: segunda vuelta (parchePendiente.ts)
+  "subir a GitHub los cambios de «{title}»": "enviar ao GitHub as mudanças de «{title}»",
+  "kywai lo quitó también de {files}.": "O kywai também tirou isso de {files}.",
+  "{files} aún lo dice: no se ha tocado porque es un archivo del repositorio.": "{files} ainda diz isso: não foi alterado porque é um arquivo do repositório.",
+  "Permitido en el chat": "Permitido no chat",
+  // Subir solo con permiso (parchePendiente.ts)
+  "Está hecho y sin subir. Dime con el botón si lo subo a GitHub.": "Está feito e por enviar. Diga-me com o botão se o envio para o GitHub.",
+  "subir sus cambios a GitHub": "enviar as suas alterações para o GitHub",
+  "No se ha subido nada: no diste permiso. Los cambios siguen en la carpeta. Si cambias de idea, di «súbelo».": "Nada foi enviado: não deu permissão. As alterações continuam na pasta. Se mudar de ideia, diga «push it».",
+  // Lo visto en otro PR (revisionDePr.ts)
+  "Vio algo en otro PR: se propone como tarea aparte": "Viu algo noutro PR: propõe-se como tarefa à parte",
+  "Al trabajar en esto se vio algo en otro PR. No se ha tocado:\n\n{list}": "Ao trabalhar nisto viu-se algo noutro PR. Não foi alterado:\n\n{list}",
+  "Corregir lo visto en el PR #{n}": "Corrigir o que se viu no PR #{n}",
+  "Mirar lo visto en otro PR": "Ver o que se viu noutro PR",
+  "Al trabajar en esto se vio algo en otro PR. No se ha tocado: va aparte, si quieres.\n\n{list}": "Ao trabalhar nisto viu-se algo noutro PR. Não foi alterado: vai à parte, se quiser.\n\n{list}",
+  // Revisar un PR (revisionDePr.ts)
+  "La revisión pasa a {name}: {author} ya revisó este PR": "A revisão passa para {name}: {author} já reviu este PR",
+  "{name} dio el PR por listo para fusionar sin haber ejecutado las pruebas; se le pide que las ejecute": "{name} deu o PR como pronto para merge sem executar os testes; pede-se que os execute",
+  "Ejecutando las pruebas del PR: {title}": "Executando os testes do PR: {title}",
+  "El PR no sale como listo para fusionar: no consta que se ejecutaran las pruebas": "O PR não sai como pronto para merge: não consta que os testes tenham sido executados",
+  "⚠ No consta que las pruebas de este PR se hayan ejecutado, así que kywai no lo da por listo para fusionar.": "⚠ Não consta que os testes deste PR tenham sido executados, por isso o kywai não o dá como pronto para merge.",
+  "no consta que se ejecutaran las pruebas del PR": "não consta que os testes do PR tenham sido executados",
   // ContextoProyecto.tsx (repositorios, apps y permisos de un proyecto)
   "Ajustes del proyecto…": "Configurações do projeto…",
   "Ajustes del proyecto": "Configurações do projeto",

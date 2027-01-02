@@ -44,6 +44,8 @@ export interface PermissionRequest {
   risk?: string | null
   /** Del turno de noche: nadie va a contestar. Lo que habría que confirmar otra vez se deja sin hacer, no se queda esperando. */
   away?: boolean
+  /** Es para subir un parche que esperaba tu sí (parchePendiente.ts): un «súbelo» en el chat también lo contesta. */
+  subir?: boolean
   /** Lo rellena askPermission: ya lo tenías permitido y se vuelve a preguntar por lo leído ahí (una web, una app…). */
   again?: string
 }
@@ -230,6 +232,12 @@ export function dropPermissionCard(req: PermissionRequest): void {
 export function waitingPermission(taskId: string): boolean {
   for (const p of pending.values()) if (p.req.taskId === taskId) return true
   return false
+}
+
+/** El aviso con el que una tarea espera permiso para subir sus cambios, si lo hay. */
+export function esperaSubir(taskId: string): string | undefined {
+  for (const [id, p] of pending) if (p.req.taskId === taskId && p.req.subir) return id
+  return undefined
 }
 
 /** La tarea terminó o se detuvo: lo que esperaba respuesta se deniega y su aviso se cierra. */

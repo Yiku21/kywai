@@ -55,6 +55,12 @@ describe('leer_del_chat: la voz abre de verdad lo que le piden', () => {
     expect(pickReadable(items, 'lo último')?.item.id).toBe('x1')
   })
 
+  it('«¿qué dice el B2?» abre el informe que lo lleva, aunque esté lejos del principio y haya otros más nuevos', () => {
+    const items = readables([agent('inf', `${'Introducción. '.repeat(400)}\n- B2 (grave): falta el permiso`, 1), agent('n1', 'He mirado el PR.', 2), agent('n2', 'Listo el B21.', 3)], [], names)
+    expect(pickReadable(items, 'qué dice el B2')?.item.id).toBe('inf')
+    expect(pickReadable(items, 'el b 2')?.item.id).toBe('inf')
+  })
+
   it('lee el mensaje entero (no 300 letras) y avisa si se cortó', async () => {
     const msgs = [agent('c1', BORRADOR, 2), agent('x1', 'Hola', 3)]
     const r = await liveRead(msgs, [], 'el borrador de Claude', { resolve: () => null, redact: (t) => t, agentName: names })

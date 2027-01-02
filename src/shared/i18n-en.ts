@@ -1,6 +1,38 @@
 // Traducciones al inglés: texto en español de kywai (interfaz y motor) → inglés. Lo comprueba
 // src/renderer/src/lib/i18n.test.ts: cada t(…) o tr(…) del código debe tener aquí su entrada, con los mismos {huecos}.
 export const en: Record<string, string> = {
+  // Espera por un botón abierto
+  "Espera a que contestes el botón de «{title}»: toca los mismos archivos": "Waiting for you to answer the button for “{title}”: it touches the same files",
+  // Permiso para subir una versión nueva
+  "En los mismos archivos lleva también lo que hizo «{titles}», que estaba sin subir.": "In the same files it also includes what “{titles}” did, which had not been pushed.",
+  // Cambio pedido con el botón de subir abierto
+  "Pediste un cambio antes de subirlo": "You asked for a change before pushing it",
+  // Un cambio de un hilo que toca un parche pendiente (hiloEntrega.ts)
+  "No he subido «{title}»: cambia un archivo de «{otra}», que espera tu permiso. Se sube con él cuando digas «súbelo».": "I haven’t pushed “{title}”: it changes a file from “{otra}”, which is waiting for your permission. It will go up with it when you say “push it”.",
+  // Subir un parche permitido más tarde (parchePendiente.ts)
+  "Sube a GitHub los cambios de «{title}». Ya están hechos en la carpeta del proyecto.": "Upload the changes from “{title}” to GitHub. They are already done in the project folder.",
+  // Subir solo con permiso: segunda vuelta (parchePendiente.ts)
+  "subir a GitHub los cambios de «{title}»": "upload the changes from “{title}” to GitHub",
+  "kywai lo quitó también de {files}.": "kywai also removed it from {files}.",
+  "{files} aún lo dice: no se ha tocado porque es un archivo del repositorio.": "{files} still says it: it was not touched because it is a file in the repository.",
+  "Permitido en el chat": "Allowed in the chat",
+  // Subir solo con permiso (parchePendiente.ts)
+  "Está hecho y sin subir. Dime con el botón si lo subo a GitHub.": "It is done and not pushed. Use the button to tell me whether to push it to GitHub.",
+  "subir sus cambios a GitHub": "push its changes to GitHub",
+  "No se ha subido nada: no diste permiso. Los cambios siguen en la carpeta. Si cambias de idea, di «súbelo».": "Nothing was pushed: you did not give permission. The changes are still in the folder. If you change your mind, say “push it”.",
+  // Lo visto en otro PR (revisionDePr.ts)
+  "Vio algo en otro PR: se propone como tarea aparte": "It saw something in another PR: it is proposed as a separate task",
+  "Al trabajar en esto se vio algo en otro PR. No se ha tocado:\n\n{list}": "While working on this, something was seen in another PR. It has not been touched:\n\n{list}",
+  "Corregir lo visto en el PR #{n}": "Fix what was seen in PR #{n}",
+  "Mirar lo visto en otro PR": "Look at what was seen in another PR",
+  "Al trabajar en esto se vio algo en otro PR. No se ha tocado: va aparte, si quieres.\n\n{list}": "While working on this, something was seen in another PR. It has not been touched: it can go separately, if you want.\n\n{list}",
+  // Revisar un PR (revisionDePr.ts)
+  "La revisión pasa a {name}: {author} ya revisó este PR": "The review goes to {name}: {author} already reviewed this PR",
+  "{name} dio el PR por listo para fusionar sin haber ejecutado las pruebas; se le pide que las ejecute": "{name} called the PR ready to merge without running the tests; it is asked to run them",
+  "Ejecutando las pruebas del PR: {title}": "Running the PR tests: {title}",
+  "El PR no sale como listo para fusionar: no consta que se ejecutaran las pruebas": "The PR is not reported as ready to merge: there is no record of the tests being run",
+  "⚠ No consta que las pruebas de este PR se hayan ejecutado, así que kywai no lo da por listo para fusionar.": "⚠ There is no record that this PR’s tests were run, so kywai does not call it ready to merge.",
+  "no consta que se ejecutaran las pruebas del PR": "there is no record of the PR tests being run",
   // ContextoProyecto.tsx (repositorios, apps y permisos de un proyecto)
   "Ajustes del proyecto…": "Project settings…",
   "Ajustes del proyecto": "Project settings",

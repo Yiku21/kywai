@@ -402,7 +402,8 @@ export function hiloWaitsFor(projectId: string, conversationId: string): string 
     }
     if (m.secretAsk?.state === 'pending') return `espera el dato ${m.secretAsk.name} en el cuadro seguro`
     if (m.permission?.state === 'pending') return `espera su permiso: ${oneLine(m.text, 140)}`
-    if (m.proposal?.status === 'pending') return 'espera su visto bueno al plan'
+    // Lo que se propone aparte (otro PR) no es algo que el hilo espere.
+    if (m.proposal?.status === 'pending' && !m.proposal.aparte) return 'espera su visto bueno al plan'
   }
   return ''
 }

@@ -4,12 +4,13 @@
 // Lo que viene del orquestador (enviar, avisar, leer los cambios de una tarea) llega por parámetro: no lo importa.
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { tr } from '@shared/i18n'
 import type { ChatMessage, SendMessageInput, TaskChangeSet } from '@shared/types'
 import { getConfig } from './config'
 import { conversationView, hiloInfoOf, inConversation, listConversations, patchHilo } from './conversations'
 import { diagnosticarPr, diagnosticoParaEncargo, lineasDeDiagnostico } from './diagnosticoPr'
+import { parchesDe } from './agents/guardaMain'
 import { emit } from './events'
 import { HiloConflict, NothingNew, commitHiloBranch, hiloPrChecks, hiloPrState, openHiloPr, type HiloEdit } from './hiloRama'
 import { sendToHilo } from './hilos'
@@ -58,7 +59,9 @@ async function deliverNow(projectId: string, cid: string, runId: string, deps: E
   if (getConfig().hilos === false) return
   const info = hiloInfoOf(projectId, cid)
   if (!info) return
-  const already = new Set(info.delivered ?? [])
+  // Lo que espera tu permiso para subirse (o no lo dejaste) no sale: se entrega cuando lo permitas.
+  const parches = parchesDe(projectId)
+  const already = new Set([...(info.delivered ?? []), ...parches.flatMap((p) => [p.taskId, ...(p.tareas ?? [])])])
   const tasks = conversationView(projectId, cid)
     .tasks.filter((t) => !already.has(t.id) && t.changes && !t.changes.undoneAt && t.status === 'done')
     .sort((a, b) => (a.finishedAt ?? 0) - (b.finishedAt ?? 0))
@@ -77,10 +80,18 @@ async function deliverNow(projectId: string, cid: string, runId: string, deps: E
   // tarea cuyos cambios no se pudieron leer se deja para la próxima vez (no se da por entregada).
   const edits: HiloEdit[] = []
   const read: typeof tasks = []
+  let retenido: string | undefined
   try {
     for (const t of tasks) {
       const set = await deps.changes(projectId, t.id).catch(() => null)
       if (!set) continue
+      // Siguió con un archivo de un parche que espera: subirlo sería subir también lo que no has permitido.
+      const choca = parches.find((p) => set.files.some((f) => p.archivos?.includes(resolve(store.workRoot(projectId), f.path).replace(/\\/g, '/'))))
+      if (choca) {
+        retenido = t.runId
+        if (t.runId === runId) await say(projectId, cid, deps, tr('No he subido «{title}»: cambia un archivo de «{otra}», que espera tu permiso. Se sube con él cuando digas «súbelo».', { title: t.title, otra: choca.title }))
+        continue
+      }
       read.push(t)
       for (const f of set.files) {
         if (appFile(f.path)) continue
@@ -92,6 +103,7 @@ async function deliverNow(projectId: string, cid: string, runId: string, deps: E
     await say(projectId, cid, deps, tr('No pude guardar los cambios del hilo en su rama: {msg}', { msg: e instanceof Error ? e.message : String(e) }), 'error')
     return
   }
+  if (retenido !== info.retenido) patchHilo(projectId, cid, (h) => ({ ...h, retenido }))
   const markDelivered = (): void => patchHilo(projectId, cid, (h) => ({ ...h, delivered: [...new Set([...(h.delivered ?? []), ...read.map((t) => t.id)])] }))
   if (!files.size) return markDelivered()
   const title = listConversations(projectId).find((c) => c.id === cid)?.title ?? tr('Hilo')
@@ -99,7 +111,7 @@ async function deliverNow(projectId: string, cid: string, runId: string, deps: E
   const body = [
     tr('Cambios del hilo «{title}», hechos con kywai.', { title }),
     '',
-    ...tasks.map((t) => `- ${t.title} (${deps.agentName(t.agentId)}${t.verification?.by && t.verification.by !== t.agentId ? `, ${tr('revisó {name}', { name: deps.agentName(t.verification.by) })}` : ''})`)
+    ...read.map((t) => `- ${t.title} (${deps.agentName(t.agentId)}${t.verification?.by && t.verification.by !== t.agentId ? `, ${tr('revisó {name}', { name: deps.agentName(t.verification.by) })}` : ''})`)
   ].join('\n')
   const dir = store.workRoot(projectId)
   try {

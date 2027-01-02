@@ -1,9 +1,9 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { carpetaMarcas, comoRutina, envDeRutina, envGanchos, prepararGanchos, scriptGancho, setGitGlobal, setGuardaBase } from './guardaMain'
+import { carpetaMarcas, comoRutina, envDeRutina, envGanchos, marcarParche, marcasDe, parchesDe, prepararGanchos, scriptGancho, setGitGlobal, setGuardaBase, soltarParche, type ParcheGuardado } from './guardaMain'
 
 let raiz: string
 let repo: string
@@ -39,9 +39,43 @@ describe('guardaMain', () => {
     expect(spawnSync('sh', ['-n'], { input: scriptGancho("/x/con 'comilla'") }).status).toBe(0)
   })
 
-  it('fuera de una rutina no añade nada', () => {
-    expect(envDeRutina({})).toEqual({})
+  it('fuera de una rutina y sin parches, git va como siempre', () => {
+    const env = envDeRutina({})
+    expect(env).toMatchObject({ GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'include.path' })
+    expect(existsSync(env.GIT_CONFIG_VALUE_0)).toBe(false)
+    expect(git(['config', 'core.hooksPath'], env).out.trim()).toBe('')
+    expect(git(['push', '-q', 'origin', 'main'], env).ok).toBe(true)
   })
+
+  it('también con corchetes en la ruta', () => {
+    const raro = join(raiz, '[web] tienda')
+    renameSync(repo, raro)
+    repo = raro
+    const env = envDeRutina(process.env)
+    marcarParche(parche('t13'), [git(['rev-parse', 'HEAD']).out.trim()])
+    expect(git(['push', '-q', 'origin', 'main'], env).out).toContain('esperan el permiso')
+  }, 30_000)
+
+  it('también si la carpeta del proyecto es un enlace', () => {
+    const enlace = join(raiz, 'enlace')
+    symlinkSync(repo, enlace, 'junction')
+    marcarParche({ ...parche('t12'), repos: [enlace], carpetas: [enlace] }, ['f'.repeat(40)])
+    expect(git(['config', 'core.hooksPath'], envDeRutina(process.env)).out.trim()).not.toBe('')
+    soltarParche('t12')
+  })
+
+  it('un agente que ya trabajaba cuando se apuntó el parche tampoco puede subirlo', () => {
+    const deAntes = envDeRutina(process.env)
+    writeFileSync(join(repo, 'b.txt'), 'parche\n')
+    marcarParche(parche('t12'), [git(['hash-object', 'b.txt']).out.trim()])
+    git(['add', 'b.txt'])
+    git(['commit', '-q', '-m', 'colado'], deAntes)
+    const r = git(['push', '-q', 'origin', 'main'], deAntes)
+    expect(r.ok).toBe(false)
+    expect(r.out).toContain('esperan el permiso')
+    soltarParche('t12')
+    expect(git(['push', '-q', 'origin', 'main'], deAntes).ok).toBe(true)
+  }, 30_000)
 
   it('suma su core.hooksPath a las GIT_CONFIG_* que ya hubiera', () => {
     const env = envGanchos('/x/ganchos', { GIT_CONFIG_COUNT: '2' })
@@ -106,4 +140,77 @@ describe('guardaMain', () => {
     expect(actual).toBe('/suyo')
     expect(llamadas.some((a) => a[0] === '--unset')).toBe(true)
   })
+
+  const parche = (taskId: string): ParcheGuardado => ({ taskId, projectId: 'p1', runId: 'r', chat: 'c', title: 'Parche\ncon salto', description: '', estado: 'espera', desde: 1, repos: [repo] })
+  it('el registro de parches se lee por proyecto', () => {
+    marcarParche(parche('t8'), ['a', 'b'])
+    expect(parchesDe('p1')).toEqual([parche('t8')])
+    expect(marcasDe('t8')).toEqual(['a', 'b'])
+    expect(parchesDe('p2')).toEqual([])
+    soltarParche('t8')
+    expect(parchesDe('p1')).toEqual([])
+  })
+
+  it('el mismo contenido en un commit nuevo tampoco sale', () => {
+    expect(git(['push', '-q', 'origin', 'main']).ok).toBe(true)
+    writeFileSync(join(repo, 'b.txt'), 'parche\n')
+    marcarParche(parche('t10'), [git(['hash-object', 'b.txt']).out.trim()])
+    const env = envDeRutina(process.env)
+    git(['add', 'b.txt'])
+    git(['commit', '-q', '-m', 'colado'], env)
+    expect(git(['push', '-q', 'origin', 'main'], env).ok).toBe(false)
+    soltarParche('t10')
+  }, 30_000)
+
+  it('con un parche pendiente siguen funcionando los ganchos globales de la persona', () => {
+    const suyos = join(raiz, 'suyos')
+    mkdirSync(suyos)
+    writeFileSync(join(suyos, 'pre-commit'), '#!/bin/sh\necho gancho-suyo >&2\nexit 1\n')
+    chmodSync(join(suyos, 'pre-commit'), 0o755)
+    const global = join(raiz, 'gitconfig')
+    writeFileSync(global, `[core]\n\thooksPath = ${suyos.replace(/\\/g, '/')}\n`)
+    marcarParche(parche('t11'), ['f'.repeat(40)])
+    const env = { ...envDeRutina(process.env), GIT_CONFIG_GLOBAL: global }
+    const r = git(['commit', '-q', '--allow-empty', '-m', 'x'], env)
+    expect(r.ok).toBe(false)
+    expect(r.out).toContain('gancho-suyo')
+    soltarParche('t11')
+  }, 30_000)
+
+  it('con un parche pendiente, el pre-push del repositorio sigue viendo todas las ramas que se suben', () => {
+    const hook = join(repo, '.git', 'hooks', 'pre-push')
+    writeFileSync(hook, '#!/bin/sh\nwhile read lref lsha rref rsha; do\n  echo "no: $rref" >&2; exit 1\ndone\nexit 0\n')
+    chmodSync(hook, 0o755)
+    marcarParche(parche('t14'), ['f'.repeat(40)])
+    const r = git(['push', '-q', 'origin', 'main'], envDeRutina(process.env))
+    expect(r.ok).toBe(false)
+    expect(r.out).toContain('no: refs/heads/main')
+    soltarParche('t14')
+  }, 30_000)
+
+  it('un parche que espera permiso no se sube, ni dentro de otra rama; lo demás sí', () => {
+    const cabeza = (): string => git(['rev-parse', 'HEAD']).out.trim()
+    expect(git(['push', '-q', 'origin', 'main']).ok).toBe(true)
+    git(['checkout', '-q', '-b', 'parche'])
+    writeFileSync(join(repo, 'b.txt'), 'parche\n')
+    git(['add', 'b.txt'])
+    git(['commit', '-q', '-m', 'parche'])
+    marcarParche(parche('t9'), [cabeza()])
+    const env = envDeRutina(process.env)
+    expect(env.KYWAI_RUTINA).toBeUndefined()
+    git(['checkout', '-q', '-b', 'otra'])
+    writeFileSync(join(repo, 'c.txt'), 'otra\n')
+    git(['add', 'c.txt'])
+    git(['commit', '-q', '-m', 'otra'], env)
+    const mala = git(['push', '-q', 'origin', 'otra'], env)
+    expect(mala.ok).toBe(false)
+    expect(mala.out).toContain('esperan el permiso')
+    // Una rama limpia sale igual que siempre, también si es main: esto no es una rutina.
+    git(['checkout', '-q', 'main'])
+    git(['commit', '-q', '--allow-empty', '-m', 'limpio'], env)
+    expect(git(['push', '-q', 'origin', 'main'], env).ok).toBe(true)
+    soltarParche('t9')
+    expect(git(['config', 'core.hooksPath'], env).out.trim()).toBe('')
+    expect(git(['push', '-q', 'origin', 'otra'], env).ok).toBe(true)
+  }, 30_000)
 })

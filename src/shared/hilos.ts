@@ -48,6 +48,8 @@ export interface HiloInfo {
   delivered?: string[]
   /** La petición que arregla las comprobaciones del PR (si no cambia nada, se dice). */
   ciFixRun?: string
+  /** La petición cuyos cambios no salieron porque tocan un archivo de un parche que espera permiso. */
+  retenido?: string
   /** Esperaba a otros y no llegó a empezar: cuando le escribas, lleva su encargo delante. */
   notStarted?: boolean
   /** Salió de otro hilo porque era otro tema: de cuál y con qué mensaje (el aviso de allí y «Hacerlo aquí»). */

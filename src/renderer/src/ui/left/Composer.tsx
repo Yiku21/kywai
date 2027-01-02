@@ -145,7 +145,7 @@ export function Composer() {
   const nextMsg = lastLive && lastLive.author.type !== 'user' && lastLive.next ? { id: lastLive.id, text: lastLive.next } : null
   const [nextDismissed, setNextDismissed] = useState<string | null>(null)
   // Con un plan esperando tu visto bueno, lo que escribas son cambios a ese plan (o «sí» para aprobarlo).
-  const planPending = useCowork((st) => st.mode === 'live' && st.live.messages.some((m) => m.proposal?.status === 'pending'))
+  const planPending = useCowork((st) => st.mode === 'live' && st.live.messages.some((m) => m.proposal?.status === 'pending' && !m.proposal.aparte))
   // «@» en cualquier parte del mensaje: lista de agentes para hablar con uno directamente, sin pasar por Hermes.
   // Se mira lo escrito justo antes del cursor, así que vale al principio, en medio o al final.
   const liveAgents = useCowork((st) => st.live.agents)

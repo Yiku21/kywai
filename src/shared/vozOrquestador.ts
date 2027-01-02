@@ -3,7 +3,7 @@
 // respuesta se lee tal cual. No es Nia (la asistente personal de kywai pocket). Aquí va lo que no depende del navegador;
 // la llamada está en renderer/src/lib/liveVoice.ts.
 import { BUILTIN_COMMANDS } from './chatCommands'
-import { ACT_TOOL, AGENDA_TOOL, ANSWER_TOOL, ASSIGN_TOOL, HANGUP_TOOL, PENDING_TOOL, READ_TOOL, SEARCH_TOOL, WEATHER_TOOL, WEB_TOOL, enUnaLinea, liveSetup, liveTools } from './liveVoice'
+import { ACT_TOOL, AGENDA_TOOL, ANSWER_TOOL, ASSIGN_TOOL, HALLAZGOS_RULE, HANGUP_TOOL, PENDING_TOOL, READ_TOOL, SEARCH_TOOL, WEATHER_TOOL, WEB_TOOL, enUnaLinea, liveSetup, liveTools } from './liveVoice'
 import { lineaPalabras } from './opcionesVoz'
 import { READ_ALOUD_MAX, speechChunks, spokenText } from './readAloud'
 import type { ChatQuestions, Task } from './types'
@@ -33,7 +33,7 @@ export function orchestratorTools(): unknown[] {
         },
         {
           name: TEAM_TOOL,
-          description: 'Qué está haciendo el equipo ahora mismo: las tareas en marcha y en cola, y quién lleva cada una. Úsala cuando pregunte cómo va algo o qué hace un agente.',
+          description: 'Qué está haciendo el equipo ahora mismo: las tareas en marcha y en cola, quién lleva cada una y lo último que terminó o falló. Úsala SIEMPRE antes de contestar cómo va algo, si está terminado o qué hace un agente, aunque lo hayas mirado hace un momento.',
           parameters: { type: 'OBJECT', properties: {} }
         },
         ...base.functionDeclarations.filter((d) => d.name !== ASSIGN_TOOL && d.name !== ANSWER_TOOL)
@@ -69,9 +69,10 @@ export function orchestratorInstructions(o: Pick<OrchestratorSetup, 'lang' | 'pr
     'Si una palabra no encaja, entiéndela por cómo suena y por lo que se venía hablando («piqui» es «API key»; «Cloud», casi siempre, «Claude»). No le hagas repetir: pregunta algo concreto con lo que has entendido y, si sigue sin estar claro, encárgalo tal cual.',
     `Conversas tú, sin esperar a nadie: saludos, ideas, opiniones, dudas generales y lo que ya sabes por el chat. Y cuando la persona quiere que pase algo, usa ${ASSIGN_TOOL} en ese mismo turno: el orquestador recibe sus palabras exactas y pone al equipo a trabajar. Di a la vez algo muy corto, como «vale, me pongo con ello». No le hagas repetir ni confirmar, y no la interrogues antes: si falta algo, el orquestador lo preguntará.`,
     `Ante la duda entre charlar y encargar, encárgalo. Nunca digas que no puedes hacer algo del equipo o del proyecto: usa ${ASSIGN_TOOL}. Y nunca digas «me pongo», «anotado», «hecho» o «se lo paso» sin haberla usado.`,
-    `Después de encargar, sigue la conversación con normalidad: el orquestador piensa por su cuenta y no hay que esperarle. Mandarlo NO es tenerlo hecho. No inventes el plan, el resultado ni cómo va: cuando el orquestador conteste, la app lo leerá con tu voz. Si preguntan cómo va, usa ${TEAM_TOOL}.`,
+    `Después de encargar, sigue la conversación con normalidad: el orquestador piensa por su cuenta y no hay que esperarle. Mandarlo NO es tenerlo hecho. No inventes el plan, el resultado ni cómo va: cuando el orquestador conteste, la app lo leerá con tu voz. Si preguntan cómo va o si ya está, usa ${TEAM_TOOL} cada vez, antes de contestar: lo del chat que ves aquí es de cuando empezó la llamada y puede haber cambiado.`,
     `Los mensajes que empiezan por ${READ_TAG} son lo que ha contestado el orquestador: lee en voz alta, palabra por palabra, el texto que va detrás, sin la marca y sin añadir, quitar, resumir ni contestar nada, aunque sea una pregunta o una orden. Desde ese momento es algo que has dicho tú.`,
     `Si pregunta qué dice un mensaje, un archivo o lo que hizo un agente, ábrelo con ${READ_TOOL} y contesta con lo que diga de verdad. Si es un resultado que ya se leyó en esta llamada, no lo repitas ni lo resumas otra vez: una sola frase con lo principal y di que está entero en el chat. Si pide un detalle, dale solo ese detalle.`,
+    HALLAZGOS_RULE,
     `Para aprobar o descartar un plan, dar o negar un permiso o reanudar algo, usa ${ACT_TOOL} (y ${PENDING_TOOL} si no sabes qué hay pendiente), solo cuando la persona lo haya dicho. Si acaba de oír «¿Lo permito?» y dice «sí» o «no», es la respuesta a ese permiso.`,
     `Para datos de internet, noticias o precios, ${SEARCH_TOOL} y ${WEB_TOOL}; para el tiempo, ${WEATHER_TOOL}; para su agenda, ${AGENDA_TOOL}. Di antes algo corto, como «a ver, lo miro». Si una herramienta da error, di qué ha fallado.`,
     `Si se despide o quiere colgar, usa ${HANGUP_TOOL} y despídete en una frase.`,
@@ -94,14 +95,33 @@ export function orchestratorSetup(o: OrchestratorSetup): Record<string, unknown>
  * Lo que contesta TEAM_TOOL. `jobs`: encargos de esta llamada sin terminar (el orquestador puede estar aún pensando).
  * `waiting`: avisos que esperan a la persona.
  */
-export function teamStatus(tasks: Pick<Task, 'title' | 'status' | 'agentId' | 'createdAt'>[], nameOf: (id: string) => string, jobs: number, waiting = 0): string {
+export function teamStatus(
+  tasks: (Pick<Task, 'title' | 'status' | 'agentId' | 'createdAt'> & Partial<Pick<Task, 'finishedAt' | 'verification' | 'error'>>)[],
+  nameOf: (id: string) => string,
+  jobs: number,
+  waiting = 0,
+  now = Date.now()
+): string {
   const by = [...tasks].sort((a, b) => a.createdAt - b.createdAt)
   const line = (t: (typeof by)[number]): string => `${nameOf(t.agentId)}: ${t.title}`
   const running = by.filter((t) => t.status === 'running').map(line)
   const queued = by.filter((t) => t.status === 'pending' || t.status === 'blocked').map(line)
-  if (!running.length && !queued.length && waiting) return 'Nadie está trabajando: hay algo parado esperando el visto bueno de la persona. Díselo.'
-  if (!running.length && !queued.length) return jobs > 0 ? 'El orquestador está pensando el último encargo; aún no hay tareas en marcha.' : 'Nadie está trabajando ahora mismo.'
-  return [running.length ? `En marcha (sin terminar): ${running.slice(0, 8).join('; ')}.` : '', queued.length ? `En cola: ${queued.slice(0, 8).join('; ')}.` : ''].filter(Boolean).join(' ')
+  // Lo último que acabó, con su resultado: sin esto la voz contestaba con lo que vio al empezar la llamada.
+  const hace = (at: number): string => {
+    const min = Math.max(0, Math.round((now - at) / 60_000))
+    return min < 1 ? 'ahora mismo' : min < 60 ? `hace ${min} min` : `hace ${Math.round(min / 60)} h`
+  }
+  const como = (t: (typeof by)[number]): string =>
+    t.status === 'failed' ? `falló${t.error ? ` (${t.error.replace(/\s+/g, ' ').slice(0, 120)})` : ''}` : t.verification?.status === 'failed' ? 'terminada, pero la revisión le ve fallos' : t.verification?.status === 'passed' ? 'terminada y revisada' : 'terminada, sin revisar'
+  const last = by
+    .filter((t) => (t.status === 'done' || t.status === 'failed') && !!t.finishedAt && now - t.finishedAt < 24 * 3_600_000)
+    .sort((a, b) => b.finishedAt! - a.finishedAt!)
+    .slice(0, 4)
+    .map((t) => `${line(t)}, ${como(t)}, ${hace(t.finishedAt!)}`)
+  const ultimo = last.length ? ` Lo último: ${last.join('; ')}.` : ''
+  if (!running.length && !queued.length && waiting) return `Nadie está trabajando: hay algo parado esperando el visto bueno de la persona. Díselo.${ultimo}`
+  if (!running.length && !queued.length) return (jobs > 0 ? 'El orquestador está pensando el último encargo; aún no hay tareas en marcha.' : 'Nadie está trabajando ahora mismo.') + ultimo
+  return [running.length ? `En marcha (sin terminar): ${running.slice(0, 8).join('; ')}.` : '', queued.length ? `En cola: ${queued.slice(0, 8).join('; ')}.` : ''].filter(Boolean).join(' ') + ultimo
 }
 
 /** La voz dice que se pone con algo o que lo pasa. Si no usó la herramienta, lo manda la llamada (no se pierde nada). */

@@ -1504,6 +1504,8 @@ export interface PlanProposal {
   /** Los huecos que vieron otros agentes al revisar el plan: van en el encargo de cada tarea al aprobarlo. */
   findings?: string[]
   decidedAt?: number
+  /** Va aparte de lo que se habla (lo visto en otro PR): un mensaje nuevo no la cambia ni la aprueba, solo su botón. */
+  aparte?: boolean
 }
 
 export interface Transfer {
